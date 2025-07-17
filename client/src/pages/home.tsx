@@ -44,26 +44,31 @@ export default function Home() {
     <div className="pb-nav">
       {/* Header */}
       <header className="bg-white shadow-sm sticky top-0 z-40">
-        <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-app-primary rounded-lg flex items-center justify-center">
-              <Bolt className="text-white w-4 h-4" />
+        <div className="max-w-md mx-auto px-4 py-3">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 bg-app-primary rounded-lg flex items-center justify-center">
+                <Bolt className="text-white w-4 h-4" />
+              </div>
+              <h1 className="text-xl font-bold text-app-dark">i build it</h1>
             </div>
-            <h1 className="text-xl font-bold text-app-dark">i build it</h1>
+            <div className="flex items-center space-x-4">
+              <Button variant="ghost" size="sm" className="text-app-medium hover:text-app-dark">
+                <Search className="w-5 h-5" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-app-medium hover:text-app-dark"
+                onClick={() => setShowManufacturerPanel(true)}
+              >
+                <User className="w-5 h-5" />
+              </Button>
+            </div>
           </div>
-          <div className="flex items-center space-x-4">
-            <Button variant="ghost" size="sm" className="text-app-medium hover:text-app-dark">
-              <Search className="w-5 h-5" />
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="text-app-medium hover:text-app-dark"
-              onClick={() => setShowManufacturerPanel(true)}
-            >
-              <User className="w-5 h-5" />
-            </Button>
-          </div>
+          <p className="text-center text-app-medium text-sm font-medium">
+            Home furniture building made easy
+          </p>
         </div>
       </header>
 
