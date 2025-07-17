@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(0, 0%, 9%);
+  --muted: hsl(0, 0%, 96%);
+  --muted-foreground: hsl(0, 0%, 45%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(0, 0%, 9%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(0, 0%, 9%);
+  --border: hsl(0, 0%, 89%);
+  --input: hsl(0, 0%, 89%);
+  --primary: hsl(213, 94%, 68%);
+  --primary-foreground: hsl(0, 0%, 98%);
+  --secondary: hsl(0, 0%, 96%);
+  --secondary-foreground: hsl(0, 0%, 9%);
+  --accent: hsl(48, 96%, 53%);
+  --accent-foreground: hsl(0, 0%, 9%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(213, 94%, 68%);
+  --radius: 0.5rem;
+
+  /* Custom app colors */
+  --app-primary: hsl(213, 94%, 68%);
+  --app-secondary: hsl(158, 64%, 52%);
+  --app-accent: hsl(48, 96%, 53%);
+  --app-dark: hsl(215, 28%, 17%);
+  --app-medium: hsl(215, 20%, 65%);
+  --app-light: hsl(220, 14%, 96%);
+}
+
+.dark {
+  --background: hsl(240, 10%, 4%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 4%, 16%);
+  --muted-foreground: hsl(240, 5%, 65%);
+  --popover: hsl(240, 10%, 4%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 4%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 4%, 16%);
+  --input: hsl(240, 4%, 16%);
+  --primary: hsl(213, 94%, 68%);
+  --primary-foreground: hsl(0, 0%, 98%);
+  --secondary: hsl(240, 4%, 16%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(240, 4%, 16%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 63%, 31%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(213, 94%, 68%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+/* Custom utilities for the app */
+.bg-app-primary {
+  background-color: var(--app-primary);
+}
+
+.bg-app-secondary {
+  background-color: var(--app-secondary);
+}
+
+.bg-app-accent {
+  background-color: var(--app-accent);
+}
+
+.bg-app-dark {
+  background-color: var(--app-dark);
+}
+
+.bg-app-medium {
+  background-color: var(--app-medium);
+}
+
+.bg-app-light {
+  background-color: var(--app-light);
+}
+
+.text-app-primary {
+  color: var(--app-primary);
+}
+
+.text-app-secondary {
+  color: var(--app-secondary);
+}
+
+.text-app-accent {
+  color: var(--app-accent);
+}
+
+.text-app-dark {
+  color: var(--app-dark);
+}
+
+.text-app-medium {
+  color: var(--app-medium);
+}
+
+.text-app-light {
+  color: var(--app-light);
+}
+
+.border-app-primary {
+  border-color: var(--app-primary);
+}
+
+/* Mobile-first responsive design */
+@media (max-width: 768px) {
+  .max-w-md {
+    max-width: 100%;
+  }
+}
+
+/* Bottom navigation spacing */
+.pb-nav {
+  padding-bottom: 5rem;
+}

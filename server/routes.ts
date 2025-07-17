@@ -1,0 +1,123 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertProductSchema, insertReviewSchema } from "@shared/schema";
+import { z } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Product routes
+  app.get("/api/products", async (req, res) => {
+    try {
+      const { category } = req.query;
+      let products;
+      
+      if (category && typeof category === 'string') {
+        products = await storage.getProductsByCategory(category);
+      } else {
+        products = await storage.getAllProducts();
+      }
+      
+      res.json(products);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+      res.status(500).json({ message: "Failed to fetch products" });
+    }
+  });
+
+  app.get("/api/products/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const product = await storage.getProduct(id);
+      
+      if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+      
+      res.json(product);
+    } catch (error) {
+      console.error("Error fetching product:", error);
+      res.status(500).json({ message: "Failed to fetch product" });
+    }
+  });
+
+  app.get("/api/products/qr/:qrCode", async (req, res) => {
+    try {
+      const { qrCode } = req.params;
+      const product = await storage.getProductByQrCode(qrCode);
+      
+      if (!product) {
+        return res.status(404).json({ message: "Product not found for QR code" });
+      }
+      
+      res.json(product);
+    } catch (error) {
+      console.error("Error fetching product by QR code:", error);
+      res.status(500).json({ message: "Failed to fetch product" });
+    }
+  });
+
+  app.post("/api/products", async (req, res) => {
+    try {
+      const validatedData = insertProductSchema.parse(req.body);
+      const product = await storage.createProduct(validatedData);
+      res.status(201).json(product);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid product data", errors: error.errors });
+      }
+      console.error("Error creating product:", error);
+      res.status(500).json({ message: "Failed to create product" });
+    }
+  });
+
+  // Review routes
+  app.get("/api/reviews", async (req, res) => {
+    try {
+      const { productId, recent } = req.query;
+      let reviews;
+      
+      if (productId && typeof productId === 'string') {
+        reviews = await storage.getReviewsByProduct(parseInt(productId));
+      } else if (recent === 'true') {
+        reviews = await storage.getRecentReviews(10);
+      } else {
+        reviews = await storage.getRecentReviews();
+      }
+      
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching reviews:", error);
+      res.status(500).json({ message: "Failed to fetch reviews" });
+    }
+  });
+
+  app.post("/api/reviews", async (req, res) => {
+    try {
+      const validatedData = insertReviewSchema.parse(req.body);
+      const review = await storage.createReview(validatedData);
+      res.status(201).json(review);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid review data", errors: error.errors });
+      }
+      console.error("Error creating review:", error);
+      res.status(500).json({ message: "Failed to create review" });
+    }
+  });
+
+  // Analytics routes
+  app.get("/api/products/:id/stats", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const stats = await storage.getProductStats(id);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching product stats:", error);
+      res.status(500).json({ message: "Failed to fetch product stats" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

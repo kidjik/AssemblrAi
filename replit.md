@@ -1,0 +1,102 @@
+# Assembly Video Tutorial Platform
+
+## Overview
+
+This is a full-stack web application designed to help users find and watch assembly videos for various products. The platform features QR code scanning, video content organized by room categories, user reviews, and manufacturer content management capabilities.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript
+- **Routing**: Wouter for client-side routing
+- **State Management**: TanStack Query for server state management
+- **UI Components**: Radix UI components with custom shadcn/ui styling
+- **Styling**: Tailwind CSS with custom CSS variables for theming
+- **Build Tool**: Vite for development and production builds
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js
+- **API Design**: RESTful API endpoints
+- **Database**: PostgreSQL with Drizzle ORM
+- **Session Management**: Express sessions with PostgreSQL store
+- **Development**: Hot module replacement with Vite middleware
+
+### Mobile-First Design
+- Responsive design optimized for mobile devices
+- Bottom navigation pattern
+- Maximum width container (max-w-md) for mobile-like experience
+- Touch-friendly interface elements
+
+## Key Components
+
+### Database Schema
+- **Users**: Basic user information with username/email
+- **Products**: Product catalog with QR codes, video URLs, categories, and metadata
+- **Reviews**: User reviews with ratings, difficulty levels, and defect reporting
+- **Categories**: Room-based categorization (kitchen, living-room, bedroom, etc.)
+
+### API Endpoints
+- `GET /api/products` - Fetch all products or filter by category
+- `GET /api/products/:id` - Get specific product details
+- `GET /api/products/qr/:qrCode` - Find product by QR code
+- `POST /api/products` - Create new product (manufacturer feature)
+- `GET /api/reviews` - Fetch reviews with optional recent filter
+- `POST /api/reviews` - Submit new review
+
+### Core Features
+1. **QR Code Scanning**: Simulated QR scanner for product identification
+2. **Video Player**: Custom video player with fullscreen support
+3. **Review System**: Star ratings, difficulty assessment, and defect reporting
+4. **Category Navigation**: Room-based product organization
+5. **Manufacturer Panel**: Content upload interface for manufacturers
+
+## Data Flow
+
+1. **Product Discovery**: Users can browse by categories or scan QR codes
+2. **Video Playback**: Selected products open in modal video player
+3. **Review Submission**: Users can rate products and report issues
+4. **Content Management**: Manufacturers can upload new assembly videos
+
+## External Dependencies
+
+### Frontend Dependencies
+- **UI Components**: Comprehensive Radix UI component library
+- **Icons**: Lucide React for consistent iconography
+- **Date Handling**: date-fns for date formatting
+- **HTTP Client**: Native fetch with TanStack Query wrapper
+- **Form Handling**: React Hook Form with Zod validation
+
+### Backend Dependencies
+- **Database**: Neon Database (PostgreSQL) with connection pooling
+- **ORM**: Drizzle ORM for type-safe database operations
+- **Validation**: Zod for schema validation
+- **Session Store**: connect-pg-simple for PostgreSQL session storage
+
+### Development Tools
+- **Build**: Vite with React plugin and TypeScript support
+- **Database Migrations**: Drizzle Kit for schema management
+- **Error Handling**: Replit-specific error overlay for development
+
+## Deployment Strategy
+
+### Build Process
+1. **Frontend**: Vite builds React app to `dist/public`
+2. **Backend**: esbuild bundles server code to `dist/index.js`
+3. **Database**: Drizzle pushes schema changes to PostgreSQL
+
+### Environment Configuration
+- **Development**: Uses Vite dev server with Express middleware
+- **Production**: Serves static files from Express with API routes
+- **Database**: Requires `DATABASE_URL` environment variable
+
+### Production Considerations
+- Express serves static files in production mode
+- Database migrations handled via Drizzle Kit
+- Error handling with appropriate HTTP status codes
+- CORS and security headers configured for production
+
+The application follows a conventional full-stack pattern with clear separation between client and server code, using modern TypeScript throughout for type safety and developer experience.
