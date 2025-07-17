@@ -1,9 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Product, ROOM_CATEGORIES } from "@shared/schema";
+import { TrendingUp, Star } from "lucide-react";
 
 interface RoomCategoriesProps {
   onProductSelect: (product: Product) => void;
+}
+
+interface SponsoredProduct extends Product {
+  isSponsored?: boolean;
 }
 
 const CATEGORY_IMAGES = {
@@ -42,6 +48,10 @@ export default function RoomCategories({ onProductSelect }: RoomCategoriesProps)
     },
   });
 
+  const { data: sponsoredProducts = [] } = useQuery({
+    queryKey: ["/api/sponsored-products"],
+  });
+
   const handleCategoryClick = (category: string) => {
     // Find a product in this category and select it
     const categoryProducts = products.filter(p => p.category === category);
@@ -50,28 +60,89 @@ export default function RoomCategories({ onProductSelect }: RoomCategoriesProps)
     }
   };
 
+  const handleTrendingClick = () => {
+    // Select first sponsored product
+    if (sponsoredProducts.length > 0) {
+      onProductSelect(sponsoredProducts[0]);
+    }
+  };
+
   return (
     <section className="max-w-md mx-auto px-4 pb-8">
-      <h2 className="text-lg font-semibold text-app-dark mb-4">Browse by Room</h2>
-      <div className="grid grid-cols-3 gap-3">
-        {ROOM_CATEGORIES.slice(0, 6).map((category) => (
-          <Card
-            key={category}
-            className="cursor-pointer hover:shadow-md transition-shadow"
-            onClick={() => handleCategoryClick(category)}
-          >
-            <CardContent className="p-4 text-center">
-              <img
-                src={CATEGORY_IMAGES[category]}
-                alt={CATEGORY_NAMES[category]}
-                className="w-full h-20 object-cover rounded-lg mb-2"
-              />
-              <p className="text-sm font-medium text-app-dark">
-                {CATEGORY_NAMES[category]}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
+      {/* New & Trending Section */}
+      <div className="mb-6">
+        <h2 className="text-lg font-semibold text-app-dark mb-4">New & Trending</h2>
+        <Card
+          className="cursor-pointer hover:shadow-md transition-shadow border-app-primary/20 bg-gradient-to-r from-app-light/10 to-white"
+          onClick={handleTrendingClick}
+        >
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-app-primary" />
+                <span className="font-semibold text-app-dark">Trending Now</span>
+              </div>
+              <Badge variant="secondary" className="bg-app-primary text-white text-xs">
+                Sponsored
+              </Badge>
+            </div>
+            
+            {sponsoredProducts.length > 0 && (
+              <div className="flex gap-3">
+                <div className="flex-shrink-0">
+                  {sponsoredProducts[0].thumbnailUrl && (
+                    <img
+                      src={sponsoredProducts[0].thumbnailUrl}
+                      alt={sponsoredProducts[0].name}
+                      className="w-16 h-16 object-cover rounded-lg"
+                    />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-medium text-app-dark text-sm mb-1 truncate">
+                    {sponsoredProducts[0].name}
+                  </h3>
+                  <p className="text-xs text-app-medium mb-2">{sponsoredProducts[0].brand}</p>
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center">
+                      <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                      <span className="text-xs text-app-medium ml-1">4.5</span>
+                    </div>
+                    <span className="text-xs text-app-medium">•</span>
+                    <span className="text-xs text-app-primary font-medium">
+                      Watch Assembly Video
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Room Categories Section */}
+      <div>
+        <h2 className="text-lg font-semibold text-app-dark mb-4">Browse by Room</h2>
+        <div className="grid grid-cols-3 gap-3">
+          {ROOM_CATEGORIES.slice(0, 6).map((category) => (
+            <Card
+              key={category}
+              className="cursor-pointer hover:shadow-md transition-shadow"
+              onClick={() => handleCategoryClick(category)}
+            >
+              <CardContent className="p-4 text-center">
+                <img
+                  src={CATEGORY_IMAGES[category]}
+                  alt={CATEGORY_NAMES[category]}
+                  className="w-full h-20 object-cover rounded-lg mb-2"
+                />
+                <p className="text-sm font-medium text-app-dark">
+                  {CATEGORY_NAMES[category]}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
     </section>
   );

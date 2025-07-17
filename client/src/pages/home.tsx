@@ -7,7 +7,7 @@ import ManufacturerPanel from "@/components/manufacturer-panel";
 import RoomCategories from "@/components/room-categories";
 import FeaturedVideos from "@/components/featured-videos";
 import RecentReviews from "@/components/recent-reviews";
-import { SponsoredContent } from "@/components/sponsored-content";
+
 import { SponsorDashboard } from "@/components/sponsor-dashboard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -169,9 +169,6 @@ export default function Home() {
           />
         </div>
       </section>
-
-      {/* Sponsored Content */}
-      <SponsoredContent onProductSelect={handleProductSelect} />
 
       {/* Room Categories */}
       <RoomCategories onProductSelect={handleProductSelect} />
