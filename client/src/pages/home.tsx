@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, QrCode, User, Bolt, Upload } from "lucide-react";
+import { Search, QrCode, User, Bolt, Upload, TrendingUp } from "lucide-react";
 import QRScanner from "@/components/qr-scanner";
 import VideoPlayer from "@/components/video-player";
 import ReviewForm from "@/components/review-form";
@@ -7,6 +7,8 @@ import ManufacturerPanel from "@/components/manufacturer-panel";
 import RoomCategories from "@/components/room-categories";
 import FeaturedVideos from "@/components/featured-videos";
 import RecentReviews from "@/components/recent-reviews";
+import { SponsoredContent } from "@/components/sponsored-content";
+import { SponsorDashboard } from "@/components/sponsor-dashboard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Product } from "@shared/schema";
@@ -17,6 +19,7 @@ export default function Home() {
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [showManufacturerPanel, setShowManufacturerPanel] = useState(false);
   const [manufacturerInitialTab, setManufacturerInitialTab] = useState<"upload" | "browse">("upload");
+  const [showSponsorDashboard, setShowSponsorDashboard] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -67,6 +70,15 @@ export default function Home() {
                 }}
               >
                 <User className="w-5 h-5" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-app-medium hover:text-app-dark"
+                onClick={() => setShowSponsorDashboard(true)}
+                title="Sponsor Dashboard"
+              >
+                <TrendingUp className="w-5 h-5" />
               </Button>
             </div>
           </div>
@@ -158,6 +170,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Sponsored Content */}
+      <SponsoredContent onProductSelect={handleProductSelect} />
+
       {/* Room Categories */}
       <RoomCategories onProductSelect={handleProductSelect} />
 
@@ -200,6 +215,11 @@ export default function Home() {
           initialTab={manufacturerInitialTab}
         />
       )}
+
+      <SponsorDashboard 
+        isOpen={showSponsorDashboard} 
+        onClose={() => setShowSponsorDashboard(false)} 
+      />
     </div>
   );
 }

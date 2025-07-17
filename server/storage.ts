@@ -1,4 +1,4 @@
-import { users, products, reviews, type User, type InsertUser, type Product, type InsertProduct, type Review, type InsertReview } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, type User, type InsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 
 export interface IStorage {
@@ -13,12 +13,26 @@ export interface IStorage {
   getProductsByCategory(category: string): Promise<Product[]>;
   getAllProducts(): Promise<Product[]>;
   createProduct(product: InsertProduct): Promise<Product>;
+  getSponsoredProducts(): Promise<Product[]>;
   
   // Review operations
   getReview(id: number): Promise<Review | undefined>;
   getReviewsByProduct(productId: number): Promise<Review[]>;
   getRecentReviews(limit?: number): Promise<Review[]>;
   createReview(review: InsertReview): Promise<Review>;
+  
+  // Sponsor operations
+  getSponsor(id: number): Promise<Sponsor | undefined>;
+  getAllSponsors(): Promise<Sponsor[]>;
+  createSponsor(sponsor: InsertSponsor): Promise<Sponsor>;
+  
+  // Advertisement operations
+  getAdvertisement(id: number): Promise<Advertisement | undefined>;
+  getAdvertisementsByProduct(productId: number): Promise<Advertisement[]>;
+  getActiveAdvertisements(): Promise<Advertisement[]>;
+  createAdvertisement(advertisement: InsertAdvertisement): Promise<Advertisement>;
+  recordAdView(advertisementId: number): Promise<void>;
+  recordAdClick(advertisementId: number): Promise<void>;
   
   // Analytics
   getProductStats(productId: number): Promise<{
@@ -37,24 +51,32 @@ export class MemStorage implements IStorage {
   private users: Map<number, User>;
   private products: Map<number, Product>;
   private reviews: Map<number, Review>;
+  private sponsors: Map<number, Sponsor>;
+  private advertisements: Map<number, Advertisement>;
   private currentUserId: number;
   private currentProductId: number;
   private currentReviewId: number;
+  private currentSponsorId: number;
+  private currentAdvertisementId: number;
 
   constructor() {
     this.users = new Map();
     this.products = new Map();
     this.reviews = new Map();
+    this.sponsors = new Map();
+    this.advertisements = new Map();
     this.currentUserId = 1;
     this.currentProductId = 1;
     this.currentReviewId = 1;
+    this.currentSponsorId = 1;
+    this.currentAdvertisementId = 1;
     
     // Initialize with some sample data
     this.initSampleData();
   }
 
   private initSampleData() {
-    // Sample products with retailer integration
+    // Sample products with retailer integration and sponsored content
     const sampleProducts: Product[] = [
       {
         id: 1,
@@ -72,6 +94,10 @@ export class MemStorage implements IStorage {
         availability: "in-stock",
         retailerUrl: "https://www.ikea.com/us/en/p/bekant-desk-white-40342285/",
         lastSynced: new Date(),
+        isSponsored: true,
+        sponsorId: 1,
+        purchaseUrl: "https://www.ikea.com/us/en/p/bekant-desk-white-40342285/?utm_source=ibuildit&utm_campaign=sponsored",
+        sponsorshipEndDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
         createdAt: new Date(),
       },
       {
@@ -90,6 +116,10 @@ export class MemStorage implements IStorage {
         availability: "in-stock",
         retailerUrl: "https://www.wayfair.com/furniture/pdp/wayfair-basics-5-tier-bookshelf-w002168463.html",
         lastSynced: new Date(),
+        isSponsored: false,
+        sponsorId: null,
+        purchaseUrl: null,
+        sponsorshipEndDate: null,
         createdAt: new Date(),
       }
     ];
@@ -127,6 +157,47 @@ export class MemStorage implements IStorage {
       this.reviews.set(review.id, review);
       this.currentReviewId = Math.max(this.currentReviewId, review.id + 1);
     });
+
+    // Sample sponsors
+    const sampleSponsors: Sponsor[] = [
+      {
+        id: 1,
+        companyName: "IKEA USA",
+        contactEmail: "partnerships@ikea.com",
+        website: "https://www.ikea.com",
+        logoUrl: "https://upload.wikimedia.org/wikipedia/commons/c/c5/Ikea_logo.svg",
+        isActive: true,
+        createdAt: new Date(),
+      }
+    ];
+
+    sampleSponsors.forEach(sponsor => {
+      this.sponsors.set(sponsor.id, sponsor);
+      this.currentSponsorId = Math.max(this.currentSponsorId, sponsor.id + 1);
+    });
+
+    // Sample advertisements
+    const sampleAdvertisements: Advertisement[] = [
+      {
+        id: 1,
+        sponsorId: 1,
+        productId: 1,
+        campaignName: "BEKANT Desk Spring Campaign",
+        budget: "500.00",
+        clickRate: "0.0250", // $0.025 per click
+        viewCount: 1250,
+        clickCount: 45,
+        isActive: true,
+        startDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // 7 days ago
+        endDate: new Date(Date.now() + 23 * 24 * 60 * 60 * 1000), // 23 days from now
+        createdAt: new Date(),
+      }
+    ];
+
+    sampleAdvertisements.forEach(ad => {
+      this.advertisements.set(ad.id, ad);
+      this.currentAdvertisementId = Math.max(this.currentAdvertisementId, ad.id + 1);
+    });
   }
 
   async getUser(id: number): Promise<User | undefined> {
@@ -160,6 +231,13 @@ export class MemStorage implements IStorage {
     return Array.from(this.products.values());
   }
 
+  async getSponsoredProducts(): Promise<Product[]> {
+    return Array.from(this.products.values()).filter(product => 
+      product.isSponsored && 
+      (!product.sponsorshipEndDate || product.sponsorshipEndDate > new Date())
+    );
+  }
+
   async createProduct(insertProduct: InsertProduct): Promise<Product> {
     const id = this.currentProductId++;
     const product: Product = { 
@@ -174,7 +252,11 @@ export class MemStorage implements IStorage {
       currency: insertProduct.currency ?? "USD",
       availability: insertProduct.availability ?? null,
       retailerUrl: insertProduct.retailerUrl ?? null,
-      lastSynced: insertProduct.lastSynced ?? null
+      lastSynced: insertProduct.lastSynced ?? null,
+      isSponsored: insertProduct.isSponsored ?? false,
+      sponsorId: insertProduct.sponsorId ?? null,
+      purchaseUrl: insertProduct.purchaseUrl ?? null,
+      sponsorshipEndDate: insertProduct.sponsorshipEndDate ?? null
     };
     this.products.set(id, product);
     return product;
@@ -206,6 +288,79 @@ export class MemStorage implements IStorage {
     };
     this.reviews.set(id, review);
     return review;
+  }
+
+  // Sponsor operations
+  async getSponsor(id: number): Promise<Sponsor | undefined> {
+    return this.sponsors.get(id);
+  }
+
+  async getAllSponsors(): Promise<Sponsor[]> {
+    return Array.from(this.sponsors.values());
+  }
+
+  async createSponsor(insertSponsor: InsertSponsor): Promise<Sponsor> {
+    const id = this.currentSponsorId++;
+    const sponsor: Sponsor = {
+      ...insertSponsor,
+      id,
+      createdAt: new Date(),
+      website: insertSponsor.website ?? null,
+      logoUrl: insertSponsor.logoUrl ?? null,
+      isActive: insertSponsor.isActive ?? true
+    };
+    this.sponsors.set(id, sponsor);
+    return sponsor;
+  }
+
+  // Advertisement operations
+  async getAdvertisement(id: number): Promise<Advertisement | undefined> {
+    return this.advertisements.get(id);
+  }
+
+  async getAdvertisementsByProduct(productId: number): Promise<Advertisement[]> {
+    return Array.from(this.advertisements.values()).filter(ad => ad.productId === productId);
+  }
+
+  async getActiveAdvertisements(): Promise<Advertisement[]> {
+    const now = new Date();
+    return Array.from(this.advertisements.values()).filter(ad => 
+      ad.isActive && 
+      ad.startDate <= now && 
+      ad.endDate >= now
+    );
+  }
+
+  async createAdvertisement(insertAdvertisement: InsertAdvertisement): Promise<Advertisement> {
+    const id = this.currentAdvertisementId++;
+    const advertisement: Advertisement = {
+      ...insertAdvertisement,
+      id,
+      createdAt: new Date(),
+      budget: insertAdvertisement.budget ?? null,
+      clickRate: insertAdvertisement.clickRate ?? "0.0000",
+      viewCount: insertAdvertisement.viewCount ?? 0,
+      clickCount: insertAdvertisement.clickCount ?? 0,
+      isActive: insertAdvertisement.isActive ?? true
+    };
+    this.advertisements.set(id, advertisement);
+    return advertisement;
+  }
+
+  async recordAdView(advertisementId: number): Promise<void> {
+    const ad = this.advertisements.get(advertisementId);
+    if (ad) {
+      ad.viewCount = (ad.viewCount || 0) + 1;
+      this.advertisements.set(advertisementId, ad);
+    }
+  }
+
+  async recordAdClick(advertisementId: number): Promise<void> {
+    const ad = this.advertisements.get(advertisementId);
+    if (ad) {
+      ad.clickCount = (ad.clickCount || 0) + 1;
+      this.advertisements.set(advertisementId, ad);
+    }
   }
 
   async getProductStats(productId: number): Promise<{
