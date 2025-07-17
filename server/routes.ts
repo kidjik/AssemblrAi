@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertProductSchema, insertReviewSchema } from "@shared/schema";
+import { insertProductSchema, insertReviewSchema, insertSponsorSchema, insertAdvertisementSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -179,6 +179,101 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching retailers:", error);
       res.status(500).json({ message: "Failed to fetch retailers" });
+    }
+  });
+
+  // Sponsored content routes
+  app.get("/api/sponsored-products", async (req, res) => {
+    try {
+      const products = await storage.getSponsoredProducts();
+      res.json(products);
+    } catch (error) {
+      console.error("Error fetching sponsored products:", error);
+      res.status(500).json({ message: "Failed to fetch sponsored products" });
+    }
+  });
+
+  // Sponsor management routes
+  app.get("/api/sponsors", async (req, res) => {
+    try {
+      const sponsors = await storage.getAllSponsors();
+      res.json(sponsors);
+    } catch (error) {
+      console.error("Error fetching sponsors:", error);
+      res.status(500).json({ message: "Failed to fetch sponsors" });
+    }
+  });
+
+  app.post("/api/sponsors", async (req, res) => {
+    try {
+      const validatedData = insertSponsorSchema.parse(req.body);
+      const sponsor = await storage.createSponsor(validatedData);
+      res.status(201).json(sponsor);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid sponsor data", errors: error.errors });
+      }
+      console.error("Error creating sponsor:", error);
+      res.status(500).json({ message: "Failed to create sponsor" });
+    }
+  });
+
+  // Advertisement management routes
+  app.get("/api/advertisements", async (req, res) => {
+    try {
+      const { active, productId } = req.query;
+      let advertisements;
+      
+      if (active === 'true') {
+        advertisements = await storage.getActiveAdvertisements();
+      } else if (productId) {
+        advertisements = await storage.getAdvertisementsByProduct(parseInt(productId as string));
+      } else {
+        // Return all advertisements (you might want to add this method to storage)
+        advertisements = await storage.getActiveAdvertisements();
+      }
+      
+      res.json(advertisements);
+    } catch (error) {
+      console.error("Error fetching advertisements:", error);
+      res.status(500).json({ message: "Failed to fetch advertisements" });
+    }
+  });
+
+  app.post("/api/advertisements", async (req, res) => {
+    try {
+      const validatedData = insertAdvertisementSchema.parse(req.body);
+      const advertisement = await storage.createAdvertisement(validatedData);
+      res.status(201).json(advertisement);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid advertisement data", errors: error.errors });
+      }
+      console.error("Error creating advertisement:", error);
+      res.status(500).json({ message: "Failed to create advertisement" });
+    }
+  });
+
+  // Track advertisement interactions
+  app.post("/api/advertisements/:id/view", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.recordAdView(id);
+      res.status(200).json({ message: "View recorded" });
+    } catch (error) {
+      console.error("Error recording ad view:", error);
+      res.status(500).json({ message: "Failed to record view" });
+    }
+  });
+
+  app.post("/api/advertisements/:id/click", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.recordAdClick(id);
+      res.status(200).json({ message: "Click recorded" });
+    } catch (error) {
+      console.error("Error recording ad click:", error);
+      res.status(500).json({ message: "Failed to record click" });
     }
   });
 

@@ -36,9 +36,11 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 
 ### Database Schema
 - **Users**: Basic user information with username/email
-- **Products**: Product catalog with QR codes, video URLs, categories, and metadata
+- **Products**: Product catalog with QR codes, video URLs, categories, sponsored content tracking, and purchase links
 - **Reviews**: User reviews with ratings, difficulty levels, and defect reporting
 - **Categories**: Room-based categorization (kitchen, living-room, bedroom, etc.)
+- **Sponsors**: Company information and sponsor account management
+- **Advertisements**: Campaign tracking with budget, analytics, and performance metrics
 
 ### API Endpoints
 - `GET /api/products` - Fetch all products or filter by category
@@ -51,6 +53,13 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - `GET /api/retailers/search` - Search products across retailer catalogs
 - `POST /api/retailers/import` - Import product from retailer catalog
 - `POST /api/products/:id/sync` - Sync product data with retailer source
+- `GET /api/sponsored-products` - Fetch active sponsored content
+- `GET /api/sponsors` - Get sponsor management data
+- `POST /api/sponsors` - Create new sponsor accounts
+- `GET /api/advertisements` - Fetch advertisement campaigns
+- `POST /api/advertisements` - Create new advertisement campaigns
+- `POST /api/advertisements/:id/view` - Track advertisement views
+- `POST /api/advertisements/:id/click` - Track advertisement clicks
 
 ### Core Features
 1. **QR Code Scanning**: Simulated QR scanner for product identification
@@ -59,14 +68,19 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 4. **Category Navigation**: Room-based product organization
 5. **Manufacturer Panel**: Content upload interface for manufacturers
 6. **Retailer Integration**: Browse and import products from IKEA, Wayfair, and Home Depot
+7. **Sponsored Content**: Monetization through sponsored assembly videos with purchase links
+8. **Advertisement Management**: Comprehensive sponsor dashboard for campaign management and analytics
 
 ## Data Flow
 
 1. **Product Discovery**: Users can browse by categories, scan QR codes, or search retailer catalogs
-2. **Video Playback**: Selected products open in modal video player
-3. **Review Submission**: Users can rate products and report issues
-4. **Content Management**: Manufacturers can upload new assembly videos or import from retailers
-5. **Retailer Integration**: Search and import products from major furniture retailers with real-time availability
+2. **Sponsored Content**: Prominently displayed sponsored assembly videos with purchase integration
+3. **Video Playback**: Selected products open in modal video player with click tracking for sponsored content
+4. **Review Submission**: Users can rate products and report issues
+5. **Content Management**: Manufacturers can upload new assembly videos or import from retailers
+6. **Retailer Integration**: Search and import products from major furniture retailers with real-time availability
+7. **Advertisement Management**: Sponsors can create campaigns, track performance, and monitor analytics through dashboard
+8. **Monetization**: Revenue generation through sponsored content, purchase link commissions, and advertising fees
 
 ## External Dependencies
 
