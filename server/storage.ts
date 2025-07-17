@@ -1,4 +1,5 @@
 import { users, products, reviews, type User, type InsertUser, type Product, type InsertProduct, type Review, type InsertReview } from "@shared/schema";
+import { retailerManager } from "./integrations/retailer-apis";
 
 export interface IStorage {
   // User operations
@@ -25,6 +26,11 @@ export interface IStorage {
     averageRating: number;
     totalReviews: number;
   }>;
+
+  // Retailer integration
+  syncProductWithRetailer(productId: number): Promise<Product | null>;
+  searchRetailerProducts(query: string, retailer?: string): Promise<Product[]>;
+  importProductFromRetailer(retailerName: string, retailerId: string): Promise<Product>;
 }
 
 export class MemStorage implements IStorage {
@@ -48,7 +54,7 @@ export class MemStorage implements IStorage {
   }
 
   private initSampleData() {
-    // Sample products
+    // Sample products with retailer integration
     const sampleProducts: Product[] = [
       {
         id: 1,
@@ -59,6 +65,13 @@ export class MemStorage implements IStorage {
         videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
         videoDuration: 765, // 12:45
         thumbnailUrl: "https://images.unsplash.com/photo-1541558869434-2840d308329a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
+        retailerId: "40342285",
+        retailerName: "ikea",
+        price: "120.00",
+        currency: "USD",
+        availability: "in-stock",
+        retailerUrl: "https://www.ikea.com/us/en/p/bekant-desk-white-40342285/",
+        lastSynced: new Date(),
         createdAt: new Date(),
       },
       {
@@ -70,6 +83,13 @@ export class MemStorage implements IStorage {
         videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
         videoDuration: 512, // 8:32
         thumbnailUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
+        retailerId: "W002168463",
+        retailerName: "wayfair",
+        price: "89.99",
+        currency: "USD",
+        availability: "in-stock",
+        retailerUrl: "https://www.wayfair.com/furniture/pdp/wayfair-basics-5-tier-bookshelf-w002168463.html",
+        lastSynced: new Date(),
         createdAt: new Date(),
       }
     ];
@@ -147,7 +167,14 @@ export class MemStorage implements IStorage {
       id, 
       createdAt: new Date(),
       videoDuration: insertProduct.videoDuration ?? null,
-      thumbnailUrl: insertProduct.thumbnailUrl ?? null
+      thumbnailUrl: insertProduct.thumbnailUrl ?? null,
+      retailerId: insertProduct.retailerId ?? null,
+      retailerName: insertProduct.retailerName ?? null,
+      price: insertProduct.price ?? null,
+      currency: insertProduct.currency ?? "USD",
+      availability: insertProduct.availability ?? null,
+      retailerUrl: insertProduct.retailerUrl ?? null,
+      lastSynced: insertProduct.lastSynced ?? null
     };
     this.products.set(id, product);
     return product;
@@ -200,6 +227,92 @@ export class MemStorage implements IStorage {
       averageRating: Math.round(averageRating * 10) / 10,
       totalReviews,
     };
+  }
+
+  async syncProductWithRetailer(productId: number): Promise<Product | null> {
+    const product = await this.getProduct(productId);
+    if (!product || !product.retailerId || !product.retailerName) {
+      return null;
+    }
+
+    const updatedData = await retailerManager.syncProductData(product.retailerName, product.retailerId);
+    if (!updatedData) return product;
+
+    // Update product with fresh retailer data
+    const updatedProduct: Product = {
+      ...product,
+      price: updatedData.price.toString(),
+      availability: updatedData.availability,
+      lastSynced: new Date()
+    };
+
+    this.products.set(productId, updatedProduct);
+    return updatedProduct;
+  }
+
+  async searchRetailerProducts(query: string, retailer?: string): Promise<Product[]> {
+    try {
+      if (retailer) {
+        const api = retailerManager.getAPI(retailer);
+        if (!api) return [];
+        
+        const retailerProducts = await api.searchProducts(query);
+        return retailerProducts.map(rp => {
+          const converted = retailerManager.convertToInternalProduct(rp, retailer);
+          return {
+            id: 0, // Temporary ID for search results
+            ...converted,
+            createdAt: new Date()
+          } as Product;
+        });
+      } else {
+        const allResults = await retailerManager.searchAllRetailers(query);
+        const products: Product[] = [];
+        
+        allResults.forEach(({ retailer, products: retailerProducts }) => {
+          retailerProducts.forEach(rp => {
+            const converted = retailerManager.convertToInternalProduct(rp, retailer);
+            products.push({
+              id: 0, // Temporary ID for search results
+              ...converted,
+              createdAt: new Date()
+            } as Product);
+          });
+        });
+        
+        return products;
+      }
+    } catch (error) {
+      console.error("Error searching retailer products:", error);
+      return [];
+    }
+  }
+
+  async importProductFromRetailer(retailerName: string, retailerId: string): Promise<Product> {
+    const retailerProduct = await retailerManager.syncProductData(retailerName, retailerId);
+    if (!retailerProduct) {
+      throw new Error(`Product not found: ${retailerName}:${retailerId}`);
+    }
+
+    const convertedProduct = retailerManager.convertToInternalProduct(retailerProduct, retailerName);
+    // Ensure all required fields are present
+    const productToCreate = {
+      name: convertedProduct.name!,
+      brand: convertedProduct.brand!,
+      category: convertedProduct.category!,
+      qrCode: convertedProduct.qrCode!,
+      videoUrl: convertedProduct.videoUrl!,
+      videoDuration: convertedProduct.videoDuration,
+      thumbnailUrl: convertedProduct.thumbnailUrl,
+      retailerId: convertedProduct.retailerId,
+      retailerName: convertedProduct.retailerName,
+      price: convertedProduct.price,
+      currency: convertedProduct.currency,
+      availability: convertedProduct.availability,
+      retailerUrl: convertedProduct.retailerUrl,
+      lastSynced: convertedProduct.lastSynced
+    };
+    return await this.createProduct(productToCreate);
   }
 }
 

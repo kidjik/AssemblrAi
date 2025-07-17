@@ -118,6 +118,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Retailer integration routes
+  app.get("/api/retailers/search", async (req, res) => {
+    try {
+      const { query, retailer } = req.query;
+      if (!query || typeof query !== 'string') {
+        return res.status(400).json({ message: "Query parameter is required" });
+      }
+
+      const products = await storage.searchRetailerProducts(
+        query, 
+        retailer as string
+      );
+      res.json(products);
+    } catch (error) {
+      console.error("Error searching retailer products:", error);
+      res.status(500).json({ message: "Failed to search retailer products" });
+    }
+  });
+
+  app.post("/api/retailers/import", async (req, res) => {
+    try {
+      const { retailerName, retailerId } = req.body;
+      if (!retailerName || !retailerId) {
+        return res.status(400).json({ 
+          message: "retailerName and retailerId are required" 
+        });
+      }
+
+      const product = await storage.importProductFromRetailer(retailerName, retailerId);
+      res.status(201).json(product);
+    } catch (error) {
+      console.error("Error importing product from retailer:", error);
+      res.status(500).json({ message: "Failed to import product from retailer" });
+    }
+  });
+
+  app.post("/api/products/:id/sync", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const product = await storage.syncProductWithRetailer(id);
+      if (!product) {
+        return res.status(404).json({ message: "Product not found or not linked to retailer" });
+      }
+      res.json(product);
+    } catch (error) {
+      console.error("Error syncing product with retailer:", error);
+      res.status(500).json({ message: "Failed to sync product with retailer" });
+    }
+  });
+
+  app.get("/api/retailers", async (req, res) => {
+    try {
+      const retailers = [
+        { id: "ikea", name: "IKEA", logo: "🛋️" },
+        { id: "wayfair", name: "Wayfair", logo: "🏠" },
+        { id: "homedepot", name: "Home Depot", logo: "🔨" }
+      ];
+      res.json(retailers);
+    } catch (error) {
+      console.error("Error fetching retailers:", error);
+      res.status(500).json({ message: "Failed to fetch retailers" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

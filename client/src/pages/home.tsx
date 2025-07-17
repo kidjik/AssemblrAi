@@ -16,6 +16,7 @@ export default function Home() {
   const [showVideoPlayer, setShowVideoPlayer] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [showManufacturerPanel, setShowManufacturerPanel] = useState(false);
+  const [manufacturerInitialTab, setManufacturerInitialTab] = useState<"upload" | "browse">("upload");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -60,7 +61,10 @@ export default function Home() {
                 variant="ghost" 
                 size="sm" 
                 className="text-app-medium hover:text-app-dark"
-                onClick={() => setShowManufacturerPanel(true)}
+                onClick={() => {
+                  setManufacturerInitialTab("upload");
+                  setShowManufacturerPanel(true);
+                }}
               >
                 <User className="w-5 h-5" />
               </Button>
@@ -100,7 +104,10 @@ export default function Home() {
               Share your instructions
             </p>
             <Button 
-              onClick={() => setShowManufacturerPanel(true)}
+              onClick={() => {
+                setManufacturerInitialTab("upload");
+                setShowManufacturerPanel(true);
+              }}
               size="sm"
               className="bg-white text-app-secondary hover:bg-gray-50 text-xs font-medium w-full"
             >
@@ -108,6 +115,32 @@ export default function Home() {
               Upload
             </Button>
           </div>
+        </div>
+
+        {/* Retailer Integration Feature */}
+        <div className="bg-gradient-to-r from-blue-50 to-green-50 rounded-xl p-4 border border-blue-200 mt-4">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-semibold text-app-dark">🆕 Shop Major Retailers</h3>
+            <div className="flex space-x-1 text-lg">
+              <span>🛋️</span>
+              <span>🏠</span>
+              <span>🔨</span>
+            </div>
+          </div>
+          <p className="text-sm text-app-medium mb-3">
+            Browse and import assembly videos from IKEA, Wayfair, and Home Depot catalogs
+          </p>
+          <Button
+            onClick={() => {
+              setManufacturerInitialTab("browse");
+              setShowManufacturerPanel(true);
+            }}
+            variant="outline"
+            size="sm"
+            className="w-full border-app-primary text-app-primary hover:bg-app-primary hover:text-white"
+          >
+            Browse Retailers
+          </Button>
         </div>
       </section>
 
@@ -164,6 +197,7 @@ export default function Home() {
         <ManufacturerPanel
           isOpen={showManufacturerPanel}
           onClose={() => setShowManufacturerPanel(false)}
+          initialTab={manufacturerInitialTab}
         />
       )}
     </div>
