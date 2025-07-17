@@ -66,7 +66,7 @@ export default function Home() {
               </Button>
             </div>
           </div>
-          <p className="text-center text-app-medium text-sm font-medium">
+          <p className="text-center text-app-primary text-lg font-bold tracking-wide">
             Home furniture building made easy
           </p>
         </div>
