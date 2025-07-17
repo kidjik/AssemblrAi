@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, QrCode, User, Bolt } from "lucide-react";
+import { Search, QrCode, User, Bolt, Upload } from "lucide-react";
 import QRScanner from "@/components/qr-scanner";
 import VideoPlayer from "@/components/video-player";
 import ReviewForm from "@/components/review-form";
@@ -72,21 +72,42 @@ export default function Home() {
         </div>
       </header>
 
-      {/* QR Scanner CTA */}
+      {/* Quick Actions */}
       <section className="max-w-md mx-auto px-4 py-6">
-        <div className="bg-gradient-to-r from-app-primary to-blue-600 rounded-2xl p-6 text-white text-center">
-          <QrCode className="w-16 h-16 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold mb-2">Scan QR Code</h2>
-          <p className="text-blue-100 mb-4">
-            Point your camera at the QR code on your furniture box for instant instructions
-          </p>
-          <Button 
-            onClick={() => setShowQRScanner(true)}
-            className="bg-white text-app-primary hover:bg-gray-50 transition-colors font-medium"
-          >
-            <QrCode className="w-4 h-4 mr-2" />
-            Start Scanning
-          </Button>
+        <div className="grid grid-cols-2 gap-3">
+          {/* QR Scanner */}
+          <div className="bg-gradient-to-r from-app-primary to-blue-600 rounded-xl p-4 text-white">
+            <QrCode className="w-8 h-8 mb-2" />
+            <h3 className="font-semibold text-sm mb-1">Scan QR Code</h3>
+            <p className="text-blue-100 text-xs mb-3">
+              Quick access to instructions
+            </p>
+            <Button 
+              onClick={() => setShowQRScanner(true)}
+              size="sm"
+              className="bg-white text-app-primary hover:bg-gray-50 text-xs font-medium w-full"
+            >
+              <QrCode className="w-3 h-3 mr-1" />
+              Scan
+            </Button>
+          </div>
+
+          {/* Video Upload */}
+          <div className="bg-gradient-to-r from-app-secondary to-green-600 rounded-xl p-4 text-white">
+            <Upload className="w-8 h-8 mb-2" />
+            <h3 className="font-semibold text-sm mb-1">Upload Video</h3>
+            <p className="text-green-100 text-xs mb-3">
+              Share your instructions
+            </p>
+            <Button 
+              onClick={() => setShowManufacturerPanel(true)}
+              size="sm"
+              className="bg-white text-app-secondary hover:bg-gray-50 text-xs font-medium w-full"
+            >
+              <Upload className="w-3 h-3 mr-1" />
+              Upload
+            </Button>
+          </div>
         </div>
       </section>
 
