@@ -18,6 +18,14 @@ export const products = pgTable("products", {
   videoUrl: text("video_url").notNull(),
   videoDuration: integer("video_duration"), // in seconds
   thumbnailUrl: text("thumbnail_url"),
+  // Retailer integration fields
+  retailerId: text("retailer_id"), // External product ID (IKEA article number, etc.)
+  retailerName: text("retailer_name"), // ikea, wayfair, homedepot, etc.
+  price: decimal("price", { precision: 10, scale: 2 }),
+  currency: text("currency").default("USD"),
+  availability: text("availability"), // in-stock, out-of-stock, limited
+  retailerUrl: text("retailer_url"), // Direct link to product page
+  lastSynced: timestamp("last_synced"), // When data was last updated from retailer
   createdAt: timestamp("created_at").defaultNow(),
 });
 

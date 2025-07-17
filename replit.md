@@ -47,6 +47,10 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - `POST /api/products` - Create new product (manufacturer feature)
 - `GET /api/reviews` - Fetch reviews with optional recent filter
 - `POST /api/reviews` - Submit new review
+- `GET /api/retailers` - Get list of available retailers
+- `GET /api/retailers/search` - Search products across retailer catalogs
+- `POST /api/retailers/import` - Import product from retailer catalog
+- `POST /api/products/:id/sync` - Sync product data with retailer source
 
 ### Core Features
 1. **QR Code Scanning**: Simulated QR scanner for product identification
@@ -54,13 +58,15 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 3. **Review System**: Star ratings, difficulty assessment, and defect reporting
 4. **Category Navigation**: Room-based product organization
 5. **Manufacturer Panel**: Content upload interface for manufacturers
+6. **Retailer Integration**: Browse and import products from IKEA, Wayfair, and Home Depot
 
 ## Data Flow
 
-1. **Product Discovery**: Users can browse by categories or scan QR codes
+1. **Product Discovery**: Users can browse by categories, scan QR codes, or search retailer catalogs
 2. **Video Playback**: Selected products open in modal video player
 3. **Review Submission**: Users can rate products and report issues
-4. **Content Management**: Manufacturers can upload new assembly videos
+4. **Content Management**: Manufacturers can upload new assembly videos or import from retailers
+5. **Retailer Integration**: Search and import products from major furniture retailers with real-time availability
 
 ## External Dependencies
 
