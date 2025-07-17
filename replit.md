@@ -7,6 +7,7 @@ This is a full-stack web application designed to help users find and watch assem
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Brand slogan: "Home furniture building made easy" - to be displayed prominently at the top of the app.
 
 ## System Architecture
 

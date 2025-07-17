@@ -142,7 +142,13 @@ export class MemStorage implements IStorage {
 
   async createProduct(insertProduct: InsertProduct): Promise<Product> {
     const id = this.currentProductId++;
-    const product: Product = { ...insertProduct, id, createdAt: new Date() };
+    const product: Product = { 
+      ...insertProduct, 
+      id, 
+      createdAt: new Date(),
+      videoDuration: insertProduct.videoDuration ?? null,
+      thumbnailUrl: insertProduct.thumbnailUrl ?? null
+    };
     this.products.set(id, product);
     return product;
   }
@@ -164,7 +170,13 @@ export class MemStorage implements IStorage {
 
   async createReview(insertReview: InsertReview): Promise<Review> {
     const id = this.currentReviewId++;
-    const review: Review = { ...insertReview, id, createdAt: new Date() };
+    const review: Review = { 
+      ...insertReview, 
+      id, 
+      createdAt: new Date(),
+      comment: insertReview.comment ?? null,
+      defects: insertReview.defects ?? null
+    };
     this.reviews.set(id, review);
     return review;
   }
