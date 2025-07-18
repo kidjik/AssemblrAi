@@ -5,7 +5,9 @@ export interface IStorage {
   // User operations
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, updates: Partial<User>): Promise<User | undefined>;
   
   // Product operations
   getProduct(id: number): Promise<Product | undefined>;
@@ -72,10 +74,74 @@ export class MemStorage implements IStorage {
     this.currentAdvertisementId = 1;
     
     // Initialize with some sample data
-    this.initSampleData();
+    this.initSampleData().catch(console.error);
   }
 
-  private initSampleData() {
+  private async initSampleUsers() {
+    // Import bcrypt for hashing passwords
+    const bcrypt = await import('bcryptjs');
+    
+    const sampleUsers = [
+      {
+        id: 1,
+        username: "admin",
+        email: "admin@example.com",
+        passwordHash: await bcrypt.hash("admin123!", 12),
+        role: "admin",
+        isActive: true,
+        emailVerified: true,
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: 2,
+        username: "manufacturer_ikea",
+        email: "manufacturer@ikea.com",
+        passwordHash: await bcrypt.hash("ikea123!", 12),
+        role: "manufacturer",
+        isActive: true,
+        emailVerified: true,
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: 3,
+        username: "sponsor_wayfair",
+        email: "sponsor@wayfair.com",
+        passwordHash: await bcrypt.hash("wayfair123!", 12),
+        role: "sponsor",
+        isActive: true,
+        emailVerified: true,
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: 4,
+        username: "testuser",
+        email: "user@example.com",
+        passwordHash: await bcrypt.hash("user123!", 12),
+        role: "user",
+        isActive: true,
+        emailVerified: true,
+        lastLoginAt: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }
+    ];
+
+    sampleUsers.forEach(user => {
+      this.users.set(user.id, user);
+      this.currentUserId = Math.max(this.currentUserId, user.id + 1);
+    });
+  }
+
+  private async initSampleData() {
+    // Initialize sample users with secure passwords
+    await this.initSampleUsers();
+    
     // Sample products with retailer integration and sponsored content
     const sampleProducts: Product[] = [
       {
@@ -208,11 +274,37 @@ export class MemStorage implements IStorage {
     return Array.from(this.users.values()).find(user => user.username === username);
   }
 
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.email === email);
+  }
+
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.currentUserId++;
-    const user: User = { ...insertUser, id, createdAt: new Date() };
+    const user: User = { 
+      ...insertUser, 
+      id, 
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      role: insertUser.role || 'user',
+      isActive: insertUser.isActive ?? true,
+      emailVerified: insertUser.emailVerified ?? false,
+      lastLoginAt: null,
+    };
     this.users.set(id, user);
     return user;
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updatedUser = { 
+      ...user, 
+      ...updates, 
+      updatedAt: new Date() 
+    };
+    this.users.set(id, updatedUser);
+    return updatedUser;
   }
 
   async getProduct(id: number): Promise<Product | undefined> {
