@@ -1,0 +1,151 @@
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
+import { Request, Response, NextFunction } from 'express';
+import { storage } from './storage';
+
+export interface AuthenticatedRequest extends Request {
+  user?: {
+    id: number;
+    username: string;
+    email: string;
+    role: string;
+    isActive: boolean;
+  };
+}
+
+const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-key-change-in-production';
+const JWT_EXPIRES_IN = '24h';
+
+// Hash password
+export const hashPassword = async (password: string): Promise<string> => {
+  const saltRounds = 12;
+  return bcrypt.hash(password, saltRounds);
+};
+
+// Verify password
+export const verifyPassword = async (password: string, hash: string): Promise<boolean> => {
+  return bcrypt.compare(password, hash);
+};
+
+// Generate JWT token
+export const generateToken = (user: { id: number; username: string; email: string; role: string }): string => {
+  return jwt.sign(
+    {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+    },
+    JWT_SECRET,
+    { expiresIn: JWT_EXPIRES_IN }
+  );
+};
+
+// Verify JWT token
+export const verifyToken = (token: string): any => {
+  try {
+    return jwt.verify(token, JWT_SECRET);
+  } catch (error) {
+    return null;
+  }
+};
+
+// Authentication middleware
+export const authenticate = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ message: 'Access token required' });
+    }
+
+    const token = authHeader.substring(7);
+    const decoded = verifyToken(token);
+    
+    if (!decoded) {
+      return res.status(401).json({ message: 'Invalid or expired token' });
+    }
+
+    // Get user from database to ensure they still exist and are active
+    const user = await storage.getUser(decoded.id);
+    if (!user || !user.isActive) {
+      return res.status(401).json({ message: 'User not found or inactive' });
+    }
+
+    req.user = {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      isActive: user.isActive,
+    };
+
+    next();
+  } catch (error) {
+    console.error('Authentication error:', error);
+    return res.status(500).json({ message: 'Authentication failed' });
+  }
+};
+
+// Authorization middleware
+export const authorize = (roles: string[]) => {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      return res.status(401).json({ message: 'Authentication required' });
+    }
+
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({ message: 'Insufficient permissions' });
+    }
+
+    next();
+  };
+};
+
+// Optional authentication (for endpoints that can work with or without auth)
+export const optionalAuthenticate = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.substring(7);
+      const decoded = verifyToken(token);
+      
+      if (decoded) {
+        const user = await storage.getUser(decoded.id);
+        if (user && user.isActive) {
+          req.user = {
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            role: user.role,
+            isActive: user.isActive,
+          };
+        }
+      }
+    }
+    next();
+  } catch (error) {
+    // Continue without authentication if optional
+    next();
+  }
+};
+
+// User roles
+export const USER_ROLES = {
+  USER: 'user',
+  MANUFACTURER: 'manufacturer',
+  SPONSOR: 'sponsor',
+  ADMIN: 'admin',
+} as const;
+
+// Role hierarchy for permission checking
+export const hasPermission = (userRole: string, requiredRole: string): boolean => {
+  const roleHierarchy = {
+    [USER_ROLES.USER]: 1,
+    [USER_ROLES.MANUFACTURER]: 2,
+    [USER_ROLES.SPONSOR]: 3,
+    [USER_ROLES.ADMIN]: 4,
+  };
+
+  return (roleHierarchy[userRole as keyof typeof roleHierarchy] || 0) >= 
+         (roleHierarchy[requiredRole as keyof typeof roleHierarchy] || 0);
+};

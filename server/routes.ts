@@ -1,11 +1,141 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertProductSchema, insertReviewSchema, insertSponsorSchema, insertAdvertisementSchema } from "@shared/schema";
+import { 
+  insertProductSchema, 
+  insertReviewSchema, 
+  insertSponsorSchema, 
+  insertAdvertisementSchema,
+  registerSchema,
+  loginSchema 
+} from "@shared/schema";
 import { z } from "zod";
+import { 
+  authenticate, 
+  authorize, 
+  optionalAuthenticate, 
+  generateToken, 
+  hashPassword, 
+  verifyPassword,
+  USER_ROLES,
+  type AuthenticatedRequest 
+} from "./auth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
+  // Authentication routes
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const validatedData = registerSchema.parse(req.body);
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(validatedData.email);
+      if (existingUser) {
+        return res.status(409).json({ message: "User already exists" });
+      }
+
+      const existingUsername = await storage.getUserByUsername(validatedData.username);
+      if (existingUsername) {
+        return res.status(409).json({ message: "Username already taken" });
+      }
+
+      // Hash password
+      const passwordHash = await hashPassword(validatedData.password);
+      
+      // Create user
+      const user = await storage.createUser({
+        username: validatedData.username,
+        email: validatedData.email,
+        passwordHash,
+        role: validatedData.role,
+      });
+
+      // Generate token
+      const token = generateToken(user);
+
+      // Return user without password hash
+      const { passwordHash: _, ...userWithoutPassword } = user;
+      
+      res.status(201).json({
+        message: "User created successfully",
+        user: userWithoutPassword,
+        token,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid registration data", 
+          errors: error.errors 
+        });
+      }
+      console.error("Registration error:", error);
+      res.status(500).json({ message: "Registration failed" });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const validatedData = loginSchema.parse(req.body);
+      
+      // Find user by email
+      const user = await storage.getUserByEmail(validatedData.email);
+      if (!user || !user.isActive) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Verify password
+      const isValidPassword = await verifyPassword(validatedData.password, user.passwordHash);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Update last login
+      await storage.updateUser(user.id, { lastLoginAt: new Date() });
+
+      // Generate token
+      const token = generateToken(user);
+
+      // Return user without password hash
+      const { passwordHash: _, ...userWithoutPassword } = user;
+      
+      res.json({
+        message: "Login successful",
+        user: userWithoutPassword,
+        token,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid login data", 
+          errors: error.errors 
+        });
+      }
+      console.error("Login error:", error);
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  app.get("/api/auth/me", authenticate, async (req: AuthenticatedRequest, res) => {
+    try {
+      const user = await storage.getUser(req.user!.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const { passwordHash: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Get user error:", error);
+      res.status(500).json({ message: "Failed to get user data" });
+    }
+  });
+
+  app.post("/api/auth/logout", authenticate, async (req, res) => {
+    // In a real implementation, you'd invalidate the token server-side
+    // For JWT, client-side deletion is sufficient for basic security
+    res.json({ message: "Logout successful" });
+  });
+
   // Product routes
   app.get("/api/products", async (req, res) => {
     try {
@@ -57,19 +187,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/products", async (req, res) => {
-    try {
-      const validatedData = insertProductSchema.parse(req.body);
-      const product = await storage.createProduct(validatedData);
-      res.status(201).json(product);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid product data", errors: error.errors });
+  app.post("/api/products", 
+    authenticate, 
+    authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN]), 
+    async (req: AuthenticatedRequest, res) => {
+      try {
+        const validatedData = insertProductSchema.parse(req.body);
+        const product = await storage.createProduct(validatedData);
+        res.status(201).json(product);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({ message: "Invalid product data", errors: error.errors });
+        }
+        console.error("Error creating product:", error);
+        res.status(500).json({ message: "Internal server error" });
       }
-      console.error("Error creating product:", error);
-      res.status(500).json({ message: "Failed to create product" });
-    }
-  });
+    });
 
   // Review routes
   app.get("/api/reviews", async (req, res) => {
@@ -92,17 +225,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/reviews", async (req, res) => {
+  app.post("/api/reviews", authenticate, async (req: AuthenticatedRequest, res) => {
     try {
       const validatedData = insertReviewSchema.parse(req.body);
-      const review = await storage.createReview(validatedData);
+      // Associate review with authenticated user
+      const reviewData = {
+        ...validatedData,
+        userId: req.user!.id
+      };
+      const review = await storage.createReview(reviewData);
       res.status(201).json(review);
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid review data", errors: error.errors });
       }
       console.error("Error creating review:", error);
-      res.status(500).json({ message: "Failed to create review" });
+      res.status(500).json({ message: "Internal server error" });
     }
   });
 
@@ -204,19 +342,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/sponsors", async (req, res) => {
-    try {
-      const validatedData = insertSponsorSchema.parse(req.body);
-      const sponsor = await storage.createSponsor(validatedData);
-      res.status(201).json(sponsor);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid sponsor data", errors: error.errors });
+  app.post("/api/sponsors", 
+    authenticate, 
+    authorize([USER_ROLES.ADMIN]), 
+    async (req: AuthenticatedRequest, res) => {
+      try {
+        const validatedData = insertSponsorSchema.parse(req.body);
+        const sponsor = await storage.createSponsor(validatedData);
+        res.status(201).json(sponsor);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({ message: "Invalid sponsor data", errors: error.errors });
+        }
+        console.error("Error creating sponsor:", error);
+        res.status(500).json({ message: "Internal server error" });
       }
-      console.error("Error creating sponsor:", error);
-      res.status(500).json({ message: "Failed to create sponsor" });
-    }
-  });
+    });
 
   // Advertisement management routes
   app.get("/api/advertisements", async (req, res) => {
@@ -240,19 +381,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/advertisements", async (req, res) => {
-    try {
-      const validatedData = insertAdvertisementSchema.parse(req.body);
-      const advertisement = await storage.createAdvertisement(validatedData);
-      res.status(201).json(advertisement);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid advertisement data", errors: error.errors });
+  app.post("/api/advertisements", 
+    authenticate, 
+    authorize([USER_ROLES.SPONSOR, USER_ROLES.ADMIN]), 
+    async (req: AuthenticatedRequest, res) => {
+      try {
+        const validatedData = insertAdvertisementSchema.parse(req.body);
+        const advertisement = await storage.createAdvertisement(validatedData);
+        res.status(201).json(advertisement);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({ message: "Invalid advertisement data", errors: error.errors });
+        }
+        console.error("Error creating advertisement:", error);
+        res.status(500).json({ message: "Internal server error" });
       }
-      console.error("Error creating advertisement:", error);
-      res.status(500).json({ message: "Failed to create advertisement" });
-    }
-  });
+    });
 
   // Track advertisement interactions
   app.post("/api/advertisements/:id/view", async (req, res) => {
