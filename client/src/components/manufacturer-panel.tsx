@@ -36,10 +36,20 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
 
   const productMutation = useMutation({
     mutationFn: async (product: InsertProduct) => {
-      // For now, simulate successful product creation without authentication
-      // In production, this would require manufacturer authentication
-      console.log("Product created:", product);
-      return Promise.resolve();
+      // Actually send to the server now
+      const response = await fetch("/api/products", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(product),
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to create product: ${response.status}`);
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({
