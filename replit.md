@@ -111,13 +111,14 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - ✓ Created secure sample users and authentication components
 - ✓ **Security Score Improved: 3/10 → 7/10 (GOOD)**
 
-### January 20, 2025 - Copyright Protection & Legal Compliance Implementation
+### January 20, 2025 - Copyright Protection & Content Management
 - ✓ **Copyright Protection Framework**: Implemented comprehensive DMCA-compliant copyright system
 - ✓ **YouTube Validation**: Added real-time YouTube video validation to ensure embeddable content
 - ✓ **Copyright Notices**: Educational copyright warnings on upload forms and throughout app
 - ✓ **Legal Pages**: Created detailed copyright policy page with DMCA compliance information
 - ✓ **User Education**: Clear guidelines on acceptable content and fair use policies
 - ✓ **Upload Safety**: Protection measures including YouTube embed validation and user responsibility notices
+- ✓ **Content Removal**: Removed Hemnes Dresser video from sponsored content per user request
 
 ### Previous Updates - January 20, 2025
 - ✓ **Browse by Room View All**: Added "View All" button to Browse by Room section
