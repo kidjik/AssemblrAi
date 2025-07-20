@@ -9,6 +9,7 @@ import FeaturedVideos from "@/components/featured-videos";
 import RecentReviews from "@/components/recent-reviews";
 import CategoryProducts from "@/pages/category-products";
 import AllProducts from "./all-products";
+import AllCategories from "./all-categories";
 
 import { SponsorDashboard } from "@/components/sponsor-dashboard";
 import CopyrightNotice from "@/components/copyright-notice";
@@ -25,7 +26,7 @@ export default function Home() {
   const [showSponsorDashboard, setShowSponsorDashboard] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentView, setCurrentView] = useState<"home" | "category" | "all">("home");
+  const [currentView, setCurrentView] = useState<"home" | "category" | "all" | "all-categories">("home");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
 
   const handleProductSelect = (product: Product) => {
@@ -80,6 +81,14 @@ export default function Home() {
     setCurrentView("all");
   };
 
+  const handleViewAllCategories = () => {
+    // Reset modal states when navigating to all categories view
+    setShowVideoPlayer(false);
+    setShowReviewForm(false);
+    setSelectedProduct(null);
+    setCurrentView("all-categories");
+  };
+
   const handleBackToHome = () => {
     console.log('Navigating back to home - resetting modal states');
     // Reset modal states when navigating back to home
@@ -97,6 +106,10 @@ export default function Home() {
 
   if (currentView === "all") {
     return <AllProducts onBack={handleBackToHome} onProductSelect={handleProductSelect} />;
+  }
+
+  if (currentView === "all-categories") {
+    return <AllCategories onBack={handleBackToHome} onCategorySelect={handleCategorySelect} />;
   }
 
   return (
@@ -229,7 +242,7 @@ export default function Home() {
       <RoomCategories 
         onProductSelect={handleProductSelect} 
         onCategorySelect={handleCategorySelect}
-        onViewAll={handleViewAllProducts}
+        onViewAll={handleViewAllCategories}
       />
 
       {/* Featured Videos */}
