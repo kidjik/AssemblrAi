@@ -59,25 +59,38 @@ const upload = multer({
 export async function registerRoutes(app: Express): Promise<Server> {
   
   // Video upload endpoint
-  app.post("/api/upload-video", upload.single('video'), (req, res) => {
-    try {
-      if (!req.file) {
-        return res.status(400).json({ error: 'No video file provided' });
-      }
+  app.post("/api/upload-video", (req, res) => {
+    console.log('Upload endpoint hit, setting up multer middleware...');
+    
+    upload.single('video')(req, res, (err) => {
+      try {
+        if (err) {
+          console.error('Multer error:', err.message);
+          return res.status(400).json({ error: err.message });
+        }
+        
+        console.log('File received:', req.file ? req.file.filename : 'No file');
+        
+        if (!req.file) {
+          return res.status(400).json({ error: 'No video file provided' });
+        }
 
-      // For now, return the local file path. In production, you'd upload to cloud storage
-      const videoUrl = `/uploads/videos/${req.file.filename}`;
-      
-      res.json({ 
-        message: 'Video uploaded successfully',
-        videoUrl,
-        filename: req.file.filename,
-        size: req.file.size
-      });
-    } catch (error) {
-      console.error('Video upload error:', error);
-      res.status(500).json({ error: 'Failed to upload video' });
-    }
+        // For now, return the local file path. In production, you'd upload to cloud storage
+        const videoUrl = `/uploads/videos/${req.file.filename}`;
+        
+        console.log('File upload successful:', videoUrl);
+        
+        res.json({ 
+          message: 'Video uploaded successfully',
+          videoUrl,
+          filename: req.file.filename,
+          size: req.file.size
+        });
+      } catch (error) {
+        console.error('Video upload error:', error);
+        res.status(500).json({ error: 'Failed to upload video' });
+      }
+    });
   });
 
   // Serve uploaded videos

@@ -96,7 +96,11 @@ app.use((req, res, next) => {
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes
+  // Serve test upload page in development
   if (app.get("env") === "development") {
+    app.get('/test-upload.html', (req, res) => {
+      res.sendFile('test-upload.html', { root: '.' });
+    });
     await setupVite(app, server);
   } else {
     serveStatic(app);
