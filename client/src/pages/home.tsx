@@ -28,16 +28,17 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string>("");
 
   const handleProductSelect = (product: Product) => {
-    console.log('Product selected:', product.name);
-    // Ensure clean state reset before opening
+    console.log('Home - Product selected:', product.name);
+    // Force immediate state reset
     setShowVideoPlayer(false);
     setSelectedProduct(null);
+    setShowReviewForm(false);
     
-    // Use setTimeout to ensure state is reset before setting new values
-    setTimeout(() => {
+    // Use requestAnimationFrame for better synchronization
+    requestAnimationFrame(() => {
       setSelectedProduct(product);
       setShowVideoPlayer(true);
-    }, 50);
+    });
   };
 
   const handleQRScanResult = (product: Product) => {

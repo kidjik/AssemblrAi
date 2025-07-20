@@ -87,7 +87,10 @@ export default function AllProducts({ onBack, onProductSelect }: AllProductsProp
             {filteredProducts.map((product: Product) => (
               <div
                 key={product.id}
-                onClick={() => onProductSelect(product)}
+                onClick={() => {
+                  console.log('All products - product selected:', product.name);
+                  onProductSelect(product);
+                }}
                 className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
               >
                 <div className="relative">
