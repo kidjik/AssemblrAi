@@ -94,7 +94,7 @@ export default function FeaturedVideos({ onProductSelect }: FeaturedVideosProps)
               <CardContent className="p-0">
                 <div className="relative">
                   <img
-                    src={product.thumbnailUrl}
+                    src={product.thumbnailUrl || ""}
                     alt={product.name}
                     className="w-full h-40 object-cover"
                   />
