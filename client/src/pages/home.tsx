@@ -60,15 +60,27 @@ export default function Home() {
   };
 
   const handleCategorySelect = (category: string) => {
+    // Reset modal states when navigating to category view
+    setShowVideoPlayer(false);
+    setShowReviewForm(false);
+    setSelectedProduct(null);
     setSelectedCategory(category);
     setCurrentView("category");
   };
 
   const handleViewAllProducts = () => {
+    // Reset modal states when navigating to all products view
+    setShowVideoPlayer(false);
+    setShowReviewForm(false);
+    setSelectedProduct(null);
     setCurrentView("all");
   };
 
   const handleBackToHome = () => {
+    // Reset modal states when navigating back to home
+    setShowVideoPlayer(false);
+    setShowReviewForm(false);
+    setSelectedProduct(null);
     setCurrentView("home");
     setSelectedCategory("");
   };
