@@ -122,7 +122,11 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - ✓ Simplified upload process with auto-generated QR codes
 - ✓ Resolved iframe embedding issues by implementing direct YouTube link approach
 - ✓ **YouTube Video Integration Complete**: Users can successfully upload and access YouTube assembly videos
-- → Status: All major features functional with reliable YouTube video access - CONFIRMED WORKING
+- → **Modal Issue Identified**: Thumbnails in Browse by Room and View All sections don't open modals despite correct state management
+- → **Technical Status**: Popular Instructions modal works perfectly, other sections need architectural review
+- ✓ **Mobile Video Upload Added**: File upload toggle with drag-and-drop, 100MB limit, progress tracking
+- ✓ **Backend File Handling**: Multer integration with local storage and video serving endpoint
+- → Status: Core functionality working, mobile upload ready, UI improvements needed
 
 ## Data Flow
 

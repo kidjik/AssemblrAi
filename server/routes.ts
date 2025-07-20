@@ -1,5 +1,9 @@
 import type { Express } from "express";
+import express from "express";
 import { createServer, type Server } from "http";
+import multer from "multer";
+import path from "path";
+import fs from "fs/promises";
 import { storage } from "./storage";
 import { 
   insertProductSchema, 
@@ -21,7 +25,63 @@ import {
   type AuthenticatedRequest 
 } from "./auth";
 
+// Configure multer for video uploads
+const uploadDir = 'uploads/videos';
+const storage_disk = multer.diskStorage({
+  destination: async (req, file, cb) => {
+    try {
+      await fs.mkdir(uploadDir, { recursive: true });
+      cb(null, uploadDir);
+    } catch (error) {
+      cb(error as Error, uploadDir);
+    }
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({ 
+  storage: storage_disk,
+  limits: {
+    fileSize: 100 * 1024 * 1024, // 100MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith('video/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only video files are allowed'));
+    }
+  }
+});
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Video upload endpoint
+  app.post("/api/upload-video", upload.single('video'), (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No video file provided' });
+      }
+
+      // For now, return the local file path. In production, you'd upload to cloud storage
+      const videoUrl = `/uploads/videos/${req.file.filename}`;
+      
+      res.json({ 
+        message: 'Video uploaded successfully',
+        videoUrl,
+        filename: req.file.filename,
+        size: req.file.size
+      });
+    } catch (error) {
+      console.error('Video upload error:', error);
+      res.status(500).json({ error: 'Failed to upload video' });
+    }
+  });
+
+  // Serve uploaded videos
+  app.use('/uploads', express.static('uploads'));
   
   // Authentication routes
   app.post("/api/auth/register", async (req, res) => {
