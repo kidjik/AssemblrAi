@@ -19,12 +19,13 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
 
   // Reset state when dialog opens/closes or product changes
   React.useEffect(() => {
-    if (isOpen) {
+    if (isOpen && product?.id) {
+      console.log('Video player opening for:', product.name);
       setIframeError(false);
       setRating(0);
       setIsFullscreen(false);
     }
-  }, [isOpen, product?.id]);
+  }, [isOpen, product?.id, product?.name]);
 
   const handleRating = (value: number) => {
     setRating(value);
@@ -81,7 +82,12 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      if (!open) {
+        console.log('Video player closing');
+        onClose();
+      }
+    }}>
       <DialogContent className="max-w-md mx-auto p-0 overflow-hidden sm:max-w-lg" aria-describedby="video-player-description">
         <DialogHeader className="p-4 border-b">
           <div className="flex items-center justify-between">
