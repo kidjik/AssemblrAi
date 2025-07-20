@@ -14,6 +14,7 @@ interface VideoPlayerProps {
 export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: VideoPlayerProps) {
   const [rating, setRating] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [iframeError, setIframeError] = useState(false);
 
   const handleRating = (value: number) => {
     setRating(value);
@@ -40,7 +41,8 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
     }
     
     if (videoId) {
-      const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=0&rel=0&modestbranding=1&fs=1&enablejsapi=1`;
+      // Try nocookie domain for better embedding compatibility
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=0&rel=0&modestbranding=1&fs=1&controls=1&showinfo=0`;
       console.log("Generated embed URL:", embedUrl);
       return embedUrl;
     }
@@ -87,36 +89,61 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
         <div className="bg-black relative">
           {isYouTubeUrl(product.videoUrl) ? (
             <div className="w-full h-64 relative">
-              <iframe
-                className="w-full h-full border-0"
-                src={convertToEmbedUrl(product.videoUrl)}
-                title={`${product.name} Assembly Instructions`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-                allowFullScreen
-                referrerPolicy="strict-origin-when-cross-origin"
-                sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"
-                onLoad={() => console.log('YouTube video loaded for:', product.name)}
-                onError={(e) => console.error('YouTube iframe error:', e)}
-                style={{ border: 'none' }}
-              />
-              {/* YouTube Fullscreen Button */}
-              <div className="absolute bottom-4 right-4">
+              {!iframeError ? (
+                <iframe
+                  className="w-full h-full border-0"
+                  src={convertToEmbedUrl(product.videoUrl)}
+                  title={`${product.name} Assembly Instructions`}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                  allowFullScreen
+                  loading="lazy"
+                  onLoad={() => {
+                    console.log('YouTube video loaded for:', product.name);
+                    setIframeError(false);
+                  }}
+                  onError={(e) => {
+                    console.error('YouTube iframe error:', e);
+                    setIframeError(true);
+                  }}
+                  style={{ border: 'none' }}
+                />
+              ) : (
+                <div className="w-full h-full bg-gray-900 flex flex-col items-center justify-center text-white p-4">
+                  <div className="text-center mb-4">
+                    <h3 className="text-lg font-semibold mb-2">Video Player Issue</h3>
+                    <p className="text-sm text-gray-300 mb-4">
+                      The embedded player couldn't load. You can still watch the video directly on YouTube.
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      onClick={() => window.open(product.videoUrl, '_blank')}
+                      className="bg-red-600 hover:bg-red-700 text-white"
+                    >
+                      Watch on YouTube
+                    </Button>
+                    <Button
+                      onClick={() => setIframeError(false)}
+                      variant="outline"
+                      className="border-gray-600 text-gray-300 hover:bg-gray-800"
+                    >
+                      Retry
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {/* Direct YouTube link always available */}
+              <div className="absolute top-4 right-4">
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => {
-                    const iframe = document.querySelector('iframe');
-                    if (iframe) {
-                      if (document.fullscreenElement) {
-                        document.exitFullscreen();
-                      } else {
-                        iframe.requestFullscreen();
-                      }
-                    }
-                  }}
+                  onClick={() => window.open(product.videoUrl, '_blank')}
                   className="bg-black/70 text-white hover:bg-black/90 backdrop-blur-sm"
+                  title="Open video in new tab"
                 >
-                  <Maximize className="w-4 h-4" />
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
+                  </svg>
                 </Button>
               </div>
             </div>
