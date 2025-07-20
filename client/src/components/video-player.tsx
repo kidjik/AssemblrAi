@@ -8,8 +8,8 @@ import { Product } from "@shared/schema";
 interface VideoPlayerProps {
   isOpen: boolean;
   onClose: () => void;
-  product: Product;
-  onReviewOpen: () => void;
+  product: Product | undefined;
+  onReviewOpen?: () => void;
 }
 
 export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: VideoPlayerProps) {
@@ -95,10 +95,20 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
     setIsFullscreen(!isFullscreen);
   };
 
-  console.log('Video player: Rendering with isOpen:', isOpen, 'product:', product?.name);
+  console.log('Video player: Rendering with isOpen:', isOpen, 'product:', product?.name, 'videoUrl:', product?.videoUrl);
+  
+  if (!isOpen) {
+    console.log('Video player: Modal not open (isOpen=false), not rendering');
+    return null;
+  }
+  
+  if (!product) {
+    console.log('Video player: No product provided, not rendering');
+    return null;
+  }
   
   if (!product?.videoUrl) {
-    console.log('Video player: No product or videoUrl, not rendering');
+    console.log('Video player: Product has no videoUrl, not rendering');
     return null;
   }
 
