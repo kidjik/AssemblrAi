@@ -32,10 +32,10 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   const convertToEmbedUrl = (url: string) => {
     if (url.includes('youtube.com/watch')) {
       const videoId = url.split('v=')[1]?.split('&')[0];
-      return `https://www.youtube.com/embed/${videoId}`;
+      return `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&fs=1`;
     } else if (url.includes('youtu.be/')) {
       const videoId = url.split('youtu.be/')[1]?.split('?')[0];
-      return `https://www.youtube.com/embed/${videoId}`;
+      return `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&fs=1`;
     }
     return url;
   };
@@ -77,56 +77,80 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
         {/* Video Player */}
         <div className="bg-black relative">
           {isYouTubeUrl(product.videoUrl) ? (
-            <div className="w-full h-64">
+            <div className="w-full h-64 relative">
               <iframe
-                className="w-full h-full"
+                className="w-full h-full border-0"
                 src={convertToEmbedUrl(product.videoUrl)}
                 title={`${product.name} Assembly Instructions`}
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                 allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+                sandbox="allow-scripts allow-same-origin allow-presentation"
                 onLoad={() => console.log('YouTube video loaded for:', product.name)}
+                style={{ border: 'none' }}
               />
+              {/* YouTube Fullscreen Button */}
+              <div className="absolute bottom-4 right-4">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    const iframe = document.querySelector('iframe');
+                    if (iframe) {
+                      if (document.fullscreenElement) {
+                        document.exitFullscreen();
+                      } else {
+                        iframe.requestFullscreen();
+                      }
+                    }
+                  }}
+                  className="bg-black/70 text-white hover:bg-black/90 backdrop-blur-sm"
+                >
+                  <Maximize className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
           ) : (
-            <video
-              key={product.id}
-              className="w-full h-64"
-              controls
-              preload="metadata"
-              poster={product.thumbnailUrl || undefined}
-              onError={(e) => {
-                const error = e.currentTarget.error;
-                console.error('Video loading error:', error);
-                if (error) {
-                  console.error('Error code:', error.code);
-                  console.error('Error message:', error.message);
-                }
-                console.error('Video URL:', product.videoUrl);
-              }}
-              onLoadStart={() => console.log('Video loading started for:', product.name)}
-              onCanPlay={() => console.log('Video can play for:', product.name)}
-              onLoadedData={() => console.log('Video loaded successfully for:', product.name)}
-            >
-              <source src={product.videoUrl} type="video/mp4" />
-              <p className="text-white p-4">
-                Your browser does not support the video tag. 
-                <a href={product.videoUrl} target="_blank" rel="noopener noreferrer" className="underline ml-2">
-                  View video directly
-                </a>
-              </p>
-            </video>
+            <div className="relative">
+              <video
+                key={product.id}
+                className="w-full h-64"
+                controls
+                preload="metadata"
+                poster={product.thumbnailUrl || undefined}
+                onError={(e) => {
+                  const error = e.currentTarget.error;
+                  console.error('Video loading error:', error);
+                  if (error) {
+                    console.error('Error code:', error.code);
+                    console.error('Error message:', error.message);
+                  }
+                  console.error('Video URL:', product.videoUrl);
+                }}
+                onLoadStart={() => console.log('Video loading started for:', product.name)}
+                onCanPlay={() => console.log('Video can play for:', product.name)}
+                onLoadedData={() => console.log('Video loaded successfully for:', product.name)}
+              >
+                <source src={product.videoUrl} type="video/mp4" />
+                <p className="text-white p-4">
+                  Your browser does not support the video tag. 
+                  <a href={product.videoUrl} target="_blank" rel="noopener noreferrer" className="underline ml-2">
+                    View video directly
+                  </a>
+                </p>
+              </video>
+              <div className="absolute bottom-4 right-4">
+                <Button
+                  onClick={toggleFullscreen}
+                  className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
+                  size="sm"
+                >
+                  <Maximize className="w-4 h-4 mr-1" />
+                  Fullscreen
+                </Button>
+              </div>
+            </div>
           )}
-          <div className="absolute bottom-4 right-4">
-            <Button
-              onClick={toggleFullscreen}
-              className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
-              size="sm"
-            >
-              <Maximize className="w-4 h-4 mr-1" />
-              Fullscreen
-            </Button>
-          </div>
           {product.videoDuration && (
             <div className="absolute top-3 right-3 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
               {formatDuration(product.videoDuration)}
