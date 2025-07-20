@@ -243,11 +243,14 @@ export default function Home() {
         />
       )}
 
-      {/* Always render VideoPlayer but control via isOpen prop */}
-      {console.log('Home: About to render VideoPlayer with isOpen:', showVideoPlayer && selectedProduct !== null, 'product:', selectedProduct?.name)}
-      {(showVideoPlayer && selectedProduct) && (
+      {/* VideoPlayer - conditionally rendered */}
+      {(() => {
+        console.log('Home: Checking VideoPlayer render conditions - showVideoPlayer:', showVideoPlayer, 'selectedProduct:', selectedProduct?.name, 'shouldRender:', showVideoPlayer && selectedProduct !== null);
+        return null;
+      })()}
+      {showVideoPlayer && selectedProduct && (
         <VideoPlayer
-          key={selectedProduct.id} // Force re-render when product changes
+          key={`video-${selectedProduct.id}-${showVideoPlayer}`} // Force re-render when product or state changes
           isOpen={true}
           onClose={handleVideoClose}
           product={selectedProduct}
