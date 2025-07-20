@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { X, Upload, BarChart3, Store } from "lucide-react";
 import RetailerBrowser from "./retailer-browser";
+import CopyrightNotice from "./copyright-notice";
+import YouTubeValidator from "./youtube-validator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -264,6 +266,9 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                 <CardContent className="p-4 space-y-4">
                   <h3 className="font-semibold text-app-dark mb-4">Upload Assembly Video</h3>
                   
+                  {/* Copyright Notice */}
+                  <CopyrightNotice context="upload" />
+                  
                   <div>
                     <label className="block text-sm font-medium text-app-dark mb-2">
                       Product Name *
@@ -345,6 +350,18 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                         <p className="text-xs text-app-medium mt-2">
                           YouTube, Vimeo, and direct video file URLs are supported
                         </p>
+                        
+                        {/* YouTube Validation */}
+                        <YouTubeValidator
+                          videoUrl={videoUrl}
+                          onValidation={(isValid, details) => {
+                            if (isValid) {
+                              console.log('YouTube video validated:', details);
+                            } else {
+                              console.warn('YouTube video validation failed:', details);
+                            }
+                          }}
+                        />
                       </div>
                     )}
 

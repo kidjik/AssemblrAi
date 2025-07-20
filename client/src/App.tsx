@@ -8,6 +8,7 @@ import Home from "@/pages/home";
 import Categories from "@/pages/categories";
 import Reviews from "@/pages/reviews";
 import Profile from "@/pages/profile";
+import CopyrightPolicy from "@/pages/copyright-policy";
 import BottomNav from "@/components/bottom-nav";
 
 function Router() {
@@ -18,6 +19,7 @@ function Router() {
         <Route path="/categories" component={Categories} />
         <Route path="/reviews" component={Reviews} />
         <Route path="/profile" component={Profile} />
+        <Route path="/copyright-policy" component={CopyrightPolicy} />
         <Route component={NotFound} />
       </Switch>
       <BottomNav />
