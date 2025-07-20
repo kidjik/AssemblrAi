@@ -31,6 +31,9 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
   const [category, setCategory] = useState("");
   const [qrCode, setQrCode] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [videoUploadMode, setVideoUploadMode] = useState<"url" | "file">("url");
+  const [uploadProgress, setUploadProgress] = useState(0);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -54,12 +57,15 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
       return response.json();
     },
     onSuccess: () => {
+      setUploadProgress(100);
       toast({
         title: "Video uploaded successfully",
         description: "Your assembly video has been added to the platform.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
-      resetForm();
+      setTimeout(() => {
+        resetForm();
+      }, 1000);
     },
     onError: (error) => {
       console.error("Error uploading product:", error);
@@ -76,6 +82,9 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
     setBrand("");
     setCategory("");
     setVideoUrl("");
+    setVideoFile(null);
+    setUploadProgress(0);
+    setVideoUploadMode("url");
   };
 
   const handleProductImport = () => {
@@ -83,7 +92,24 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
     setActiveTab("upload");
   };
 
-  const handleUpload = () => {
+  const uploadVideoFile = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append('video', file);
+    
+    const response = await fetch('/api/upload-video', {
+      method: 'POST',
+      body: formData,
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to upload video file');
+    }
+    
+    const result = await response.json();
+    return result.videoUrl;
+  };
+
+  const handleUpload = async () => {
     if (!productName || !brand || !category) {
       toast({
         title: "Missing information",
@@ -93,17 +119,81 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
       return;
     }
 
-    const product: InsertProduct = {
-      name: productName,
-      brand,
-      category,
-      qrCode: `${brand.toUpperCase()}-${productName.replace(/\s+/g, '-').toUpperCase()}-${Date.now()}`,
-      videoUrl: videoUrl || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      videoDuration: 600, // Default 10 minutes
-      thumbnailUrl: "https://images.unsplash.com/photo-1541558869434-2840d308329a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
-    };
+    if (videoUploadMode === "url" && !videoUrl) {
+      toast({
+        title: "Missing video",
+        description: "Please provide a video URL or upload a video file.",
+        variant: "destructive",
+      });
+      return;
+    }
 
-    productMutation.mutate(product);
+    if (videoUploadMode === "file" && !videoFile) {
+      toast({
+        title: "Missing video",
+        description: "Please select a video file to upload.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      let finalVideoUrl = videoUrl;
+      
+      if (videoUploadMode === "file" && videoFile) {
+        setUploadProgress(25);
+        finalVideoUrl = await uploadVideoFile(videoFile);
+        setUploadProgress(50);
+      }
+
+      const product: InsertProduct = {
+        name: productName,
+        brand,
+        category,
+        qrCode: `${brand.toUpperCase()}-${productName.replace(/\s+/g, '-').toUpperCase()}-${Date.now()}`,
+        videoUrl: finalVideoUrl || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        videoDuration: 600, // Default 10 minutes
+        thumbnailUrl: "https://images.unsplash.com/photo-1541558869434-2840d308329a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
+      };
+
+      setUploadProgress(75);
+      productMutation.mutate(product);
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload video file. Please try again.",
+        variant: "destructive",
+      });
+      setUploadProgress(0);
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Check file size (max 100MB)
+      if (file.size > 100 * 1024 * 1024) {
+        toast({
+          title: "File too large",
+          description: "Video files must be under 100MB.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      // Check file type
+      if (!file.type.startsWith('video/')) {
+        toast({
+          title: "Invalid file type",
+          description: "Please select a video file.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      setVideoFile(file);
+    }
   };
 
   return (
@@ -191,31 +281,105 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                   </div>
                   
                   <div>
-                    <label className="block text-sm font-medium text-app-dark mb-2">
-                      Video URL (Optional)
+                    <label className="block text-sm font-medium text-app-dark mb-4">
+                      Assembly Video *
                     </label>
-                    <Input
-                      value={videoUrl}
-                      onChange={(e) => setVideoUrl(e.target.value)}
-                      placeholder="https://youtube.com/watch?v=... or https://example.com/video.mp4"
-                      className="focus:ring-app-primary focus:border-app-primary"
-                    />
-                    <p className="text-xs text-app-medium mt-1">
-                      YouTube, Vimeo, and direct video file URLs are supported
-                    </p>
-                  </div>
-                  
-
-
-                  <div>
-                    <label className="block text-sm font-medium text-app-dark mb-2">
-                      Assembly Video
-                    </label>
-                    <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center">
-                      <Upload className="w-8 h-8 text-app-medium mx-auto mb-3" />
-                      <p className="text-app-medium">Drop video file here or click to browse</p>
-                      <p className="text-xs text-app-medium mt-1">MP4, MOV, AVI up to 100MB</p>
+                    
+                    {/* Video Upload Mode Toggle */}
+                    <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg mb-4">
+                      <Button
+                        type="button"
+                        variant={videoUploadMode === "url" ? "default" : "ghost"}
+                        size="sm"
+                        onClick={() => setVideoUploadMode("url")}
+                        className="flex-1"
+                      >
+                        Video URL
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={videoUploadMode === "file" ? "default" : "ghost"}
+                        size="sm"
+                        onClick={() => setVideoUploadMode("file")}
+                        className="flex-1"
+                      >
+                        Upload File
+                      </Button>
                     </div>
+
+                    {/* URL Input */}
+                    {videoUploadMode === "url" && (
+                      <div>
+                        <Input
+                          value={videoUrl}
+                          onChange={(e) => setVideoUrl(e.target.value)}
+                          placeholder="https://youtube.com/watch?v=... or https://example.com/video.mp4"
+                          className="focus:ring-app-primary focus:border-app-primary"
+                        />
+                        <p className="text-xs text-app-medium mt-2">
+                          YouTube, Vimeo, and direct video file URLs are supported
+                        </p>
+                      </div>
+                    )}
+
+                    {/* File Upload */}
+                    {videoUploadMode === "file" && (
+                      <div>
+                        <label 
+                          htmlFor="video-file"
+                          className="block border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-app-primary transition-colors"
+                        >
+                          <Upload className="w-8 h-8 text-app-medium mx-auto mb-3" />
+                          {videoFile ? (
+                            <div>
+                              <p className="text-app-dark font-medium">{videoFile.name}</p>
+                              <p className="text-xs text-app-medium mt-1">
+                                {(videoFile.size / (1024 * 1024)).toFixed(2)} MB
+                              </p>
+                            </div>
+                          ) : (
+                            <div>
+                              <p className="text-app-medium">Drop video file here or click to browse</p>
+                              <p className="text-xs text-app-medium mt-1">MP4, MOV, AVI up to 100MB</p>
+                            </div>
+                          )}
+                        </label>
+                        <input
+                          id="video-file"
+                          type="file"
+                          accept="video/*"
+                          onChange={handleFileChange}
+                          className="hidden"
+                        />
+                        {videoFile && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setVideoFile(null)}
+                            className="mt-2 text-xs"
+                          >
+                            Remove file
+                          </Button>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Upload Progress */}
+                    {uploadProgress > 0 && uploadProgress < 100 && (
+                      <div className="mt-4">
+                        <div className="flex justify-between text-sm mb-1">
+                          <span>Uploading...</span>
+                          <span>{uploadProgress}%</span>
+                        </div>
+                        <div className="w-full bg-gray-200 rounded-full h-2">
+                          <div
+                            className="bg-app-primary h-2 rounded-full transition-all duration-300"
+                            style={{ width: `${uploadProgress}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                   
                   <Button
