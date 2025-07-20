@@ -67,8 +67,13 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
             onError={(e) => {
               const error = e.currentTarget.error;
               console.error('Video loading error:', error);
-              console.error('Error code:', error?.code);
-              console.error('Error message:', error?.message);
+              if (error) {
+                console.error('Error code:', error.code);
+                console.error('Error message:', error.message);
+                // Try to reload the video with different approach
+                const video = e.currentTarget;
+                video.load();
+              }
               console.error('Video URL:', product.videoUrl);
             }}
             onLoadStart={() => console.log('Video loading started for:', product.name)}
