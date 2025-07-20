@@ -119,6 +119,7 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - ✓ **User Education**: Clear guidelines on acceptable content and fair use policies
 - ✓ **Upload Safety**: Protection measures including YouTube embed validation and user responsibility notices
 - ✓ **Content Removal**: Removed Hemnes Dresser video from sponsored content per user request
+- ✓ **UI Improvements**: Fixed garage and patio thumbnail images with more appropriate visuals
 
 ### Previous Updates - January 20, 2025
 - ✓ **Browse by Room View All**: Added "View All" button to Browse by Room section
