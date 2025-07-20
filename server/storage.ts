@@ -166,6 +166,29 @@ export class MemStorage implements IStorage {
         sponsorshipEndDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
         createdAt: new Date(),
       },
+      // Add the YouTube video that was uploaded
+      {
+        id: 3,
+        name: "Hemnes Dresser",
+        brand: "IKEA",
+        category: "bedroom",
+        qrCode: "IKEA-HEMNES-DRESSER-1753028528855",
+        videoUrl: "https://youtu.be/9W0Cr9IgU_Q?si=95Q2DJMdvn6KkTDl",
+        videoDuration: 600,
+        thumbnailUrl: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
+        retailerId: null,
+        retailerName: null,
+        price: null,
+        currency: "USD",
+        availability: null,
+        retailerUrl: null,
+        lastSynced: null,
+        isSponsored: false,
+        sponsorId: null,
+        purchaseUrl: null,
+        sponsorshipEndDate: null,
+        createdAt: new Date(),
+      },
       {
         id: 2,
         name: "5-Tier Bookshelf",
@@ -194,6 +217,7 @@ export class MemStorage implements IStorage {
       this.products.set(product.id, product);
       this.currentProductId = Math.max(this.currentProductId, product.id + 1);
     });
+    console.log("Initialized with", sampleProducts.length, "products including YouTube video");
 
     // Sample reviews
     const sampleReviews: Review[] = [
@@ -351,6 +375,7 @@ export class MemStorage implements IStorage {
       sponsorshipEndDate: insertProduct.sponsorshipEndDate ?? null
     };
     this.products.set(id, product);
+    console.log("Product successfully added:", product.name, "with video URL:", product.videoUrl);
     return product;
   }
 
