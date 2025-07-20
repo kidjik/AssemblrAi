@@ -494,8 +494,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Manufacturer Partnership routes
-  app.get('/api/manufacturer-partners', async (req, res) => {
+  // Manufacturer Partnership routes (Protected)
+  app.get('/api/manufacturer-partners', 
+    authenticate, 
+    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
+    async (req: AuthenticatedRequest, res) => {
     try {
       const { status } = req.query;
       let partners;
@@ -513,7 +516,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/manufacturer-partners', async (req, res) => {
+  app.post('/api/manufacturer-partners', 
+    authenticate, 
+    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
+    async (req: AuthenticatedRequest, res) => {
     try {
       const partner = await storage.createManufacturerPartner(req.body);
       res.json(partner);
@@ -523,7 +529,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/manufacturer-partners/:id', async (req, res) => {
+  app.get('/api/manufacturer-partners/:id', 
+    authenticate, 
+    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
+    async (req: AuthenticatedRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       const partner = await storage.getManufacturerPartner(id);
@@ -539,7 +548,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/manufacturer-partners/:id', async (req, res) => {
+  app.patch('/api/manufacturer-partners/:id', 
+    authenticate, 
+    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
+    async (req: AuthenticatedRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       const partner = await storage.updateManufacturerPartner(id, req.body);
@@ -556,7 +568,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Application routes
-  app.get('/api/partnership-applications', async (req, res) => {
+  app.get('/api/partnership-applications', 
+    authenticate, 
+    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
+    async (req: AuthenticatedRequest, res) => {
     try {
       const { manufacturerId, retailerName } = req.query;
       let applications;
@@ -576,7 +591,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/partnership-applications', async (req, res) => {
+  app.post('/api/partnership-applications', 
+    authenticate, 
+    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
+    async (req: AuthenticatedRequest, res) => {
     try {
       const application = await storage.createPartnershipApplication(req.body);
       res.json(application);
@@ -586,7 +604,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/partnership-applications/:id', async (req, res) => {
+  app.patch('/api/partnership-applications/:id', 
+    authenticate, 
+    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
+    async (req: AuthenticatedRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       const application = await storage.updatePartnershipApplication(id, req.body);
@@ -603,7 +624,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Document routes
-  app.get('/api/partnership-documents', async (req, res) => {
+  app.get('/api/partnership-documents', 
+    authenticate, 
+    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
+    async (req: AuthenticatedRequest, res) => {
     try {
       const { manufacturerId, documentType } = req.query;
       let documents;
@@ -623,7 +647,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/partnership-documents', async (req, res) => {
+  app.post('/api/partnership-documents', 
+    authenticate, 
+    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
+    async (req: AuthenticatedRequest, res) => {
     try {
       const document = await storage.createPartnershipDocument(req.body);
       res.json(document);
@@ -633,7 +660,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/partnership-documents/:id/verify', async (req, res) => {
+  app.patch('/api/partnership-documents/:id/verify', 
+    authenticate, 
+    authorize([USER_ROLES.ADMIN]), 
+    async (req: AuthenticatedRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       const { status, verifiedBy, notes } = req.body;

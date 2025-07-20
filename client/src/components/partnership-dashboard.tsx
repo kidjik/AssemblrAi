@@ -11,7 +11,9 @@ import {
   Upload,
   Eye,
   Edit3,
-  Plus
+  Plus,
+  Shield,
+  Lock
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import type { ManufacturerPartner, PartnershipApplication, PartnershipDocument } from "@shared/schema";
 
 interface PartnershipDashboardProps {
@@ -91,8 +94,10 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
   const [selectedPartner, setSelectedPartner] = useState<ManufacturerPartner | null>(null);
   const [showRegistrationForm, setShowRegistrationForm] = useState(false);
   const [showApplicationForm, setShowApplicationForm] = useState(false);
+  const [showLoginForm, setShowLoginForm] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { isAuthenticated, isLoading, hasAnyRole, user, login } = useAuth();
 
   // Queries
   const { data: partners = [] } = useQuery<ManufacturerPartner[]>({
@@ -258,6 +263,79 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
 
   if (!isOpen) return null;
 
+  // Loading state
+  if (isLoading) {
+    return (
+      <Dialog open={isOpen} onOpenChange={() => onClose()}>
+        <DialogContent className="max-w-md">
+          <div className="flex items-center justify-center py-8">
+            <div className="text-center">
+              <Shield className="w-8 h-8 text-blue-600 mx-auto mb-4" />
+              <p className="text-gray-600">Loading...</p>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  // Authentication required
+  if (!isAuthenticated || !hasAnyRole(['admin', 'manufacturer', 'sponsor'])) {
+    return (
+      <Dialog open={isOpen} onOpenChange={() => onClose()}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Lock className="w-5 h-5 text-red-600" />
+              Authentication Required
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="text-center py-6">
+              <Shield className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Access Restricted</h3>
+              <p className="text-gray-600 mb-6">
+                This Partnership Dashboard is only available to administrators, manufacturers, and sponsors.
+              </p>
+              
+              <div className="space-y-3">
+                <p className="text-sm text-gray-500">Demo accounts available:</p>
+                <div className="grid grid-cols-1 gap-2 text-xs">
+                  <div className="bg-gray-50 p-2 rounded">
+                    <strong>Admin:</strong> admin@example.com / admin123!
+                  </div>
+                  <div className="bg-gray-50 p-2 rounded">
+                    <strong>Manufacturer:</strong> manufacturer@ikea.com / ikea123!
+                  </div>
+                  <div className="bg-gray-50 p-2 rounded">
+                    <strong>Sponsor:</strong> sponsor@wayfair.com / wayfair123!
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex gap-3">
+              <Button 
+                onClick={() => window.location.href = '/login'} 
+                className="flex-1"
+              >
+                Login
+              </Button>
+              <Button 
+                variant="outline" 
+                onClick={onClose}
+                className="flex-1"
+              >
+                Close
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={() => onClose()}>
       <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden flex flex-col p-0">
@@ -265,6 +343,9 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
           <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
             <Building2 className="w-5 h-5 text-blue-600" />
             Retailer Partnership Dashboard
+            <Badge variant="outline" className="ml-auto">
+              {user?.role} - {user?.username}
+            </Badge>
           </DialogTitle>
         </DialogHeader>
         
@@ -776,3 +857,5 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
     </Dialog>
   );
 }
+
+export default PartnershipDashboard;
