@@ -29,107 +29,108 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 flex items-center justify-center p-2 sm:p-4">
+      <div className="w-full max-w-5xl mx-auto">
         
-        {/* Left side - Branding and Demo Info */}
-        <div className="space-y-6">
-          <div className="text-center lg:text-left">
-            <div className="flex items-center justify-center lg:justify-start gap-2 mb-4">
-              <Building2 className="w-8 h-8 text-blue-600" />
-              <h1 className="text-2xl font-bold text-gray-900">Assembly Video Platform</h1>
+        {/* Mobile-first compact layout */}
+        <div className="space-y-4 lg:space-y-6">
+          
+          {/* Header */}
+          <div className="text-center">
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <Building2 className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600" />
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Assembly Video Platform</h1>
             </div>
-            <p className="text-lg text-gray-600 mb-6">
+            <p className="text-sm sm:text-base text-gray-600 mb-2">
               Home furniture building made easy
             </p>
-            <p className="text-gray-600">
-              Sign in to access the Partnership Dashboard and manage manufacturer partnerships, applications, and documents.
+            <p className="text-xs sm:text-sm text-gray-500 max-w-2xl mx-auto">
+              Sign in to access the Partnership Dashboard
             </p>
           </div>
 
-          {/* Features */}
-          <div className="grid grid-cols-1 gap-4">
-            <Card className="border-l-4 border-l-blue-500">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <Shield className="w-6 h-6 text-blue-600" />
-                  <div>
-                    <h3 className="font-semibold">Secure Partnership Management</h3>
-                    <p className="text-sm text-gray-600">Role-based access control for administrators, manufacturers, and sponsors</p>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+            
+            {/* Login Form - Priority on mobile */}
+            <div className="lg:order-2">
+              <LoginForm 
+                onSuccess={handleLoginSuccess}
+                onRegisterClick={handleRegisterClick}
+              />
+            </div>
+            
+            {/* Demo Accounts - Compact version */}
+            <div className="lg:order-1">
+              <Card className="bg-gray-50 h-fit">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Users className="w-4 h-4" />
+                    Demo Accounts
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <div className="space-y-2">
+                    <div className="text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium">admin@example.com</span>
+                        <Badge variant="secondary" className="text-xs">Admin</Badge>
+                      </div>
+                      <span className="text-gray-500">admin123!</span>
+                    </div>
+                    <div className="text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium">manufacturer@ikea.com</span>
+                        <Badge variant="outline" className="text-xs">Manufacturer</Badge>
+                      </div>
+                      <span className="text-gray-500">ikea123!</span>
+                    </div>
+                    <div className="text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium">sponsor@wayfair.com</span>
+                        <Badge className="bg-purple-100 text-purple-800 text-xs">Sponsor</Badge>
+                      </div>
+                      <span className="text-gray-500">wayfair123!</span>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            </div>
 
-            <Card className="border-l-4 border-l-green-500">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <Users className="w-6 h-6 text-green-600" />
-                  <div>
-                    <h3 className="font-semibold">Multi-Retailer Integration</h3>
-                    <p className="text-sm text-gray-600">Connect with IKEA, Wayfair, Home Depot, Amazon, and Target</p>
+            {/* Features - Compact version */}
+            <div className="lg:order-3">
+              <Card className="h-fit">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Shield className="w-4 h-4" />
+                    Features
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-start gap-2">
+                    <Shield className="w-4 h-4 text-blue-600 mt-1" />
+                    <div>
+                      <h3 className="font-medium text-sm">Secure Access</h3>
+                      <p className="text-xs text-gray-600">Role-based authentication</p>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-l-4 border-l-purple-500">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <Package className="w-6 h-6 text-purple-600" />
-                  <div>
-                    <h3 className="font-semibold">Document Verification</h3>
-                    <p className="text-sm text-gray-600">Business license, insurance, and product catalog management</p>
+                  <div className="flex items-start gap-2">
+                    <Users className="w-4 h-4 text-green-600 mt-1" />
+                    <div>
+                      <h3 className="font-medium text-sm">Multi-Retailer</h3>
+                      <p className="text-xs text-gray-600">IKEA, Wayfair, Home Depot</p>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                  <div className="flex items-start gap-2">
+                    <Package className="w-4 h-4 text-purple-600 mt-1" />
+                    <div>
+                      <h3 className="font-medium text-sm">Documentation</h3>
+                      <p className="text-xs text-gray-600">Business verification</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
-
-          {/* Demo Accounts */}
-          <Card className="bg-gray-50">
-            <CardHeader>
-              <CardTitle className="text-sm">Demo Accounts Available</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-sm">admin@example.com</p>
-                  <p className="text-xs text-gray-600">admin123!</p>
-                </div>
-                <Badge variant="secondary">Admin</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-sm">manufacturer@ikea.com</p>
-                  <p className="text-xs text-gray-600">ikea123!</p>
-                </div>
-                <Badge variant="outline">Manufacturer</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-sm">sponsor@wayfair.com</p>
-                  <p className="text-xs text-gray-600">wayfair123!</p>
-                </div>
-                <Badge className="bg-purple-100 text-purple-800">Sponsor</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-sm">user@example.com</p>
-                  <p className="text-xs text-gray-600">user123!</p>
-                </div>
-                <Badge variant="outline">User</Badge>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Right side - Login Form */}
-        <div>
-          <LoginForm 
-            onSuccess={handleLoginSuccess}
-            onRegisterClick={handleRegisterClick}
-          />
         </div>
       </div>
     </div>
