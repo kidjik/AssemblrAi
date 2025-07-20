@@ -37,6 +37,10 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
     setIsFullscreen(!isFullscreen);
   };
 
+  if (!product.videoUrl) {
+    return null;
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md mx-auto p-0 overflow-hidden sm:max-w-lg" aria-describedby="video-player-description">
@@ -54,29 +58,31 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
 
         {/* Video Player */}
         <div className="bg-black relative">
-          {product.videoUrl ? (
-            <video
-              className="w-full h-64"
-              controls
-              preload="metadata"
-              crossOrigin="anonymous"
-              poster={product.thumbnailUrl || undefined}
-              onError={(e) => {
-                console.error('Video loading error:', e);
-                console.error('Video URL:', product.videoUrl);
-              }}
-              onLoadStart={() => console.log('Video loading started:', product.videoUrl)}
-              onCanPlay={() => console.log('Video can play:', product.videoUrl)}
-              onLoadedData={() => console.log('Video loaded successfully')}
-            >
-              <source src={product.videoUrl} type="video/mp4" />
-              Your browser does not support the video tag.
-            </video>
-          ) : (
-            <div className="w-full h-64 flex items-center justify-center text-white">
-              <p>No video available</p>
-            </div>
-          )}
+          <video
+            key={product.id} // Force remount when product changes
+            className="w-full h-64"
+            controls
+            preload="metadata"
+            poster={product.thumbnailUrl || undefined}
+            onError={(e) => {
+              const error = e.currentTarget.error;
+              console.error('Video loading error:', error);
+              console.error('Error code:', error?.code);
+              console.error('Error message:', error?.message);
+              console.error('Video URL:', product.videoUrl);
+            }}
+            onLoadStart={() => console.log('Video loading started for:', product.name)}
+            onCanPlay={() => console.log('Video can play for:', product.name)}
+            onLoadedData={() => console.log('Video loaded successfully for:', product.name)}
+          >
+            <source src={product.videoUrl} type="video/mp4" />
+            <p className="text-white p-4">
+              Your browser does not support the video tag. 
+              <a href={product.videoUrl} target="_blank" rel="noopener noreferrer" className="underline ml-2">
+                View video directly
+              </a>
+            </p>
+          </video>
           <div className="absolute bottom-4 right-4">
             <Button
               onClick={toggleFullscreen}
