@@ -78,21 +78,22 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
     setIsFullscreen(!isFullscreen);
   };
 
-  if (!product?.videoUrl) {
-    console.log('Video player: No product or videoUrl, not rendering');
-    return null;
-  }
+  console.log('Video player: Rendering with isOpen:', isOpen, 'product:', product?.name);
   
-  console.log('Video player: Rendering with isOpen:', isOpen, 'product:', product.name);
+  if (!product?.videoUrl) {
+    console.log('Video player: No product or videoUrl, rendering empty dialog');
+    return <div className="hidden" />;
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => {
+      console.log('Dialog open state changing to:', open);
       if (!open) {
         console.log('Video player closing');
         onClose();
       }
     }}>
-      <DialogContent className="max-w-md mx-auto p-0 overflow-hidden sm:max-w-lg" aria-describedby="video-player-description">
+      <DialogContent className="max-w-md mx-auto p-0 overflow-hidden sm:max-w-lg !z-50" aria-describedby="video-player-description">
         <DialogHeader className="p-4 border-b">
           <div className="flex items-center justify-between">
             <DialogTitle className="text-app-dark">{product.name}</DialogTitle>

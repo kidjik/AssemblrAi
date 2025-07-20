@@ -227,14 +227,12 @@ export default function Home() {
         />
       )}
 
-      {selectedProduct && (
-        <VideoPlayer
-          isOpen={showVideoPlayer}
-          onClose={handleVideoClose}
-          product={selectedProduct}
-          onReviewOpen={handleReviewOpen}
-        />
-      )}
+      <VideoPlayer
+        isOpen={showVideoPlayer && !!selectedProduct}
+        onClose={handleVideoClose}
+        product={selectedProduct}
+        onReviewOpen={handleReviewOpen}
+      />
 
       {showReviewForm && selectedProduct && (
         <ReviewForm
