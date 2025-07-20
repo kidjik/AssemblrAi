@@ -6,11 +6,10 @@ import { TrendingUp, Star } from "lucide-react";
 
 interface RoomCategoriesProps {
   onProductSelect: (product: Product) => void;
+  onCategorySelect?: (category: string) => void;
 }
 
-interface SponsoredProduct extends Product {
-  isSponsored?: boolean;
-}
+// Using Product type directly instead of extending
 
 const CATEGORY_IMAGES = {
   kitchen: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=120",
@@ -36,7 +35,7 @@ const CATEGORY_NAMES = {
   miscellaneous: "Miscellaneous",
 };
 
-export default function RoomCategories({ onProductSelect }: RoomCategoriesProps) {
+export default function RoomCategories({ onProductSelect, onCategorySelect }: RoomCategoriesProps) {
   const { data: products = [] } = useQuery({
     queryKey: ["/api/products"],
     queryFn: async () => {
@@ -48,15 +47,19 @@ export default function RoomCategories({ onProductSelect }: RoomCategoriesProps)
     },
   });
 
-  const { data: sponsoredProducts = [] } = useQuery({
+  const { data: sponsoredProducts = [] } = useQuery<Product[]>({
     queryKey: ["/api/sponsored-products"],
   });
 
   const handleCategoryClick = (category: string) => {
-    // Find a product in this category and select it
-    const categoryProducts = products.filter(p => p.category === category);
-    if (categoryProducts.length > 0) {
-      onProductSelect(categoryProducts[0]);
+    if (onCategorySelect) {
+      onCategorySelect(category);
+    } else {
+      // Fallback: Find a product in this category and select it
+      const categoryProducts = products.filter(p => p.category === category);
+      if (categoryProducts.length > 0) {
+        onProductSelect(categoryProducts[0]);
+      }
     }
   };
 

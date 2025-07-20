@@ -6,6 +6,7 @@ import { Product } from "@shared/schema";
 
 interface FeaturedVideosProps {
   onProductSelect: (product: Product) => void;
+  onViewAll?: () => void;
 }
 
 const DIFFICULTY_COLORS = {
@@ -14,7 +15,7 @@ const DIFFICULTY_COLORS = {
   hard: "bg-red-50 text-red-600",
 };
 
-export default function FeaturedVideos({ onProductSelect }: FeaturedVideosProps) {
+export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedVideosProps) {
   const { data: products = [], isLoading } = useQuery({
     queryKey: ["/api/products"],
     queryFn: async () => {
@@ -75,7 +76,20 @@ export default function FeaturedVideos({ onProductSelect }: FeaturedVideosProps)
     <section className="max-w-md mx-auto px-4 pb-8">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-app-dark">Popular Instructions</h2>
-        <Button variant="link" className="text-app-primary text-sm font-medium p-0">
+        <Button 
+          variant="link" 
+          className="text-app-primary text-sm font-medium p-0"
+          onClick={() => {
+            if (onViewAll) {
+              onViewAll();
+            } else {
+              // Fallback: Show first product
+              if (products.length > 0) {
+                onProductSelect(products[0]);
+              }
+            }
+          }}
+        >
           View All
         </Button>
       </div>

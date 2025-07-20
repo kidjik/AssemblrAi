@@ -7,6 +7,8 @@ import ManufacturerPanel from "@/components/manufacturer-panel";
 import RoomCategories from "@/components/room-categories";
 import FeaturedVideos from "@/components/featured-videos";
 import RecentReviews from "@/components/recent-reviews";
+import CategoryProducts from "@/pages/category-products";
+import AllProducts from "@/pages/all-products";
 
 import { SponsorDashboard } from "@/components/sponsor-dashboard";
 import { Input } from "@/components/ui/input";
@@ -22,6 +24,8 @@ export default function Home() {
   const [showSponsorDashboard, setShowSponsorDashboard] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentView, setCurrentView] = useState<"home" | "category" | "all">("home");
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
 
   const handleProductSelect = (product: Product) => {
     setSelectedProduct(product);
@@ -43,6 +47,29 @@ export default function Home() {
     setShowVideoPlayer(false);
     setShowReviewForm(true);
   };
+
+  const handleCategorySelect = (category: string) => {
+    setSelectedCategory(category);
+    setCurrentView("category");
+  };
+
+  const handleViewAllProducts = () => {
+    setCurrentView("all");
+  };
+
+  const handleBackToHome = () => {
+    setCurrentView("home");
+    setSelectedCategory("");
+  };
+
+  // Render different views based on current view
+  if (currentView === "category") {
+    return <CategoryProducts category={selectedCategory} onBack={handleBackToHome} onProductSelect={handleProductSelect} />;
+  }
+
+  if (currentView === "all") {
+    return <AllProducts onBack={handleBackToHome} onProductSelect={handleProductSelect} />;
+  }
 
   return (
     <div className="pb-nav">
@@ -171,10 +198,10 @@ export default function Home() {
       </section>
 
       {/* Room Categories */}
-      <RoomCategories onProductSelect={handleProductSelect} />
+      <RoomCategories onProductSelect={handleProductSelect} onCategorySelect={handleCategorySelect} />
 
       {/* Featured Videos */}
-      <FeaturedVideos onProductSelect={handleProductSelect} />
+      <FeaturedVideos onProductSelect={handleProductSelect} onViewAll={handleViewAllProducts} />
 
       {/* Recent Reviews */}
       <RecentReviews />
