@@ -111,13 +111,16 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - ✓ Created secure sample users and authentication components
 - ✓ **Security Score Improved: 3/10 → 7/10 (GOOD)**
 
-### January 20, 2025 - Shop Major Retailer Fix
+### January 20, 2025 - Shop Major Retailer Fix & Video Enhancements
 - ✓ Fixed Select component error causing retailer browser to crash
 - ✓ Resolved empty value prop issue in retailer selection dropdown
 - ✓ Verified all retailer API endpoints functioning correctly
 - ✓ Confirmed product search and import functionality operational
 - ✓ Users can now successfully browse and import from IKEA, Wayfair, Home Depot
-- → Status: All major features functional and secure
+- ✓ Removed QR code requirement from manufacturer video upload form
+- ✓ Added YouTube video support with embedded player
+- ✓ Simplified upload process with auto-generated QR codes
+- → Status: All major features functional and secure with enhanced video support
 
 ## Data Flow
 
