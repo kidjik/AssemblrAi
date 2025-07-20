@@ -31,13 +31,16 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md mx-auto p-0 overflow-hidden">
+      <DialogContent className="max-w-md mx-auto p-0 overflow-hidden" aria-describedby="video-player-description">
         <DialogHeader className="p-4 border-b">
           <div className="flex items-center justify-between">
             <DialogTitle className="text-app-dark">{product.name}</DialogTitle>
             <Button variant="ghost" size="sm" onClick={onClose}>
               <X className="w-5 h-5" />
             </Button>
+          </div>
+          <div id="video-player-description" className="sr-only">
+            Assembly instruction video for {product.name} by {product.brand}
           </div>
         </DialogHeader>
 
@@ -46,7 +49,7 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
           <video
             className="w-full h-64"
             controls
-            poster={product.thumbnailUrl}
+            poster={product.thumbnailUrl || undefined}
           >
             <source src={product.videoUrl} type="video/mp4" />
             Your browser does not support the video tag.
