@@ -11,6 +11,7 @@ import CategoryProducts from "@/pages/category-products";
 import AllProducts from "./all-products";
 
 import { SponsorDashboard } from "@/components/sponsor-dashboard";
+import CopyrightNotice from "@/components/copyright-notice";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Product } from "@shared/schema";
@@ -275,6 +276,11 @@ export default function Home() {
         isOpen={showSponsorDashboard} 
         onClose={() => setShowSponsorDashboard(false)} 
       />
+
+      {/* Copyright Footer */}
+      <footer className="max-w-md mx-auto px-4 pb-20">
+        <CopyrightNotice context="footer" />
+      </footer>
     </div>
   );
 }
