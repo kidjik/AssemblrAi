@@ -206,10 +206,10 @@ export class MemStorage implements IStorage {
         availability: "in-stock",
         retailerUrl: "https://www.wayfair.com/furniture/pdp/wayfair-basics-5-tier-bookshelf-w002168463.html",
         lastSynced: new Date(),
-        isSponsored: false,
-        sponsorId: null,
-        purchaseUrl: null,
-        sponsorshipEndDate: null,
+        isSponsored: true,
+        sponsorId: 1,
+        purchaseUrl: "https://www.wayfair.com/furniture/pdp/wayfair-basics-5-tier-bookshelf-w002168463.html",
+        sponsorshipEndDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
         createdAt: new Date(),
       }
     ];
