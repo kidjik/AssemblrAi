@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as React from "react";
 import { X, Maximize, Star, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -15,6 +16,15 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   const [rating, setRating] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [iframeError, setIframeError] = useState(false);
+
+  // Reset state when dialog opens/closes or product changes
+  React.useEffect(() => {
+    if (isOpen) {
+      setIframeError(false);
+      setRating(0);
+      setIsFullscreen(false);
+    }
+  }, [isOpen, product?.id]);
 
   const handleRating = (value: number) => {
     setRating(value);
@@ -66,7 +76,7 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
     setIsFullscreen(!isFullscreen);
   };
 
-  if (!product.videoUrl) {
+  if (!product?.videoUrl) {
     return null;
   }
 

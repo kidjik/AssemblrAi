@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Play, Star, Search } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { ArrowLeft, Play, Clock, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Product } from "@shared/schema";
 
 interface AllProductsProps {
@@ -12,156 +9,133 @@ interface AllProductsProps {
   onProductSelect: (product: Product) => void;
 }
 
-const DIFFICULTY_COLORS = {
-  easy: "bg-green-100 text-green-800",
-  medium: "bg-yellow-100 text-yellow-800", 
-  hard: "bg-red-100 text-red-800",
-};
-
 export default function AllProducts({ onBack, onProductSelect }: AllProductsProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  
-  const { data: products = [], isLoading } = useQuery<Product[]>({
+
+  const { data: products = [], isLoading } = useQuery({
     queryKey: ["/api/products"],
   });
 
-  const filteredProducts = products.filter(product =>
+  const filteredProducts = products.filter((product: Product) =>
     product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     product.brand.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const formatDuration = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  const getYouTubeThumbnail = (videoUrl: string) => {
+    let videoId = '';
+    if (videoUrl.includes('youtube.com/watch')) {
+      videoId = videoUrl.split('v=')[1]?.split('&')[0];
+    } else if (videoUrl.includes('youtu.be/')) {
+      videoId = videoUrl.split('youtu.be/')[1]?.split('?')[0];
+    }
+    return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : null;
   };
 
-  const getRandomRating = () => Math.floor(Math.random() * 2) + 4; // 4-5 stars
-  const getRandomDifficulty = () => {
-    const difficulties = ['easy', 'medium', 'hard'];
-    return difficulties[Math.floor(Math.random() * difficulties.length)];
+  const isYouTubeUrl = (url: string) => {
+    return url.includes('youtube.com') || url.includes('youtu.be');
   };
 
   if (isLoading) {
     return (
-      <div className="max-w-md mx-auto px-4 py-6">
-        <div className="animate-pulse space-y-4">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="bg-gray-200 h-32 rounded-lg"></div>
-          ))}
+      <div className="pb-nav">
+        <header className="bg-white shadow-sm sticky top-0 z-40">
+          <div className="max-w-md mx-auto px-4 py-3">
+            <div className="flex items-center space-x-3">
+              <Button variant="ghost" size="sm" onClick={onBack}>
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+              <h1 className="text-xl font-bold text-app-dark">All Products</h1>
+            </div>
+          </div>
+        </header>
+        <div className="max-w-md mx-auto px-4 py-6">
+          <div className="text-center">Loading products...</div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-6">
-      {/* Header */}
-      <div className="flex items-center mb-6">
-        <Button variant="ghost" size="sm" onClick={onBack} className="mr-3">
-          <ArrowLeft className="w-5 h-5" />
-        </Button>
-        <h1 className="text-xl font-bold text-app-dark">All Assembly Videos</h1>
-      </div>
+    <div className="pb-nav">
+      <header className="bg-white shadow-sm sticky top-0 z-40">
+        <div className="max-w-md mx-auto px-4 py-3">
+          <div className="flex items-center space-x-3 mb-3">
+            <Button variant="ghost" size="sm" onClick={onBack}>
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <h1 className="text-xl font-bold text-app-dark">All Products</h1>
+          </div>
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search products..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-app-primary"
+            />
+          </div>
+        </div>
+      </header>
 
-      {/* Search */}
-      <div className="relative mb-6">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-app-medium w-4 h-4" />
-        <Input
-          type="text"
-          placeholder="Search products or brands..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="pl-10 bg-white border-gray-200 focus:ring-app-primary focus:border-app-primary"
-        />
-      </div>
-
-      {/* Products List */}
-      {filteredProducts.length > 0 ? (
-        <div className="space-y-4">
-          {filteredProducts.map((product) => {
-            const rating = getRandomRating();
-            const difficulty = getRandomDifficulty();
-            
-            return (
-              <Card
+      <main className="max-w-md mx-auto px-4 py-4">
+        {filteredProducts.length === 0 ? (
+          <div className="text-center py-8">
+            <p className="text-app-medium">No products found</p>
+          </div>
+        ) : (
+          <div className="grid gap-4">
+            {filteredProducts.map((product: Product) => (
+              <div
                 key={product.id}
-                className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
                 onClick={() => onProductSelect(product)}
+                className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
               >
-                <CardContent className="p-0">
-                  <div className="flex">
-                    <div className="relative flex-shrink-0 w-32 h-24">
+                <div className="relative">
+                  {isYouTubeUrl(product.videoUrl) && getYouTubeThumbnail(product.videoUrl) ? (
+                    <div className="relative h-32 bg-gray-900">
                       <img
-                        src={product.thumbnailUrl || ""}
-                        alt={product.name}
+                        src={getYouTubeThumbnail(product.videoUrl)!}
+                        alt={`${product.name} thumbnail`}
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
-                        <div className="w-8 h-8 bg-white bg-opacity-90 rounded-full flex items-center justify-center">
-                          <Play className="w-4 h-4 text-app-primary ml-0.5" />
+                      <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                        <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center">
+                          <Play className="w-6 h-6 text-white ml-1" />
                         </div>
                       </div>
+                    </div>
+                  ) : (
+                    <div className="h-32 bg-gray-100 flex items-center justify-center">
+                      <Play className="w-8 h-8 text-gray-400" />
+                    </div>
+                  )}
+                </div>
+                
+                <div className="p-4">
+                  <h3 className="font-semibold text-app-dark text-sm mb-1">{product.name}</h3>
+                  <p className="text-app-medium text-xs mb-2">{product.brand}</p>
+                  
+                  <div className="flex items-center justify-between text-xs text-app-light">
+                    <div className="flex items-center space-x-3">
                       {product.videoDuration && (
-                        <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-1 py-0.5 rounded">
-                          {formatDuration(product.videoDuration)}
+                        <div className="flex items-center space-x-1">
+                          <Clock className="w-3 h-3" />
+                          <span>{Math.floor(product.videoDuration / 60)}:{String(product.videoDuration % 60).padStart(2, '0')}</span>
                         </div>
                       )}
-                    </div>
-                    
-                    <div className="flex-1 p-4 min-w-0">
-                      <h3 className="font-semibold text-app-dark mb-1 truncate">{product.name}</h3>
-                      <p className="text-sm text-app-medium mb-2">{product.brand}</p>
-                      
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-2">
-                          <div className="flex items-center">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className={`w-3 h-3 ${
-                                  i < rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'
-                                }`}
-                              />
-                            ))}
-                          </div>
-                          <span className="text-xs text-app-medium">
-                            {rating}.{Math.floor(Math.random() * 10)} ({Math.floor(Math.random() * 200) + 50})
-                          </span>
-                        </div>
-                        
-                        <Badge 
-                          variant="secondary" 
-                          className={`text-xs ${DIFFICULTY_COLORS[difficulty as keyof typeof DIFFICULTY_COLORS]}`}
-                        >
-                          {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}
-                        </Badge>
+                      <div className="flex items-center space-x-1">
+                        <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                        <span>{product.averageRating?.toFixed(1) || 'N/A'}</span>
                       </div>
-                      
-                      {product.isSponsored && (
-                        <div className="mt-2">
-                          <Badge variant="secondary" className="bg-app-primary text-white text-xs">
-                            Sponsored
-                          </Badge>
-                        </div>
-                      )}
                     </div>
+                    <span className="text-app-primary font-medium capitalize">{product.category}</span>
                   </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="text-center py-12">
-          <p className="text-app-medium mb-4">
-            {searchQuery ? `No products found for "${searchQuery}"` : "No products available"}
-          </p>
-          <Button variant="outline" onClick={onBack}>
-            Back to Home
-          </Button>
-        </div>
-      )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
     </div>
   );
 }
