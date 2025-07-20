@@ -87,7 +87,9 @@ export default function AllProducts({ onBack, onProductSelect }: AllProductsProp
             {filteredProducts.map((product: Product) => (
               <div
                 key={product.id}
-                onClick={() => {
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
                   console.log('All products - product selected:', product.name);
                   onProductSelect(product);
                 }}

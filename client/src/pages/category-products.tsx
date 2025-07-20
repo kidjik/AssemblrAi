@@ -89,7 +89,9 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
               <Card
                 key={product.id}
                 className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
-                onClick={() => {
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
                   console.log('Category product selected:', product.name);
                   onProductSelect(product);
                 }}

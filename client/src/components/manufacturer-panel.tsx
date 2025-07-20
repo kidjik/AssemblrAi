@@ -180,10 +180,19 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('File input changed, files:', e.target.files?.length);
     const file = e.target.files?.[0];
     if (file) {
+      console.log('File selected:', {
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        lastModified: file.lastModified
+      });
+      
       // Check file size (max 100MB)
       if (file.size > 100 * 1024 * 1024) {
+        console.error('File too large:', file.size, 'bytes');
         toast({
           title: "File too large",
           description: "Video files must be under 100MB.",
@@ -194,6 +203,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
       
       // Check file type
       if (!file.type.startsWith('video/')) {
+        console.error('Invalid file type:', file.type);
         toast({
           title: "Invalid file type",
           description: "Please select a video file.",
@@ -202,7 +212,13 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
         return;
       }
       
+      console.log('File validation passed, setting video file');
       setVideoFile(file);
+      
+      // Clear the input value to allow selecting the same file again
+      e.target.value = '';
+    } else {
+      console.log('No file selected');
     }
   };
 
