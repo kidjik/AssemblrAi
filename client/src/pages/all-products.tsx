@@ -100,11 +100,25 @@ export default function AllProducts({ onBack, onProductSelect }: AllProductsProp
                         src={getYouTubeThumbnail(product.videoUrl)!}
                         alt={`${product.name} thumbnail`}
                         className="w-full h-full object-cover"
+                        onError={(e) => {
+                          // Fallback to default YouTube thumbnail if maxres fails
+                          const target = e.target as HTMLImageElement;
+                          if (target.src.includes('maxresdefault')) {
+                            const videoId = getYouTubeThumbnail(product.videoUrl)?.split('maxresdefault')[0].split('vi/')[1];
+                            if (videoId) {
+                              target.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                            }
+                          }
+                        }}
                       />
-                      <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-                        <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center">
+                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                        <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center shadow-lg">
                           <Play className="w-6 h-6 text-white ml-1" />
                         </div>
+                      </div>
+                      {/* YouTube branding */}
+                      <div className="absolute bottom-2 right-2 bg-red-600 text-white text-xs px-2 py-1 rounded font-semibold">
+                        YouTube
                       </div>
                     </div>
                   ) : (
