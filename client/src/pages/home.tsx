@@ -31,15 +31,18 @@ export default function Home() {
     console.log('Home - Product selected:', product.name);
     console.log('Current states - showVideoPlayer:', showVideoPlayer, 'selectedProduct:', selectedProduct?.name);
     
-    // Reset all modal states and set product immediately
+    // Reset all modal states first
     setShowVideoPlayer(false);
     setShowReviewForm(false);
+    
+    // Use functional state updates to ensure proper sequencing
     setSelectedProduct(product);
     
-    // Use immediate state update instead of timeout
-    console.log('Setting states immediately for:', product.name);
-    setShowVideoPlayer(true);
-    console.log('States updated - showVideoPlayer=true, selectedProduct=', product.name);
+    // Use a small timeout to ensure the product state is set before opening modal
+    requestAnimationFrame(() => {
+      console.log('Opening modal for:', product.name);
+      setShowVideoPlayer(true);
+    });
   };
 
   const handleQRScanResult = (product: Product) => {
