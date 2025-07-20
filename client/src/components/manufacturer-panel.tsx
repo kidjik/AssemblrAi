@@ -334,9 +334,32 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
 
                     {/* File Upload */}
                     {videoUploadMode === "file" && (
-                      <div>
+                      <div className="space-y-4">
+                        {/* Upload Options */}
+                        <div className="flex space-x-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => document.getElementById('video-file-gallery')?.click()}
+                            className="flex-1"
+                          >
+                            📱 From Gallery
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => document.getElementById('video-file-camera')?.click()}
+                            className="flex-1"
+                          >
+                            📷 Camera
+                          </Button>
+                        </div>
+
+                        {/* File Display Area */}
                         <label 
-                          htmlFor="video-file"
+                          htmlFor="video-file-gallery"
                           className="block border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-app-primary transition-colors"
                         >
                           <Upload className="w-8 h-8 text-app-medium mx-auto mb-3" />
@@ -349,18 +372,29 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                             </div>
                           ) : (
                             <div>
-                              <p className="text-app-medium">Drop video file here or click to browse</p>
+                              <p className="text-app-medium">Drop video file here or use buttons above</p>
                               <p className="text-xs text-app-medium mt-1">MP4, MOV, AVI up to 100MB</p>
                             </div>
                           )}
                         </label>
+
+                        {/* Hidden File Inputs */}
                         <input
-                          id="video-file"
+                          id="video-file-gallery"
                           type="file"
                           accept="video/*"
                           onChange={handleFileChange}
                           className="hidden"
                         />
+                        <input
+                          id="video-file-camera"
+                          type="file"
+                          accept="video/*"
+                          capture="environment"
+                          onChange={handleFileChange}
+                          className="hidden"
+                        />
+
                         {videoFile && (
                           <Button
                             type="button"

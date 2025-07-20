@@ -126,7 +126,10 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - → **Technical Status**: Popular Instructions modal works perfectly, other sections need architectural review
 - ✓ **Mobile Video Upload Added**: File upload toggle with drag-and-drop, 100MB limit, progress tracking
 - ✓ **Backend File Handling**: Multer integration with local storage and video serving endpoint
-- → Status: Core functionality working, mobile upload ready, UI improvements needed
+- ✓ **Dual Upload Options**: Separate buttons for Camera and Gallery access on mobile devices
+- ✓ **Video Playback**: Native HTML5 video player handles uploaded files, YouTube integration for URLs
+- ✓ **Upload Validation**: File size, type checking with detailed error messages and logging
+- → Status: Mobile video upload fully functional, both camera and gallery supported
 
 ## Data Flow
 
