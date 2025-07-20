@@ -60,7 +60,6 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
     setProductName("");
     setBrand("");
     setCategory("");
-    setQrCode("");
     setVideoUrl("");
   };
 
@@ -70,7 +69,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
   };
 
   const handleUpload = () => {
-    if (!productName || !brand || !category || !qrCode) {
+    if (!productName || !brand || !category) {
       toast({
         title: "Missing information",
         description: "Please fill in all required fields.",
@@ -83,7 +82,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
       name: productName,
       brand,
       category,
-      qrCode,
+      qrCode: `${brand.toUpperCase()}-${productName.replace(/\s+/g, '-').toUpperCase()}-${Date.now()}`,
       videoUrl: videoUrl || "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
       videoDuration: 600, // Default 10 minutes
       thumbnailUrl: "https://images.unsplash.com/photo-1541558869434-2840d308329a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
@@ -188,17 +187,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                     />
                   </div>
                   
-                  <div>
-                    <label className="block text-sm font-medium text-app-dark mb-2">
-                      QR Code Data *
-                    </label>
-                    <Input
-                      value={qrCode}
-                      onChange={(e) => setQrCode(e.target.value)}
-                      placeholder="Enter product identifier for QR code"
-                      className="focus:ring-app-primary focus:border-app-primary"
-                    />
-                  </div>
+
 
                   <div>
                     <label className="block text-sm font-medium text-app-dark mb-2">
