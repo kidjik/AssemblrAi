@@ -107,18 +107,59 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
             >
               <CardContent className="p-0">
                 <div className="relative">
-                  <img
-                    src={product.thumbnailUrl || ""}
-                    alt={product.name}
-                    className="w-full h-40 object-cover"
-                  />
-                  <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
-                    <div className="w-12 h-12 bg-white bg-opacity-90 rounded-full flex items-center justify-center">
-                      <Play className="w-5 h-5 text-app-primary ml-1" />
+                  {product.videoUrl.includes('youtube.com') || product.videoUrl.includes('youtu.be') ? (
+                    <div className="w-full h-40 bg-gray-900">
+                      <img
+                        src={(() => {
+                          let videoId = '';
+                          if (product.videoUrl.includes('youtube.com/watch')) {
+                            videoId = product.videoUrl.split('v=')[1]?.split('&')[0];
+                          } else if (product.videoUrl.includes('youtu.be/')) {
+                            videoId = product.videoUrl.split('youtu.be/')[1]?.split('?')[0];
+                          }
+                          return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : '';
+                        })()}
+                        alt={product.name}
+                        className="w-full h-40 object-cover"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          if (target.src.includes('maxresdefault')) {
+                            const videoId = target.src.split('maxresdefault')[0].split('vi/')[1];
+                            if (videoId) {
+                              target.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                            }
+                          }
+                        }}
+                      />
+                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                        <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center shadow-lg">
+                          <Play className="w-6 h-6 text-white ml-1" />
+                        </div>
+                      </div>
+                      <div className="absolute top-3 right-3 bg-red-600 text-white text-xs px-2 py-1 rounded font-semibold">
+                        YouTube
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="w-full h-40">
+                      <img
+                        src={product.thumbnailUrl || ""}
+                        alt={product.name}
+                        className="w-full h-40 object-cover"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.src = "https://via.placeholder.com/300x200?text=No+Image";
+                        }}
+                      />
+                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                        <div className="w-12 h-12 bg-white bg-opacity-90 rounded-full flex items-center justify-center">
+                          <Play className="w-5 h-5 text-app-primary ml-1" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   {product.videoDuration && (
-                    <div className="absolute top-3 right-3 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
+                    <div className="absolute bottom-2 left-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
                       {formatDuration(product.videoDuration)}
                     </div>
                   )}

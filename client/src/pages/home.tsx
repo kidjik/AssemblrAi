@@ -8,7 +8,7 @@ import RoomCategories from "@/components/room-categories";
 import FeaturedVideos from "@/components/featured-videos";
 import RecentReviews from "@/components/recent-reviews";
 import CategoryProducts from "@/pages/category-products";
-import AllProducts from "@/pages/all-products";
+import AllProducts from "./all-products";
 
 import { SponsorDashboard } from "@/components/sponsor-dashboard";
 import { Input } from "@/components/ui/input";
