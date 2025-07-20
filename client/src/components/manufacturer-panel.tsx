@@ -46,7 +46,9 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
       });
       
       if (!response.ok) {
-        throw new Error(`Failed to create product: ${response.status}`);
+        const errorText = await response.text();
+        console.error("Server response:", response.status, errorText);
+        throw new Error(`Failed to create product: ${response.status} - ${errorText}`);
       }
       
       return response.json();
@@ -60,12 +62,12 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
       resetForm();
     },
     onError: (error) => {
+      console.error("Error uploading product:", error);
       toast({
         title: "Upload failed",
-        description: "Failed to upload video. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to upload video. Please try again.",
         variant: "destructive",
       });
-      console.error("Error uploading product:", error);
     },
   });
 
