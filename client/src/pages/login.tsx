@@ -29,9 +29,17 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 overflow-y-auto">
-      <div className="flex items-center justify-center min-h-screen p-2">
-        <div className="w-full max-w-sm mx-auto space-y-3 my-4">
+    <div 
+      className="bg-gradient-to-br from-blue-50 via-white to-blue-50 overflow-y-auto"
+      style={{ 
+        WebkitOverflowScrolling: 'touch',
+        overscrollBehavior: 'contain',
+        height: '100dvh',
+        minHeight: '100vh'
+      }}
+    >
+      <div className="flex items-start justify-center p-2 py-6" style={{ minHeight: '100dvh' }}>
+        <div className="w-full max-w-xs mx-auto space-y-2">
         
         {/* Compact Header */}
         <div className="text-center mb-4">
