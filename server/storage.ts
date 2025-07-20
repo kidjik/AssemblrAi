@@ -166,9 +166,32 @@ export class MemStorage implements IStorage {
         sponsorshipEndDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
         createdAt: new Date(),
       },
-      // Add the YouTube video that was uploaded
+      // Add user uploaded video (persists across restarts)
       {
         id: 3,
+        name: "Test upload",
+        brand: "TEST",
+        category: "office",
+        qrCode: "TEST-TEST-UPLOAD-1753033969522",
+        videoUrl: "/uploads/videos/video-1753033969522-5363228.mp4",
+        videoDuration: 600,
+        thumbnailUrl: "https://images.unsplash.com/photo-1541558869434-2840d308329a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
+        retailerId: null,
+        retailerName: null,
+        price: null,
+        currency: "USD",
+        availability: null,
+        retailerUrl: null,
+        lastSynced: null,
+        isSponsored: false,
+        sponsorId: null,
+        purchaseUrl: null,
+        sponsorshipEndDate: null,
+        createdAt: new Date(),
+      },
+      // Add the YouTube video that was uploaded
+      {
+        id: 4,
         name: "Hemnes Dresser",
         brand: "IKEA",
         category: "bedroom",
