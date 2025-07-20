@@ -98,18 +98,13 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
 
   console.log('Video player: Rendering with isOpen:', isOpen, 'product:', product?.name, 'videoUrl:', product?.videoUrl);
   
-  if (!isOpen) {
-    console.log('Video player: Modal not open (isOpen=false), not rendering');
+  if (!isOpen || !product) {
+    console.log('Video player: Not rendering - isOpen:', isOpen, 'hasProduct:', !!product);
     return null;
   }
   
-  if (!product) {
-    console.log('Video player: No product provided, not rendering');
-    return null;
-  }
-  
-  if (!product?.videoUrl) {
-    console.log('Video player: Product has no videoUrl, not rendering');
+  if (!product.videoUrl) {
+    console.log('Video player: Product missing videoUrl, not rendering');
     return null;
   }
 
