@@ -29,6 +29,7 @@ export default function Home() {
 
   const handleProductSelect = (product: Product) => {
     console.log('Home - Product selected:', product.name);
+    console.log('Current states - showVideoPlayer:', showVideoPlayer, 'selectedProduct:', selectedProduct?.name);
     
     // Reset all modal states
     setShowVideoPlayer(false);
@@ -37,7 +38,8 @@ export default function Home() {
     
     // Force a clean state update before opening modal
     setTimeout(() => {
-      console.log('Opening video player for:', product.name);
+      console.log('Setting showVideoPlayer to true for:', product.name);
+      console.log('Selected product is now:', product.name);
       setShowVideoPlayer(true);
     }, 100);
   };
@@ -77,6 +79,7 @@ export default function Home() {
   };
 
   const handleBackToHome = () => {
+    console.log('Navigating back to home - resetting modal states');
     // Reset modal states when navigating back to home
     setShowVideoPlayer(false);
     setShowReviewForm(false);
@@ -238,14 +241,13 @@ export default function Home() {
         />
       )}
 
-      {selectedProduct && (
-        <VideoPlayer
-          isOpen={showVideoPlayer}
-          onClose={handleVideoClose}
-          product={selectedProduct}
-          onReviewOpen={handleReviewOpen}
-        />
-      )}
+      {/* Always render VideoPlayer but control via isOpen prop */}
+      <VideoPlayer
+        isOpen={showVideoPlayer && selectedProduct !== null}
+        onClose={handleVideoClose}
+        product={selectedProduct || undefined}
+        onReviewOpen={handleReviewOpen}
+      />
 
       {showReviewForm && selectedProduct && (
         <ReviewForm
