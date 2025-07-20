@@ -93,19 +93,27 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
   };
 
   const uploadVideoFile = async (file: File): Promise<string> => {
+    console.log('Starting video upload:', file.name, file.size, file.type);
+    
     const formData = new FormData();
     formData.append('video', file);
     
+    console.log('Sending request to /api/upload-video');
     const response = await fetch('/api/upload-video', {
       method: 'POST',
       body: formData,
     });
     
+    console.log('Upload response status:', response.status);
+    
     if (!response.ok) {
-      throw new Error('Failed to upload video file');
+      const errorText = await response.text();
+      console.error('Upload failed:', response.status, errorText);
+      throw new Error(`Failed to upload video file: ${response.status} - ${errorText}`);
     }
     
     const result = await response.json();
+    console.log('Upload successful:', result);
     return result.videoUrl;
   };
 
@@ -141,9 +149,11 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
       let finalVideoUrl = videoUrl;
       
       if (videoUploadMode === "file" && videoFile) {
+        console.log('Starting file upload mode with file:', videoFile.name);
         setUploadProgress(25);
         finalVideoUrl = await uploadVideoFile(videoFile);
         setUploadProgress(50);
+        console.log('File uploaded successfully, URL:', finalVideoUrl);
       }
 
       const product: InsertProduct = {
