@@ -51,8 +51,11 @@ export default function Home() {
   };
 
   const handleVideoClose = () => {
+    console.log('Closing video player and clearing product');
     setShowVideoPlayer(false);
-    setSelectedProduct(null);
+    setTimeout(() => {
+      setSelectedProduct(null);
+    }, 100);
   };
 
   const handleReviewOpen = () => {
@@ -227,12 +230,14 @@ export default function Home() {
         />
       )}
 
-      <VideoPlayer
-        isOpen={showVideoPlayer && !!selectedProduct}
-        onClose={handleVideoClose}
-        product={selectedProduct}
-        onReviewOpen={handleReviewOpen}
-      />
+      {selectedProduct && (
+        <VideoPlayer
+          isOpen={showVideoPlayer}
+          onClose={handleVideoClose}
+          product={selectedProduct}
+          onReviewOpen={handleReviewOpen}
+        />
+      )}
 
       {showReviewForm && selectedProduct && (
         <ReviewForm

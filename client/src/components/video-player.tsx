@@ -88,8 +88,8 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => {
       console.log('Dialog open state changing to:', open);
-      if (!open) {
-        console.log('Video player closing');
+      if (!open && isOpen) {
+        console.log('User manually closing video player');
         onClose();
       }
     }}>
