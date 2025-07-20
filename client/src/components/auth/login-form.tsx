@@ -65,29 +65,30 @@ export default function LoginForm({ onSuccess, onRegisterClick }: LoginFormProps
   };
 
   return (
-    <Card className="w-full max-w-md mx-auto">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <LogIn className="w-5 h-5" />
+    <Card className="w-full">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <LogIn className="w-4 h-4" />
           Sign In
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-xs">
           Enter your credentials to access your account
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pt-0">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
             <FormField
               control={form.control}
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel className="text-sm">Email</FormLabel>
                   <FormControl>
                     <Input
                       type="email"
                       placeholder="Enter your email"
+                      className="h-9"
                       {...field}
                     />
                   </FormControl>
@@ -101,25 +102,26 @@ export default function LoginForm({ onSuccess, onRegisterClick }: LoginFormProps
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Password</FormLabel>
+                  <FormLabel className="text-sm">Password</FormLabel>
                   <FormControl>
                     <div className="relative">
                       <Input
                         type={showPassword ? "text" : "password"}
                         placeholder="Enter your password"
+                        className="h-9 pr-10"
                         {...field}
                       />
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        className="absolute right-0 top-0 h-9 w-9 px-0 hover:bg-transparent"
                         onClick={() => setShowPassword(!showPassword)}
                       >
                         {showPassword ? (
-                          <EyeOff className="h-4 w-4" />
+                          <EyeOff className="h-3 w-3" />
                         ) : (
-                          <Eye className="h-4 w-4" />
+                          <Eye className="h-3 w-3" />
                         )}
                       </Button>
                     </div>
@@ -135,32 +137,16 @@ export default function LoginForm({ onSuccess, onRegisterClick }: LoginFormProps
               </Alert>
             )}
 
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Signing in..." : "Sign In"}
+            <Button type="submit" className="w-full h-9 text-sm" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                  Signing in...
+                </>
+              ) : (
+                "Sign In"
+              )}
             </Button>
-
-            <div className="text-center space-y-2">
-              <p className="text-sm text-muted-foreground">
-                Don't have an account?{" "}
-                <Button
-                  type="button"
-                  variant="link"
-                  className="p-0 h-auto"
-                  onClick={onRegisterClick}
-                >
-                  Sign up
-                </Button>
-              </p>
-              
-              <div className="mt-4 p-3 bg-muted rounded-md text-sm">
-                <p className="font-medium mb-2">Demo Accounts:</p>
-                <div className="space-y-1 text-xs">
-                  <p><strong>User:</strong> user@example.com / user123!</p>
-                  <p><strong>Admin:</strong> admin@example.com / admin123!</p>
-                  <p><strong>Manufacturer:</strong> manufacturer@ikea.com / ikea123!</p>
-                </div>
-              </div>
-            </div>
           </form>
         </Form>
       </CardContent>
