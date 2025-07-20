@@ -21,7 +21,7 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   React.useEffect(() => {
     console.log('Video player effect - isOpen:', isOpen, 'product:', product?.name);
     if (isOpen && product?.id) {
-      console.log('Video player opening for:', product.name);
+      console.log('Video player dialog is now OPEN for:', product.name);
       setIframeError(false);
       setRating(0);
       setIsFullscreen(false);
@@ -79,8 +79,11 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   };
 
   if (!product?.videoUrl) {
+    console.log('Video player: No product or videoUrl, not rendering');
     return null;
   }
+  
+  console.log('Video player: Rendering with isOpen:', isOpen, 'product:', product.name);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => {

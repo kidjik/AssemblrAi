@@ -30,17 +30,18 @@ export default function Home() {
   const handleProductSelect = (product: Product) => {
     console.log('Home - Product selected:', product.name);
     
-    // Immediate state reset
+    // Close any existing modals first
     setShowVideoPlayer(false);
-    setSelectedProduct(null);
     setShowReviewForm(false);
     
-    // Force re-render cycle with setTimeout for reliable state update
+    // Set product immediately, then open modal
+    setSelectedProduct(product);
+    
+    // Use double setTimeout to ensure proper state propagation
     setTimeout(() => {
-      console.log('Setting product and opening video player:', product.name);
-      setSelectedProduct(product);
+      console.log('Opening video player for:', product.name);
       setShowVideoPlayer(true);
-    }, 10);
+    }, 50);
   };
 
   const handleQRScanResult = (product: Product) => {
