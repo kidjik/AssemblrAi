@@ -242,6 +242,7 @@ export default function Home() {
       )}
 
       {/* Always render VideoPlayer but control via isOpen prop */}
+      {console.log('Home: About to render VideoPlayer with isOpen:', showVideoPlayer && selectedProduct !== null, 'product:', selectedProduct?.name)}
       <VideoPlayer
         isOpen={showVideoPlayer && selectedProduct !== null}
         onClose={handleVideoClose}
