@@ -41,6 +41,9 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - **Categories**: Room-based categorization (kitchen, living-room, bedroom, etc.)
 - **Sponsors**: Company information and sponsor account management
 - **Advertisements**: Campaign tracking with budget, analytics, and performance metrics
+- **Manufacturer Partners**: Company profiles, partnership status, monthly volume tracking, and tier management
+- **Partnership Applications**: Retailer-specific applications with business plans, categories, and approval workflow
+- **Partnership Documents**: Document verification system for business licenses, insurance, and product catalogs
 
 ### API Endpoints
 - `GET /api/products` - Fetch all products or filter by category
@@ -60,6 +63,16 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - `POST /api/advertisements` - Create new advertisement campaigns
 - `POST /api/advertisements/:id/view` - Track advertisement views
 - `POST /api/advertisements/:id/click` - Track advertisement clicks
+- `GET /api/manufacturer-partners` - Fetch manufacturer partners (with optional status filter)
+- `POST /api/manufacturer-partners` - Create new manufacturer partnership
+- `GET /api/manufacturer-partners/:id` - Get specific manufacturer partner
+- `PATCH /api/manufacturer-partners/:id` - Update manufacturer partner status/details
+- `GET /api/partnership-applications` - Fetch applications (with manufacturer/retailer filters)
+- `POST /api/partnership-applications` - Submit new retailer partnership application
+- `PATCH /api/partnership-applications/:id` - Update application status
+- `GET /api/partnership-documents` - Fetch partnership documents by manufacturer
+- `POST /api/partnership-documents` - Upload partnership document
+- `PATCH /api/partnership-documents/:id/verify` - Verify document status
 
 ### Core Features
 1. **QR Code Scanning**: Simulated QR scanner for product identification
@@ -70,6 +83,7 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 6. **Retailer Integration**: Browse and import products from IKEA, Wayfair, and Home Depot
 7. **Sponsored Content**: Monetization through sponsored assembly videos with purchase links
 8. **Advertisement Management**: Comprehensive sponsor dashboard for campaign management and analytics
+9. **Partnership Management**: Retailer partnership dashboard for manufacturer onboarding, application tracking, and document verification
 
 ## Security Status
 
@@ -100,6 +114,18 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - `client/src/hooks/useAuth.ts` - Authentication state management
 
 ## Recent Changes
+
+### January 20, 2025 - Retailer Partnership Dashboard Implementation Complete
+- ✓ **Partnership Management System**: Comprehensive manufacturer onboarding and partnership management
+- ✓ **Database Schema**: Added manufacturer_partners, partnership_applications, and partnership_documents tables
+- ✓ **Full-Featured Dashboard**: Overview with statistics, Partners management, Applications tracking, Documents verification
+- ✓ **API Integration**: Complete RESTful API endpoints for all partnership operations (GET, POST, PATCH)
+- ✓ **Sample Data**: Realistic partnership data including Nordic Furniture Co. and Modern Kitchen Solutions
+- ✓ **Status Management**: Approve/reject workflow for partnership applications with real-time updates
+- ✓ **Document Verification**: Business license, insurance, and product catalog verification system
+- ✓ **Multi-Retailer Support**: Partnership applications for IKEA, Wayfair, Home Depot, Amazon, Target
+- ✓ **User Interface**: Professional dashboard with tabs, forms, status badges, and comprehensive management tools
+- ✓ **Navigation Integration**: Added Building2 icon button in main header for easy access
 
 ### January 18, 2025 - Security Implementation Complete
 - ✓ Comprehensive security scan completed
