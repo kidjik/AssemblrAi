@@ -41,7 +41,7 @@ export default function Home() {
       console.log('Setting showVideoPlayer to true for:', product.name);
       console.log('Selected product is now:', product.name);
       setShowVideoPlayer(true);
-    }, 100);
+    }, 50);
   };
 
   const handleQRScanResult = (product: Product) => {

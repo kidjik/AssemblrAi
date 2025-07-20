@@ -113,11 +113,21 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={() => {
-      // Prevent any automatic closing - modal should only close via X button or ESC
-      console.log('Dialog onOpenChange triggered but ignored to prevent auto-closing');
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      console.log('Dialog onOpenChange called with open:', open);
+      // Only allow closing, never opening via this callback
+      if (!open && isOpen) {
+        console.log('Dialog attempting to close via onOpenChange');
+        onClose();
+      }
     }}>
-      <DialogContent className="max-w-md mx-auto p-0 overflow-hidden sm:max-w-lg !z-50" aria-describedby="video-player-description">
+      <DialogContent className="max-w-md mx-auto p-0 overflow-hidden sm:max-w-lg !z-50" onPointerDownOutside={(e) => {
+        console.log('Click outside modal detected');
+        e.preventDefault();
+      }} onEscapeKeyDown={(e) => {
+        console.log('ESC key detected in DialogContent');
+        onClose();
+      }}>
         <DialogHeader className="p-4 border-b">
           <div className="flex items-center justify-between">
             <DialogTitle className="text-app-dark">{product.name}</DialogTitle>
