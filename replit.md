@@ -118,9 +118,10 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - ✓ Confirmed product search and import functionality operational
 - ✓ Users can now successfully browse and import from IKEA, Wayfair, Home Depot
 - ✓ Removed QR code requirement from manufacturer video upload form
-- ✓ Added YouTube video support with embedded player
+- ✓ Added YouTube video support with direct-to-YouTube navigation
 - ✓ Simplified upload process with auto-generated QR codes
-- → Status: All major features functional and secure with enhanced video support
+- ✓ Resolved iframe embedding issues by implementing direct YouTube link approach
+- → Status: All major features functional with reliable YouTube video access
 
 ## Data Flow
 

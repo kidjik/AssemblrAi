@@ -86,65 +86,35 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
         </DialogHeader>
 
         {/* Video Player */}
-        <div className="bg-black relative">
+        <div className="bg-gray-900 relative">
           {isYouTubeUrl(product.videoUrl) ? (
-            <div className="w-full h-64 relative">
-              {!iframeError ? (
-                <iframe
-                  className="w-full h-full border-0"
-                  src={convertToEmbedUrl(product.videoUrl)}
-                  title={`${product.name} Assembly Instructions`}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-                  allowFullScreen
-                  loading="lazy"
-                  onLoad={() => {
-                    console.log('YouTube video loaded for:', product.name);
-                    setIframeError(false);
-                  }}
-                  onError={(e) => {
-                    console.error('YouTube iframe error:', e);
-                    setIframeError(true);
-                  }}
-                  style={{ border: 'none' }}
-                />
-              ) : (
-                <div className="w-full h-full bg-gray-900 flex flex-col items-center justify-center text-white p-4">
-                  <div className="text-center mb-4">
-                    <h3 className="text-lg font-semibold mb-2">Video Player Issue</h3>
-                    <p className="text-sm text-gray-300 mb-4">
-                      The embedded player couldn't load. You can still watch the video directly on YouTube.
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      onClick={() => window.open(product.videoUrl, '_blank')}
-                      className="bg-red-600 hover:bg-red-700 text-white"
-                    >
-                      Watch on YouTube
-                    </Button>
-                    <Button
-                      onClick={() => setIframeError(false)}
-                      variant="outline"
-                      className="border-gray-600 text-gray-300 hover:bg-gray-800"
-                    >
-                      Retry
-                    </Button>
-                  </div>
-                </div>
-              )}
-              {/* Direct YouTube link always available */}
-              <div className="absolute top-4 right-4">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => window.open(product.videoUrl, '_blank')}
-                  className="bg-black/70 text-white hover:bg-black/90 backdrop-blur-sm"
-                  title="Open video in new tab"
-                >
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
+            <div className="w-full h-64 flex flex-col items-center justify-center text-white p-6">
+              <div className="text-center mb-6">
+                <div className="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
                   </svg>
+                </div>
+                <h3 className="text-xl font-semibold mb-2">Assembly Video Available</h3>
+                <p className="text-gray-300 mb-1">Watch the complete assembly guide</p>
+                <p className="text-sm text-gray-400">Duration: {product.videoDuration ? formatDuration(product.videoDuration) : 'Unknown'}</p>
+              </div>
+              
+              <div className="flex flex-col gap-3 w-full max-w-xs">
+                <Button
+                  onClick={() => window.open(product.videoUrl, '_blank')}
+                  className="bg-red-600 hover:bg-red-700 text-white py-3 text-lg font-medium"
+                  size="lg"
+                >
+                  <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M23.498 6.186a2.99 2.99 0 0 0-2.11-2.11C19.505 3.546 12 3.546 12 3.546s-7.505 0-9.39.539a2.99 2.99 0 0 0-2.109 2.11A31.37 31.37 0 0 0 0 12.004a31.37 31.37 0 0 0 .501 5.818 2.99 2.99 0 0 0 2.11 2.11C4.495 20.454 12 20.454 12 20.454s7.505 0 9.388-.539a2.99 2.99 0 0 0 2.11-2.11A31.37 31.37 0 0 0 24 12.004a31.37 31.37 0 0 0-.502-5.818zM9.545 15.568V8.44l6.273 3.564-6.273 3.564z"/>
+                  </svg>
+                  Watch on YouTube
                 </Button>
+                
+                <div className="text-center">
+                  <p className="text-xs text-gray-500">Opens in new tab with full YouTube features</p>
+                </div>
               </div>
             </div>
           ) : (
