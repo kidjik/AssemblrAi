@@ -86,12 +86,9 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => {
-      console.log('Dialog open state changing to:', open);
-      if (!open && isOpen) {
-        console.log('User manually closing video player');
-        onClose();
-      }
+    <Dialog open={isOpen} onOpenChange={() => {
+      // Prevent automatic closing - only allow manual close via X button
+      console.log('Dialog onOpenChange triggered but ignored');
     }}>
       <DialogContent className="max-w-md mx-auto p-0 overflow-hidden sm:max-w-lg !z-50" aria-describedby="video-player-description">
         <DialogHeader className="p-4 border-b">

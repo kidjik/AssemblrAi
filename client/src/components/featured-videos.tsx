@@ -44,11 +44,16 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
     ));
   };
 
-  // Mock ratings and difficulty for demo
-  const getProductRating = () => Math.floor(Math.random() * 2) + 4; // 4-5 stars
-  const getProductDifficulty = () => {
-    const difficulties = ["easy", "medium"];
-    return difficulties[Math.floor(Math.random() * difficulties.length)];
+  // Consistent ratings and difficulty per product
+  const getProductRating = (productId: number) => {
+    const seed = productId * 13; // Simple hash
+    return Math.floor((seed % 2)) + 4; // 4-5 stars, consistent per product
+  };
+  
+  const getProductDifficulty = (productId: number): 'easy' | 'medium' | 'hard' => {
+    const difficulties = ['easy', 'medium', 'hard'];
+    const seed = productId * 7; // Different seed for difficulty
+    return difficulties[seed % difficulties.length] as 'easy' | 'medium' | 'hard';
   };
 
   if (isLoading) {
@@ -96,8 +101,8 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
       
       <div className="space-y-4">
         {products.slice(0, 2).map((product) => {
-          const rating = getProductRating();
-          const difficulty = getProductDifficulty();
+          const rating = getProductRating(product.id);
+          const difficulty = getProductDifficulty(product.id);
           
           return (
             <Card
