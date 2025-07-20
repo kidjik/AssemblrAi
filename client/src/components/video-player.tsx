@@ -25,6 +25,8 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
       setIframeError(false);
       setRating(0);
       setIsFullscreen(false);
+    } else if (!isOpen) {
+      console.log('Video player dialog is CLOSED');
     }
   }, [isOpen, product?.id, product?.name]);
 
@@ -81,14 +83,17 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   console.log('Video player: Rendering with isOpen:', isOpen, 'product:', product?.name);
   
   if (!product?.videoUrl) {
-    console.log('Video player: No product or videoUrl, rendering empty dialog');
-    return <div className="hidden" />;
+    console.log('Video player: No product or videoUrl, not rendering');
+    return null;
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={() => {
-      // Prevent automatic closing - only allow manual close via X button
-      console.log('Dialog onOpenChange triggered but ignored');
+    <Dialog open={isOpen} onOpenChange={(open) => {
+      console.log('Dialog onOpenChange called with:', open);
+      if (!open) {
+        console.log('Dialog closing via onOpenChange');
+        onClose();
+      }
     }}>
       <DialogContent className="max-w-md mx-auto p-0 overflow-hidden sm:max-w-lg !z-50" aria-describedby="video-player-description">
         <DialogHeader className="p-4 border-b">
