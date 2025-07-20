@@ -30,13 +30,22 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   };
 
   const convertToEmbedUrl = (url: string) => {
+    console.log("Converting URL:", url);
+    let videoId = '';
+    
     if (url.includes('youtube.com/watch')) {
-      const videoId = url.split('v=')[1]?.split('&')[0];
-      return `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&fs=1`;
+      videoId = url.split('v=')[1]?.split('&')[0];
     } else if (url.includes('youtu.be/')) {
-      const videoId = url.split('youtu.be/')[1]?.split('?')[0];
-      return `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&fs=1`;
+      videoId = url.split('youtu.be/')[1]?.split('?')[0]?.split('&')[0];
     }
+    
+    if (videoId) {
+      const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=0&rel=0&modestbranding=1&fs=1&enablejsapi=1`;
+      console.log("Generated embed URL:", embedUrl);
+      return embedUrl;
+    }
+    
+    console.log("Could not extract video ID, returning original URL:", url);
     return url;
   };
 
@@ -85,8 +94,9 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                 allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin"
-                sandbox="allow-scripts allow-same-origin allow-presentation"
+                sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"
                 onLoad={() => console.log('YouTube video loaded for:', product.name)}
+                onError={(e) => console.error('YouTube iframe error:', e)}
                 style={{ border: 'none' }}
               />
               {/* YouTube Fullscreen Button */}
