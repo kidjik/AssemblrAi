@@ -156,7 +156,7 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
                             ))}
                           </div>
                           <span className="text-xs text-app-medium">
-                            {rating}.{Math.floor(Math.random() * 10)} ({Math.floor(Math.random() * 200) + 50})
+                            {rating}.{(product.id * 3) % 10} ({((product.id * 7) % 150) + 50})
                           </span>
                         </div>
                         

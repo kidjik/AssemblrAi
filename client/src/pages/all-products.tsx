@@ -142,7 +142,7 @@ export default function AllProducts({ onBack, onProductSelect }: AllProductsProp
                       )}
                       <div className="flex items-center space-x-1">
                         <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                        <span>{(4 + Math.random()).toFixed(1)}</span>
+                        <span>{(4 + ((product.id * 13) % 2)).toFixed(1)}</span>
                       </div>
                     </div>
                     <span className="text-app-primary font-medium capitalize">{product.category}</span>

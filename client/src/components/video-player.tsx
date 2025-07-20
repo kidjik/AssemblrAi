@@ -30,6 +30,21 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
     }
   }, [isOpen, product?.id, product?.name]);
 
+  // Handle ESC key to close modal
+  React.useEffect(() => {
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isOpen) {
+        console.log('ESC key pressed - closing modal');
+        onClose();
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener('keydown', handleEsc);
+      return () => document.removeEventListener('keydown', handleEsc);
+    }
+  }, [isOpen, onClose]);
+
   const handleRating = (value: number) => {
     setRating(value);
   };
@@ -88,18 +103,24 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => {
-      console.log('Dialog onOpenChange called with:', open);
-      if (!open) {
-        console.log('Dialog closing via onOpenChange');
-        onClose();
-      }
+    <Dialog open={isOpen} onOpenChange={() => {
+      // Prevent any automatic closing - modal should only close via X button or ESC
+      console.log('Dialog onOpenChange triggered but ignored to prevent auto-closing');
     }}>
       <DialogContent className="max-w-md mx-auto p-0 overflow-hidden sm:max-w-lg !z-50" aria-describedby="video-player-description">
         <DialogHeader className="p-4 border-b">
           <div className="flex items-center justify-between">
             <DialogTitle className="text-app-dark">{product.name}</DialogTitle>
-            <Button variant="ghost" size="sm" onClick={onClose}>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('X button clicked - manually closing modal');
+                onClose();
+              }}
+            >
               <X className="w-5 h-5" />
             </Button>
           </div>
