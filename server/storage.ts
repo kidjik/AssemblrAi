@@ -176,7 +176,7 @@ export class MemStorage implements IStorage {
         qrCode: "TEST-TEST-UPLOAD-1753033969522",
         videoUrl: "/uploads/videos/video-1753033969522-5363228.mp4",
         videoDuration: 600,
-        thumbnailUrl: "https://images.unsplash.com/photo-1541558869434-2840d308329a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
+        thumbnailUrl: "/uploads/videos/video-1753033969522-5363228-thumbnail.jpg",
         retailerId: null,
         retailerName: null,
         price: null,
