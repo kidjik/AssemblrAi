@@ -112,6 +112,13 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - ✓ **Security Score Improved: 3/10 → 7/10 (GOOD)**
 
 ### January 20, 2025 - Shop Major Retailer Fix & Video Enhancements
+- ✓ **Browse by Room View All**: Added "View All" button to Browse by Room section
+- ✓ **Popular Instructions Update**: Replaced BEKANT video with Hemnes Dresser YouTube video
+- ✓ **Video Modal Fix**: Fixed modal state management - videos now open properly in all sections
+- ✓ **Enhanced File Upload**: Improved mobile device storage access with detailed logging
+- ✓ **Featured Content Change**: Hemnes Dresser now featured as sponsored content in Popular Instructions
+
+### Previous Updates - January 20, 2025
 - ✓ Fixed Select component error causing retailer browser to crash
 - ✓ Resolved empty value prop issue in retailer selection dropdown
 - ✓ Verified all retailer API endpoints functioning correctly
