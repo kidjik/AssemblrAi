@@ -43,10 +43,15 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const getRandomRating = () => Math.floor(Math.random() * 2) + 4; // 4-5 stars
-  const getRandomDifficulty = () => {
+  const getProductRating = (productId: number) => {
+    const seed = productId * 13; // Simple hash
+    return Math.floor((seed % 2)) + 4; // 4-5 stars, consistent per product
+  };
+  
+  const getProductDifficulty = (productId: number): 'easy' | 'medium' | 'hard' => {
     const difficulties = ['easy', 'medium', 'hard'];
-    return difficulties[Math.floor(Math.random() * difficulties.length)];
+    const seed = productId * 7; // Different seed for difficulty
+    return difficulties[seed % difficulties.length] as 'easy' | 'medium' | 'hard';
   };
 
   if (isLoading) {
@@ -77,8 +82,8 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
       {categoryProducts.length > 0 ? (
         <div className="space-y-4">
           {categoryProducts.map((product) => {
-            const rating = getRandomRating();
-            const difficulty = getRandomDifficulty();
+            const rating = getProductRating(product.id);
+            const difficulty = getProductDifficulty(product.id);
             
             return (
               <Card
