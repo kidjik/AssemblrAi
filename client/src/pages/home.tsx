@@ -29,16 +29,18 @@ export default function Home() {
 
   const handleProductSelect = (product: Product) => {
     console.log('Home - Product selected:', product.name);
-    // Force immediate state reset
+    
+    // Immediate state reset
     setShowVideoPlayer(false);
     setSelectedProduct(null);
     setShowReviewForm(false);
     
-    // Use requestAnimationFrame for better synchronization
-    requestAnimationFrame(() => {
+    // Force re-render cycle with setTimeout for reliable state update
+    setTimeout(() => {
+      console.log('Setting product and opening video player:', product.name);
       setSelectedProduct(product);
       setShowVideoPlayer(true);
-    });
+    }, 10);
   };
 
   const handleQRScanResult = (product: Product) => {
@@ -224,7 +226,7 @@ export default function Home() {
         />
       )}
 
-      {showVideoPlayer && selectedProduct && (
+      {selectedProduct && (
         <VideoPlayer
           isOpen={showVideoPlayer}
           onClose={handleVideoClose}

@@ -19,6 +19,7 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
 
   // Reset state when dialog opens/closes or product changes
   React.useEffect(() => {
+    console.log('Video player effect - isOpen:', isOpen, 'product:', product?.name);
     if (isOpen && product?.id) {
       console.log('Video player opening for:', product.name);
       setIframeError(false);
