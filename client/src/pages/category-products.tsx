@@ -84,21 +84,49 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
               <Card
                 key={product.id}
                 className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
-                onClick={() => onProductSelect(product)}
+                onClick={() => {
+                  console.log('Category product selected:', product.name);
+                  onProductSelect(product);
+                }}
               >
                 <CardContent className="p-0">
                   <div className="flex">
                     <div className="relative flex-shrink-0 w-32 h-24">
-                      <img
-                        src={product.thumbnailUrl || ""}
-                        alt={product.name}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
-                        <div className="w-8 h-8 bg-white bg-opacity-90 rounded-full flex items-center justify-center">
-                          <Play className="w-4 h-4 text-app-primary ml-0.5" />
+                      {product.videoUrl.includes('youtube.com') || product.videoUrl.includes('youtu.be') ? (
+                        <div className="w-full h-full bg-gray-900">
+                          <img
+                            src={(() => {
+                              let videoId = '';
+                              if (product.videoUrl.includes('youtube.com/watch')) {
+                                videoId = product.videoUrl.split('v=')[1]?.split('&')[0];
+                              } else if (product.videoUrl.includes('youtu.be/')) {
+                                videoId = product.videoUrl.split('youtu.be/')[1]?.split('?')[0];
+                              }
+                              return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : '';
+                            })()}
+                            alt={product.name}
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
+                            <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center">
+                              <Play className="w-4 h-4 text-white ml-0.5" />
+                            </div>
+                          </div>
                         </div>
-                      </div>
+                      ) : (
+                        <div className="w-full h-full">
+                          <img
+                            src={product.thumbnailUrl || ""}
+                            alt={product.name}
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
+                            <div className="w-8 h-8 bg-white bg-opacity-90 rounded-full flex items-center justify-center">
+                              <Play className="w-4 h-4 text-app-primary ml-0.5" />
+                            </div>
+                          </div>
+                        </div>
+                      )}
                       {product.videoDuration && (
                         <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-1 py-0.5 rounded">
                           {formatDuration(product.videoDuration)}
