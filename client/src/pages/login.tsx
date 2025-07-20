@@ -29,8 +29,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 flex items-center justify-center p-1">
-      <div className="w-full max-w-sm mx-auto space-y-3">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 overflow-y-auto">
+      <div className="flex items-center justify-center min-h-screen p-2">
+        <div className="w-full max-w-sm mx-auto space-y-3 my-4">
         
         {/* Compact Header */}
         <div className="text-center mb-4">
@@ -81,6 +82,7 @@ export default function LoginPage() {
             </div>
           </CardContent>
         </Card>
+        </div>
       </div>
     </div>
   );
