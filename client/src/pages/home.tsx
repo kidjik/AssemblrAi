@@ -31,19 +31,15 @@ export default function Home() {
     console.log('Home - Product selected:', product.name);
     console.log('Current states - showVideoPlayer:', showVideoPlayer, 'selectedProduct:', selectedProduct?.name);
     
-    // Reset all modal states
+    // Reset all modal states and set product immediately
     setShowVideoPlayer(false);
     setShowReviewForm(false);
     setSelectedProduct(product);
     
-    // Force a clean state update before opening modal
-    setTimeout(() => {
-      console.log('Setting showVideoPlayer to true for:', product.name);
-      console.log('Selected product is now:', product.name);
-      setShowVideoPlayer(true);
-      // Force component re-render by updating a key prop
-      console.log('Modal state should now be: showVideoPlayer=true, selectedProduct=', product.name);
-    }, 50);
+    // Use immediate state update instead of timeout
+    console.log('Setting states immediately for:', product.name);
+    setShowVideoPlayer(true);
+    console.log('States updated - showVideoPlayer=true, selectedProduct=', product.name);
   };
 
   const handleQRScanResult = (product: Product) => {
@@ -243,20 +239,14 @@ export default function Home() {
         />
       )}
 
-      {/* VideoPlayer - conditionally rendered */}
-      {(() => {
-        console.log('Home: Checking VideoPlayer render conditions - showVideoPlayer:', showVideoPlayer, 'selectedProduct:', selectedProduct?.name, 'shouldRender:', showVideoPlayer && selectedProduct !== null);
-        return null;
-      })()}
-      {showVideoPlayer && selectedProduct && (
-        <VideoPlayer
-          key={`video-${selectedProduct.id}-${showVideoPlayer}`} // Force re-render when product or state changes
-          isOpen={true}
-          onClose={handleVideoClose}
-          product={selectedProduct}
-          onReviewOpen={handleReviewOpen}
-        />
-      )}
+      {/* VideoPlayer - always render but control visibility */}
+      <VideoPlayer
+        key={selectedProduct?.id || 'no-product'}
+        isOpen={showVideoPlayer && selectedProduct !== null}
+        onClose={handleVideoClose}
+        product={selectedProduct || undefined}
+        onReviewOpen={handleReviewOpen}
+      />
 
       {showReviewForm && selectedProduct && (
         <ReviewForm
