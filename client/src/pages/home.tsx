@@ -225,7 +225,11 @@ export default function Home() {
       </section>
 
       {/* Room Categories */}
-      <RoomCategories onProductSelect={handleProductSelect} onCategorySelect={handleCategorySelect} />
+      <RoomCategories 
+        onProductSelect={handleProductSelect} 
+        onCategorySelect={handleCategorySelect}
+        onViewAll={handleViewAllProducts}
+      />
 
       {/* Featured Videos */}
       <FeaturedVideos onProductSelect={handleProductSelect} onViewAll={handleViewAllProducts} />

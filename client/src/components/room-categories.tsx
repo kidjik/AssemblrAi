@@ -7,6 +7,7 @@ import { TrendingUp, Star } from "lucide-react";
 interface RoomCategoriesProps {
   onProductSelect: (product: Product) => void;
   onCategorySelect?: (category: string) => void;
+  onViewAll?: () => void;
 }
 
 // Using Product type directly instead of extending
@@ -35,7 +36,7 @@ const CATEGORY_NAMES = {
   miscellaneous: "Miscellaneous",
 };
 
-export default function RoomCategories({ onProductSelect, onCategorySelect }: RoomCategoriesProps) {
+export default function RoomCategories({ onProductSelect, onCategorySelect, onViewAll }: RoomCategoriesProps) {
   const { data: products = [] } = useQuery({
     queryKey: ["/api/products"],
     queryFn: async () => {
@@ -125,7 +126,17 @@ export default function RoomCategories({ onProductSelect, onCategorySelect }: Ro
 
       {/* Room Categories Section */}
       <div>
-        <h2 className="text-lg font-semibold text-app-dark mb-4">Browse by Room</h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold text-app-dark">Browse by Room</h2>
+          {onViewAll && (
+            <button
+              onClick={onViewAll}
+              className="text-app-primary text-sm font-medium hover:text-app-primary/80 transition-colors"
+            >
+              View All
+            </button>
+          )}
+        </div>
         <div className="grid grid-cols-3 gap-3">
           {ROOM_CATEGORIES.slice(0, 6).map((category) => (
             <Card
