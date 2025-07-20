@@ -144,29 +144,6 @@ export class MemStorage implements IStorage {
     
     // Sample products with retailer integration and sponsored content
     const sampleProducts: Product[] = [
-      // Hemnes Dresser - now featured in Popular Instructions
-      {
-        id: 4,
-        name: "Hemnes Dresser",
-        brand: "IKEA",
-        category: "bedroom",
-        qrCode: "IKEA-HEMNES-DRESSER-1753028528855",
-        videoUrl: "https://youtu.be/9W0Cr9IgU_Q?si=95Q2DJMdvn6KkTDl",
-        videoDuration: 600,
-        thumbnailUrl: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
-        retailerId: null,
-        retailerName: null,
-        price: null,
-        currency: "USD",
-        availability: null,
-        retailerUrl: null,
-        lastSynced: null,
-        isSponsored: true,
-        sponsorId: 1,
-        purchaseUrl: "https://www.ikea.com/us/en/p/hemnes-dresser/?utm_source=ibuildit&utm_campaign=sponsored",
-        sponsorshipEndDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
-        createdAt: new Date(),
-      },
       // Add user uploaded video (persists across restarts)
       {
         id: 3,
