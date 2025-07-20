@@ -133,12 +133,12 @@ export default function RetailerBrowser({ onProductImport }: RetailerBrowserProp
                 className="focus:ring-app-primary focus:border-app-primary"
               />
             </div>
-            <Select value={selectedRetailer} onValueChange={setSelectedRetailer}>
+            <Select value={selectedRetailer || "all"} onValueChange={(value) => setSelectedRetailer(value === "all" ? "" : value)}>
               <SelectTrigger className="w-40">
                 <SelectValue placeholder="All retailers" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All retailers</SelectItem>
+                <SelectItem value="all">All retailers</SelectItem>
                 {retailers.map((retailer) => (
                   <SelectItem key={retailer.id} value={retailer.id}>
                     {retailer.logo} {retailer.name}
