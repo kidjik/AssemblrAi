@@ -26,12 +26,20 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   };
 
   const toggleFullscreen = () => {
+    const videoElement = document.querySelector('video');
+    if (videoElement) {
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else {
+        videoElement.requestFullscreen();
+      }
+    }
     setIsFullscreen(!isFullscreen);
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md mx-auto p-0 overflow-hidden" aria-describedby="video-player-description">
+      <DialogContent className="max-w-md mx-auto p-0 overflow-hidden sm:max-w-lg" aria-describedby="video-player-description">
         <DialogHeader className="p-4 border-b">
           <div className="flex items-center justify-between">
             <DialogTitle className="text-app-dark">{product.name}</DialogTitle>
@@ -46,14 +54,29 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
 
         {/* Video Player */}
         <div className="bg-black relative">
-          <video
-            className="w-full h-64"
-            controls
-            poster={product.thumbnailUrl || undefined}
-          >
-            <source src={product.videoUrl} type="video/mp4" />
-            Your browser does not support the video tag.
-          </video>
+          {product.videoUrl ? (
+            <video
+              className="w-full h-64"
+              controls
+              preload="metadata"
+              crossOrigin="anonymous"
+              poster={product.thumbnailUrl || undefined}
+              onError={(e) => {
+                console.error('Video loading error:', e);
+                console.error('Video URL:', product.videoUrl);
+              }}
+              onLoadStart={() => console.log('Video loading started:', product.videoUrl)}
+              onCanPlay={() => console.log('Video can play:', product.videoUrl)}
+              onLoadedData={() => console.log('Video loaded successfully')}
+            >
+              <source src={product.videoUrl} type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+          ) : (
+            <div className="w-full h-64 flex items-center justify-center text-white">
+              <p>No video available</p>
+            </div>
+          )}
           <div className="absolute bottom-4 right-4">
             <Button
               onClick={toggleFullscreen}
