@@ -13,6 +13,7 @@ interface VideoPlayerProps {
 }
 
 export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: VideoPlayerProps) {
+  console.log('VideoPlayer component props:', { isOpen, productName: product?.name, productUrl: product?.videoUrl });
   const [rating, setRating] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [iframeError, setIframeError] = useState(false);
