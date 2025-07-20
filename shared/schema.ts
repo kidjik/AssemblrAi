@@ -137,8 +137,6 @@ export const ROOM_CATEGORIES = [
   "bathroom",
   "office",
   "nursery",
-  "garage",
-  "patio",
   "miscellaneous"
 ] as const;
 
