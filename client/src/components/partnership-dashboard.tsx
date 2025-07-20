@@ -1,0 +1,740 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { 
+  Building2, 
+  FileText, 
+  CheckCircle, 
+  Clock, 
+  AlertCircle, 
+  Users, 
+  TrendingUp,
+  Upload,
+  Eye,
+  Edit3,
+  Plus
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import type { ManufacturerPartner, PartnershipApplication, PartnershipDocument } from "@shared/schema";
+
+interface PartnershipDashboardProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+// Form schemas
+const partnerRegistrationSchema = z.object({
+  companyName: z.string().min(2, "Company name is required"),
+  contactName: z.string().min(2, "Contact name is required"),
+  contactEmail: z.string().email("Valid email is required"),
+  phoneNumber: z.string().optional(),
+  website: z.string().url("Valid website URL required").optional().or(z.literal("")),
+  description: z.string().min(10, "Description must be at least 10 characters"),
+  monthlyVolume: z.number().min(1, "Monthly volume must be at least 1"),
+  primaryCategory: z.string().min(1, "Primary category is required"),
+});
+
+const applicationSchema = z.object({
+  manufacturerId: z.number(),
+  retailerName: z.string().min(1, "Retailer is required"),
+  productCategories: z.array(z.string()).min(1, "At least one category required"),
+  estimatedVolume: z.number().min(1, "Estimated volume required"),
+  businessPlan: z.string().min(50, "Business plan must be at least 50 characters"),
+});
+
+type PartnerRegistrationForm = z.infer<typeof partnerRegistrationSchema>;
+type ApplicationForm = z.infer<typeof applicationSchema>;
+
+const RETAILER_OPTIONS = [
+  { value: "ikea", label: "IKEA" },
+  { value: "wayfair", label: "Wayfair" },
+  { value: "homedepot", label: "Home Depot" },
+  { value: "amazon", label: "Amazon" },
+  { value: "target", label: "Target" },
+];
+
+const CATEGORY_OPTIONS = [
+  { value: "kitchen", label: "Kitchen" },
+  { value: "living-room", label: "Living Room" },
+  { value: "bedroom", label: "Bedroom" },
+  { value: "bathroom", label: "Bathroom" },
+  { value: "office", label: "Office" },
+  { value: "nursery", label: "Nursery" },
+  { value: "miscellaneous", label: "Miscellaneous" },
+];
+
+const STATUS_COLORS = {
+  pending: "bg-yellow-100 text-yellow-800",
+  approved: "bg-green-100 text-green-800",
+  rejected: "bg-red-100 text-red-800",
+  active: "bg-blue-100 text-blue-800",
+  suspended: "bg-gray-100 text-gray-800",
+  "under-review": "bg-orange-100 text-orange-800",
+  draft: "bg-gray-100 text-gray-600",
+  submitted: "bg-blue-100 text-blue-600",
+};
+
+export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardProps) {
+  const [activeTab, setActiveTab] = useState("overview");
+  const [selectedPartner, setSelectedPartner] = useState<ManufacturerPartner | null>(null);
+  const [showRegistrationForm, setShowRegistrationForm] = useState(false);
+  const [showApplicationForm, setShowApplicationForm] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Queries
+  const { data: partners = [] } = useQuery<ManufacturerPartner[]>({
+    queryKey: ["/api/manufacturer-partners"],
+    enabled: isOpen,
+  });
+
+  const { data: applications = [] } = useQuery<PartnershipApplication[]>({
+    queryKey: ["/api/partnership-applications"],
+    enabled: isOpen,
+  });
+
+  const { data: documents = [] } = useQuery<PartnershipDocument[]>({
+    queryKey: ["/api/partnership-documents"],
+    enabled: isOpen && selectedPartner?.id !== undefined,
+    queryFn: () => apiRequest(`/api/partnership-documents?manufacturerId=${selectedPartner?.id}`),
+  });
+
+  // Forms
+  const registrationForm = useForm<PartnerRegistrationForm>({
+    resolver: zodResolver(partnerRegistrationSchema),
+    defaultValues: {
+      companyName: "",
+      contactName: "",
+      contactEmail: "",
+      phoneNumber: "",
+      website: "",
+      description: "",
+      monthlyVolume: 10,
+      primaryCategory: "",
+    },
+  });
+
+  const applicationForm = useForm<ApplicationForm>({
+    resolver: zodResolver(applicationSchema),
+    defaultValues: {
+      manufacturerId: 0,
+      retailerName: "",
+      productCategories: [],
+      estimatedVolume: 10,
+      businessPlan: "",
+    },
+  });
+
+  // Mutations
+  const createPartnerMutation = useMutation({
+    mutationFn: (data: PartnerRegistrationForm) => apiRequest("/api/manufacturer-partners", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Partnership application submitted successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/manufacturer-partners"] });
+      setShowRegistrationForm(false);
+      registrationForm.reset();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to submit partnership application",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const createApplicationMutation = useMutation({
+    mutationFn: (data: ApplicationForm) => apiRequest("/api/partnership-applications", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Retailer application submitted successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/partnership-applications"] });
+      setShowApplicationForm(false);
+      applicationForm.reset();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to submit retailer application",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updatePartnerMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Partial<ManufacturerPartner> }) =>
+      apiRequest(`/api/manufacturer-partners/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }),
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Partnership status updated",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/manufacturer-partners"] });
+    },
+  });
+
+  const onRegistrationSubmit = (data: PartnerRegistrationForm) => {
+    createPartnerMutation.mutate(data);
+  };
+
+  const onApplicationSubmit = (data: ApplicationForm) => {
+    if (selectedPartner) {
+      createApplicationMutation.mutate({
+        ...data,
+        manufacturerId: selectedPartner.id,
+      });
+    }
+  };
+
+  const handleStatusUpdate = (partnerId: number, status: string) => {
+    updatePartnerMutation.mutate({
+      id: partnerId,
+      data: { partnershipStatus: status },
+    });
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case "approved":
+      case "active":
+        return <CheckCircle className="w-4 h-4" />;
+      case "pending":
+      case "under-review":
+        return <Clock className="w-4 h-4" />;
+      case "rejected":
+      case "suspended":
+        return <AlertCircle className="w-4 h-4" />;
+      default:
+        return <Clock className="w-4 h-4" />;
+    }
+  };
+
+  // Statistics
+  const stats = {
+    totalPartners: partners.length,
+    activePartners: partners.filter(p => p.partnershipStatus === "active").length,
+    pendingApplications: partners.filter(p => p.partnershipStatus === "pending").length,
+    totalApplications: applications.length,
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={() => onClose()}>
+      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Building2 className="w-5 h-5" />
+            Retailer Partnership Dashboard
+          </DialogTitle>
+        </DialogHeader>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="partners">Partners</TabsTrigger>
+            <TabsTrigger value="applications">Applications</TabsTrigger>
+            <TabsTrigger value="documents">Documents</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="space-y-4">
+            {/* Statistics Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Total Partners</p>
+                      <p className="text-2xl font-bold">{stats.totalPartners}</p>
+                    </div>
+                    <Users className="w-8 h-8 text-blue-600" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Active Partners</p>
+                      <p className="text-2xl font-bold text-green-600">{stats.activePartners}</p>
+                    </div>
+                    <CheckCircle className="w-8 h-8 text-green-600" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Pending</p>
+                      <p className="text-2xl font-bold text-yellow-600">{stats.pendingApplications}</p>
+                    </div>
+                    <Clock className="w-8 h-8 text-yellow-600" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Applications</p>
+                      <p className="text-2xl font-bold">{stats.totalApplications}</p>
+                    </div>
+                    <FileText className="w-8 h-8 text-purple-600" />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Quick Actions */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Quick Actions</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Button
+                    onClick={() => setShowRegistrationForm(true)}
+                    className="justify-start h-auto p-4"
+                    variant="outline"
+                  >
+                    <div className="text-left">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Plus className="w-4 h-4" />
+                        Register New Manufacturer
+                      </div>
+                      <p className="text-sm text-gray-600">Submit a new partnership application</p>
+                    </div>
+                  </Button>
+
+                  <Button
+                    onClick={() => setActiveTab("applications")}
+                    className="justify-start h-auto p-4"
+                    variant="outline"
+                  >
+                    <div className="text-left">
+                      <div className="flex items-center gap-2 mb-1">
+                        <TrendingUp className="w-4 h-4" />
+                        View Applications
+                      </div>
+                      <p className="text-sm text-gray-600">Review retailer partnership applications</p>
+                    </div>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Recent Activity */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Recent Partners</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {partners.slice(0, 5).map((partner) => (
+                    <div key={partner.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                          <Building2 className="w-5 h-5 text-blue-600" />
+                        </div>
+                        <div>
+                          <p className="font-medium">{partner.companyName}</p>
+                          <p className="text-sm text-gray-600">{partner.contactEmail}</p>
+                        </div>
+                      </div>
+                      <Badge className={`${STATUS_COLORS[partner.partnershipStatus as keyof typeof STATUS_COLORS]} flex items-center gap-1`}>
+                        {getStatusIcon(partner.partnershipStatus)}
+                        {partner.partnershipStatus}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="partners" className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-semibold">Manufacturer Partners</h3>
+              <Button onClick={() => setShowRegistrationForm(true)}>
+                <Plus className="w-4 h-4 mr-2" />
+                New Partner
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {partners.map((partner) => (
+                <Card key={partner.id} className="cursor-pointer hover:shadow-md transition-shadow">
+                  <CardContent className="p-4">
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <h4 className="font-semibold">{partner.companyName}</h4>
+                          <p className="text-sm text-gray-600">{partner.contactName}</p>
+                        </div>
+                        <Badge className={`${STATUS_COLORS[partner.partnershipStatus as keyof typeof STATUS_COLORS]} flex items-center gap-1`}>
+                          {getStatusIcon(partner.partnershipStatus)}
+                          {partner.partnershipStatus}
+                        </Badge>
+                      </div>
+
+                      <div className="space-y-2">
+                        <p className="text-sm"><strong>Email:</strong> {partner.contactEmail}</p>
+                        <p className="text-sm"><strong>Category:</strong> {partner.primaryCategory}</p>
+                        <p className="text-sm"><strong>Monthly Volume:</strong> {partner.monthlyVolume} products</p>
+                        <p className="text-sm"><strong>Tier:</strong> {partner.partnershipTier}</p>
+                      </div>
+
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSelectedPartner(partner)}
+                        >
+                          <Eye className="w-3 h-3 mr-1" />
+                          View
+                        </Button>
+
+                        {partner.partnershipStatus === "pending" && (
+                          <>
+                            <Button
+                              size="sm"
+                              onClick={() => handleStatusUpdate(partner.id, "approved")}
+                              className="bg-green-600 hover:bg-green-700"
+                            >
+                              Approve
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => handleStatusUpdate(partner.id, "rejected")}
+                            >
+                              Reject
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="applications" className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="text-lg font-semibold">Retailer Applications</h3>
+              {selectedPartner && (
+                <Button onClick={() => setShowApplicationForm(true)}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  New Application
+                </Button>
+              )}
+            </div>
+
+            <div className="space-y-4">
+              {applications.map((application) => {
+                const partner = partners.find(p => p.id === application.manufacturerId);
+                return (
+                  <Card key={application.id}>
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-4">
+                        <div>
+                          <h4 className="font-semibold">{partner?.companyName} → {application.retailerName}</h4>
+                          <p className="text-sm text-gray-600">Volume: {application.estimatedVolume} products/month</p>
+                        </div>
+                        <Badge className={`${STATUS_COLORS[application.applicationStatus as keyof typeof STATUS_COLORS]} flex items-center gap-1`}>
+                          {getStatusIcon(application.applicationStatus)}
+                          {application.applicationStatus}
+                        </Badge>
+                      </div>
+
+                      <div className="space-y-2">
+                        <p className="text-sm"><strong>Categories:</strong> {application.productCategories?.join(", ")}</p>
+                        <p className="text-sm"><strong>Business Plan:</strong> {application.businessPlan}</p>
+                        {application.submissionDate && (
+                          <p className="text-sm"><strong>Submitted:</strong> {new Date(application.submissionDate).toLocaleDateString()}</p>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="documents" className="space-y-4">
+            <h3 className="text-lg font-semibold">Partnership Documents</h3>
+            
+            {!selectedPartner ? (
+              <Card>
+                <CardContent className="p-8 text-center">
+                  <FileText className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                  <p className="text-gray-600">Select a partner from the Partners tab to view their documents.</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-semibold">Documents for {selectedPartner.companyName}</h4>
+                  <Button>
+                    <Upload className="w-4 h-4 mr-2" />
+                    Upload Document
+                  </Button>
+                </div>
+
+                <div className="space-y-3">
+                  {documents.map((document) => (
+                    <Card key={document.id}>
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h5 className="font-medium">{document.fileName}</h5>
+                            <p className="text-sm text-gray-600">{document.documentType}</p>
+                            <p className="text-xs text-gray-500">
+                              Uploaded: {new Date(document.uploadDate).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Badge className={`${STATUS_COLORS[document.verificationStatus as keyof typeof STATUS_COLORS]}`}>
+                              {document.verificationStatus}
+                            </Badge>
+                            <Button size="sm" variant="outline">
+                              <Eye className="w-3 h-3 mr-1" />
+                              View
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+
+        {/* Registration Form Dialog */}
+        <Dialog open={showRegistrationForm} onOpenChange={setShowRegistrationForm}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Register New Manufacturer Partner</DialogTitle>
+            </DialogHeader>
+
+            <form onSubmit={registrationForm.handleSubmit(onRegistrationSubmit)} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="companyName">Company Name</Label>
+                  <Input
+                    id="companyName"
+                    {...registrationForm.register("companyName")}
+                    placeholder="Acme Furniture Co."
+                  />
+                  {registrationForm.formState.errors.companyName && (
+                    <p className="text-sm text-red-600">{registrationForm.formState.errors.companyName.message}</p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="contactName">Contact Name</Label>
+                  <Input
+                    id="contactName"
+                    {...registrationForm.register("contactName")}
+                    placeholder="John Smith"
+                  />
+                  {registrationForm.formState.errors.contactName && (
+                    <p className="text-sm text-red-600">{registrationForm.formState.errors.contactName.message}</p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="contactEmail">Contact Email</Label>
+                  <Input
+                    id="contactEmail"
+                    type="email"
+                    {...registrationForm.register("contactEmail")}
+                    placeholder="john@acmefurniture.com"
+                  />
+                  {registrationForm.formState.errors.contactEmail && (
+                    <p className="text-sm text-red-600">{registrationForm.formState.errors.contactEmail.message}</p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="phoneNumber">Phone Number</Label>
+                  <Input
+                    id="phoneNumber"
+                    {...registrationForm.register("phoneNumber")}
+                    placeholder="+1 (555) 123-4567"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="website">Website</Label>
+                  <Input
+                    id="website"
+                    {...registrationForm.register("website")}
+                    placeholder="https://acmefurniture.com"
+                  />
+                  {registrationForm.formState.errors.website && (
+                    <p className="text-sm text-red-600">{registrationForm.formState.errors.website.message}</p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="primaryCategory">Primary Category</Label>
+                  <Select onValueChange={(value) => registrationForm.setValue("primaryCategory", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CATEGORY_OPTIONS.map((category) => (
+                        <SelectItem key={category.value} value={category.value}>
+                          {category.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {registrationForm.formState.errors.primaryCategory && (
+                    <p className="text-sm text-red-600">{registrationForm.formState.errors.primaryCategory.message}</p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="description">Company Description</Label>
+                <Textarea
+                  id="description"
+                  {...registrationForm.register("description")}
+                  placeholder="Tell us about your company and products..."
+                  rows={3}
+                />
+                {registrationForm.formState.errors.description && (
+                  <p className="text-sm text-red-600">{registrationForm.formState.errors.description.message}</p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="monthlyVolume">Expected Monthly Volume</Label>
+                <Input
+                  id="monthlyVolume"
+                  type="number"
+                  {...registrationForm.register("monthlyVolume", { valueAsNumber: true })}
+                  placeholder="10"
+                  min="1"
+                />
+                {registrationForm.formState.errors.monthlyVolume && (
+                  <p className="text-sm text-red-600">{registrationForm.formState.errors.monthlyVolume.message}</p>
+                )}
+              </div>
+
+              <div className="flex gap-2 pt-4">
+                <Button type="submit" disabled={createPartnerMutation.isPending}>
+                  {createPartnerMutation.isPending ? "Submitting..." : "Submit Application"}
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setShowRegistrationForm(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Application Form Dialog */}
+        <Dialog open={showApplicationForm} onOpenChange={setShowApplicationForm}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Submit Retailer Application</DialogTitle>
+            </DialogHeader>
+
+            <form onSubmit={applicationForm.handleSubmit(onApplicationSubmit)} className="space-y-4">
+              <div>
+                <Label htmlFor="retailerName">Target Retailer</Label>
+                <Select onValueChange={(value) => applicationForm.setValue("retailerName", value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select retailer" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {RETAILER_OPTIONS.map((retailer) => (
+                      <SelectItem key={retailer.value} value={retailer.value}>
+                        {retailer.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {applicationForm.formState.errors.retailerName && (
+                  <p className="text-sm text-red-600">{applicationForm.formState.errors.retailerName.message}</p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="estimatedVolume">Estimated Monthly Volume</Label>
+                <Input
+                  id="estimatedVolume"
+                  type="number"
+                  {...applicationForm.register("estimatedVolume", { valueAsNumber: true })}
+                  placeholder="10"
+                  min="1"
+                />
+                {applicationForm.formState.errors.estimatedVolume && (
+                  <p className="text-sm text-red-600">{applicationForm.formState.errors.estimatedVolume.message}</p>
+                )}
+              </div>
+
+              <div>
+                <Label htmlFor="businessPlan">Business Plan</Label>
+                <Textarea
+                  id="businessPlan"
+                  {...applicationForm.register("businessPlan")}
+                  placeholder="Describe your strategy for partnering with this retailer..."
+                  rows={4}
+                />
+                {applicationForm.formState.errors.businessPlan && (
+                  <p className="text-sm text-red-600">{applicationForm.formState.errors.businessPlan.message}</p>
+                )}
+              </div>
+
+              <div className="flex gap-2 pt-4">
+                <Button type="submit" disabled={createApplicationMutation.isPending}>
+                  {createApplicationMutation.isPending ? "Submitting..." : "Submit Application"}
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setShowApplicationForm(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, type User, type InsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, type User, type InsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 
 export interface IStorage {
@@ -47,6 +47,29 @@ export interface IStorage {
   syncProductWithRetailer(productId: number): Promise<Product | null>;
   searchRetailerProducts(query: string, retailer?: string): Promise<Product[]>;
   importProductFromRetailer(retailerName: string, retailerId: string): Promise<Product>;
+  
+  // Manufacturer Partnership operations
+  getManufacturerPartner(id: number): Promise<ManufacturerPartner | undefined>;
+  getManufacturerPartnerByEmail(email: string): Promise<ManufacturerPartner | undefined>;
+  getAllManufacturerPartners(): Promise<ManufacturerPartner[]>;
+  getPartnersByStatus(status: string): Promise<ManufacturerPartner[]>;
+  createManufacturerPartner(partner: InsertManufacturerPartner): Promise<ManufacturerPartner>;
+  updateManufacturerPartner(id: number, updates: Partial<ManufacturerPartner>): Promise<ManufacturerPartner | undefined>;
+  
+  // Partnership Application operations
+  getPartnershipApplication(id: number): Promise<PartnershipApplication | undefined>;
+  getApplicationsByManufacturer(manufacturerId: number): Promise<PartnershipApplication[]>;
+  getApplicationsByRetailer(retailerName: string): Promise<PartnershipApplication[]>;
+  getAllPartnershipApplications(): Promise<PartnershipApplication[]>;
+  createPartnershipApplication(application: InsertPartnershipApplication): Promise<PartnershipApplication>;
+  updatePartnershipApplication(id: number, updates: Partial<PartnershipApplication>): Promise<PartnershipApplication | undefined>;
+  
+  // Partnership Document operations
+  getPartnershipDocument(id: number): Promise<PartnershipDocument | undefined>;
+  getDocumentsByManufacturer(manufacturerId: number): Promise<PartnershipDocument[]>;
+  getDocumentsByType(manufacturerId: number, documentType: string): Promise<PartnershipDocument[]>;
+  createPartnershipDocument(document: InsertPartnershipDocument): Promise<PartnershipDocument>;
+  updateDocumentVerification(id: number, status: string, verifiedBy: number, notes?: string): Promise<PartnershipDocument | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -55,11 +78,17 @@ export class MemStorage implements IStorage {
   private reviews: Map<number, Review>;
   private sponsors: Map<number, Sponsor>;
   private advertisements: Map<number, Advertisement>;
+  private manufacturerPartners: Map<number, ManufacturerPartner>;
+  private partnershipApplications: Map<number, PartnershipApplication>;
+  private partnershipDocuments: Map<number, PartnershipDocument>;
   private currentUserId: number;
   private currentProductId: number;
   private currentReviewId: number;
   private currentSponsorId: number;
   private currentAdvertisementId: number;
+  private currentPartnershipId: number;
+  private currentApplicationId: number;
+  private currentDocumentId: number;
 
   constructor() {
     this.users = new Map();
@@ -67,11 +96,17 @@ export class MemStorage implements IStorage {
     this.reviews = new Map();
     this.sponsors = new Map();
     this.advertisements = new Map();
+    this.manufacturerPartners = new Map();
+    this.partnershipApplications = new Map();
+    this.partnershipDocuments = new Map();
     this.currentUserId = 1;
     this.currentProductId = 1;
     this.currentReviewId = 1;
     this.currentSponsorId = 1;
     this.currentAdvertisementId = 1;
+    this.currentPartnershipId = 1;
+    this.currentApplicationId = 1;
+    this.currentDocumentId = 1;
     
     // Initialize with some sample data
     this.initSampleData().catch(console.error);
@@ -141,6 +176,7 @@ export class MemStorage implements IStorage {
   private async initSampleData() {
     // Initialize sample users with secure passwords
     await this.initSampleUsers();
+    this.initSamplePartnershipData();
     
     // Sample products with retailer integration and sponsored content
     const sampleProducts: Product[] = [
@@ -288,6 +324,112 @@ export class MemStorage implements IStorage {
     sampleAdvertisements.forEach(ad => {
       this.advertisements.set(ad.id, ad);
       this.currentAdvertisementId = Math.max(this.currentAdvertisementId, ad.id + 1);
+    });
+  }
+
+  private initSamplePartnershipData() {
+    // Sample manufacturer partners
+    const samplePartners: ManufacturerPartner[] = [
+      {
+        id: 1,
+        companyName: "Nordic Furniture Co.",
+        contactName: "Erik Andersson",
+        contactEmail: "erik@nordicfurniture.com",
+        phoneNumber: "+1 (555) 123-4567",
+        website: "https://nordicfurniture.com",
+        logoUrl: null,
+        description: "Premium Scandinavian furniture manufacturer specializing in sustainable materials and modern design.",
+        partnershipStatus: "active",
+        applicationDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), // 30 days ago
+        approvalDate: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000), // 20 days ago
+        monthlyVolume: 25,
+        primaryCategory: "living-room",
+        requiredDocuments: ["business-license", "insurance", "product-catalog"],
+        submittedDocuments: ["business-license", "insurance", "product-catalog"],
+        partnershipTier: "premium",
+        commissionRate: "7.50",
+        notes: "High-quality partner with excellent communication",
+        createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+        updatedAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
+      },
+      {
+        id: 2,
+        companyName: "Modern Kitchen Solutions",
+        contactName: "Sarah Chen",
+        contactEmail: "sarah@modernkitchen.com",
+        phoneNumber: "+1 (555) 987-6543",
+        website: "https://modernkitchensolutions.com",
+        logoUrl: null,
+        description: "Innovative kitchen furniture and appliance manufacturer focused on smart home integration.",
+        partnershipStatus: "pending",
+        applicationDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), // 7 days ago
+        approvalDate: null,
+        monthlyVolume: 15,
+        primaryCategory: "kitchen",
+        requiredDocuments: ["business-license", "insurance", "product-catalog"],
+        submittedDocuments: ["business-license", "insurance"],
+        partnershipTier: "basic",
+        commissionRate: "5.00",
+        notes: "New applicant, pending document verification",
+        createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+        updatedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+      }
+    ];
+
+    // Sample partnership applications
+    const sampleApplications: PartnershipApplication[] = [
+      {
+        id: 1,
+        manufacturerId: 1,
+        retailerName: "ikea",
+        applicationStatus: "approved",
+        productCategories: ["living-room", "bedroom"],
+        estimatedVolume: 15,
+        businessPlan: "Premium Scandinavian furniture that complements IKEA's design aesthetic while targeting the higher-end market segment.",
+        sampleProducts: ["sofa-001", "bed-frame-002"],
+        applicationData: null,
+        submissionDate: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000),
+        reviewDate: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
+        approvalDate: new Date(Date.now() - 18 * 24 * 60 * 60 * 1000),
+        rejectionReason: null,
+        reviewerNotes: "Strong product line and brand alignment.",
+        createdAt: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000),
+        updatedAt: new Date(Date.now() - 18 * 24 * 60 * 60 * 1000),
+      }
+    ];
+
+    // Sample partnership documents
+    const sampleDocuments: PartnershipDocument[] = [
+      {
+        id: 1,
+        manufacturerId: 1,
+        documentType: "business-license",
+        fileName: "nordic-furniture-business-license.pdf",
+        filePath: "/uploads/documents/nordic-furniture-business-license.pdf",
+        fileSize: 1024000,
+        uploadDate: new Date(Date.now() - 28 * 24 * 60 * 60 * 1000),
+        verificationStatus: "verified",
+        verifiedBy: 1,
+        verificationDate: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000),
+        expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+        notes: "Valid business license for furniture manufacturing",
+      }
+    ];
+
+    // Store sample data
+    samplePartners.forEach(partner => {
+      this.manufacturerPartners.set(partner.id, partner);
+      this.currentPartnershipId = Math.max(this.currentPartnershipId, partner.id + 1);
+    });
+
+    sampleApplications.forEach(application => {
+      this.partnershipApplications.set(application.id, application);
+      this.currentApplicationId = Math.max(this.currentApplicationId, application.id + 1);
+    });
+
+    sampleDocuments.forEach(document => {
+      this.partnershipDocuments.set(document.id, document);
+      this.currentDocumentId = Math.max(this.currentDocumentId, document.id + 1);
     });
   }
 
@@ -586,6 +728,140 @@ export class MemStorage implements IStorage {
       lastSynced: convertedProduct.lastSynced
     };
     return await this.createProduct(productToCreate);
+  }
+
+  // Manufacturer Partnership operations
+  async getManufacturerPartner(id: number): Promise<ManufacturerPartner | undefined> {
+    return this.manufacturerPartners.get(id);
+  }
+
+  async getManufacturerPartnerByEmail(email: string): Promise<ManufacturerPartner | undefined> {
+    for (const partner of this.manufacturerPartners.values()) {
+      if (partner.contactEmail === email) {
+        return partner;
+      }
+    }
+    return undefined;
+  }
+
+  async getAllManufacturerPartners(): Promise<ManufacturerPartner[]> {
+    return Array.from(this.manufacturerPartners.values());
+  }
+
+  async getPartnersByStatus(status: string): Promise<ManufacturerPartner[]> {
+    return Array.from(this.manufacturerPartners.values()).filter(p => p.partnershipStatus === status);
+  }
+
+  async createManufacturerPartner(partner: InsertManufacturerPartner): Promise<ManufacturerPartner> {
+    const newPartner: ManufacturerPartner = {
+      ...partner,
+      id: this.currentPartnershipId++,
+      applicationDate: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.manufacturerPartners.set(newPartner.id, newPartner);
+    return newPartner;
+  }
+
+  async updateManufacturerPartner(id: number, updates: Partial<ManufacturerPartner>): Promise<ManufacturerPartner | undefined> {
+    const partner = this.manufacturerPartners.get(id);
+    if (!partner) return undefined;
+
+    const updatedPartner: ManufacturerPartner = {
+      ...partner,
+      ...updates,
+      updatedAt: new Date(),
+    };
+
+    this.manufacturerPartners.set(id, updatedPartner);
+    return updatedPartner;
+  }
+
+  // Partnership Application operations
+  async getPartnershipApplication(id: number): Promise<PartnershipApplication | undefined> {
+    return this.partnershipApplications.get(id);
+  }
+
+  async getApplicationsByManufacturer(manufacturerId: number): Promise<PartnershipApplication[]> {
+    return Array.from(this.partnershipApplications.values()).filter(a => a.manufacturerId === manufacturerId);
+  }
+
+  async getApplicationsByRetailer(retailerName: string): Promise<PartnershipApplication[]> {
+    return Array.from(this.partnershipApplications.values()).filter(a => a.retailerName === retailerName);
+  }
+
+  async getAllPartnershipApplications(): Promise<PartnershipApplication[]> {
+    return Array.from(this.partnershipApplications.values());
+  }
+
+  async createPartnershipApplication(application: InsertPartnershipApplication): Promise<PartnershipApplication> {
+    const newApplication: PartnershipApplication = {
+      ...application,
+      id: this.currentApplicationId++,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    this.partnershipApplications.set(newApplication.id, newApplication);
+    return newApplication;
+  }
+
+  async updatePartnershipApplication(id: number, updates: Partial<PartnershipApplication>): Promise<PartnershipApplication | undefined> {
+    const application = this.partnershipApplications.get(id);
+    if (!application) return undefined;
+
+    const updatedApplication: PartnershipApplication = {
+      ...application,
+      ...updates,
+      updatedAt: new Date(),
+    };
+
+    this.partnershipApplications.set(id, updatedApplication);
+    return updatedApplication;
+  }
+
+  // Partnership Document operations
+  async getPartnershipDocument(id: number): Promise<PartnershipDocument | undefined> {
+    return this.partnershipDocuments.get(id);
+  }
+
+  async getDocumentsByManufacturer(manufacturerId: number): Promise<PartnershipDocument[]> {
+    return Array.from(this.partnershipDocuments.values()).filter(d => d.manufacturerId === manufacturerId);
+  }
+
+  async getDocumentsByType(manufacturerId: number, documentType: string): Promise<PartnershipDocument[]> {
+    return Array.from(this.partnershipDocuments.values()).filter(d => 
+      d.manufacturerId === manufacturerId && d.documentType === documentType
+    );
+  }
+
+  async createPartnershipDocument(document: InsertPartnershipDocument): Promise<PartnershipDocument> {
+    const newDocument: PartnershipDocument = {
+      ...document,
+      id: this.currentDocumentId++,
+      uploadDate: new Date(),
+    };
+    
+    this.partnershipDocuments.set(newDocument.id, newDocument);
+    return newDocument;
+  }
+
+  async updateDocumentVerification(id: number, status: string, verifiedBy: number, notes?: string): Promise<PartnershipDocument | undefined> {
+    const document = this.partnershipDocuments.get(id);
+    if (!document) return undefined;
+
+    const updatedDocument: PartnershipDocument = {
+      ...document,
+      verificationStatus: status,
+      verifiedBy,
+      verificationDate: new Date(),
+      notes: notes || document.notes,
+    };
+
+    this.partnershipDocuments.set(id, updatedDocument);
+    return updatedDocument;
   }
 }
 

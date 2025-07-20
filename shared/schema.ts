@@ -141,3 +141,89 @@ export const ROOM_CATEGORIES = [
 ] as const;
 
 export type RoomCategory = typeof ROOM_CATEGORIES[number];
+
+// Manufacturer Partnership tables
+export const manufacturerPartners = pgTable("manufacturer_partners", {
+  id: serial("id").primaryKey(),
+  companyName: text("company_name").notNull(),
+  contactName: text("contact_name").notNull(),
+  contactEmail: text("contact_email").notNull().unique(),
+  phoneNumber: text("phone_number"),
+  website: text("website"),
+  logoUrl: text("logo_url"),
+  description: text("description"),
+  partnershipStatus: text("partnership_status").notNull().default("pending"), // pending, approved, rejected, active, suspended
+  applicationDate: timestamp("application_date").defaultNow(),
+  approvalDate: timestamp("approval_date"),
+  monthlyVolume: integer("monthly_volume"), // Expected monthly product submissions
+  primaryCategory: text("primary_category"), // Main product category
+  requiredDocuments: text("required_documents").array(), // business-license, insurance, etc.
+  submittedDocuments: text("submitted_documents").array(),
+  partnershipTier: text("partnership_tier").default("basic"), // basic, premium, enterprise
+  commissionRate: decimal("commission_rate", { precision: 5, scale: 2 }).default("5.00"), // Percentage
+  notes: text("notes"), // Internal notes
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const partnershipApplications = pgTable("partnership_applications", {
+  id: serial("id").primaryKey(),
+  manufacturerId: integer("manufacturer_id").notNull(),
+  retailerName: text("retailer_name").notNull(), // ikea, wayfair, homedepot
+  applicationStatus: text("application_status").notNull().default("draft"), // draft, submitted, under-review, approved, rejected
+  productCategories: text("product_categories").array(), // Categories they want to submit
+  estimatedVolume: integer("estimated_volume"), // Products per month
+  businessPlan: text("business_plan"), // Their strategy
+  sampleProducts: text("sample_products").array(), // Product IDs for samples
+  applicationData: text("application_data"), // JSON string with retailer-specific requirements
+  submissionDate: timestamp("submission_date"),
+  reviewDate: timestamp("review_date"),
+  approvalDate: timestamp("approval_date"),
+  rejectionReason: text("rejection_reason"),
+  reviewerNotes: text("reviewer_notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const partnershipDocuments = pgTable("partnership_documents", {
+  id: serial("id").primaryKey(),
+  manufacturerId: integer("manufacturer_id").notNull(),
+  documentType: text("document_type").notNull(), // business-license, insurance, product-catalog, etc.
+  fileName: text("file_name").notNull(),
+  filePath: text("file_path").notNull(),
+  fileSize: integer("file_size"),
+  uploadDate: timestamp("upload_date").defaultNow(),
+  verificationStatus: text("verification_status").default("pending"), // pending, verified, rejected
+  verifiedBy: integer("verified_by"), // User ID of verifier
+  verificationDate: timestamp("verification_date"),
+  expiryDate: timestamp("expiry_date"), // For time-sensitive documents
+  notes: text("notes"),
+});
+
+// Insert schemas for new tables
+export const insertManufacturerPartnerSchema = createInsertSchema(manufacturerPartners).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPartnershipApplicationSchema = createInsertSchema(partnershipApplications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPartnershipDocumentSchema = createInsertSchema(partnershipDocuments).omit({
+  id: true,
+  uploadDate: true,
+});
+
+// Types for new tables
+export type InsertManufacturerPartner = z.infer<typeof insertManufacturerPartnerSchema>;
+export type ManufacturerPartner = typeof manufacturerPartners.$inferSelect;
+
+export type InsertPartnershipApplication = z.infer<typeof insertPartnershipApplicationSchema>;
+export type PartnershipApplication = typeof partnershipApplications.$inferSelect;
+
+export type InsertPartnershipDocument = z.infer<typeof insertPartnershipDocumentSchema>;
+export type PartnershipDocument = typeof partnershipDocuments.$inferSelect;
