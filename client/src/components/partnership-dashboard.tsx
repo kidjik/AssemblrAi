@@ -270,16 +270,16 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
         
         <div className="flex-1 overflow-y-auto px-6 py-4">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="partners">Partners</TabsTrigger>
-            <TabsTrigger value="applications">Applications</TabsTrigger>
-            <TabsTrigger value="documents">Documents</TabsTrigger>
-          </TabsList>
+            <TabsList className="grid w-full grid-cols-4 mb-6">
+              <TabsTrigger value="overview" className="text-sm px-3 py-2">Overview</TabsTrigger>
+              <TabsTrigger value="partners" className="text-sm px-3 py-2">Partners</TabsTrigger>
+              <TabsTrigger value="applications" className="text-sm px-3 py-2">Applications</TabsTrigger>
+              <TabsTrigger value="documents" className="text-sm px-3 py-2">Documents</TabsTrigger>
+            </TabsList>
 
-          <TabsContent value="overview" className="space-y-4">
-            {/* Statistics Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <TabsContent value="overview" className="space-y-6 mt-0">
+              {/* Statistics Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <Card>
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
@@ -394,11 +394,11 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
                 </div>
               </CardContent>
             </Card>
-          </TabsContent>
+            </TabsContent>
 
-          <TabsContent value="partners" className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h3 className="text-lg font-semibold">Manufacturer Partners</h3>
+            <TabsContent value="partners" className="space-y-6 mt-0">
+              <div className="flex justify-between items-center">
+                <h3 className="text-lg font-semibold">Manufacturer Partners</h3>
               <Button onClick={() => setShowRegistrationForm(true)}>
                 <Plus className="w-4 h-4 mr-2" />
                 New Partner
@@ -461,12 +461,12 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
                   </CardContent>
                 </Card>
               ))}
-            </div>
-          </TabsContent>
+              </div>
+            </TabsContent>
 
-          <TabsContent value="applications" className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h3 className="text-lg font-semibold">Retailer Applications</h3>
+            <TabsContent value="applications" className="space-y-6 mt-0">
+              <div className="flex justify-between items-center">
+                <h3 className="text-lg font-semibold">Retailer Applications</h3>
               {selectedPartner && (
                 <Button onClick={() => setShowApplicationForm(true)}>
                   <Plus className="w-4 h-4 mr-2" />
@@ -503,11 +503,11 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
                   </Card>
                 );
               })}
-            </div>
-          </TabsContent>
+              </div>
+            </TabsContent>
 
-          <TabsContent value="documents" className="space-y-4">
-            <h3 className="text-lg font-semibold">Partnership Documents</h3>
+            <TabsContent value="documents" className="space-y-6 mt-0">
+              <h3 className="text-lg font-semibold">Partnership Documents</h3>
             
             {!selectedPartner ? (
               <Card>
@@ -554,8 +554,8 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
                 </div>
               </div>
             )}
-          </TabsContent>
-        </Tabs>
+            </TabsContent>
+          </Tabs>
 
         {/* Registration Form Dialog */}
         <Dialog open={showRegistrationForm} onOpenChange={setShowRegistrationForm}>
