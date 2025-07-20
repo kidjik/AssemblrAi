@@ -41,6 +41,8 @@ export default function Home() {
       console.log('Setting showVideoPlayer to true for:', product.name);
       console.log('Selected product is now:', product.name);
       setShowVideoPlayer(true);
+      // Force component re-render by updating a key prop
+      console.log('Modal state should now be: showVideoPlayer=true, selectedProduct=', product.name);
     }, 50);
   };
 
@@ -243,12 +245,15 @@ export default function Home() {
 
       {/* Always render VideoPlayer but control via isOpen prop */}
       {console.log('Home: About to render VideoPlayer with isOpen:', showVideoPlayer && selectedProduct !== null, 'product:', selectedProduct?.name)}
-      <VideoPlayer
-        isOpen={showVideoPlayer && selectedProduct !== null}
-        onClose={handleVideoClose}
-        product={selectedProduct || undefined}
-        onReviewOpen={handleReviewOpen}
-      />
+      {(showVideoPlayer && selectedProduct) && (
+        <VideoPlayer
+          key={selectedProduct.id} // Force re-render when product changes
+          isOpen={true}
+          onClose={handleVideoClose}
+          product={selectedProduct}
+          onReviewOpen={handleReviewOpen}
+        />
+      )}
 
       {showReviewForm && selectedProduct && (
         <ReviewForm
