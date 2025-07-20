@@ -273,27 +273,30 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
             <TabsList className="grid w-full grid-cols-4 gap-1 mb-6 p-1 bg-gray-100 rounded-lg">
               <TabsTrigger 
                 value="overview" 
-                className="text-sm font-medium px-4 py-3 whitespace-nowrap data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                className="text-xs sm:text-sm font-medium px-2 sm:px-4 py-2 sm:py-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
               >
-                Overview
+                <span className="hidden sm:inline">Overview</span>
+                <span className="sm:hidden">Home</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="partners" 
-                className="text-sm font-medium px-4 py-3 whitespace-nowrap data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                className="text-xs sm:text-sm font-medium px-2 sm:px-4 py-2 sm:py-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
               >
                 Partners
               </TabsTrigger>
               <TabsTrigger 
                 value="applications" 
-                className="text-sm font-medium px-4 py-3 whitespace-nowrap data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                className="text-xs sm:text-sm font-medium px-2 sm:px-4 py-2 sm:py-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
               >
-                Applications
+                <span className="hidden sm:inline">Applications</span>
+                <span className="sm:hidden">Apps</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="documents" 
-                className="text-sm font-medium px-4 py-3 whitespace-nowrap data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                className="text-xs sm:text-sm font-medium px-2 sm:px-4 py-2 sm:py-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
               >
-                Documents
+                <span className="hidden sm:inline">Documents</span>
+                <span className="sm:hidden">Docs</span>
               </TabsTrigger>
             </TabsList>
 
