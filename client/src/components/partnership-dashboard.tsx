@@ -106,9 +106,8 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
   });
 
   const { data: documents = [] } = useQuery<PartnershipDocument[]>({
-    queryKey: ["/api/partnership-documents"],
+    queryKey: ["/api/partnership-documents", selectedPartner?.id],
     enabled: isOpen && selectedPartner?.id !== undefined,
-    queryFn: () => apiRequest(`/api/partnership-documents?manufacturerId=${selectedPartner?.id}`),
   });
 
   // Forms
@@ -139,10 +138,15 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
 
   // Mutations
   const createPartnerMutation = useMutation({
-    mutationFn: (data: PartnerRegistrationForm) => apiRequest("/api/manufacturer-partners", {
-      method: "POST",
-      body: JSON.stringify(data),
-    }),
+    mutationFn: async (data: PartnerRegistrationForm) => {
+      const response = await fetch("/api/manufacturer-partners", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw new Error('Failed to create partner');
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: "Success",
@@ -162,10 +166,15 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
   });
 
   const createApplicationMutation = useMutation({
-    mutationFn: (data: ApplicationForm) => apiRequest("/api/partnership-applications", {
-      method: "POST",
-      body: JSON.stringify(data),
-    }),
+    mutationFn: async (data: ApplicationForm) => {
+      const response = await fetch("/api/partnership-applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw new Error('Failed to create application');
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: "Success",
@@ -185,11 +194,15 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
   });
 
   const updatePartnerMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: Partial<ManufacturerPartner> }) =>
-      apiRequest(`/api/manufacturer-partners/${id}`, {
+    mutationFn: async ({ id, data }: { id: number; data: Partial<ManufacturerPartner> }) => {
+      const response = await fetch(`/api/manufacturer-partners/${id}`, {
         method: "PATCH",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
-      }),
+      });
+      if (!response.ok) throw new Error('Failed to update partner');
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: "Success",
@@ -247,15 +260,16 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
 
   return (
     <Dialog open={isOpen} onOpenChange={() => onClose()}>
-      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Building2 className="w-5 h-5" />
+      <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden flex flex-col p-0">
+        <DialogHeader className="px-6 py-4 border-b flex-shrink-0">
+          <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
+            <Building2 className="w-5 h-5 text-blue-600" />
             Retailer Partnership Dashboard
           </DialogTitle>
         </DialogHeader>
-
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        
+        <div className="flex-1 overflow-y-auto px-6 py-4">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="partners">Partners</TabsTrigger>
@@ -521,7 +535,7 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
                             <h5 className="font-medium">{document.fileName}</h5>
                             <p className="text-sm text-gray-600">{document.documentType}</p>
                             <p className="text-xs text-gray-500">
-                              Uploaded: {new Date(document.uploadDate).toLocaleDateString()}
+                              Uploaded: {document.uploadDate ? new Date(document.uploadDate).toLocaleDateString() : 'N/A'}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
@@ -734,6 +748,7 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
             </form>
           </DialogContent>
         </Dialog>
+        </div>
       </DialogContent>
     </Dialog>
   );
