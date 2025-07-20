@@ -18,7 +18,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -289,6 +289,9 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
               <Lock className="w-5 h-5 text-red-600" />
               Authentication Required
             </DialogTitle>
+            <DialogDescription>
+              Please log in with an administrator, manufacturer, or sponsor account to access the Partnership Dashboard.
+            </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4">
@@ -347,6 +350,9 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
               {user?.role} - {user?.username}
             </Badge>
           </DialogTitle>
+          <DialogDescription className="text-sm text-gray-600">
+            Manage manufacturer partnerships, applications, and document verification processes.
+          </DialogDescription>
         </DialogHeader>
         
         <div className="flex-1 overflow-y-auto px-6 py-4">
