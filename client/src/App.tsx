@@ -9,6 +9,7 @@ import Categories from "@/pages/categories";
 import Reviews from "@/pages/reviews";
 import Profile from "@/pages/profile";
 import CopyrightPolicy from "@/pages/copyright-policy";
+import LoginPage from "@/pages/login";
 import AllCategories from "@/pages/all-categories";
 import BottomNav from "@/components/bottom-nav";
 
@@ -21,6 +22,7 @@ function Router() {
         <Route path="/reviews" component={Reviews} />
         <Route path="/profile" component={Profile} />
         <Route path="/copyright-policy" component={CopyrightPolicy} />
+        <Route path="/login" component={LoginPage} />
         <Route path="/all-categories">
           {() => <AllCategories onBack={() => window.history.back()} onCategorySelect={(cat) => window.location.href = `/categories?category=${cat}`} />}
         </Route>
