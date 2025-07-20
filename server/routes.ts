@@ -494,6 +494,163 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Manufacturer Partnership routes
+  app.get('/api/manufacturer-partners', async (req, res) => {
+    try {
+      const { status } = req.query;
+      let partners;
+      
+      if (status) {
+        partners = await storage.getPartnersByStatus(status as string);
+      } else {
+        partners = await storage.getAllManufacturerPartners();
+      }
+      
+      res.json(partners);
+    } catch (error) {
+      console.error('Error fetching manufacturer partners:', error);
+      res.status(500).json({ message: 'Failed to fetch manufacturer partners' });
+    }
+  });
+
+  app.post('/api/manufacturer-partners', async (req, res) => {
+    try {
+      const partner = await storage.createManufacturerPartner(req.body);
+      res.json(partner);
+    } catch (error) {
+      console.error('Error creating manufacturer partner:', error);
+      res.status(500).json({ message: 'Failed to create manufacturer partner' });
+    }
+  });
+
+  app.get('/api/manufacturer-partners/:id', async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const partner = await storage.getManufacturerPartner(id);
+      
+      if (!partner) {
+        return res.status(404).json({ message: 'Manufacturer partner not found' });
+      }
+      
+      res.json(partner);
+    } catch (error) {
+      console.error('Error fetching manufacturer partner:', error);
+      res.status(500).json({ message: 'Failed to fetch manufacturer partner' });
+    }
+  });
+
+  app.patch('/api/manufacturer-partners/:id', async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const partner = await storage.updateManufacturerPartner(id, req.body);
+      
+      if (!partner) {
+        return res.status(404).json({ message: 'Manufacturer partner not found' });
+      }
+      
+      res.json(partner);
+    } catch (error) {
+      console.error('Error updating manufacturer partner:', error);
+      res.status(500).json({ message: 'Failed to update manufacturer partner' });
+    }
+  });
+
+  // Partnership Application routes
+  app.get('/api/partnership-applications', async (req, res) => {
+    try {
+      const { manufacturerId, retailerName } = req.query;
+      let applications;
+      
+      if (manufacturerId) {
+        applications = await storage.getApplicationsByManufacturer(parseInt(manufacturerId as string));
+      } else if (retailerName) {
+        applications = await storage.getApplicationsByRetailer(retailerName as string);
+      } else {
+        applications = await storage.getAllPartnershipApplications();
+      }
+      
+      res.json(applications);
+    } catch (error) {
+      console.error('Error fetching partnership applications:', error);
+      res.status(500).json({ message: 'Failed to fetch partnership applications' });
+    }
+  });
+
+  app.post('/api/partnership-applications', async (req, res) => {
+    try {
+      const application = await storage.createPartnershipApplication(req.body);
+      res.json(application);
+    } catch (error) {
+      console.error('Error creating partnership application:', error);
+      res.status(500).json({ message: 'Failed to create partnership application' });
+    }
+  });
+
+  app.patch('/api/partnership-applications/:id', async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const application = await storage.updatePartnershipApplication(id, req.body);
+      
+      if (!application) {
+        return res.status(404).json({ message: 'Partnership application not found' });
+      }
+      
+      res.json(application);
+    } catch (error) {
+      console.error('Error updating partnership application:', error);
+      res.status(500).json({ message: 'Failed to update partnership application' });
+    }
+  });
+
+  // Partnership Document routes
+  app.get('/api/partnership-documents', async (req, res) => {
+    try {
+      const { manufacturerId, documentType } = req.query;
+      let documents;
+      
+      if (manufacturerId && documentType) {
+        documents = await storage.getDocumentsByType(parseInt(manufacturerId as string), documentType as string);
+      } else if (manufacturerId) {
+        documents = await storage.getDocumentsByManufacturer(parseInt(manufacturerId as string));
+      } else {
+        return res.status(400).json({ message: 'manufacturerId is required' });
+      }
+      
+      res.json(documents);
+    } catch (error) {
+      console.error('Error fetching partnership documents:', error);
+      res.status(500).json({ message: 'Failed to fetch partnership documents' });
+    }
+  });
+
+  app.post('/api/partnership-documents', async (req, res) => {
+    try {
+      const document = await storage.createPartnershipDocument(req.body);
+      res.json(document);
+    } catch (error) {
+      console.error('Error creating partnership document:', error);
+      res.status(500).json({ message: 'Failed to create partnership document' });
+    }
+  });
+
+  app.patch('/api/partnership-documents/:id/verify', async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status, verifiedBy, notes } = req.body;
+      
+      const document = await storage.updateDocumentVerification(id, status, verifiedBy, notes);
+      
+      if (!document) {
+        return res.status(404).json({ message: 'Partnership document not found' });
+      }
+      
+      res.json(document);
+    } catch (error) {
+      console.error('Error verifying partnership document:', error);
+      res.status(500).json({ message: 'Failed to verify partnership document' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, QrCode, User, Bolt, Upload, TrendingUp } from "lucide-react";
+import { Search, QrCode, User, Bolt, Upload, TrendingUp, Building2 } from "lucide-react";
 import QRScanner from "@/components/qr-scanner";
 import VideoPlayer from "@/components/video-player";
 import ReviewForm from "@/components/review-form";
@@ -12,6 +12,7 @@ import AllProducts from "./all-products";
 import AllCategories from "./all-categories";
 
 import { SponsorDashboard } from "@/components/sponsor-dashboard";
+import { PartnershipDashboard } from "@/components/partnership-dashboard";
 import CopyrightNotice from "@/components/copyright-notice";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ export default function Home() {
   const [showManufacturerPanel, setShowManufacturerPanel] = useState(false);
   const [manufacturerInitialTab, setManufacturerInitialTab] = useState<"upload" | "browse">("upload");
   const [showSponsorDashboard, setShowSponsorDashboard] = useState(false);
+  const [showPartnershipDashboard, setShowPartnershipDashboard] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentView, setCurrentView] = useState<"home" | "category" | "all" | "all-categories">("home");
@@ -147,6 +149,15 @@ export default function Home() {
                 title="Sponsor Dashboard"
               >
                 <TrendingUp className="w-5 h-5" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-app-medium hover:text-app-dark"
+                onClick={() => setShowPartnershipDashboard(true)}
+                title="Partnership Dashboard"
+              >
+                <Building2 className="w-5 h-5" />
               </Button>
             </div>
           </div>
@@ -288,6 +299,11 @@ export default function Home() {
       <SponsorDashboard 
         isOpen={showSponsorDashboard} 
         onClose={() => setShowSponsorDashboard(false)} 
+      />
+      
+      <PartnershipDashboard 
+        isOpen={showPartnershipDashboard} 
+        onClose={() => setShowPartnershipDashboard(false)} 
       />
 
       {/* Copyright Footer */}
