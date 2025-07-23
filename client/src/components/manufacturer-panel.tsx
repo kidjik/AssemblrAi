@@ -58,16 +58,18 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
       
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('Product creation successful:', data);
       setUploadProgress(100);
       toast({
         title: "Video uploaded successfully",
-        description: "Your assembly video has been added to the platform.",
+        description: "Your assembly video has been added to the platform and is now live!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
       setTimeout(() => {
+        console.log('Resetting form after successful upload');
         resetForm();
-      }, 1000);
+      }, 2000); // Increased from 1 to 2 seconds so user can see success
     },
     onError: (error) => {
       console.error("Error uploading product:", error);
@@ -148,6 +150,8 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
     }
 
     try {
+      console.log('Upload started - mode:', videoUploadMode, 'videoUrl:', videoUrl, 'hasFile:', !!videoFile);
+      
       let finalVideoUrl = videoUrl;
       
       if (videoUploadMode === "file" && videoFile) {
@@ -156,7 +160,12 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
         finalVideoUrl = await uploadVideoFile(videoFile);
         setUploadProgress(50);
         console.log('File uploaded successfully, URL:', finalVideoUrl);
+      } else if (videoUploadMode === "url") {
+        console.log('Using URL mode with videoUrl:', videoUrl);
+        finalVideoUrl = videoUrl;
       }
+
+      console.log('Final video URL before product creation:', finalVideoUrl);
 
       const product: InsertProduct = {
         name: productName,
@@ -168,6 +177,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
         thumbnailUrl: "https://images.unsplash.com/photo-1541558869434-2840d308329a?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
       };
 
+      console.log('Product object to be saved:', product);
       setUploadProgress(75);
       productMutation.mutate(product);
     } catch (error) {
