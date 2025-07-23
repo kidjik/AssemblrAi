@@ -139,8 +139,28 @@ export default function AllProducts({ onBack, onProductSelect }: AllProductsProp
                       </div>
                     </div>
                   ) : (
-                    <div className="h-32 bg-gray-100 flex items-center justify-center">
-                      <Play className="w-8 h-8 text-gray-400" />
+                    <div className="relative h-32 bg-gray-200">
+                      {product.thumbnailUrl ? (
+                        <img
+                          src={product.thumbnailUrl}
+                          alt={`${product.name} thumbnail`}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            // If thumbnail fails, show generic video placeholder
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                          }}
+                        />
+                      ) : null}
+                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                        <div className="w-12 h-12 bg-gray-600 rounded-full flex items-center justify-center shadow-lg">
+                          <Play className="w-6 h-6 text-white ml-1" />
+                        </div>
+                      </div>
+                      {/* Video file indicator */}
+                      <div className="absolute bottom-2 right-2 bg-gray-600 text-white text-xs px-2 py-1 rounded font-semibold">
+                        Video File
+                      </div>
                     </div>
                   )}
                 </div>
@@ -174,7 +194,7 @@ export default function AllProducts({ onBack, onProductSelect }: AllProductsProp
       {/* Video Player Modal */}
       <VideoPlayer
         isOpen={showVideoPlayer}
-        product={selectedProduct}
+        product={selectedProduct || undefined}
         onClose={handleVideoClose}
       />
     </div>
