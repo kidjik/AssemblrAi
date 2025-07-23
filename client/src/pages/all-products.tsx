@@ -118,12 +118,22 @@ export default function AllProducts({ onBack, onProductSelect }: AllProductsProp
                         alt={`${product.name} thumbnail`}
                         className="w-full h-full object-cover"
                         onError={(e) => {
-                          // Fallback to default YouTube thumbnail if maxres fails
+                          // Better fallback chain for YouTube thumbnails
                           const target = e.target as HTMLImageElement;
                           if (target.src.includes('maxresdefault')) {
                             const videoId = getYouTubeThumbnail(product.videoUrl)?.split('maxresdefault')[0].split('vi/')[1];
                             if (videoId) {
                               target.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                            }
+                          } else if (target.src.includes('hqdefault')) {
+                            const videoId = target.src.split('hqdefault')[0].split('vi/')[1];
+                            if (videoId) {
+                              target.src = `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+                            }
+                          } else if (target.src.includes('mqdefault')) {
+                            const videoId = target.src.split('mqdefault')[0].split('vi/')[1];
+                            if (videoId) {
+                              target.src = `https://img.youtube.com/vi/${videoId}/default.jpg`;
                             }
                           }
                         }}
