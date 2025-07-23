@@ -75,16 +75,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(400).json({ error: 'No video file provided' });
         }
 
-        // For now, return the local file path. In production, you'd upload to cloud storage
+        // Create a deployment-friendly video URL
         const videoUrl = `/uploads/videos/${req.file.filename}`;
         
         console.log('File upload successful:', videoUrl);
         
+        // In deployment, we recommend uploading to cloud storage (S3, Cloudinary, etc.)
+        // For demo purposes, we'll use local storage with proper serving
         res.json({ 
           message: 'Video uploaded successfully',
           videoUrl,
           filename: req.file.filename,
-          size: req.file.size
+          size: req.file.size,
+          deploymentNote: 'Note: Uploaded videos may not persist in deployed environment. Consider using YouTube links for permanent videos.',
+          recommendation: 'For production, use cloud storage (AWS S3, Cloudinary) for video hosting'
         });
       } catch (error) {
         console.error('Video upload error:', error);
@@ -93,8 +97,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Serve uploaded videos
-  app.use('/uploads', express.static('uploads'));
+  // Serve uploaded videos with proper headers for deployment
+  app.use('/uploads', express.static('uploads', {
+    setHeaders: (res, path) => {
+      if (path.endsWith('.mp4') || path.endsWith('.webm') || path.endsWith('.avi')) {
+        res.setHeader('Content-Type', 'video/mp4');
+        res.setHeader('Accept-Ranges', 'bytes');
+      }
+    }
+  }));
   
   // Authentication routes
   app.post("/api/auth/register", async (req, res) => {
