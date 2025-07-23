@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Play, Clock, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import VideoPlayer from "@/components/video-player";
 import { Product } from "@shared/schema";
 
 interface AllProductsProps {
@@ -11,6 +12,8 @@ interface AllProductsProps {
 
 export default function AllProducts({ onBack, onProductSelect }: AllProductsProps) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [showVideoPlayer, setShowVideoPlayer] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const { data: products = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
@@ -33,6 +36,18 @@ export default function AllProducts({ onBack, onProductSelect }: AllProductsProp
 
   const isYouTubeUrl = (url: string) => {
     return url.includes('youtube.com') || url.includes('youtu.be');
+  };
+
+  const handleLocalProductSelect = (product: Product) => {
+    console.log('AllProducts - Local product selected:', product.name);
+    setSelectedProduct(product);
+    setShowVideoPlayer(true);
+  };
+
+  const handleVideoClose = () => {
+    console.log('AllProducts - Closing video player');
+    setShowVideoPlayer(false);
+    setSelectedProduct(null);
   };
 
   if (isLoading) {
@@ -91,7 +106,7 @@ export default function AllProducts({ onBack, onProductSelect }: AllProductsProp
                   e.preventDefault();
                   e.stopPropagation();
                   console.log('All products - product selected:', product.name);
-                  onProductSelect(product);
+                  handleLocalProductSelect(product);
                 }}
                 className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
               >
@@ -155,6 +170,13 @@ export default function AllProducts({ onBack, onProductSelect }: AllProductsProp
           </div>
         )}
       </main>
+
+      {/* Video Player Modal */}
+      <VideoPlayer
+        isOpen={showVideoPlayer}
+        product={selectedProduct}
+        onClose={handleVideoClose}
+      />
     </div>
   );
 }
