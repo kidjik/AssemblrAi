@@ -103,6 +103,16 @@ app.use((req, res, next) => {
     });
     await setupVite(app, server);
   } else {
+    // Production mode: serve static files and ensure uploads directory exists
+    try {
+      const fs = require('fs');
+      const path = require('path');
+      const uploadsDir = path.join(process.cwd(), 'uploads', 'videos');
+      fs.mkdirSync(uploadsDir, { recursive: true });
+      console.log('Uploads directory ensured in production');
+    } catch (error) {
+      console.warn('Could not create uploads directory:', error);
+    }
     serveStatic(app);
   }
 

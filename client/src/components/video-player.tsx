@@ -193,12 +193,15 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
                     console.error('Error message:', error.message);
                   }
                   console.error('Video URL:', product.videoUrl);
+                  setIframeError(true);
                 }}
                 onLoadStart={() => console.log('Video loading started for:', product.name)}
                 onCanPlay={() => console.log('Video can play for:', product.name)}
                 onLoadedData={() => console.log('Video loaded successfully for:', product.name)}
               >
                 <source src={product.videoUrl} type="video/mp4" />
+                <source src={product.videoUrl} type="video/webm" />
+                <source src={product.videoUrl} type="video/ogg" />
                 <p className="text-white p-4">
                   Your browser does not support the video tag. 
                   <a href={product.videoUrl} target="_blank" rel="noopener noreferrer" className="underline ml-2">
@@ -206,6 +209,25 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
                   </a>
                 </p>
               </video>
+              
+              {iframeError && (
+                <div className="absolute inset-0 bg-gray-800 flex flex-col items-center justify-center text-white p-6">
+                  <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z"/>
+                    </svg>
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">Video Temporarily Unavailable</h3>
+                  <p className="text-gray-300 mb-4 text-center">The video file may not be available in the deployed environment.</p>
+                  <Button
+                    onClick={() => window.open(product.videoUrl, '_blank')}
+                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                    size="lg"
+                  >
+                    Try Direct Link
+                  </Button>
+                </div>
+              )}
               <div className="absolute bottom-4 right-4">
                 <Button
                   onClick={toggleFullscreen}
