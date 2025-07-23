@@ -4,6 +4,7 @@ import { ArrowLeft, Play, Star } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import VideoPlayer from "@/components/video-player";
 import { Product } from "@shared/schema";
 
 interface CategoryProductsProps {
@@ -31,6 +32,9 @@ const CATEGORY_NAMES = {
 };
 
 export default function CategoryProducts({ category, onBack, onProductSelect }: CategoryProductsProps) {
+  const [showVideoPlayer, setShowVideoPlayer] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  
   const { data: allProducts = [], isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
   });
@@ -52,6 +56,18 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
     const difficulties = ['easy', 'medium', 'hard'];
     const seed = productId * 7; // Different seed for difficulty
     return difficulties[seed % difficulties.length] as 'easy' | 'medium' | 'hard';
+  };
+
+  const handleLocalProductSelect = (product: Product) => {
+    console.log('CategoryProducts - Local product selected:', product.name);
+    setSelectedProduct(product);
+    setShowVideoPlayer(true);
+  };
+
+  const handleVideoClose = () => {
+    console.log('CategoryProducts - Closing video player');
+    setShowVideoPlayer(false);
+    setSelectedProduct(null);
   };
 
   if (isLoading) {
@@ -93,7 +109,7 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
                   e.preventDefault();
                   e.stopPropagation();
                   console.log('Category product selected:', product.name);
-                  onProductSelect(product);
+                  handleLocalProductSelect(product);
                 }}
               >
                 <CardContent className="p-0">
@@ -192,6 +208,13 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
           </Button>
         </div>
       )}
+
+      {/* Video Player Modal */}
+      <VideoPlayer
+        isOpen={showVideoPlayer}
+        product={selectedProduct}
+        onClose={handleVideoClose}
+      />
     </div>
   );
 }
