@@ -40,6 +40,11 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
   });
 
   const categoryProducts = allProducts.filter(p => p.category === category);
+  
+  console.log('CategoryProducts - category:', category);
+  console.log('CategoryProducts - allProducts:', allProducts.length);
+  console.log('CategoryProducts - categoryProducts:', categoryProducts.length);
+  console.log('CategoryProducts - filtered products:', categoryProducts.map(p => ({name: p.name, category: p.category})));
 
   const formatDuration = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -60,6 +65,7 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
 
   const handleLocalProductSelect = (product: Product) => {
     console.log('CategoryProducts - Local product selected:', product.name);
+    console.log('CategoryProducts - Setting modal state to open');
     setSelectedProduct(product);
     setShowVideoPlayer(true);
   };
@@ -137,16 +143,27 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
                           </div>
                         </div>
                       ) : (
-                        <div className="w-full h-full">
-                          <img
-                            src={product.thumbnailUrl || ""}
-                            alt={product.name}
-                            className="w-full h-full object-cover"
-                          />
+                        <div className="w-full h-full relative bg-gray-200">
+                          {product.thumbnailUrl ? (
+                            <img
+                              src={product.thumbnailUrl}
+                              alt={product.name}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                // If thumbnail fails, hide the image
+                                const target = e.target as HTMLImageElement;
+                                target.style.display = 'none';
+                              }}
+                            />
+                          ) : null}
                           <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
-                            <div className="w-8 h-8 bg-white bg-opacity-90 rounded-full flex items-center justify-center">
-                              <Play className="w-4 h-4 text-app-primary ml-0.5" />
+                            <div className="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center">
+                              <Play className="w-4 h-4 text-white ml-0.5" />
                             </div>
+                          </div>
+                          {/* Video file indicator */}
+                          <div className="absolute bottom-1 right-1 bg-gray-600 text-white text-xs px-1 py-0.5 rounded">
+                            Video
                           </div>
                         </div>
                       )}
@@ -212,7 +229,7 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
       {/* Video Player Modal */}
       <VideoPlayer
         isOpen={showVideoPlayer}
-        product={selectedProduct}
+        product={selectedProduct || undefined}
         onClose={handleVideoClose}
       />
     </div>
