@@ -130,11 +130,27 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
                                 videoId = product.videoUrl.split('v=')[1]?.split('&')[0];
                               } else if (product.videoUrl.includes('youtu.be/')) {
                                 videoId = product.videoUrl.split('youtu.be/')[1]?.split('?')[0];
+                              } else if (product.videoUrl.includes('youtube.com/shorts/')) {
+                                videoId = product.videoUrl.split('shorts/')[1]?.split('?')[0];
                               }
-                              return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : '';
+                              return videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : '';
                             })()}
                             alt={product.name}
                             className="w-full h-full object-cover"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              if (target.src.includes('hqdefault')) {
+                                const videoId = target.src.split('hqdefault')[0].split('vi/')[1];
+                                if (videoId) {
+                                  target.src = `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+                                }
+                              } else if (target.src.includes('mqdefault')) {
+                                const videoId = target.src.split('mqdefault')[0].split('vi/')[1];
+                                if (videoId) {
+                                  target.src = `https://img.youtube.com/vi/${videoId}/default.jpg`;
+                                }
+                              }
+                            }}
                           />
                           <div className="absolute inset-0 bg-black bg-opacity-30 flex items-center justify-center">
                             <div className="w-8 h-8 bg-red-600 rounded-full flex items-center justify-center">

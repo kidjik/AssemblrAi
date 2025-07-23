@@ -100,7 +100,8 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
       </div>
       
       <div className="space-y-4">
-        {products.slice(0, 2).map((product) => {
+        {/* Show test uploads first in Popular Instructions */}
+        {products.filter(p => p.name.includes('Test')).slice(0, 2).map((product) => {
           const rating = getProductRating(product.id);
           const difficulty = getProductDifficulty(product.id);
           
@@ -121,17 +122,41 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
                             videoId = product.videoUrl.split('v=')[1]?.split('&')[0];
                           } else if (product.videoUrl.includes('youtu.be/')) {
                             videoId = product.videoUrl.split('youtu.be/')[1]?.split('?')[0];
+                          } else if (product.videoUrl.includes('youtube.com/shorts/')) {
+                            videoId = product.videoUrl.split('shorts/')[1]?.split('?')[0];
                           }
-                          return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : '';
+                          return videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : '';
                         })()}
                         alt={product.name}
                         className="w-full h-40 object-cover"
                         onError={(e) => {
                           const target = e.target as HTMLImageElement;
-                          if (target.src.includes('maxresdefault')) {
-                            const videoId = target.src.split('maxresdefault')[0].split('vi/')[1];
+                          if (target.src.includes('hqdefault')) {
+                            // Fallback to medium quality if high quality fails
+                            const videoId = target.src.split('hqdefault')[0].split('vi/')[1];
                             if (videoId) {
-                              target.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                              target.src = `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+                            }
+                          } else if (target.src.includes('mqdefault')) {
+                            // Final fallback to default thumbnail
+                            const videoId = target.src.split('mqdefault')[0].split('vi/')[1];
+                            if (videoId) {
+                              target.src = `https://img.youtube.com/vi/${videoId}/default.jpg`;
+                            }
+                          } else {
+                            // If all else fails, show a generic thumbnail
+                            target.style.display = 'none';
+                            const parent = target.parentElement;
+                            if (parent) {
+                              parent.style.backgroundColor = '#f3f4f6';
+                              parent.innerHTML = `
+                                <div style="display: flex; align-items: center; justify-content: center; height: 100%;">
+                                  <div style="text-align: center; color: #6b7280;">
+                                    <div style="font-size: 48px; margin-bottom: 8px;">🎥</div>
+                                    <div style="font-size: 14px;">${product.name}</div>
+                                  </div>
+                                </div>
+                              `;
                             }
                           }
                         }}
