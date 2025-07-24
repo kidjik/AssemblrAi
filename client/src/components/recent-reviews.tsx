@@ -3,6 +3,13 @@ import { Star, User } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Review } from "@shared/schema";
 
+interface EnrichedReview extends Review {
+  productName: string;
+  productBrand: string;
+  userEmail: string | null;
+  userName: string | null;
+}
+
 const DIFFICULTY_COLORS = {
   easy: "bg-green-50 text-green-600",
   medium: "bg-orange-50 text-orange-600",
@@ -17,7 +24,7 @@ export default function RecentReviews() {
       if (!response.ok) {
         throw new Error("Failed to fetch reviews");
       }
-      return response.json() as Promise<Review[]>;
+      return response.json() as Promise<EnrichedReview[]>;
     },
   });
 
@@ -80,21 +87,21 @@ export default function RecentReviews() {
                 <div className="flex-1">
                   <div className="flex items-center justify-between mb-1">
                     <h4 className="font-medium text-app-dark text-sm">
-                      User {review.userId}
+                      {review.userName || review.userEmail || `User ${review.userId}`}
                     </h4>
                     <div className="flex items-center">
                       {renderStars(review.rating)}
                     </div>
                   </div>
                   <p className="text-xs text-app-medium mb-2">
-                    Product ID: {review.productId}
+                    {review.productName} {review.productBrand ? `by ${review.productBrand}` : ''}
                   </p>
                   {review.comment && (
                     <p className="text-sm text-app-dark mb-2">
                       "{review.comment}"
                     </p>
                   )}
-                  <div className="flex items-center space-x-4">
+                  <div className="flex items-center space-x-4 flex-wrap">
                     <span
                       className={`text-xs px-2 py-1 rounded-full ${
                         DIFFICULTY_COLORS[review.difficulty as keyof typeof DIFFICULTY_COLORS]
@@ -102,6 +109,11 @@ export default function RecentReviews() {
                     >
                       {review.difficulty} Assembly
                     </span>
+                    {review.defects && review.defects.length > 0 && (
+                      <span className="text-xs px-2 py-1 rounded-full bg-red-50 text-red-600">
+                        {review.defects.length} issue{review.defects.length > 1 ? 's' : ''} reported
+                      </span>
+                    )}
                     <span className="text-xs text-app-medium">
                       {formatDate(review.createdAt!)}
                     </span>
