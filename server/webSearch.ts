@@ -12,6 +12,9 @@ interface WebSearchResult {
 interface FurnitureIdentification {
   name: string;
   brand?: string;
+  model?: string;
+  serialNumber?: string;
+  tagFound?: boolean;
   category: string;
   confidence: number;
   description: string;
@@ -24,19 +27,30 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     
     const furnitureName = identification.name;
     const brand = identification.brand || 'furniture';
+    const serialNumber = identification.serialNumber;
+    const tagFound = identification.tagFound;
     
     console.log('Web search for:', furnitureName, 'brand:', brand);
+    if (serialNumber) console.log('Serial number found:', serialNumber);
+    if (tagFound) console.log('Product tag detected - enhancing search accuracy');
 
+    // Enhanced search results - prioritize exact model searches when tag is found
+    const searchQuery = tagFound && serialNumber ? 
+      `${furnitureName} ${serialNumber} assembly instructions` : 
+      `${furnitureName} ${brand} assembly`;
+    
+    console.log('Enhanced search query:', searchQuery);
+    
     // Comprehensive search results including purchase options, reviews, and assembly videos
     const mockResults: WebSearchResult[] = [
-      // Purchase Options
+      // Purchase Options - enhanced with serial number when available
       {
-        title: `${furnitureName} - Buy Online at IKEA`,
-        url: `https://www.ikea.com/us/en/search/products/?q=${encodeURIComponent(furnitureName)}`,
-        description: `Shop ${furnitureName} online with delivery and pickup options`,
+        title: tagFound ? `${furnitureName} Model ${serialNumber || furnitureName} - Search Results` : `${furnitureName} - Buy Online at IKEA`,
+        url: tagFound ? `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}` : `https://www.ikea.com/us/en/search/products/?q=${encodeURIComponent(furnitureName)}`,
+        description: tagFound ? `Search results for exact model ${furnitureName} with serial ${serialNumber}` : `Shop ${furnitureName} online with delivery and pickup options`,
         source: 'purchase',
         price: '$149.99',
-        store: 'IKEA',
+        store: tagFound ? 'Multiple Retailers' : 'IKEA',
         rating: 4.3
       },
       {
