@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useQuery } from "@tanstack/react-query";
+
 import { useAuth } from "@/hooks/useAuth";
 
 export default function Profile() {
@@ -74,11 +74,17 @@ export default function Profile() {
         <Card>
           <CardContent className="p-0">
             <div className="divide-y divide-gray-100">
-              <button className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors">
+              <button 
+                onClick={() => alert('Settings feature coming soon!')}
+                className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors"
+              >
                 <Settings className="w-5 h-5 text-app-medium" />
                 <span className="text-app-dark font-medium">Settings</span>
               </button>
-              <button className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors">
+              <button 
+                onClick={() => alert('Need help? Contact support at support@furnitureassemblyguide.com')}
+                className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors"
+              >
                 <HelpCircle className="w-5 h-5 text-app-medium" />
                 <span className="text-app-dark font-medium">Help & Support</span>
               </button>
