@@ -27,6 +27,17 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
     },
   });
 
+  const { data: reviews = [] } = useQuery({
+    queryKey: ["/api/reviews"],
+    queryFn: async () => {
+      const response = await fetch("/api/reviews");
+      if (!response.ok) {
+        throw new Error("Failed to fetch reviews");
+      }
+      return response.json();
+    },
+  });
+
   const formatDuration = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -44,16 +55,30 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
     ));
   };
 
-  // Consistent ratings and difficulty per product
-  const getProductRating = (productId: number) => {
-    const seed = productId * 13; // Simple hash
-    return Math.floor((seed % 2)) + 4; // 4-5 stars, consistent per product
+  // Get actual review data for products
+  const getProductReviews = (productId: number) => {
+    return reviews.filter((review: any) => review.productId === productId);
   };
-  
-  const getProductDifficulty = (productId: number): 'easy' | 'medium' | 'hard' => {
-    const difficulties = ['easy', 'medium', 'hard'];
-    const seed = productId * 7; // Different seed for difficulty
-    return difficulties[seed % difficulties.length] as 'easy' | 'medium' | 'hard';
+
+  const getAverageRating = (productId: number) => {
+    const productReviews = getProductReviews(productId);
+    if (productReviews.length === 0) return 0;
+    const sum = productReviews.reduce((acc: number, review: any) => acc + review.rating, 0);
+    return Math.round(sum / productReviews.length);
+  };
+
+  const getMostCommonDifficulty = (productId: number): 'easy' | 'medium' | 'hard' => {
+    const productReviews = getProductReviews(productId);
+    if (productReviews.length === 0) return 'medium';
+    
+    const difficultyCount = productReviews.reduce((acc: any, review: any) => {
+      acc[review.difficulty] = (acc[review.difficulty] || 0) + 1;
+      return acc;
+    }, {});
+    
+    return Object.keys(difficultyCount).reduce((a, b) => 
+      difficultyCount[a] > difficultyCount[b] ? a : b
+    ) as 'easy' | 'medium' | 'hard';
   };
 
   if (isLoading) {
@@ -101,8 +126,9 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
       <div className="space-y-5">
         {/* Show test uploads first in Popular Instructions */}
         {products.filter(p => p.name.includes('Test')).slice(0, 2).map((product, index) => {
-          const rating = getProductRating(product.id);
-          const difficulty = getProductDifficulty(product.id);
+          const rating = getAverageRating(product.id);
+          const difficulty = getMostCommonDifficulty(product.id);
+          const reviewCount = getProductReviews(product.id).length;
           
           return (
             <div
@@ -218,7 +244,7 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
                         {renderStars(rating)}
                       </div>
                       <span className="text-sm text-app-medium">
-                        {rating}.{Math.floor(Math.random() * 10)} ({Math.floor(Math.random() * 200) + 50} reviews)
+                        {rating > 0 ? `${rating}.0` : 'No rating'} ({reviewCount} review{reviewCount !== 1 ? 's' : ''})
                       </span>
                     </div>
                     <span className={`text-xs px-2 py-1 rounded-full ${DIFFICULTY_COLORS[difficulty as keyof typeof DIFFICULTY_COLORS]}`}>
