@@ -36,12 +36,16 @@ export default function AllCategories({ onBack, onCategorySelect }: AllCategorie
         <div className="max-w-md mx-auto px-4 py-3">
           <div className="flex items-center space-x-3">
             <Button 
-              variant="ghost" 
+              variant="outline" 
               size="sm" 
-              onClick={() => {
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
                 console.log('AllCategories - Back button clicked');
+                console.log('AllCategories - onBack function:', typeof onBack);
                 onBack();
               }}
+              className="bg-white hover:bg-gray-50"
             >
               <ArrowLeft className="w-5 h-5" />
             </Button>

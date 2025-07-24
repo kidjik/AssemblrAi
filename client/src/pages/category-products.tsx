@@ -93,13 +93,16 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
       {/* Header */}
       <div className="flex items-center mb-6">
         <Button 
-          variant="ghost" 
+          variant="outline" 
           size="sm" 
-          onClick={() => {
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
             console.log('CategoryProducts - Back button clicked');
+            console.log('CategoryProducts - onBack function:', typeof onBack);
             onBack();
           }} 
-          className="mr-3"
+          className="mr-3 bg-white hover:bg-gray-50"
         >
           <ArrowLeft className="w-5 h-5" />
         </Button>

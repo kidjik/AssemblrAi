@@ -83,12 +83,16 @@ export default function AllProducts({ onBack, onProductSelect }: AllProductsProp
         <div className="max-w-md mx-auto px-4 py-3">
           <div className="flex items-center space-x-3 mb-3">
             <Button 
-              variant="ghost" 
+              variant="outline" 
               size="sm" 
-              onClick={() => {
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
                 console.log('AllProducts - Back button clicked (main render)');
+                console.log('AllProducts - onBack function:', typeof onBack);
                 onBack();
               }}
+              className="bg-white hover:bg-gray-50"
             >
               <ArrowLeft className="w-5 h-5" />
             </Button>
