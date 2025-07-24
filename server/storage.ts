@@ -166,10 +166,25 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(reviews).where(eq(reviews.productId, productId));
   }
 
-  async getRecentReviews(limit: number = 10): Promise<Review[]> {
+  async getRecentReviews(limit: number = 10): Promise<any[]> {
     return await db
-      .select()
+      .select({
+        id: reviews.id,
+        productId: reviews.productId,
+        userId: reviews.userId,
+        rating: reviews.rating,
+        difficulty: reviews.difficulty,
+        comment: reviews.comment,
+        defects: reviews.defects,
+        createdAt: reviews.createdAt,
+        productName: products.name,
+        productBrand: products.brand,
+        userEmail: users.email,
+        userName: users.firstName,
+      })
       .from(reviews)
+      .innerJoin(products, eq(reviews.productId, products.id))
+      .innerJoin(users, eq(reviews.userId, users.id))
       .orderBy(desc(reviews.createdAt))
       .limit(limit);
   }
