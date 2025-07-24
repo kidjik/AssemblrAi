@@ -604,8 +604,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI Furniture Identification endpoint (temporarily remove auth for debugging)
-  app.post('/api/ai/identify-furniture', async (req, res) => {
+  // AI Furniture Identification endpoint
+  app.post('/api/ai/identify-furniture', isAuthenticated, async (req, res) => {
     try {
       console.log('=== AI IDENTIFICATION REQUEST RECEIVED ===');
       const { image } = req.body;

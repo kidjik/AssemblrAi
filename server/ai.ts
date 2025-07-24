@@ -79,7 +79,17 @@ Be specific but realistic about confidence levels.`,
     }
 
     console.log('AI response text:', content.text);
-    const result = JSON.parse(content.text);
+    
+    // Clean up the response text by removing markdown code blocks
+    let cleanText = content.text.trim();
+    if (cleanText.startsWith('```json')) {
+      cleanText = cleanText.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+    } else if (cleanText.startsWith('```')) {
+      cleanText = cleanText.replace(/^```\s*/, '').replace(/\s*```$/, '');
+    }
+    
+    console.log('Cleaned AI response:', cleanText);
+    const result = JSON.parse(cleanText);
     
     // Validate required fields
     if (!result.name || !result.category || typeof result.confidence !== 'number') {
