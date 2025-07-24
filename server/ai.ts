@@ -27,6 +27,8 @@ interface FurnitureIdentification {
 
 export async function identifyFurniture(base64Image: string): Promise<FurnitureIdentification> {
   try {
+    console.log('Calling Anthropic API for furniture identification...');
+    
     const response = await anthropic.messages.create({
       // "claude-sonnet-4-20250514"
       model: DEFAULT_MODEL_STR,
@@ -69,11 +71,14 @@ Be specific but realistic about confidence levels.`,
       }]
     });
 
+    console.log('Anthropic API response received');
+    
     const content = response.content[0];
     if (content.type !== 'text') {
       throw new Error('Unexpected response type from AI');
     }
 
+    console.log('AI response text:', content.text);
     const result = JSON.parse(content.text);
     
     // Validate required fields
