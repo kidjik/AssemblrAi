@@ -45,17 +45,17 @@ export default function RecentReviews() {
 
   if (isLoading) {
     return (
-      <section className="max-w-md mx-auto px-4 pb-8">
-        <h2 className="text-lg font-semibold text-app-dark mb-4">Recent Reviews</h2>
-        <div className="space-y-3">
+      <section className="container-safe pb-8">
+        <h2 className="text-xl font-bold text-app-dark mb-6 tracking-tight">Recent Reviews</h2>
+        <div className="space-y-4">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="bg-white rounded-xl p-4 shadow-sm animate-pulse">
-              <div className="flex items-start space-x-3">
-                <div className="w-10 h-10 bg-gray-200 rounded-full" />
+            <div key={i} className="card-elevated p-5 animate-pulse">
+              <div className="flex items-start space-x-4">
+                <div className="w-12 h-12 skeleton rounded-full" />
                 <div className="flex-1">
-                  <div className="h-4 bg-gray-200 rounded mb-2" />
-                  <div className="h-3 bg-gray-200 rounded w-1/2 mb-2" />
-                  <div className="h-3 bg-gray-200 rounded" />
+                  <div className="h-5 skeleton mb-3" />
+                  <div className="h-4 skeleton w-2/3 mb-3" />
+                  <div className="h-4 skeleton w-1/2" />
                 </div>
               </div>
             </div>
@@ -66,13 +66,13 @@ export default function RecentReviews() {
   }
 
   return (
-    <section className="max-w-md mx-auto px-4 pb-8">
-      <h2 className="text-lg font-semibold text-app-dark mb-4">Recent Reviews</h2>
+    <section className="container-safe pb-8">
+      <h2 className="text-xl font-bold text-app-dark mb-6 tracking-tight">Recent Reviews</h2>
       
-      <div className="space-y-3">
-        {reviews.slice(0, 3).map((review) => (
-          <Card key={review.id} className="shadow-sm">
-            <CardContent className="p-4">
+      <div className="space-y-4">
+        {reviews.slice(0, 3).map((review, index) => (
+          <div key={review.id} className="card-elevated p-5 animate-fade-in-up" style={{animationDelay: `${0.1 * index}s`}}>
+            <div className="p-0">
               <div className="flex items-start space-x-3">
                 <div className="w-10 h-10 bg-app-medium rounded-full flex-shrink-0 flex items-center justify-center">
                   <User className="w-5 h-5 text-white" />
@@ -108,8 +108,8 @@ export default function RecentReviews() {
                   </div>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         ))}
       </div>
     </section>
