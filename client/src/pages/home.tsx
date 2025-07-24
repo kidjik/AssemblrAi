@@ -132,7 +132,7 @@ export default function Home() {
               </div>
               <div>
                 <h1 className="text-lg font-bold text-app-dark tracking-tight">I BUILD IT</h1>
-                <div className="text-xs text-app-medium font-medium">Assembly Platform</div>
+                <div className="text-xs text-app-medium font-medium">Furniture Assembly Platform</div>
               </div>
             </div>
             <div className="flex items-center space-x-1">
