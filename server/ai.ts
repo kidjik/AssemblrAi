@@ -20,6 +20,8 @@ interface FurnitureIdentification {
   name: string;
   brand?: string;
   model?: string;
+  serialNumber?: string;
+  tagFound?: boolean;
   category: string;
   confidence: number;
   description: string;
@@ -48,16 +50,28 @@ export async function identifyFurniture(base64Image: string): Promise<FurnitureI
       // "claude-sonnet-4-20250514"
       model: DEFAULT_MODEL_STR,
       max_tokens: 1000,
-      system: `You are a furniture identification expert specializing in brand recognition. Analyze images of furniture and identify the specific piece, brand, and category with particular attention to manufacturer identification.
+      system: `You are a furniture identification expert specializing in brand recognition, product tags, and serial number identification. Analyze images of furniture and identify the specific piece, brand, and category with particular attention to:
+
+1. **Product Tags & Labels**: Look for manufacturer stickers, tags, or labels with brand names, model numbers, or serial codes
+2. **Serial Numbers**: Identify any visible serial numbers, model codes, or SKU numbers on tags or stamped into the furniture
+3. **Brand Markings**: Look for logos, brand stamps, or identifying marks anywhere on the furniture
+4. **Design Recognition**: If no tags are visible, identify based on design characteristics and construction style
+
+**Priority Order for Identification:**
+1. First: Look for product tags, stickers, or labels with exact model/serial numbers
+2. Second: Look for brand logos or stamped markings
+3. Third: Identify based on design style and construction characteristics
 
 Return your response as a valid JSON object with these exact fields:
 {
   "name": "specific furniture name/model if identifiable, or descriptive name",
   "brand": "brand name if visible/identifiable, or likely manufacturer based on design style",
   "model": "specific model name, product line, or series if identifiable",
+  "serialNumber": "any visible serial number, model code, or SKU found on tags or furniture",
+  "tagFound": boolean indicating if a product tag/label was visible in the image,
   "category": "one of: kitchen, living-room, bedroom, bathroom, office, dining-room",
-  "confidence": number between 0-1 representing identification confidence,
-  "description": "brief description of what you see",
+  "confidence": number between 0-1 representing identification confidence (higher if tag/serial found),
+  "description": "brief description of what you see, mention any tags or serial numbers found",
   "searchTerms": ["array", "of", "relevant", "search", "terms", "for", "assembly", "videos"]
 }
 
@@ -167,6 +181,8 @@ Look for model numbers, product tags, or distinctive design elements that match 
       name: result.name,
       brand: result.brand || undefined,
       model: result.model || undefined,
+      serialNumber: result.serialNumber || undefined,
+      tagFound: result.tagFound || false,
       category: result.category,
       confidence: Math.max(0, Math.min(1, result.confidence)),
       description: result.description || '',

@@ -9,6 +9,8 @@ interface FurnitureIdentification {
   name: string;
   brand?: string;
   model?: string;
+  serialNumber?: string;
+  tagFound?: boolean;
   category: string;
   confidence: number;
   description: string;
@@ -262,9 +264,21 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
         <div className="space-y-4 p-1">
           {!scanResult && !isScanning && (
             <div className="space-y-4">
-              <p className="text-sm text-app-medium text-center">
-                Take a photo or upload an image of furniture to find assembly videos
-              </p>
+              <div className="text-center space-y-3">
+                <p className="text-sm text-app-medium">
+                  Take a photo or upload an image of furniture to find assembly videos
+                </p>
+                
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left">
+                  <h4 className="font-medium text-blue-900 text-sm mb-2">🏷️ For Best Results:</h4>
+                  <ul className="text-xs text-blue-800 space-y-1">
+                    <li>• <strong>Product tags/stickers</strong> - Look under seats, on the back, or bottom</li>
+                    <li>• <strong>Serial numbers</strong> - Often stamped or on manufacturer labels</li>
+                    <li>• <strong>Brand logos</strong> - Check for any visible brand markings</li>
+                    <li>• <strong>Clear lighting</strong> - Make sure tags and text are readable</li>
+                  </ul>
+                </div>
+              </div>
               
               <div className="grid grid-cols-1 gap-3">
                 <Button
@@ -336,6 +350,19 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                       <p className="text-sm text-app-medium">
                         Model: <span className="font-medium">{scanResult.identification.model}</span>
                       </p>
+                    )}
+                    
+                    {scanResult.identification.serialNumber && (
+                      <p className="text-sm text-app-medium">
+                        Serial/Model #: <span className="font-medium font-mono text-xs">{scanResult.identification.serialNumber}</span>
+                      </p>
+                    )}
+                    
+                    {scanResult.identification.tagFound && (
+                      <div className="flex items-center gap-2 mt-2">
+                        <CheckCircle className="w-4 h-4 text-green-600" />
+                        <span className="text-sm text-green-700 font-medium">Product tag detected</span>
+                      </div>
                     )}
                     
                     <p className="text-sm text-app-medium">
