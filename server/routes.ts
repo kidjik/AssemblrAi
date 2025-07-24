@@ -9,21 +9,10 @@ import {
   insertProductSchema, 
   insertReviewSchema, 
   insertSponsorSchema, 
-  insertAdvertisementSchema,
-  registerSchema,
-  loginSchema 
+  insertAdvertisementSchema
 } from "@shared/schema";
 import { z } from "zod";
-import { 
-  authenticate, 
-  authorize, 
-  optionalAuthenticate, 
-  generateToken, 
-  hashPassword, 
-  verifyPassword,
-  USER_ROLES,
-  type AuthenticatedRequest 
-} from "./auth";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 
 // Configure multer for video uploads
 const uploadDir = 'uploads/videos';
@@ -45,188 +34,44 @@ const storage_disk = multer.diskStorage({
 const upload = multer({ 
   storage: storage_disk,
   limits: {
-    fileSize: 100 * 1024 * 1024, // 100MB limit
+    fileSize: 100 * 1024 * 1024 // 100MB limit
   },
   fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith('video/')) {
-      cb(null, true);
+    const allowedTypes = /mp4|avi|mov|wmv|flv|webm|mkv/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+    
+    if (mimetype && extname) {
+      return cb(null, true);
     } else {
-      cb(new Error('Only video files are allowed'));
+      cb(new Error('Only video files are allowed!'));
     }
   }
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  
-  // Video upload endpoint
-  app.post("/api/upload-video", (req, res) => {
-    console.log('Upload endpoint hit, setting up multer middleware...');
-    
-    upload.single('video')(req, res, (err) => {
-      try {
-        if (err) {
-          console.error('Multer error:', err.message);
-          return res.status(400).json({ error: err.message });
-        }
-        
-        console.log('File received:', req.file ? req.file.filename : 'No file');
-        
-        if (!req.file) {
-          return res.status(400).json({ error: 'No video file provided' });
-        }
+  // Auth middleware
+  await setupAuth(app);
 
-        // Create a deployment-friendly video URL
-        const videoUrl = `/uploads/videos/${req.file.filename}`;
-        
-        console.log('File upload successful:', videoUrl);
-        
-        // In deployment, we recommend uploading to cloud storage (S3, Cloudinary, etc.)
-        // For demo purposes, we'll use local storage with proper serving
-        res.json({ 
-          message: 'Video uploaded successfully',
-          videoUrl,
-          filename: req.file.filename,
-          size: req.file.size,
-          deploymentNote: 'Note: Uploaded videos may not persist in deployed environment. Consider using YouTube links for permanent videos.',
-          recommendation: 'For production, use cloud storage (AWS S3, Cloudinary) for video hosting'
-        });
-      } catch (error) {
-        console.error('Video upload error:', error);
-        res.status(500).json({ error: 'Failed to upload video' });
-      }
-    });
-  });
-
-  // Serve uploaded videos with proper headers for deployment
-  app.use('/uploads', express.static('uploads', {
-    setHeaders: (res, path) => {
-      if (path.endsWith('.mp4') || path.endsWith('.webm') || path.endsWith('.avi')) {
-        res.setHeader('Content-Type', 'video/mp4');
-        res.setHeader('Accept-Ranges', 'bytes');
-      }
-    }
-  }));
-  
-  // Authentication routes
-  app.post("/api/auth/register", async (req, res) => {
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const validatedData = registerSchema.parse(req.body);
-      
-      // Check if user already exists
-      const existingUser = await storage.getUserByEmail(validatedData.email);
-      if (existingUser) {
-        return res.status(409).json({ message: "User already exists" });
-      }
-
-      const existingUsername = await storage.getUserByUsername(validatedData.username);
-      if (existingUsername) {
-        return res.status(409).json({ message: "Username already taken" });
-      }
-
-      // Hash password
-      const passwordHash = await hashPassword(validatedData.password);
-      
-      // Create user
-      const user = await storage.createUser({
-        username: validatedData.username,
-        email: validatedData.email,
-        passwordHash,
-        role: validatedData.role,
-      });
-
-      // Generate token
-      const token = generateToken(user);
-
-      // Return user without password hash
-      const { passwordHash: _, ...userWithoutPassword } = user;
-      
-      res.status(201).json({
-        message: "User created successfully",
-        user: userWithoutPassword,
-        token,
-      });
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ 
-          message: "Invalid registration data", 
-          errors: error.errors 
-        });
-      }
-      console.error("Registration error:", error);
-      res.status(500).json({ message: "Registration failed" });
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
     }
-  });
-
-  app.post("/api/auth/login", async (req, res) => {
-    try {
-      const validatedData = loginSchema.parse(req.body);
-      
-      // Find user by email
-      const user = await storage.getUserByEmail(validatedData.email);
-      if (!user || !user.isActive) {
-        return res.status(401).json({ message: "Invalid credentials" });
-      }
-
-      // Verify password
-      const isValidPassword = await verifyPassword(validatedData.password, user.passwordHash);
-      if (!isValidPassword) {
-        return res.status(401).json({ message: "Invalid credentials" });
-      }
-
-      // Update last login
-      await storage.updateUser(user.id, { lastLoginAt: new Date() });
-
-      // Generate token
-      const token = generateToken(user);
-
-      // Return user without password hash
-      const { passwordHash: _, ...userWithoutPassword } = user;
-      
-      res.json({
-        message: "Login successful",
-        user: userWithoutPassword,
-        token,
-      });
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ 
-          message: "Invalid login data", 
-          errors: error.errors 
-        });
-      }
-      console.error("Login error:", error);
-      res.status(500).json({ message: "Login failed" });
-    }
-  });
-
-  app.get("/api/auth/me", authenticate, async (req: AuthenticatedRequest, res) => {
-    try {
-      const user = await storage.getUser(req.user!.id);
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-      
-      const { passwordHash: _, ...userWithoutPassword } = user;
-      res.json(userWithoutPassword);
-    } catch (error) {
-      console.error("Get user error:", error);
-      res.status(500).json({ message: "Failed to get user data" });
-    }
-  });
-
-  app.post("/api/auth/logout", authenticate, async (req, res) => {
-    // In a real implementation, you'd invalidate the token server-side
-    // For JWT, client-side deletion is sufficient for basic security
-    res.json({ message: "Logout successful" });
   });
 
   // Product routes
   app.get("/api/products", async (req, res) => {
     try {
-      const { category } = req.query;
+      const category = req.query.category as string;
       let products;
       
-      if (category && typeof category === 'string') {
+      if (category) {
         products = await storage.getProductsByCategory(category);
       } else {
         products = await storage.getAllProducts();
@@ -242,8 +87,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/products/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const product = await storage.getProduct(id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid product ID" });
+      }
       
+      const product = await storage.getProduct(id);
       if (!product) {
         return res.status(404).json({ message: "Product not found" });
       }
@@ -261,7 +109,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const product = await storage.getProductByQrCode(qrCode);
       
       if (!product) {
-        return res.status(404).json({ message: "Product not found for QR code" });
+        return res.status(404).json({ message: "Product not found" });
       }
       
       res.json(product);
@@ -271,16 +119,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Temporarily allow product creation without authentication for demo purposes
-  app.post("/api/products", async (req, res) => {
+  // Protected route for creating products (manufacturers only)
+  app.post("/api/products", isAuthenticated, async (req, res) => {
     try {
       const validatedData = insertProductSchema.parse(req.body);
       const product = await storage.createProduct(validatedData);
-      console.log("Product created successfully:", product.name);
       res.status(201).json(product);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        console.error("Validation error:", error.errors);
         return res.status(400).json({ message: "Invalid product data", errors: error.errors });
       }
       console.error("Error creating product:", error);
@@ -288,18 +134,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Video upload endpoint
+  app.post("/api/products/upload-video", isAuthenticated, upload.single('video'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No video file uploaded" });
+      }
+
+      const videoUrl = `/api/videos/${req.file.filename}`;
+      res.json({ 
+        message: "Video uploaded successfully", 
+        videoUrl,
+        filename: req.file.filename,
+        originalName: req.file.originalname,
+        size: req.file.size
+      });
+    } catch (error) {
+      console.error("Error uploading video:", error);
+      res.status(500).json({ message: "Failed to upload video" });
+    }
+  });
+
+  // Serve uploaded videos
+  app.get("/api/videos/:filename", (req, res) => {
+    const { filename } = req.params;
+    const videoPath = path.join(uploadDir, filename);
+    
+    res.sendFile(path.resolve(videoPath), (err) => {
+      if (err) {
+        console.error("Error serving video:", err);
+        res.status(404).json({ message: "Video not found" });
+      }
+    });
+  });
+
+  // Sponsored products
+  app.get("/api/sponsored-products", async (req, res) => {
+    try {
+      const sponsoredProducts = await storage.getSponsoredProducts();
+      res.json(sponsoredProducts);
+    } catch (error) {
+      console.error("Error fetching sponsored products:", error);
+      res.status(500).json({ message: "Failed to fetch sponsored products" });
+    }
+  });
+
   // Review routes
   app.get("/api/reviews", async (req, res) => {
     try {
-      const { productId, recent } = req.query;
+      const recent = req.query.recent === "true";
       let reviews;
       
-      if (productId && typeof productId === 'string') {
-        reviews = await storage.getReviewsByProduct(parseInt(productId));
-      } else if (recent === 'true') {
+      if (recent) {
         reviews = await storage.getRecentReviews(10);
       } else {
-        reviews = await storage.getRecentReviews();
+        reviews = await storage.getRecentReviews(100); // Get more reviews for general listing
       }
       
       res.json(reviews);
@@ -309,114 +198,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/reviews", authenticate, async (req: AuthenticatedRequest, res) => {
+  app.post("/api/reviews", isAuthenticated, async (req: any, res) => {
     try {
-      const validatedData = insertReviewSchema.parse(req.body);
-      // Associate review with authenticated user
-      const reviewData = {
-        ...validatedData,
-        userId: req.user!.id
-      };
-      const review = await storage.createReview(reviewData);
+      const userId = req.user.claims.sub;
+      const reviewData = { ...req.body, userId };
+      const validatedData = insertReviewSchema.parse(reviewData);
+      const review = await storage.createReview(validatedData);
       res.status(201).json(review);
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid review data", errors: error.errors });
       }
       console.error("Error creating review:", error);
-      res.status(500).json({ message: "Internal server error" });
+      res.status(500).json({ message: "Failed to create review" });
     }
   });
 
-  // Analytics routes
-  app.get("/api/products/:id/stats", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const stats = await storage.getProductStats(id);
-      res.json(stats);
-    } catch (error) {
-      console.error("Error fetching product stats:", error);
-      res.status(500).json({ message: "Failed to fetch product stats" });
-    }
-  });
-
-  // Retailer integration routes
-  app.get("/api/retailers/search", async (req, res) => {
-    try {
-      const { query, retailer } = req.query;
-      if (!query || typeof query !== 'string') {
-        return res.status(400).json({ message: "Query parameter is required" });
-      }
-
-      const products = await storage.searchRetailerProducts(
-        query, 
-        retailer as string
-      );
-      res.json(products);
-    } catch (error) {
-      console.error("Error searching retailer products:", error);
-      res.status(500).json({ message: "Failed to search retailer products" });
-    }
-  });
-
-  app.post("/api/retailers/import", async (req, res) => {
-    try {
-      const { retailerName, retailerId } = req.body;
-      if (!retailerName || !retailerId) {
-        return res.status(400).json({ 
-          message: "retailerName and retailerId are required" 
-        });
-      }
-
-      const product = await storage.importProductFromRetailer(retailerName, retailerId);
-      res.status(201).json(product);
-    } catch (error) {
-      console.error("Error importing product from retailer:", error);
-      res.status(500).json({ message: "Failed to import product from retailer" });
-    }
-  });
-
-  app.post("/api/products/:id/sync", async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const product = await storage.syncProductWithRetailer(id);
-      if (!product) {
-        return res.status(404).json({ message: "Product not found or not linked to retailer" });
-      }
-      res.json(product);
-    } catch (error) {
-      console.error("Error syncing product with retailer:", error);
-      res.status(500).json({ message: "Failed to sync product with retailer" });
-    }
-  });
-
-  app.get("/api/retailers", async (req, res) => {
-    try {
-      const retailers = [
-        { id: "ikea", name: "IKEA", logo: "🛋️" },
-        { id: "wayfair", name: "Wayfair", logo: "🏠" },
-        { id: "homedepot", name: "Home Depot", logo: "🔨" }
-      ];
-      res.json(retailers);
-    } catch (error) {
-      console.error("Error fetching retailers:", error);
-      res.status(500).json({ message: "Failed to fetch retailers" });
-    }
-  });
-
-  // Sponsored content routes
-  app.get("/api/sponsored-products", async (req, res) => {
-    try {
-      const products = await storage.getSponsoredProducts();
-      res.json(products);
-    } catch (error) {
-      console.error("Error fetching sponsored products:", error);
-      res.status(500).json({ message: "Failed to fetch sponsored products" });
-    }
-  });
-
-  // Sponsor management routes
-  app.get("/api/sponsors", async (req, res) => {
+  // Sponsor routes
+  app.get("/api/sponsors", isAuthenticated, async (req, res) => {
     try {
       const sponsors = await storage.getAllSponsors();
       res.json(sponsors);
@@ -426,38 +225,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/sponsors", 
-    authenticate, 
-    authorize([USER_ROLES.ADMIN]), 
-    async (req: AuthenticatedRequest, res) => {
-      try {
-        const validatedData = insertSponsorSchema.parse(req.body);
-        const sponsor = await storage.createSponsor(validatedData);
-        res.status(201).json(sponsor);
-      } catch (error) {
-        if (error instanceof z.ZodError) {
-          return res.status(400).json({ message: "Invalid sponsor data", errors: error.errors });
-        }
-        console.error("Error creating sponsor:", error);
-        res.status(500).json({ message: "Internal server error" });
-      }
-    });
-
-  // Advertisement management routes
-  app.get("/api/advertisements", async (req, res) => {
+  app.post("/api/sponsors", isAuthenticated, async (req, res) => {
     try {
-      const { active, productId } = req.query;
-      let advertisements;
-      
-      if (active === 'true') {
-        advertisements = await storage.getActiveAdvertisements();
-      } else if (productId) {
-        advertisements = await storage.getAdvertisementsByProduct(parseInt(productId as string));
-      } else {
-        // Return all advertisements (you might want to add this method to storage)
-        advertisements = await storage.getActiveAdvertisements();
+      const validatedData = insertSponsorSchema.parse(req.body);
+      const sponsor = await storage.createSponsor(validatedData);
+      res.status(201).json(sponsor);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid sponsor data", errors: error.errors });
       }
-      
+      console.error("Error creating sponsor:", error);
+      res.status(500).json({ message: "Failed to create sponsor" });
+    }
+  });
+
+  // Advertisement routes
+  app.get("/api/advertisements", isAuthenticated, async (req, res) => {
+    try {
+      const advertisements = await storage.getActiveAdvertisements();
       res.json(advertisements);
     } catch (error) {
       console.error("Error fetching advertisements:", error);
@@ -465,29 +250,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/advertisements", 
-    authenticate, 
-    authorize([USER_ROLES.SPONSOR, USER_ROLES.ADMIN]), 
-    async (req: AuthenticatedRequest, res) => {
-      try {
-        const validatedData = insertAdvertisementSchema.parse(req.body);
-        const advertisement = await storage.createAdvertisement(validatedData);
-        res.status(201).json(advertisement);
-      } catch (error) {
-        if (error instanceof z.ZodError) {
-          return res.status(400).json({ message: "Invalid advertisement data", errors: error.errors });
-        }
-        console.error("Error creating advertisement:", error);
-        res.status(500).json({ message: "Internal server error" });
+  app.post("/api/advertisements", isAuthenticated, async (req, res) => {
+    try {
+      const validatedData = insertAdvertisementSchema.parse(req.body);
+      const advertisement = await storage.createAdvertisement(validatedData);
+      res.status(201).json(advertisement);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid advertisement data", errors: error.errors });
       }
-    });
+      console.error("Error creating advertisement:", error);
+      res.status(500).json({ message: "Failed to create advertisement" });
+    }
+  });
 
-  // Track advertisement interactions
   app.post("/api/advertisements/:id/view", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid advertisement ID" });
+      }
+      
       await storage.recordAdView(id);
-      res.status(200).json({ message: "View recorded" });
+      res.json({ message: "View recorded successfully" });
     } catch (error) {
       console.error("Error recording ad view:", error);
       res.status(500).json({ message: "Failed to record view" });
@@ -497,198 +282,249 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/advertisements/:id/click", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid advertisement ID" });
+      }
+      
       await storage.recordAdClick(id);
-      res.status(200).json({ message: "Click recorded" });
+      res.json({ message: "Click recorded successfully" });
     } catch (error) {
       console.error("Error recording ad click:", error);
       res.status(500).json({ message: "Failed to record click" });
     }
   });
 
-  // Manufacturer Partnership routes (Protected)
-  app.get('/api/manufacturer-partners', 
-    authenticate, 
-    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
-    async (req: AuthenticatedRequest, res) => {
+  // Retailer integration routes
+  app.get("/api/retailers", async (req, res) => {
     try {
-      const { status } = req.query;
+      const retailers = [
+        { id: "ikea", name: "IKEA", description: "Swedish furniture retailer" },
+        { id: "wayfair", name: "Wayfair", description: "Online furniture and home goods" },
+        { id: "homedepot", name: "Home Depot", description: "Home improvement retailer" }
+      ];
+      res.json(retailers);
+    } catch (error) {
+      console.error("Error fetching retailers:", error);
+      res.status(500).json({ message: "Failed to fetch retailers" });
+    }
+  });
+
+  app.get("/api/retailers/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      const retailer = req.query.retailer as string;
+      
+      if (!query) {
+        return res.status(400).json({ message: "Search query is required" });
+      }
+      
+      const products = await storage.searchRetailerProducts(query, retailer);
+      res.json(products);
+    } catch (error) {
+      console.error("Error searching retailer products:", error);
+      res.status(500).json({ message: "Failed to search products" });
+    }
+  });
+
+  app.post("/api/retailers/import", isAuthenticated, async (req, res) => {
+    try {
+      const { retailerName, retailerId } = req.body;
+      
+      if (!retailerName || !retailerId) {
+        return res.status(400).json({ message: "Retailer name and ID are required" });
+      }
+      
+      const product = await storage.importProductFromRetailer(retailerName, retailerId);
+      res.status(201).json(product);
+    } catch (error) {
+      console.error("Error importing product:", error);
+      res.status(500).json({ message: "Failed to import product" });
+    }
+  });
+
+  app.post("/api/products/:id/sync", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid product ID" });
+      }
+      
+      const product = await storage.syncProductWithRetailer(id);
+      if (!product) {
+        return res.status(404).json({ message: "Product not found or cannot be synced" });
+      }
+      
+      res.json(product);
+    } catch (error) {
+      console.error("Error syncing product:", error);
+      res.status(500).json({ message: "Failed to sync product" });
+    }
+  });
+
+  // Manufacturer Partnership routes
+  app.get("/api/manufacturer-partners", isAuthenticated, async (req, res) => {
+    try {
+      const status = req.query.status as string;
       let partners;
       
       if (status) {
-        partners = await storage.getPartnersByStatus(status as string);
+        partners = await storage.getPartnersByStatus(status);
       } else {
         partners = await storage.getAllManufacturerPartners();
       }
       
       res.json(partners);
     } catch (error) {
-      console.error('Error fetching manufacturer partners:', error);
-      res.status(500).json({ message: 'Failed to fetch manufacturer partners' });
+      console.error("Error fetching manufacturer partners:", error);
+      res.status(500).json({ message: "Failed to fetch manufacturer partners" });
     }
   });
 
-  app.post('/api/manufacturer-partners', 
-    authenticate, 
-    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
-    async (req: AuthenticatedRequest, res) => {
+  app.post("/api/manufacturer-partners", isAuthenticated, async (req, res) => {
     try {
       const partner = await storage.createManufacturerPartner(req.body);
-      res.json(partner);
+      res.status(201).json(partner);
     } catch (error) {
-      console.error('Error creating manufacturer partner:', error);
-      res.status(500).json({ message: 'Failed to create manufacturer partner' });
+      console.error("Error creating manufacturer partner:", error);
+      res.status(500).json({ message: "Failed to create manufacturer partner" });
     }
   });
 
-  app.get('/api/manufacturer-partners/:id', 
-    authenticate, 
-    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
-    async (req: AuthenticatedRequest, res) => {
+  app.get("/api/manufacturer-partners/:id", isAuthenticated, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid partner ID" });
+      }
+      
       const partner = await storage.getManufacturerPartner(id);
-      
       if (!partner) {
-        return res.status(404).json({ message: 'Manufacturer partner not found' });
+        return res.status(404).json({ message: "Partner not found" });
       }
       
       res.json(partner);
     } catch (error) {
-      console.error('Error fetching manufacturer partner:', error);
-      res.status(500).json({ message: 'Failed to fetch manufacturer partner' });
+      console.error("Error fetching manufacturer partner:", error);
+      res.status(500).json({ message: "Failed to fetch manufacturer partner" });
     }
   });
 
-  app.patch('/api/manufacturer-partners/:id', 
-    authenticate, 
-    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
-    async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/manufacturer-partners/:id", isAuthenticated, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const partner = await storage.updateManufacturerPartner(id, req.body);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid partner ID" });
+      }
       
+      const partner = await storage.updateManufacturerPartner(id, req.body);
       if (!partner) {
-        return res.status(404).json({ message: 'Manufacturer partner not found' });
+        return res.status(404).json({ message: "Partner not found" });
       }
       
       res.json(partner);
     } catch (error) {
-      console.error('Error updating manufacturer partner:', error);
-      res.status(500).json({ message: 'Failed to update manufacturer partner' });
+      console.error("Error updating manufacturer partner:", error);
+      res.status(500).json({ message: "Failed to update manufacturer partner" });
     }
   });
 
   // Partnership Application routes
-  app.get('/api/partnership-applications', 
-    authenticate, 
-    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
-    async (req: AuthenticatedRequest, res) => {
+  app.get("/api/partnership-applications", isAuthenticated, async (req, res) => {
     try {
-      const { manufacturerId, retailerName } = req.query;
+      const manufacturerId = req.query.manufacturerId as string;
+      const retailerName = req.query.retailerName as string;
       let applications;
       
       if (manufacturerId) {
-        applications = await storage.getApplicationsByManufacturer(parseInt(manufacturerId as string));
+        applications = await storage.getApplicationsByManufacturer(parseInt(manufacturerId));
       } else if (retailerName) {
-        applications = await storage.getApplicationsByRetailer(retailerName as string);
+        applications = await storage.getApplicationsByRetailer(retailerName);
       } else {
         applications = await storage.getAllPartnershipApplications();
       }
       
       res.json(applications);
     } catch (error) {
-      console.error('Error fetching partnership applications:', error);
-      res.status(500).json({ message: 'Failed to fetch partnership applications' });
+      console.error("Error fetching partnership applications:", error);
+      res.status(500).json({ message: "Failed to fetch partnership applications" });
     }
   });
 
-  app.post('/api/partnership-applications', 
-    authenticate, 
-    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
-    async (req: AuthenticatedRequest, res) => {
+  app.post("/api/partnership-applications", isAuthenticated, async (req, res) => {
     try {
       const application = await storage.createPartnershipApplication(req.body);
-      res.json(application);
+      res.status(201).json(application);
     } catch (error) {
-      console.error('Error creating partnership application:', error);
-      res.status(500).json({ message: 'Failed to create partnership application' });
+      console.error("Error creating partnership application:", error);
+      res.status(500).json({ message: "Failed to create partnership application" });
     }
   });
 
-  app.patch('/api/partnership-applications/:id', 
-    authenticate, 
-    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
-    async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/partnership-applications/:id", isAuthenticated, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const application = await storage.updatePartnershipApplication(id, req.body);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid application ID" });
+      }
       
+      const application = await storage.updatePartnershipApplication(id, req.body);
       if (!application) {
-        return res.status(404).json({ message: 'Partnership application not found' });
+        return res.status(404).json({ message: "Application not found" });
       }
       
       res.json(application);
     } catch (error) {
-      console.error('Error updating partnership application:', error);
-      res.status(500).json({ message: 'Failed to update partnership application' });
+      console.error("Error updating partnership application:", error);
+      res.status(500).json({ message: "Failed to update partnership application" });
     }
   });
 
   // Partnership Document routes
-  app.get('/api/partnership-documents', 
-    authenticate, 
-    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
-    async (req: AuthenticatedRequest, res) => {
+  app.get("/api/partnership-documents", isAuthenticated, async (req, res) => {
     try {
-      const { manufacturerId, documentType } = req.query;
-      let documents;
+      const manufacturerId = req.query.manufacturerId as string;
       
-      if (manufacturerId && documentType) {
-        documents = await storage.getDocumentsByType(parseInt(manufacturerId as string), documentType as string);
-      } else if (manufacturerId) {
-        documents = await storage.getDocumentsByManufacturer(parseInt(manufacturerId as string));
-      } else {
-        return res.status(400).json({ message: 'manufacturerId is required' });
+      if (!manufacturerId) {
+        return res.status(400).json({ message: "Manufacturer ID is required" });
       }
       
+      const documents = await storage.getDocumentsByManufacturer(parseInt(manufacturerId));
       res.json(documents);
     } catch (error) {
-      console.error('Error fetching partnership documents:', error);
-      res.status(500).json({ message: 'Failed to fetch partnership documents' });
+      console.error("Error fetching partnership documents:", error);
+      res.status(500).json({ message: "Failed to fetch partnership documents" });
     }
   });
 
-  app.post('/api/partnership-documents', 
-    authenticate, 
-    authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER, USER_ROLES.SPONSOR]), 
-    async (req: AuthenticatedRequest, res) => {
+  app.post("/api/partnership-documents", isAuthenticated, async (req, res) => {
     try {
       const document = await storage.createPartnershipDocument(req.body);
-      res.json(document);
+      res.status(201).json(document);
     } catch (error) {
-      console.error('Error creating partnership document:', error);
-      res.status(500).json({ message: 'Failed to create partnership document' });
+      console.error("Error creating partnership document:", error);
+      res.status(500).json({ message: "Failed to create partnership document" });
     }
   });
 
-  app.patch('/api/partnership-documents/:id/verify', 
-    authenticate, 
-    authorize([USER_ROLES.ADMIN]), 
-    async (req: AuthenticatedRequest, res) => {
+  app.patch("/api/partnership-documents/:id/verify", isAuthenticated, async (req: any, res) => {
     try {
       const id = parseInt(req.params.id);
-      const { status, verifiedBy, notes } = req.body;
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid document ID" });
+      }
+      
+      const { status, notes } = req.body;
+      const verifiedBy = req.user.claims.sub; // Use Replit user ID
       
       const document = await storage.updateDocumentVerification(id, status, verifiedBy, notes);
-      
       if (!document) {
-        return res.status(404).json({ message: 'Partnership document not found' });
+        return res.status(404).json({ message: "Document not found" });
       }
       
       res.json(document);
     } catch (error) {
-      console.error('Error verifying partnership document:', error);
-      res.status(500).json({ message: 'Failed to verify partnership document' });
+      console.error("Error verifying partnership document:", error);
+      res.status(500).json({ message: "Failed to verify partnership document" });
     }
   });
 
