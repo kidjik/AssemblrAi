@@ -121,10 +121,13 @@ export default function Home() {
         <div className="max-w-md mx-auto px-4 py-3">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-app-primary rounded-lg flex items-center justify-center">
-                <Bolt className="text-white w-4 h-4" />
+              <div className="w-10 h-10 bg-gradient-to-br from-app-primary to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+                <Bolt className="text-white w-5 h-5" />
               </div>
-              <h1 className="text-xl font-bold text-app-dark">I BUILD IT</h1>
+              <div>
+                <h1 className="text-xl font-bold text-app-dark tracking-tight">I BUILD IT</h1>
+                <div className="text-xs text-app-medium font-medium">Assembly Platform</div>
+              </div>
             </div>
             <div className="flex items-center space-x-4">
               <Button variant="ghost" size="sm" className="text-app-medium hover:text-app-dark">
