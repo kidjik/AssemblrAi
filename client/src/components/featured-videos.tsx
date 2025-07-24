@@ -149,14 +149,29 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
                             const parent = target.parentElement;
                             if (parent) {
                               parent.style.backgroundColor = '#f3f4f6';
-                              parent.innerHTML = `
-                                <div style="display: flex; align-items: center; justify-content: center; height: 100%;">
-                                  <div style="text-align: center; color: #6b7280;">
-                                    <div style="font-size: 48px; margin-bottom: 8px;">🎥</div>
-                                    <div style="font-size: 14px;">${product.name}</div>
-                                  </div>
-                                </div>
-                              `;
+                              
+                              // Create safe DOM elements instead of using innerHTML
+                              const containerDiv = document.createElement('div');
+                              containerDiv.style.cssText = 'display: flex; align-items: center; justify-content: center; height: 100%;';
+                              
+                              const centerDiv = document.createElement('div');
+                              centerDiv.style.cssText = 'text-align: center; color: #6b7280;';
+                              
+                              const iconDiv = document.createElement('div');
+                              iconDiv.style.cssText = 'font-size: 48px; margin-bottom: 8px;';
+                              iconDiv.textContent = '🎥';
+                              
+                              const nameDiv = document.createElement('div');
+                              nameDiv.style.cssText = 'font-size: 14px;';
+                              nameDiv.textContent = product.name; // Safe text assignment
+                              
+                              centerDiv.appendChild(iconDiv);
+                              centerDiv.appendChild(nameDiv);
+                              containerDiv.appendChild(centerDiv);
+                              
+                              // Clear parent and append safe content
+                              parent.innerHTML = '';
+                              parent.appendChild(containerDiv);
                             }
                           }
                         }}
