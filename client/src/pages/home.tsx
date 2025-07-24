@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, QrCode, User, Bolt, Upload, TrendingUp, Building2, LogOut } from "lucide-react";
+import { Search, QrCode, User, Bolt, Upload, TrendingUp, Building2, LogOut, Camera } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import QRScanner from "@/components/qr-scanner";
 import VideoPlayer from "@/components/video-player";
@@ -258,30 +258,50 @@ export default function Home() {
 
       {/* Quick Actions */}
       <section className="container-safe py-4">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-2">
           {/* QR Scanner */}
-          <div className="gradient-primary rounded-xl p-4 text-white shadow-sm animate-fade-in-up">
-            <QrCode className="w-7 h-7 mb-2" />
-            <h3 className="font-bold text-sm mb-1">Scan QR Code</h3>
-            <p className="text-blue-100 text-xs mb-3 leading-relaxed">
-              Quick access to instructions
+          <div className="gradient-primary rounded-xl p-3 text-white shadow-sm animate-fade-in-up">
+            <QrCode className="w-6 h-6 mb-2" />
+            <h3 className="font-bold text-xs mb-1">Scan QR</h3>
+            <p className="text-blue-100 text-xs mb-2 leading-relaxed">
+              Quick access
             </p>
             <Button 
               onClick={() => setShowQRScanner(true)}
               size="sm"
-              className="bg-white text-app-primary hover:bg-gray-50 text-xs font-semibold w-full py-1.5 rounded-lg shadow-sm"
+              className="bg-white text-app-primary hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
             >
               <QrCode className="w-3 h-3 mr-1" />
-              Scan Now
+              Scan
+            </Button>
+          </div>
+
+          {/* AI Scanner */}
+          <div className="bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl p-3 text-white shadow-sm animate-fade-in-up" style={{animationDelay: '0.05s'}}>
+            <Camera className="w-6 h-6 mb-2" />
+            <h3 className="font-bold text-xs mb-1">AI Scan</h3>
+            <p className="text-purple-100 text-xs mb-2 leading-relaxed">
+              Photo identify
+            </p>
+            <Button 
+              onClick={() => {
+                console.log('AI Scanner button clicked');
+                setShowAIScanner(true);
+              }}
+              size="sm"
+              className="bg-white text-purple-600 hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
+            >
+              <Camera className="w-3 h-3 mr-1" />
+              Scan
             </Button>
           </div>
 
           {/* Video Upload */}
-          <div className="gradient-secondary rounded-xl p-4 text-white shadow-sm animate-fade-in-up" style={{animationDelay: '0.1s'}}>
-            <Upload className="w-7 h-7 mb-2" />
-            <h3 className="font-bold text-sm mb-1">Share Video</h3>
-            <p className="text-green-100 text-xs mb-3 leading-relaxed">
-              Share your instructions
+          <div className="gradient-secondary rounded-xl p-3 text-white shadow-sm animate-fade-in-up" style={{animationDelay: '0.1s'}}>
+            <Upload className="w-6 h-6 mb-2" />
+            <h3 className="font-bold text-xs mb-1">Share</h3>
+            <p className="text-green-100 text-xs mb-2 leading-relaxed">
+              Upload video
             </p>
             <Button 
               onClick={() => {
@@ -289,10 +309,10 @@ export default function Home() {
                 setShowManufacturerPanel(true);
               }}
               size="sm"
-              className="bg-white text-app-secondary hover:bg-gray-50 text-xs font-semibold w-full py-1.5 rounded-lg shadow-sm"
+              className="bg-white text-app-secondary hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
             >
               <Upload className="w-3 h-3 mr-1" />
-              Share Now
+              Share
             </Button>
           </div>
         </div>
