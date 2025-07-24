@@ -35,7 +35,14 @@ export default function AllCategories({ onBack, onCategorySelect }: AllCategorie
       <header className="bg-white shadow-sm sticky top-0 z-40">
         <div className="max-w-md mx-auto px-4 py-3">
           <div className="flex items-center space-x-3">
-            <Button variant="ghost" size="sm" onClick={onBack}>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={() => {
+                console.log('AllCategories - Back button clicked');
+                onBack();
+              }}
+            >
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <h1 className="text-xl font-bold text-app-dark">All Room Categories</h1>
