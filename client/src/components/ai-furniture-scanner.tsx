@@ -18,8 +18,11 @@ interface WebResult {
   title: string;
   url: string;
   description: string;
-  source: 'youtube' | 'manufacturer' | 'tutorial';
+  source: 'youtube' | 'manufacturer' | 'tutorial' | 'purchase' | 'review';
   thumbnail?: string;
+  price?: string;
+  rating?: number;
+  store?: string;
 }
 
 interface ScanResult {
@@ -262,7 +265,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
 
               <div>
                 <h4 className="font-medium text-app-dark mb-3">
-                  Found {scanResult.matches.length} matching assembly videos
+                  {scanResult.matches.length > 0 ? `Found ${scanResult.matches.length} matching assembly videos` : 'No local matches found'}
                 </h4>
                 
                 {scanResult.matches.length > 0 ? (
@@ -314,43 +317,125 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
 
                 {/* Web Search Results */}
                 {scanResult.webResults && scanResult.webResults.length > 0 && (
-                  <div className="space-y-3 mt-6">
-                    <div className="flex items-center gap-2">
-                      <div className="w-1 h-4 bg-blue-500 rounded"></div>
-                      <h4 className="font-medium text-app-dark">Internet Search Results</h4>
-                    </div>
-                    {scanResult.webResults.map((result, index) => (
-                      <Card key={index} className="cursor-pointer hover:shadow-md transition-shadow">
-                        <CardContent className="p-4">
-                          <a href={result.url} target="_blank" rel="noopener noreferrer" className="block">
-                            <div className="flex items-start space-x-3">
-                              <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center">
-                                {result.source === 'youtube' && (
-                                  <div className="w-6 h-6 text-red-600 font-bold text-xs flex items-center justify-center">▶</div>
-                                )}
-                                {result.source === 'manufacturer' && (
-                                  <div className="w-6 h-6 text-blue-600 font-bold text-xs flex items-center justify-center">📋</div>
-                                )}
-                                {result.source === 'tutorial' && (
-                                  <div className="w-6 h-6 text-green-600 font-bold text-xs flex items-center justify-center">🎓</div>
-                                )}
-                              </div>
-                              <div className="flex-1">
-                                <h4 className="font-medium text-app-dark hover:text-blue-600 transition-colors">
-                                  {result.title}
-                                </h4>
-                                <p className="text-sm text-app-medium mt-1">{result.description}</p>
-                                <div className="flex items-center mt-2">
-                                  <Badge variant="outline" className="text-xs capitalize">
-                                    {result.source}
-                                  </Badge>
-                                </div>
-                              </div>
-                            </div>
-                          </a>
-                        </CardContent>
-                      </Card>
-                    ))}
+                  <div className="space-y-4 mt-6">
+                    {/* Purchase Options */}
+                    {scanResult.webResults.filter(r => r.source === 'purchase').length > 0 && (
+                      <div>
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="w-1 h-4 bg-green-500 rounded"></div>
+                          <h4 className="font-medium text-app-dark">Where to Buy</h4>
+                        </div>
+                        <div className="space-y-2">
+                          {scanResult.webResults.filter(r => r.source === 'purchase').map((result, index) => (
+                            <Card key={index} className="cursor-pointer hover:shadow-md transition-shadow">
+                              <CardContent className="p-3">
+                                <a href={result.url} target="_blank" rel="noopener noreferrer" className="block">
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center space-x-3">
+                                      <div className="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center">
+                                        <div className="w-5 h-5 text-green-600 font-bold text-xs">🛒</div>
+                                      </div>
+                                      <div className="flex-1">
+                                        <h5 className="font-medium text-app-dark text-sm">{result.store}</h5>
+                                        <p className="text-xs text-app-medium">{result.description}</p>
+                                      </div>
+                                    </div>
+                                    <div className="text-right">
+                                      {result.price && (
+                                        <div className="font-bold text-green-600">{result.price}</div>
+                                      )}
+                                      {result.rating && (
+                                        <div className="text-xs text-app-medium">
+                                          ⭐ {result.rating}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </a>
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Assembly Videos */}
+                    {scanResult.webResults.filter(r => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).length > 0 && (
+                      <div>
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="w-1 h-4 bg-red-500 rounded"></div>
+                          <h4 className="font-medium text-app-dark">Assembly Videos</h4>
+                        </div>
+                        <div className="space-y-2">
+                          {scanResult.webResults.filter(r => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).map((result, index) => (
+                            <Card key={index} className="cursor-pointer hover:shadow-md transition-shadow">
+                              <CardContent className="p-3">
+                                <a href={result.url} target="_blank" rel="noopener noreferrer" className="block">
+                                  <div className="flex items-start space-x-3">
+                                    <div className="w-10 h-10 bg-red-50 rounded-lg flex items-center justify-center">
+                                      {result.source === 'youtube' && (
+                                        <div className="w-5 h-5 text-red-600 font-bold text-xs">▶</div>
+                                      )}
+                                      {result.source === 'manufacturer' && (
+                                        <div className="w-5 h-5 text-blue-600 font-bold text-xs">📋</div>
+                                      )}
+                                      {result.source === 'tutorial' && (
+                                        <div className="w-5 h-5 text-green-600 font-bold text-xs">🎓</div>
+                                      )}
+                                    </div>
+                                    <div className="flex-1">
+                                      <h5 className="font-medium text-app-dark text-sm hover:text-blue-600 transition-colors">
+                                        {result.title}
+                                      </h5>
+                                      <p className="text-xs text-app-medium mt-1">{result.description}</p>
+                                      <Badge variant="outline" className="text-xs capitalize mt-1">
+                                        {result.source}
+                                      </Badge>
+                                    </div>
+                                  </div>
+                                </a>
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Reviews */}
+                    {scanResult.webResults.filter(r => r.source === 'review').length > 0 && (
+                      <div>
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="w-1 h-4 bg-yellow-500 rounded"></div>
+                          <h4 className="font-medium text-app-dark">Reviews & Ratings</h4>
+                        </div>
+                        <div className="space-y-2">
+                          {scanResult.webResults.filter(r => r.source === 'review').map((result, index) => (
+                            <Card key={index} className="cursor-pointer hover:shadow-md transition-shadow">
+                              <CardContent className="p-3">
+                                <a href={result.url} target="_blank" rel="noopener noreferrer" className="block">
+                                  <div className="flex items-center space-x-3">
+                                    <div className="w-10 h-10 bg-yellow-50 rounded-lg flex items-center justify-center">
+                                      <div className="w-5 h-5 text-yellow-600 font-bold text-xs">⭐</div>
+                                    </div>
+                                    <div className="flex-1">
+                                      <h5 className="font-medium text-app-dark text-sm hover:text-blue-600 transition-colors">
+                                        {result.title}
+                                      </h5>
+                                      <p className="text-xs text-app-medium mt-1">{result.description}</p>
+                                      {result.rating && (
+                                        <div className="text-xs text-yellow-600 mt-1">
+                                          ⭐ {result.rating} stars
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </a>
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
