@@ -29,6 +29,20 @@ interface FurnitureIdentification {
 export async function identifyFurniture(base64Image: string): Promise<FurnitureIdentification> {
   try {
     console.log('Calling Anthropic API for furniture identification...');
+    console.log('Base64 image length:', base64Image.length);
+    
+    // Validate base64 image data
+    if (!base64Image || base64Image.length < 100) {
+      throw new Error('Invalid or empty image data provided');
+    }
+    
+    // Check if it's a valid base64 string (should contain only valid base64 characters)
+    const base64Regex = /^[A-Za-z0-9+/]*={0,2}$/;
+    if (!base64Regex.test(base64Image)) {
+      throw new Error('Invalid base64 image format');
+    }
+    
+    console.log('Base64 validation passed, calling Anthropic API...');
     
     const response = await anthropic.messages.create({
       // "claude-sonnet-4-20250514"
@@ -121,9 +135,18 @@ Look for model numbers, product tags, or distinctive design elements that match 
     console.log('Cleaned AI response:', cleanText);
     const result = JSON.parse(cleanText);
     
-    // Validate required fields
-    if (!result.name || !result.category || typeof result.confidence !== 'number') {
-      throw new Error('Invalid AI response format');
+    // Validate required fields with better error messages
+    if (!result.name) {
+      console.error('Missing name field in AI response:', result);
+      throw new Error('AI could not identify furniture name');
+    }
+    if (!result.category) {
+      console.error('Missing category field in AI response:', result);
+      throw new Error('AI could not categorize furniture');
+    }
+    if (typeof result.confidence !== 'number') {
+      console.error('Invalid confidence field in AI response:', result);
+      throw new Error('AI confidence score invalid');
     }
 
     return {
@@ -138,7 +161,24 @@ Look for model numbers, product tags, or distinctive design elements that match 
 
   } catch (error) {
     console.error('AI furniture identification error:', error);
-    throw new Error('Failed to identify furniture. Please try again with a clearer image.');
+    console.error('Error details:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : 'No stack trace',
+      type: typeof error
+    });
+    
+    // Provide more specific error messages
+    if (error instanceof Error) {
+      if (error.message.includes('JSON')) {
+        throw new Error('AI returned invalid response format. Please try again.');
+      } else if (error.message.includes('API')) {
+        throw new Error('AI service temporarily unavailable. Please try again.');
+      } else if (error.message.includes('timeout')) {
+        throw new Error('Request timed out. Please try again.');
+      }
+    }
+    
+    throw new Error(`AI identification failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
 
