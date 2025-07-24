@@ -176,7 +176,10 @@ export default function Home() {
                 variant="ghost" 
                 size="sm" 
                 className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
-                onClick={() => setShowAIScanner(true)}
+                onClick={() => {
+                  console.log('AI Scanner button clicked');
+                  setShowAIScanner(true);
+                }}
                 title="AI Furniture Scanner"
               >
                 <Bolt className="w-4 h-4" />
