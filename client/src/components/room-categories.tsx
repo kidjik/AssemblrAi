@@ -48,6 +48,17 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
     queryKey: ["/api/sponsored-products"],
   });
 
+  const { data: reviews = [] } = useQuery({
+    queryKey: ["/api/reviews"],
+    queryFn: async () => {
+      const response = await fetch("/api/reviews");
+      if (!response.ok) {
+        throw new Error("Failed to fetch reviews");
+      }
+      return response.json();
+    },
+  });
+
   const handleCategoryClick = (category: string) => {
     if (onCategorySelect) {
       onCategorySelect(category);
@@ -65,6 +76,29 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
     if (sponsoredProducts.length > 0) {
       onProductSelect(sponsoredProducts[0]);
     }
+  };
+
+  // Get actual review data for products
+  const getProductReviews = (productId: number) => {
+    return reviews.filter((review: any) => review.productId === productId);
+  };
+
+  const getAverageRating = (productId: number) => {
+    const productReviews = getProductReviews(productId);
+    if (productReviews.length === 0) return 0;
+    const sum = productReviews.reduce((acc: number, review: any) => acc + review.rating, 0);
+    return Math.round(sum / productReviews.length * 10) / 10; // Round to 1 decimal
+  };
+
+  const renderStars = (rating: number) => {
+    return [...Array(5)].map((_, i) => (
+      <Star
+        key={i}
+        className={`w-4 h-4 ${
+          i < rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+        }`}
+      />
+    ));
   };
 
   return (
@@ -88,35 +122,49 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
             </Badge>
           </div>
             
-          {sponsoredProducts.length > 0 && (
-            <div className="flex gap-4">
-              <div className="flex-shrink-0">
-                {sponsoredProducts[0].thumbnailUrl && (
-                  <img
-                    src={sponsoredProducts[0].thumbnailUrl}
-                    alt={sponsoredProducts[0].name}
-                    className="w-20 h-20 object-cover rounded-2xl shadow-sm"
-                  />
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-app-dark text-base mb-2 truncate">
-                  {sponsoredProducts[0].name}
-                </h3>
-                <p className="text-sm text-app-medium mb-3">{sponsoredProducts[0].brand}</p>
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center">
-                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                    <span className="text-sm text-app-medium ml-1 font-medium">4.5</span>
+          {sponsoredProducts.length > 0 && (() => {
+            const product = sponsoredProducts[0];
+            const rating = getAverageRating(product.id);
+            const reviewCount = getProductReviews(product.id).length;
+            
+            return (
+              <div className="flex gap-4">
+                <div className="flex-shrink-0">
+                  {product.thumbnailUrl && (
+                    <img
+                      src={product.thumbnailUrl}
+                      alt={product.name}
+                      className="w-20 h-20 object-cover rounded-2xl shadow-sm"
+                    />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-bold text-app-dark text-base mb-2 truncate">
+                    {product.name}
+                  </h3>
+                  <p className="text-sm text-app-medium mb-3">{product.brand}</p>
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center">
+                      {rating > 0 ? (
+                        <>
+                          {renderStars(rating)}
+                          <span className="text-sm text-app-medium ml-1 font-medium">
+                            {rating.toFixed(1)} ({reviewCount} review{reviewCount !== 1 ? 's' : ''})
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-sm text-app-medium">No reviews yet</span>
+                      )}
+                    </div>
+                    <span className="text-sm text-app-medium">•</span>
+                    <span className="text-sm text-app-primary font-bold">
+                      Watch Assembly Video
+                    </span>
                   </div>
-                  <span className="text-sm text-app-medium">•</span>
-                  <span className="text-sm text-app-primary font-bold">
-                    Watch Assembly Video
-                  </span>
                 </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
       </div>
 
