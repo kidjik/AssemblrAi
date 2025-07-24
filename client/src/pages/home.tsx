@@ -15,6 +15,7 @@ import AllCategories from "./all-categories";
 import { SponsorDashboard } from "@/components/sponsor-dashboard";
 import { PartnershipDashboard } from "@/components/partnership-dashboard-simple";
 import CopyrightNotice from "@/components/copyright-notice";
+import { AIFurnitureScanner } from "@/components/ai-furniture-scanner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Product } from "@shared/schema";
@@ -28,6 +29,7 @@ export default function Home() {
   const [manufacturerInitialTab, setManufacturerInitialTab] = useState<"upload" | "browse">("upload");
   const [showSponsorDashboard, setShowSponsorDashboard] = useState(false);
   const [showPartnershipDashboard, setShowPartnershipDashboard] = useState(false);
+  const [showAIScanner, setShowAIScanner] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
@@ -169,6 +171,15 @@ export default function Home() {
                 title="Search Products"
               >
                 <Search className="w-4 h-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                onClick={() => setShowAIScanner(true)}
+                title="AI Furniture Scanner"
+              >
+                <Bolt className="w-4 h-4" />
               </Button>
               <Button 
                 variant="ghost" 
@@ -379,6 +390,12 @@ export default function Home() {
       <PartnershipDashboard 
         isOpen={showPartnershipDashboard} 
         onClose={() => setShowPartnershipDashboard(false)} 
+      />
+
+      <AIFurnitureScanner
+        isOpen={showAIScanner}
+        onClose={() => setShowAIScanner(false)}
+        onProductSelect={handleProductSelect}
       />
 
       {/* Copyright Footer */}  
