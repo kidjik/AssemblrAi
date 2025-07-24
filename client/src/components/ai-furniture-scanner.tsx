@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 interface FurnitureIdentification {
   name: string;
   brand?: string;
+  model?: string;
   category: string;
   confidence: number;
   description: string;
@@ -128,9 +129,9 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
       
       if (result.webResults) {
         console.log('Web results breakdown:');
-        console.log('- Purchase options:', result.webResults.filter(r => r.source === 'purchase').length);
-        console.log('- Assembly videos:', result.webResults.filter(r => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).length);
-        console.log('- Reviews:', result.webResults.filter(r => r.source === 'review').length);
+        console.log('- Purchase options:', result.webResults.filter((r: any) => r.source === 'purchase').length);
+        console.log('- Assembly videos:', result.webResults.filter((r: any) => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).length);
+        console.log('- Reviews:', result.webResults.filter((r: any) => r.source === 'review').length);
       }
       
       setScanResult(result);
