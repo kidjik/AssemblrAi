@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Search, QrCode, User, Bolt, Upload, TrendingUp, Building2 } from "lucide-react";
+import { Search, QrCode, User, Bolt, Upload, TrendingUp, Building2, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 import QRScanner from "@/components/qr-scanner";
 import VideoPlayer from "@/components/video-player";
 import ReviewForm from "@/components/review-form";
@@ -19,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Product } from "@shared/schema";
 
 export default function Home() {
+  const { user } = useAuth();
   const [showQRScanner, setShowQRScanner] = useState(false);
   const [showVideoPlayer, setShowVideoPlayer] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -101,6 +103,10 @@ export default function Home() {
     setSelectedCategory("");
   };
 
+  const handleLogout = () => {
+    window.location.href = "/api/logout";
+  };
+
   // Render different views based on current view
   if (currentView === "category") {
     return <CategoryProducts category={selectedCategory} onBack={handleBackToHome} onProductSelect={handleProductSelect} />;
@@ -161,6 +167,15 @@ export default function Home() {
                 title="Partnership Dashboard"
               >
                 <Building2 className="w-4 h-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                onClick={handleLogout}
+                title="Sign Out"
+              >
+                <LogOut className="w-4 h-4" />
               </Button>
             </div>
           </div>
