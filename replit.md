@@ -116,6 +116,13 @@ Brand slogan: "HOME FURNITURE BUILDING MADE EASY" - to be displayed prominently 
 
 ## Recent Changes
 
+### January 24, 2025 - Navigation and Branding Updates Complete
+- ✓ **Home/Back Button Navigation Fixed**: Resolved navigation issues where back buttons (←) and bottom nav home button weren't working from "View All" and "All Categories" views
+- ✓ **State Management Fix**: Added useEffect to reset currentView to "home" when Home component mounts, fixing bottom navigation Home button
+- ✓ **Enhanced Button Styling**: Changed back buttons to outline style with white backgrounds for better visibility
+- ✓ **Debug Logging**: Added comprehensive console logging to track navigation state changes and button clicks
+- ✓ **Landing Page Branding Update**: Changed "Assembly Helper" to "Furniture Assembly Guide" on login/landing screen for consistent branding
+
 ### January 24, 2025 - Partnership Dashboard Responsive Design Fix Complete
 - ✓ **Screen Sizing Issue Resolved**: Fixed partnership dashboard display problems on different screen sizes
 - ✓ **Simplified Dashboard**: Created responsive partnership-dashboard-simple.tsx with better mobile layout
