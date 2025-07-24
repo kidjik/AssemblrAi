@@ -19,6 +19,7 @@ const anthropic = new Anthropic({
 interface FurnitureIdentification {
   name: string;
   brand?: string;
+  model?: string;
   category: string;
   confidence: number;
   description: string;
@@ -39,35 +40,54 @@ Return your response as a valid JSON object with these exact fields:
 {
   "name": "specific furniture name/model if identifiable, or descriptive name",
   "brand": "brand name if visible/identifiable, or likely manufacturer based on design style",
+  "model": "specific model name, product line, or series if identifiable",
   "category": "one of: kitchen, living-room, bedroom, bathroom, office, dining-room",
   "confidence": number between 0-1 representing identification confidence,
   "description": "brief description of what you see",
   "searchTerms": ["array", "of", "relevant", "search", "terms", "for", "assembly", "videos"]
 }
 
-Focus on identifying brands by looking for:
-- Visible logos, labels, or brand markings
-- Distinctive design patterns associated with major brands (IKEA, Wayfair, Ashley, West Elm, CB2, Pottery Barn, etc.)
+Focus on identifying brands AND models by looking for:
+- Visible logos, labels, model numbers, or product tags
+- Distinctive design patterns associated with major brands and their specific product lines
 - Hardware styles, wood finishes, or construction methods typical of specific manufacturers
-- Product lines or series you can recognize (IKEA's HEMNES, MALM, KALLAX, etc.)
+- Product lines or series you can recognize with specific model names
 
-Common furniture brands to consider:
-- IKEA (Swedish modern, simple lines, specific hardware)
-- Wayfair (varied styles, often with visible branding)
-- Ashley Furniture (traditional American styles)
-- West Elm (mid-century modern aesthetic)
-- CB2 (contemporary design)
-- Pottery Barn (classic American home styles)
-- Target (Threshold, Project 62 brands)
-- Amazon Basics (simple, utilitarian design)
+**Brand and Model Recognition Guide:**
 
-Even if no clear branding is visible, make an educated guess based on design style and construction quality. Only use null for brand if the piece is completely unidentifiable or homemade.`,
+**IKEA Models:**
+- HEMNES (traditional white/black furniture)
+- MALM (minimalist bedroom furniture)
+- KALLAX (cube storage systems)
+- BEKANT (office desks)
+- BILLY (bookcases)
+- POÄNG (curved armchairs)
+- FRIHETEN (sleeper sofas)
+
+**Ashley Furniture Models:**
+- Signature Design collections
+- Benchcraft, Millennium series
+- Model numbers often visible on tags
+
+**Wayfair Models:**
+- House brands: Andover Mills, Birch Lane, Joss & Main
+- Model names often descriptive (e.g., "Solid Wood Platform Bed")
+
+**West Elm Models:**
+- Mid-Century, Industrial, Modern Coastal collections
+- Specific names like "Penelope Dining Table"
+
+**CB2 Models:**
+- Numbered collections, modern names
+- Often geometric or architectural naming
+
+Look for model numbers, product tags, or distinctive design elements that match known furniture lines. Even make educated guesses based on style patterns typical of specific product series.`,
       messages: [{
         role: "user",
         content: [
           {
             type: "text",
-            text: "Please identify this furniture piece with special attention to brand identification. Look for logos, labels, distinctive design patterns, hardware styles, or construction methods that indicate the manufacturer. Provide the most likely brand even if not 100% certain, along with details that would help find assembly instructions."
+            text: "Please identify this furniture piece with special attention to both brand AND model identification. Look for logos, labels, model numbers, product tags, distinctive design patterns, hardware styles, or construction methods that indicate both the manufacturer and specific model/product line. Check for any visible text, tags, or identifying features. Provide the most likely brand and model even if not 100% certain, along with details that would help find specific assembly instructions for this exact product."
           },
           {
             type: "image",
@@ -109,6 +129,7 @@ Even if no clear branding is visible, make an educated guess based on design sty
     return {
       name: result.name,
       brand: result.brand || undefined,
+      model: result.model || undefined,
       category: result.category,
       confidence: Math.max(0, Math.min(1, result.confidence)),
       description: result.description || '',
