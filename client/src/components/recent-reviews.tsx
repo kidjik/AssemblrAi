@@ -139,27 +139,27 @@ export default function RecentReviews() {
       {/* Review Detail Modal */}
       {selectedReview && (
         <Dialog open={true} onOpenChange={() => setSelectedReview(null)}>
-          <DialogContent className="max-w-md mx-auto">
+          <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-app-dark">Review Details</DialogTitle>
             </DialogHeader>
             
-            <div className="space-y-4">
+            <div className="space-y-3 p-1">
               {/* Product Info with Thumbnail */}
-              <div className="border-b pb-4">
+              <div className="border-b pb-3">
                 <div className="flex items-start space-x-3">
                   {selectedReview.productThumbnail && (
                     <img 
                       src={selectedReview.productThumbnail}
                       alt={selectedReview.productName}
-                      className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
+                      className="w-12 h-12 sm:w-16 sm:h-16 object-cover rounded-lg flex-shrink-0"
                     />
                   )}
-                  <div className="flex-1">
-                    <h3 className="font-medium text-app-dark">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-medium text-app-dark text-sm sm:text-base truncate">
                       {selectedReview.productName}
                     </h3>
-                    <p className="text-sm text-app-medium">
+                    <p className="text-xs sm:text-sm text-app-medium truncate">
                       {selectedReview.productBrand ? `by ${selectedReview.productBrand}` : ''}
                     </p>
                     {selectedReview.productVideoUrl && (
@@ -173,11 +173,11 @@ export default function RecentReviews() {
 
               {/* User Info */}
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-app-medium rounded-full flex items-center justify-center">
-                  <User className="w-5 h-5 text-white" />
+                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-app-medium rounded-full flex items-center justify-center flex-shrink-0">
+                  <User className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 </div>
-                <div>
-                  <p className="font-medium text-app-dark text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-app-dark text-sm truncate">
                     {selectedReview.userName || selectedReview.userEmail || `User ${selectedReview.userId}`}
                   </p>
                   <p className="text-xs text-app-medium">
@@ -213,7 +213,7 @@ export default function RecentReviews() {
               {selectedReview.comment && (
                 <div>
                   <p className="text-sm font-medium text-app-dark mb-2">Comment</p>
-                  <p className="text-sm text-app-dark bg-gray-50 p-3 rounded-lg">
+                  <p className="text-sm text-app-dark bg-gray-50 p-2 sm:p-3 rounded-lg break-words">
                     "{selectedReview.comment}"
                   </p>
                 </div>
@@ -223,11 +223,11 @@ export default function RecentReviews() {
               {selectedReview.defects && selectedReview.defects.length > 0 && (
                 <div>
                   <p className="text-sm font-medium text-app-dark mb-2">Reported Issues</p>
-                  <div className="space-y-2">
+                  <div className="flex flex-wrap gap-1">
                     {selectedReview.defects.map((defect, index) => (
                       <span 
                         key={index}
-                        className="inline-block text-xs px-2 py-1 rounded-full bg-red-50 text-red-600 mr-2"
+                        className="inline-block text-xs px-2 py-1 rounded-full bg-red-50 text-red-600"
                       >
                         {defect.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}
                       </span>
