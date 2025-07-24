@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Search, QrCode, User, Bolt, Upload, TrendingUp, Building2, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import QRScanner from "@/components/qr-scanner";
@@ -32,6 +32,13 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentView, setCurrentView] = useState<"home" | "category" | "all" | "all-categories">("home");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
+
+  // Reset view to home when component mounts (fixes bottom nav Home button)
+  useEffect(() => {
+    console.log('HOME - Component mounted, resetting to home view');
+    setCurrentView("home");
+    setSelectedCategory("");
+  }, []);
 
   const handleProductSelect = (product: Product) => {
     console.log('Home - Product selected:', product.name);
