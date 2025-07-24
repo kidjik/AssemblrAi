@@ -137,9 +137,21 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
       console.log('State updated with scan result');
     } catch (err) {
       console.error('Furniture identification error:', err);
-      console.error('Error details:', err.message || err);
-      setError(err instanceof Error ? err.message : 'Failed to identify furniture');
+      
+      // Handle different types of errors
+      let errorMessage = 'Failed to identify furniture';
+      
+      if (err instanceof Error) {
+        console.error('Error message:', err.message);
+        console.error('Error stack:', err.stack);
+        errorMessage = err.message;
+      } else if (typeof err === 'string') {
+        errorMessage = err;
+      }
+      
+      setError(errorMessage);
     } finally {
+      console.log('Setting isScanning to false');
       setIsScanning(false);
     }
   };
@@ -172,35 +184,38 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
     }
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     console.log('=== FILE CHANGE EVENT TRIGGERED ===');
-    console.log('Event target:', event.target);
-    console.log('Files array:', event.target.files);
-    console.log('Files length:', event.target.files?.length);
     
-    const file = event.target.files?.[0];
-    console.log('File selected:', file ? file.name : 'No file');
-    
-    if (!file) {
-      console.log('No file selected, returning early');
-      return;
+    try {
+      const file = event.target.files?.[0];
+      console.log('File selected:', file ? file.name : 'No file');
+      
+      if (!file) {
+        console.log('No file selected, returning early');
+        return;
+      }
+      
+      console.log('File details:', {
+        name: file.name,
+        size: file.size,
+        type: file.type
+      });
+      
+      // Check if it's an image file
+      if (!file.type.startsWith('image/')) {
+        console.error('Invalid file type:', file.type);
+        setError('Please select an image file');
+        return;
+      }
+      
+      console.log('Valid image file, calling handleImageCapture...');
+      await handleImageCapture(file);
+    } catch (error) {
+      console.error('Error in handleFileChange:', error);
+      setError('Failed to process selected file');
+      setIsScanning(false);
     }
-    
-    console.log('File details:', {
-      name: file.name,
-      size: file.size,
-      type: file.type
-    });
-    
-    // Check if it's an image file
-    if (!file.type.startsWith('image/')) {
-      console.error('Invalid file type:', file.type);
-      setError('Please select an image file');
-      return;
-    }
-    
-    console.log('Valid image file, calling handleImageCapture...');
-    handleImageCapture(file);
   };
 
   const getConfidenceColor = (confidence: number) => {
