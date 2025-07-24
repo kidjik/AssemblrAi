@@ -178,6 +178,7 @@ export default function Home() {
                   setManufacturerInitialTab("upload");
                   setShowManufacturerPanel(true);
                 }}
+                title="User Portal"
               >
                 <User className="w-4 h-4" />
               </Button>
@@ -264,7 +265,7 @@ export default function Home() {
           {/* Video Upload */}
           <div className="gradient-secondary rounded-xl p-4 text-white shadow-sm animate-fade-in-up" style={{animationDelay: '0.1s'}}>
             <Upload className="w-7 h-7 mb-2" />
-            <h3 className="font-bold text-sm mb-1">Upload Video</h3>
+            <h3 className="font-bold text-sm mb-1">Share Video</h3>
             <p className="text-green-100 text-xs mb-3 leading-relaxed">
               Share your instructions
             </p>
@@ -277,7 +278,7 @@ export default function Home() {
               className="bg-white text-app-secondary hover:bg-gray-50 text-xs font-semibold w-full py-1.5 rounded-lg shadow-sm"
             >
               <Upload className="w-3 h-3 mr-1" />
-              Upload Now
+              Share Now
             </Button>
           </div>
         </div>
