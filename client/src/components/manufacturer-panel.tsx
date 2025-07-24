@@ -236,74 +236,74 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl mx-auto max-h-[90vh] overflow-y-auto">
-        <DialogHeader className="bg-app-primary text-white p-4 -m-6 mb-6">
-          <DialogTitle>Manufacturer Portal</DialogTitle>
+      <DialogContent className="w-[95vw] max-w-md mx-auto max-h-[90vh] overflow-y-auto">
+        <DialogHeader className="bg-app-primary text-white p-3 -m-6 mb-4">
+          <DialogTitle className="text-lg">Manufacturer Portal</DialogTitle>
         </DialogHeader>
 
         {/* Tab Navigation */}
-        <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg mb-6">
+        <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg mb-4">
           <Button
             variant={activeTab === "upload" ? "default" : "ghost"}
             size="sm"
             onClick={() => setActiveTab("upload")}
-            className="flex-1"
+            className="flex-1 text-xs"
           >
-            <Upload className="w-4 h-4 mr-2" />
+            <Upload className="w-3 h-3 mr-1" />
             Upload Video
           </Button>
           <Button
             variant={activeTab === "browse" ? "default" : "ghost"}
             size="sm"
             onClick={() => setActiveTab("browse")}
-            className="flex-1"
+            className="flex-1 text-xs"
           >
-            <Store className="w-4 h-4 mr-2" />
+            <Store className="w-3 h-3 mr-1" />
             Browse Retailers
           </Button>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Upload Tab */}
           {activeTab === "upload" && (
             <>
               <Card>
-                <CardContent className="p-4 space-y-4">
-                  <h3 className="font-semibold text-app-dark mb-4">Upload Assembly Video</h3>
+                <CardContent className="p-3 space-y-3">
+                  <h3 className="font-semibold text-app-dark mb-3 text-sm">Upload Assembly Video</h3>
                   
                   {/* Copyright Notice */}
                   <CopyrightNotice context="upload" />
                   
                   <div>
-                    <label className="block text-sm font-medium text-app-dark mb-2">
+                    <label className="block text-xs font-medium text-app-dark mb-1">
                       Product Name *
                     </label>
                     <Input
                       value={productName}
                       onChange={(e) => setProductName(e.target.value)}
                       placeholder="e.g., BEKANT Office Desk"
-                      className="focus:ring-app-primary focus:border-app-primary"
+                      className="focus:ring-app-primary focus:border-app-primary text-sm h-9"
                     />
                   </div>
                   
                   <div>
-                    <label className="block text-sm font-medium text-app-dark mb-2">
+                    <label className="block text-xs font-medium text-app-dark mb-1">
                       Brand *
                     </label>
                     <Input
                       value={brand}
                       onChange={(e) => setBrand(e.target.value)}
                       placeholder="e.g., IKEA"
-                      className="focus:ring-app-primary focus:border-app-primary"
+                      className="focus:ring-app-primary focus:border-app-primary text-sm h-9"
                     />
                   </div>
                   
                   <div>
-                    <label className="block text-sm font-medium text-app-dark mb-2">
+                    <label className="block text-xs font-medium text-app-dark mb-1">
                       Room Category *
                     </label>
                     <Select value={category} onValueChange={setCategory}>
-                      <SelectTrigger className="focus:ring-app-primary focus:border-app-primary">
+                      <SelectTrigger className="focus:ring-app-primary focus:border-app-primary h-9">
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                       <SelectContent>
@@ -317,18 +317,18 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                   </div>
                   
                   <div>
-                    <label className="block text-sm font-medium text-app-dark mb-4">
+                    <label className="block text-xs font-medium text-app-dark mb-2">
                       Assembly Video *
                     </label>
                     
                     {/* Video Upload Mode Toggle */}
-                    <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg mb-4">
+                    <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg mb-3">
                       <Button
                         type="button"
                         variant={videoUploadMode === "url" ? "default" : "ghost"}
                         size="sm"
                         onClick={() => setVideoUploadMode("url")}
-                        className="flex-1"
+                        className="flex-1 text-xs h-8"
                       >
                         Video URL
                       </Button>
@@ -337,7 +337,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                         variant={videoUploadMode === "file" ? "default" : "ghost"}
                         size="sm"
                         onClick={() => setVideoUploadMode("file")}
-                        className="flex-1"
+                        className="flex-1 text-xs h-8"
                       >
                         Upload File
                       </Button>
@@ -365,10 +365,10 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                         <Input
                           value={videoUrl}
                           onChange={(e) => setVideoUrl(e.target.value)}
-                          placeholder="https://youtube.com/watch?v=... or https://example.com/video.mp4"
-                          className="focus:ring-app-primary focus:border-app-primary"
+                          placeholder="https://youtube.com/watch?v=..."
+                          className="focus:ring-app-primary focus:border-app-primary text-sm h-9"
                         />
-                        <p className="text-xs text-app-medium mt-2">
+                        <p className="text-xs text-app-medium mt-1">
                           YouTube, Vimeo, and direct video file URLs are supported
                         </p>
                         
@@ -483,7 +483,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                   <Button
                     onClick={handleUpload}
                     disabled={productMutation.isPending}
-                    className="w-full bg-app-primary text-white hover:bg-blue-600 font-medium"
+                    className="w-full bg-app-primary text-white hover:bg-blue-600 font-medium text-sm h-9"
                   >
                     {productMutation.isPending ? "Uploading..." : "Upload Assembly Video"}
                   </Button>
@@ -492,19 +492,19 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
 
               {/* Analytics Overview */}
               <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-2 mb-3">
-                    <BarChart3 className="w-5 h-5 text-app-primary" />
-                    <h3 className="font-semibold text-app-dark">Analytics Overview</h3>
+                <CardContent className="p-3">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <BarChart3 className="w-4 h-4 text-app-primary" />
+                    <h3 className="font-semibold text-app-dark text-sm">Analytics Overview</h3>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 gap-3">
                     <div className="text-center">
-                      <div className="text-2xl font-bold text-app-primary">1,247</div>
-                      <div className="text-sm text-app-medium">Total Views</div>
+                      <div className="text-xl font-bold text-app-primary">1,247</div>
+                      <div className="text-xs text-app-medium">Total Views</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-2xl font-bold text-app-secondary">4.3</div>
-                      <div className="text-sm text-app-medium">Avg Rating</div>
+                      <div className="text-xl font-bold text-app-secondary">4.3</div>
+                      <div className="text-xs text-app-medium">Avg Rating</div>
                     </div>
                   </div>
                 </CardContent>
