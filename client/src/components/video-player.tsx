@@ -125,21 +125,7 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
         onClose();
       }}>
         <DialogHeader className="p-4 border-b">
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-app-dark">{product.name}</DialogTitle>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                console.log('X button clicked - manually closing modal');
-                onClose();
-              }}
-            >
-              <X className="w-5 h-5" />
-            </Button>
-          </div>
+          <DialogTitle className="text-app-dark">{product.name}</DialogTitle>
           <div id="video-player-description" className="sr-only">
             Assembly instruction video for {product.name} by {product.brand}
           </div>
