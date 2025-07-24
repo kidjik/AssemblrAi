@@ -130,12 +130,36 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
             return (
               <div className="flex gap-3">
                 <div className="flex-shrink-0">
-                  {product.thumbnailUrl && (
+                  {product.thumbnailUrl ? (
                     <img
                       src={product.thumbnailUrl}
                       alt={product.name}
                       className="w-16 h-16 object-cover rounded-xl shadow-sm"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        // If Unsplash image fails, try YouTube thumbnail for YouTube videos
+                        if (product.videoUrl && (product.videoUrl.includes('youtube.com') || product.videoUrl.includes('youtu.be'))) {
+                          let videoId = '';
+                          if (product.videoUrl.includes('youtube.com/watch')) {
+                            videoId = product.videoUrl.split('v=')[1]?.split('&')[0];
+                          } else if (product.videoUrl.includes('youtu.be/')) {
+                            videoId = product.videoUrl.split('youtu.be/')[1]?.split('?')[0];
+                          } else if (product.videoUrl.includes('youtube.com/shorts/')) {
+                            videoId = product.videoUrl.split('shorts/')[1]?.split('?')[0];
+                          }
+                          if (videoId) {
+                            target.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                          }
+                        } else {
+                          // Final fallback
+                          target.src = "https://via.placeholder.com/64x64?text=No+Image";
+                        }
+                      }}
                     />
+                  ) : (
+                    <div className="w-16 h-16 bg-gray-200 rounded-xl flex items-center justify-center">
+                      <span className="text-xs text-gray-500">No Image</span>
+                    </div>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
