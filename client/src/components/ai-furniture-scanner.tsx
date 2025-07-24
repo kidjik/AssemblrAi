@@ -100,6 +100,8 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
 
       const result = await response.json();
       console.log('AI identification result:', result);
+      console.log('Web results received:', result.webResults?.length || 0);
+      console.log('Full result structure:', JSON.stringify(result, null, 2));
       
       setScanResult(result);
     } catch (err) {
