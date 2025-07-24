@@ -97,7 +97,7 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
   const [showLoginForm, setShowLoginForm] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { isAuthenticated, isLoading, hasAnyRole, user, login } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   // Queries
   const { data: partners = [] } = useQuery<ManufacturerPartner[]>({
@@ -280,7 +280,8 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
   }
 
   // Authentication required
-  if (!isAuthenticated || !hasAnyRole(['admin', 'manufacturer', 'sponsor'])) {
+  const userRole = (user as any)?.role;
+  if (!isAuthenticated || !['admin', 'manufacturer', 'sponsor'].includes(userRole)) {
     return (
       <Dialog open={isOpen} onOpenChange={() => onClose()}>
         <DialogContent className="max-w-md">
@@ -347,7 +348,7 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
             <Building2 className="w-5 h-5 text-blue-600" />
             Retailer Partnership Dashboard
             <Badge variant="outline" className="ml-auto">
-              {user?.role} - {user?.username}
+              {(user as any)?.role || 'user'} - {(user as any)?.firstName || (user as any)?.email || 'User'}
             </Badge>
           </DialogTitle>
           <DialogDescription className="text-sm text-gray-600">
