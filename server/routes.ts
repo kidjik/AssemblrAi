@@ -609,6 +609,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/ai/identify-furniture', async (req, res) => {
     try {
       console.log('=== AI IDENTIFICATION REQUEST RECEIVED ===');
+      console.log('Request method:', req.method);
+      console.log('Request URL:', req.url);
+      console.log('Request headers:', req.headers);
       const { image } = req.body;
       
       if (!image) {
@@ -648,6 +651,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       console.log('=== SENDING RESPONSE TO CLIENT ===');
+      console.log('Response structure:', {
+        identification: !!response.identification,
+        matches: response.matches.length,
+        webResults: response.webResults.length
+      });
       res.json(response);
 
     } catch (error) {

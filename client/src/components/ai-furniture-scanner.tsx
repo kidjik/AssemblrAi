@@ -81,6 +81,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
       console.log('Image converted to base64, length:', base64Image.length);
       
       // Send to AI analysis endpoint
+      console.log('Sending request to AI endpoint...');
       const response = await fetch('/api/ai/identify-furniture', {
         method: 'POST',
         headers: {
@@ -90,7 +91,8 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
         body: JSON.stringify({ image: base64Image }),
       });
 
-      console.log('Response status:', response.status, response.statusText);
+      console.log('Response received - Status:', response.status, response.statusText);
+      console.log('Response headers:', Object.fromEntries(response.headers.entries()));
       
       if (!response.ok) {
         const errorData = await response.json();
