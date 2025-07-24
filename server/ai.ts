@@ -124,16 +124,30 @@ Look for model numbers, product tags, or distinctive design elements that match 
 
     console.log('AI response text:', content.text);
     
-    // Clean up the response text by removing markdown code blocks
+    // Clean up the response text by removing markdown code blocks and extracting JSON
     let cleanText = content.text.trim();
+    
+    // Remove markdown code blocks
     if (cleanText.startsWith('```json')) {
-      cleanText = cleanText.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      cleanText = cleanText.replace(/^```json\s*/, '').replace(/\s*```.*$/s, '');
     } else if (cleanText.startsWith('```')) {
-      cleanText = cleanText.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      cleanText = cleanText.replace(/^```\s*/, '').replace(/\s*```.*$/s, '');
     }
     
-    console.log('Cleaned AI response:', cleanText);
-    const result = JSON.parse(cleanText);
+    // Find JSON object boundaries - look for first { and matching }
+    const jsonStart = cleanText.indexOf('{');
+    const jsonEnd = cleanText.lastIndexOf('}');
+    
+    if (jsonStart === -1 || jsonEnd === -1 || jsonEnd <= jsonStart) {
+      console.error('No valid JSON object found in response');
+      throw new Error('AI response does not contain valid JSON');
+    }
+    
+    // Extract just the JSON part
+    const jsonText = cleanText.substring(jsonStart, jsonEnd + 1);
+    console.log('Extracted JSON:', jsonText);
+    
+    const result = JSON.parse(jsonText);
     
     // Validate required fields with better error messages
     if (!result.name) {
