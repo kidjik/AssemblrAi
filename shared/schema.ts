@@ -1,4 +1,5 @@
 import { pgTable, text, serial, integer, boolean, timestamp, decimal } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -227,3 +228,67 @@ export type PartnershipApplication = typeof partnershipApplications.$inferSelect
 
 export type InsertPartnershipDocument = z.infer<typeof insertPartnershipDocumentSchema>;
 export type PartnershipDocument = typeof partnershipDocuments.$inferSelect;
+
+// Relations
+export const usersRelations = relations(users, ({ many }) => ({
+  reviews: many(reviews),
+}));
+
+export const productsRelations = relations(products, ({ many, one }) => ({
+  reviews: many(reviews),
+  advertisements: many(advertisements),
+  sponsor: one(sponsors, {
+    fields: [products.sponsorId],
+    references: [sponsors.id],
+  }),
+}));
+
+export const reviewsRelations = relations(reviews, ({ one }) => ({
+  product: one(products, {
+    fields: [reviews.productId],
+    references: [products.id],
+  }),
+  user: one(users, {
+    fields: [reviews.userId],
+    references: [users.id],
+  }),
+}));
+
+export const sponsorsRelations = relations(sponsors, ({ many }) => ({
+  products: many(products),
+  advertisements: many(advertisements),
+}));
+
+export const advertisementsRelations = relations(advertisements, ({ one }) => ({
+  sponsor: one(sponsors, {
+    fields: [advertisements.sponsorId],
+    references: [sponsors.id],
+  }),
+  product: one(products, {
+    fields: [advertisements.productId],
+    references: [products.id],
+  }),
+}));
+
+export const manufacturerPartnersRelations = relations(manufacturerPartners, ({ many }) => ({
+  applications: many(partnershipApplications),
+  documents: many(partnershipDocuments),
+}));
+
+export const partnershipApplicationsRelations = relations(partnershipApplications, ({ one }) => ({
+  manufacturer: one(manufacturerPartners, {
+    fields: [partnershipApplications.manufacturerId],
+    references: [manufacturerPartners.id],
+  }),
+}));
+
+export const partnershipDocumentsRelations = relations(partnershipDocuments, ({ one }) => ({
+  manufacturer: one(manufacturerPartners, {
+    fields: [partnershipDocuments.manufacturerId],
+    references: [manufacturerPartners.id],
+  }),
+  verifiedByUser: one(users, {
+    fields: [partnershipDocuments.verifiedBy],
+    references: [users.id],
+  }),
+}));
