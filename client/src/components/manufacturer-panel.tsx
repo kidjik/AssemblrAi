@@ -238,7 +238,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="w-[95vw] max-w-sm mx-auto max-h-[85vh] overflow-y-auto p-4">
         <DialogHeader className="bg-app-primary text-white p-2 -m-4 mb-3 rounded-t-lg">
-          <DialogTitle className="text-base">Manufacturer Portal</DialogTitle>
+          <DialogTitle className="text-base">User Portal</DialogTitle>
         </DialogHeader>
 
         {/* Tab Navigation */}
@@ -250,7 +250,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
             className="flex-1 text-xs h-7 px-2"
           >
             <Upload className="w-3 h-3 mr-1" />
-            Upload
+            Share
           </Button>
           <Button
             variant={activeTab === "browse" ? "default" : "ghost"}
@@ -259,7 +259,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
             className="flex-1 text-xs h-7 px-2"
           >
             <Store className="w-3 h-3 mr-1" />
-            Browse
+            Explore
           </Button>
         </div>
 
@@ -269,7 +269,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
             <>
               <Card>
                 <CardContent className="p-2 space-y-2">
-                  <h3 className="font-semibold text-app-dark mb-2 text-xs">Upload Assembly Video</h3>
+                  <h3 className="font-semibold text-app-dark mb-2 text-xs">Share Assembly Video</h3>
                   
                   {/* Copyright Notice */}
                   <CopyrightNotice context="upload" />
@@ -484,7 +484,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                     disabled={productMutation.isPending}
                     className="w-full bg-app-primary text-white hover:bg-blue-600 font-medium text-xs h-8"
                   >
-                    {productMutation.isPending ? "Uploading..." : "Upload Video"}
+                    {productMutation.isPending ? "Sharing..." : "Share Video"}
                   </Button>
                 </CardContent>
               </Card>
