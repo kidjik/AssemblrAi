@@ -45,14 +45,20 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
 
   const convertToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
+      console.log('Converting file to base64...', file.name, file.size, file.type);
       const reader = new FileReader();
       reader.onload = () => {
         const result = reader.result as string;
+        console.log('FileReader result type:', typeof result, 'length:', result?.length);
         // Remove data URL prefix to get just the base64 string
         const base64 = result.split(',')[1];
+        console.log('Base64 extracted, length:', base64?.length);
         resolve(base64);
       };
-      reader.onerror = reject;
+      reader.onerror = (error) => {
+        console.error('FileReader error:', error);
+        reject(error);
+      };
       reader.readAsDataURL(file);
     });
   };
@@ -119,7 +125,16 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
         size: file.size,
         type: file.type
       });
+      
+      // Check if it's an image file
+      if (!file.type.startsWith('image/')) {
+        setError('Please select an image file');
+        return;
+      }
+      
       handleImageCapture(file);
+    } else {
+      console.log('No file was selected');
     }
   };
 
