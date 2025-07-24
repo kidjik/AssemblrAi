@@ -342,46 +342,48 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
 
   return (
     <Dialog open={isOpen} onOpenChange={() => onClose()}>
-      <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden flex flex-col p-0">
-        <DialogHeader className="px-6 py-4 border-b flex-shrink-0">
-          <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
-            <Building2 className="w-5 h-5 text-blue-600" />
-            Retailer Partnership Dashboard
-            <Badge variant="outline" className="ml-auto">
+      <DialogContent className="w-[95vw] max-w-5xl h-[90vh] max-h-[90vh] overflow-hidden flex flex-col p-0">
+        <DialogHeader className="px-4 sm:px-6 py-3 sm:py-4 border-b flex-shrink-0">
+          <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-semibold">
+            <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+            <span className="hidden sm:inline">Retailer Partnership Dashboard</span>
+            <span className="sm:hidden">Partnership</span>
+            <Badge variant="outline" className="ml-auto text-xs">
               {(user as any)?.role || 'user'} - {(user as any)?.firstName || (user as any)?.email || 'User'}
             </Badge>
           </DialogTitle>
-          <DialogDescription className="text-sm text-gray-600">
-            Manage manufacturer partnerships, applications, and document verification processes.
+          <DialogDescription className="text-xs sm:text-sm text-gray-600">
+            <span className="hidden sm:inline">Manage manufacturer partnerships, applications, and document verification processes.</span>
+            <span className="sm:hidden">Manage partnerships & applications</span>
           </DialogDescription>
         </DialogHeader>
         
-        <div className="flex-1 overflow-y-auto px-6 py-4">
+        <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-3 sm:py-4">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-4 gap-1 mb-6 p-1 bg-gray-100 rounded-lg">
+            <TabsList className="grid w-full grid-cols-4 gap-0.5 sm:gap-1 mb-4 sm:mb-6 p-0.5 sm:p-1 bg-gray-100 rounded-lg">
               <TabsTrigger 
                 value="overview" 
-                className="text-xs sm:text-sm font-medium px-2 sm:px-4 py-2 sm:py-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                className="text-xs sm:text-sm font-medium px-1 sm:px-4 py-1.5 sm:py-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
               >
                 <span className="hidden sm:inline">Overview</span>
                 <span className="sm:hidden">Home</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="partners" 
-                className="text-xs sm:text-sm font-medium px-2 sm:px-4 py-2 sm:py-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                className="text-xs sm:text-sm font-medium px-1 sm:px-4 py-1.5 sm:py-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
               >
                 Partners
               </TabsTrigger>
               <TabsTrigger 
                 value="applications" 
-                className="text-xs sm:text-sm font-medium px-2 sm:px-4 py-2 sm:py-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                className="text-xs sm:text-sm font-medium px-1 sm:px-4 py-1.5 sm:py-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
               >
                 <span className="hidden sm:inline">Applications</span>
                 <span className="sm:hidden">Apps</span>
               </TabsTrigger>
               <TabsTrigger 
                 value="documents" 
-                className="text-xs sm:text-sm font-medium px-2 sm:px-4 py-2 sm:py-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                className="text-xs sm:text-sm font-medium px-1 sm:px-4 py-1.5 sm:py-3 data-[state=active]:bg-white data-[state=active]:shadow-sm"
               >
                 <span className="hidden sm:inline">Documents</span>
                 <span className="sm:hidden">Docs</span>
