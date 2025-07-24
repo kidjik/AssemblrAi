@@ -1,13 +1,16 @@
-import { ArrowLeft, User, Settings, HelpCircle, LogOut } from "lucide-react";
+import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
+import { useState } from "react";
 
 export default function Profile() {
   const { user, logout } = useAuth();
+  const [showSettings, setShowSettings] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -75,14 +78,14 @@ export default function Profile() {
           <CardContent className="p-0">
             <div className="divide-y divide-gray-100">
               <button 
-                onClick={() => alert('Settings feature coming soon!')}
+                onClick={() => setShowSettings(true)}
                 className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors"
               >
                 <Settings className="w-5 h-5 text-app-medium" />
                 <span className="text-app-dark font-medium">Settings</span>
               </button>
               <button 
-                onClick={() => alert('Need help? Contact support at support@furnitureassemblyguide.com')}
+                onClick={() => setShowHelp(true)}
                 className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors"
               >
                 <HelpCircle className="w-5 h-5 text-app-medium" />
@@ -106,6 +109,71 @@ export default function Profile() {
           <p className="mt-1">HOME FURNITURE BUILDING MADE EASY</p>
         </div>
       </div>
+
+      {/* Settings Modal */}
+      {showSettings && (
+        <Dialog open={true} onOpenChange={() => setShowSettings(false)}>
+          <DialogContent className="max-w-md mx-auto">
+            <DialogHeader>
+              <DialogTitle className="text-app-dark">Settings</DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-4">
+              <div className="text-center py-8">
+                <Settings className="w-16 h-16 text-app-medium mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-app-dark mb-2">Settings Coming Soon</h3>
+                <p className="text-app-medium text-sm">
+                  We're working on user preferences, notifications, and customization options. 
+                  Check back in future updates!
+                </p>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Help & Support Modal */}
+      {showHelp && (
+        <Dialog open={true} onOpenChange={() => setShowHelp(false)}>
+          <DialogContent className="max-w-md mx-auto">
+            <DialogHeader>
+              <DialogTitle className="text-app-dark">Help & Support</DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-4">
+              <div className="space-y-4">
+                <div className="flex items-start space-x-3 p-3 bg-app-light rounded-lg">
+                  <Mail className="w-5 h-5 text-app-primary mt-1 flex-shrink-0" />
+                  <div>
+                    <h4 className="font-medium text-app-dark text-sm">Email Support</h4>
+                    <p className="text-app-medium text-sm">support@furnitureassemblyguide.com</p>
+                    <p className="text-xs text-app-medium mt-1">Response within 24 hours</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start space-x-3 p-3 bg-app-light rounded-lg">
+                  <MessageCircle className="w-5 h-5 text-app-primary mt-1 flex-shrink-0" />
+                  <div>
+                    <h4 className="font-medium text-app-dark text-sm">Live Chat</h4>
+                    <p className="text-app-medium text-sm">Available Mon-Fri, 9AM-5PM EST</p>
+                    <p className="text-xs text-app-medium mt-1">For technical assistance</p>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <h4 className="font-medium text-app-dark text-sm mb-2">Common Questions</h4>
+                  <ul className="text-sm text-app-medium space-y-1">
+                    <li>• How to upload assembly videos</li>
+                    <li>• Troubleshooting video playback</li>
+                    <li>• Managing product reviews</li>
+                    <li>• Partnership applications</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
