@@ -236,40 +236,40 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] max-w-md mx-auto max-h-[90vh] overflow-y-auto">
-        <DialogHeader className="bg-app-primary text-white p-3 -m-6 mb-4">
-          <DialogTitle className="text-lg">Manufacturer Portal</DialogTitle>
+      <DialogContent className="w-[95vw] max-w-sm mx-auto max-h-[85vh] overflow-y-auto p-4">
+        <DialogHeader className="bg-app-primary text-white p-2 -m-4 mb-3 rounded-t-lg">
+          <DialogTitle className="text-base">Manufacturer Portal</DialogTitle>
         </DialogHeader>
 
         {/* Tab Navigation */}
-        <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg mb-4">
+        <div className="flex space-x-1 bg-gray-100 p-1 rounded-md mb-3">
           <Button
             variant={activeTab === "upload" ? "default" : "ghost"}
             size="sm"
             onClick={() => setActiveTab("upload")}
-            className="flex-1 text-xs"
+            className="flex-1 text-xs h-7 px-2"
           >
             <Upload className="w-3 h-3 mr-1" />
-            Upload Video
+            Upload
           </Button>
           <Button
             variant={activeTab === "browse" ? "default" : "ghost"}
             size="sm"
             onClick={() => setActiveTab("browse")}
-            className="flex-1 text-xs"
+            className="flex-1 text-xs h-7 px-2"
           >
             <Store className="w-3 h-3 mr-1" />
-            Browse Retailers
+            Browse
           </Button>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3">
           {/* Upload Tab */}
           {activeTab === "upload" && (
             <>
               <Card>
-                <CardContent className="p-3 space-y-3">
-                  <h3 className="font-semibold text-app-dark mb-3 text-sm">Upload Assembly Video</h3>
+                <CardContent className="p-2 space-y-2">
+                  <h3 className="font-semibold text-app-dark mb-2 text-xs">Upload Assembly Video</h3>
                   
                   {/* Copyright Notice */}
                   <CopyrightNotice context="upload" />
@@ -282,7 +282,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                       value={productName}
                       onChange={(e) => setProductName(e.target.value)}
                       placeholder="e.g., BEKANT Office Desk"
-                      className="focus:ring-app-primary focus:border-app-primary text-sm h-9"
+                      className="focus:ring-app-primary focus:border-app-primary text-xs h-8"
                     />
                   </div>
                   
@@ -294,7 +294,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                       value={brand}
                       onChange={(e) => setBrand(e.target.value)}
                       placeholder="e.g., IKEA"
-                      className="focus:ring-app-primary focus:border-app-primary text-sm h-9"
+                      className="focus:ring-app-primary focus:border-app-primary text-xs h-8"
                     />
                   </div>
                   
@@ -303,7 +303,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                       Room Category *
                     </label>
                     <Select value={category} onValueChange={setCategory}>
-                      <SelectTrigger className="focus:ring-app-primary focus:border-app-primary h-9">
+                      <SelectTrigger className="focus:ring-app-primary focus:border-app-primary h-8 text-xs">
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                       <SelectContent>
@@ -344,16 +344,15 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                     </div>
 
                     {/* Deployment Guidance */}
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
-                      <div className="flex items-start space-x-2">
-                        <svg className="w-5 h-5 text-blue-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <div className="bg-blue-50 border border-blue-200 rounded-md p-2 mb-2">
+                      <div className="flex items-start space-x-1">
+                        <svg className="w-3 h-3 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
                         </svg>
-                        <div className="text-sm">
+                        <div className="text-xs">
                           <p className="font-medium text-blue-800 mb-1">Best for Deployment:</p>
                           <p className="text-blue-700">
-                            <strong>YouTube URLs</strong> work reliably in all environments. 
-                            File uploads work locally but may not persist in deployed environments.
+                            <strong>YouTube URLs</strong> work reliably. File uploads may not persist when deployed.
                           </p>
                         </div>
                       </div>
@@ -366,7 +365,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                           value={videoUrl}
                           onChange={(e) => setVideoUrl(e.target.value)}
                           placeholder="https://youtube.com/watch?v=..."
-                          className="focus:ring-app-primary focus:border-app-primary text-sm h-9"
+                          className="focus:ring-app-primary focus:border-app-primary text-xs h-8"
                         />
                         <p className="text-xs text-app-medium mt-1">
                           YouTube, Vimeo, and direct video file URLs are supported
@@ -483,28 +482,28 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                   <Button
                     onClick={handleUpload}
                     disabled={productMutation.isPending}
-                    className="w-full bg-app-primary text-white hover:bg-blue-600 font-medium text-sm h-9"
+                    className="w-full bg-app-primary text-white hover:bg-blue-600 font-medium text-xs h-8"
                   >
-                    {productMutation.isPending ? "Uploading..." : "Upload Assembly Video"}
+                    {productMutation.isPending ? "Uploading..." : "Upload Video"}
                   </Button>
                 </CardContent>
               </Card>
 
               {/* Analytics Overview */}
               <Card>
-                <CardContent className="p-3">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <BarChart3 className="w-4 h-4 text-app-primary" />
-                    <h3 className="font-semibold text-app-dark text-sm">Analytics Overview</h3>
+                <CardContent className="p-2">
+                  <div className="flex items-center space-x-1 mb-2">
+                    <BarChart3 className="w-3 h-3 text-app-primary" />
+                    <h3 className="font-semibold text-app-dark text-xs">Analytics</h3>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-2">
                     <div className="text-center">
-                      <div className="text-xl font-bold text-app-primary">1,247</div>
-                      <div className="text-xs text-app-medium">Total Views</div>
+                      <div className="text-lg font-bold text-app-primary">1,247</div>
+                      <div className="text-xs text-app-medium">Views</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-xl font-bold text-app-secondary">4.3</div>
-                      <div className="text-xs text-app-medium">Avg Rating</div>
+                      <div className="text-lg font-bold text-app-secondary">4.3</div>
+                      <div className="text-xs text-app-medium">Rating</div>
                     </div>
                   </div>
                 </CardContent>
