@@ -13,7 +13,8 @@ import {
   Edit3,
   Plus,
   Shield,
-  Lock
+  Lock,
+  X
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -342,7 +343,14 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
 
   return (
     <Dialog open={isOpen} onOpenChange={() => onClose()}>
-      <DialogContent className="w-[95vw] max-w-5xl h-[90vh] max-h-[90vh] overflow-hidden flex flex-col p-0">
+      <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[90vw] md:max-w-4xl lg:max-w-5xl h-[85vh] max-h-[85vh] overflow-y-auto p-0"
+        style={{ 
+          position: 'fixed',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          margin: 0
+        }}>
         <DialogHeader className="px-4 sm:px-6 py-3 sm:py-4 border-b flex-shrink-0">
           <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-semibold">
             <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
@@ -795,6 +803,8 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
             </form>
           </DialogContent>
         </Dialog>
+          </div>
+        </div>
 
         {/* Application Form Dialog */}
         <Dialog open={showApplicationForm} onOpenChange={setShowApplicationForm}>
@@ -802,7 +812,6 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
             <DialogHeader>
               <DialogTitle>Submit Retailer Application</DialogTitle>
             </DialogHeader>
-
             <form onSubmit={applicationForm.handleSubmit(onApplicationSubmit)} className="space-y-4">
               <div>
                 <Label htmlFor="retailerName">Target Retailer</Label>
@@ -861,7 +870,7 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
             </form>
           </DialogContent>
         </Dialog>
-        </div>
+        
       </DialogContent>
     </Dialog>
   );
