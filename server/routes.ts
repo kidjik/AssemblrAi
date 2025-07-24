@@ -607,34 +607,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI Furniture Identification endpoint
   app.post('/api/ai/identify-furniture', isAuthenticated, async (req, res) => {
     try {
+      console.log('=== AI IDENTIFICATION REQUEST RECEIVED ===');
       const { image } = req.body;
       
       if (!image) {
+        console.log('ERROR: No image data provided');
         return res.status(400).json({ message: 'Image data is required' });
       }
 
-      console.log('Identifying furniture with AI...');
+      console.log('Image data length:', image.length);
+      console.log('Starting AI identification process...');
       
       // Get AI identification
       const identification = await identifyFurniture(image);
-      console.log('AI identification result:', identification);
+      console.log('✓ AI identification completed:', identification);
       
       // Get all products for matching
+      console.log('Fetching products for matching...');
       const allProducts = await storage.getAllProducts();
+      console.log(`Retrieved ${allProducts.length} products from database`);
       
       // Find similar products
+      console.log('Searching for similar products...');
       const matches = await searchSimilarFurniture(identification, allProducts);
-      console.log(`Found ${matches.length} matching products`);
+      console.log(`✓ Found ${matches.length} matching products`);
 
-      res.json({
+      const response = {
         identification,
         matches
-      });
+      };
+      
+      console.log('=== SENDING RESPONSE TO CLIENT ===');
+      res.json(response);
 
     } catch (error) {
-      console.error('AI furniture identification error:', error);
+      console.error('❌ AI furniture identification error:', error);
       res.status(500).json({ 
-        message: error instanceof Error ? error.message : 'Failed to identify furniture' 
+        message: error instanceof Error ? error.message : 'Failed to identify furniture',
+        error: error.message
       });
     }
   });

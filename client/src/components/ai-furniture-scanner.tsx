@@ -99,7 +99,13 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    console.log('File selected:', file ? file.name : 'No file');
     if (file) {
+      console.log('File details:', {
+        name: file.name,
+        size: file.size,
+        type: file.type
+      });
       handleImageCapture(file);
     }
   };
