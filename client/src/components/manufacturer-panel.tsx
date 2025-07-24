@@ -238,12 +238,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl mx-auto max-h-[90vh] overflow-y-auto">
         <DialogHeader className="bg-app-primary text-white p-4 -m-6 mb-6">
-          <div className="flex items-center justify-between">
-            <DialogTitle>Manufacturer Portal</DialogTitle>
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              <X className="w-5 h-5 text-white" />
-            </Button>
-          </div>
+          <DialogTitle>Manufacturer Portal</DialogTitle>
         </DialogHeader>
 
         {/* Tab Navigation */}
