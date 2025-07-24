@@ -620,6 +620,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log('Image data length:', image.length);
+      console.log('Image data preview (first 50 chars):', image.substring(0, 50));
+      
+      // Additional validation
+      if (typeof image !== 'string') {
+        console.log('ERROR: Image data is not a string, type:', typeof image);
+        return res.status(400).json({ message: 'Image data must be a base64 string' });
+      }
       console.log('Starting AI identification process...');
       
       // Get AI identification
