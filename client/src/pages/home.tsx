@@ -94,13 +94,15 @@ export default function Home() {
   };
 
   const handleBackToHome = () => {
-    console.log('Navigating back to home - resetting modal states');
+    console.log('HOME - handleBackToHome called');
+    console.log('HOME - Current view before change:', currentView);
     // Reset modal states when navigating back to home
     setShowVideoPlayer(false);
     setShowReviewForm(false);
     setSelectedProduct(null);
     setCurrentView("home");
     setSelectedCategory("");
+    console.log('HOME - View changed to home');
   };
 
   const handleLogout = () => {
