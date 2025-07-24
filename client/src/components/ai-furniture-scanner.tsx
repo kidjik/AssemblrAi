@@ -44,7 +44,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
-  console.log('AIFurnitureScanner render - isOpen:', isOpen);
+  console.log('AIFurnitureScanner render - isOpen:', isOpen, 'scanResult:', !!scanResult, 'isScanning:', isScanning);
 
   const convertToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -94,16 +94,25 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
       
       if (!response.ok) {
         const errorData = await response.json();
-        console.log('Error response data:', errorData);
+        console.error('Error response data:', errorData);
         throw new Error(errorData.message || 'Failed to identify furniture');
       }
 
       const result = await response.json();
-      console.log('AI identification result:', result);
-      console.log('Web results received:', result.webResults?.length || 0);
-      console.log('Full result structure:', JSON.stringify(result, null, 2));
+      console.log('SUCCESS - AI identification result received');
+      console.log('Identification:', result.identification);
+      console.log('Matches found:', result.matches?.length || 0);
+      console.log('Web results found:', result.webResults?.length || 0);
+      
+      if (result.webResults) {
+        console.log('Web results breakdown:');
+        console.log('- Purchase options:', result.webResults.filter(r => r.source === 'purchase').length);
+        console.log('- Assembly videos:', result.webResults.filter(r => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).length);
+        console.log('- Reviews:', result.webResults.filter(r => r.source === 'review').length);
+      }
       
       setScanResult(result);
+      console.log('State updated with scan result');
     } catch (err) {
       console.error('Furniture identification error:', err);
       console.error('Error details:', err.message || err);
