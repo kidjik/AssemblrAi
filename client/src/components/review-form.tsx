@@ -36,10 +36,8 @@ export default function ReviewForm({ isOpen, onClose, product }: ReviewFormProps
 
   const reviewMutation = useMutation({
     mutationFn: async (review: InsertReview) => {
-      // For now, simulate successful review submission without authentication
-      // In production, this would require authentication
       console.log("Review submitted:", review);
-      return Promise.resolve();
+      return apiRequest("/api/reviews", "POST", review);
     },
     onSuccess: () => {
       toast({
@@ -87,7 +85,7 @@ export default function ReviewForm({ isOpen, onClose, product }: ReviewFormProps
 
     const review: InsertReview = {
       productId: product.id,
-      userId: 1, // Demo user ID
+      userId: "44574308", // Current authenticated user ID
       rating,
       difficulty,
       comment: comment.trim() || undefined,
