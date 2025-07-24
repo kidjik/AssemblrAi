@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { Star, User } from "lucide-react";
+import { Star, User, ExternalLink } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Review } from "@shared/schema";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface EnrichedReview extends Review {
   productName: string;
@@ -17,6 +19,7 @@ const DIFFICULTY_COLORS = {
 };
 
 export default function RecentReviews() {
+  const [selectedReview, setSelectedReview] = useState<EnrichedReview | null>(null);
   const { data: reviews = [], isLoading } = useQuery({
     queryKey: ["/api/reviews", "recent"],
     queryFn: async () => {
@@ -78,7 +81,12 @@ export default function RecentReviews() {
       
       <div className="space-y-4">
         {reviews.slice(0, 3).map((review, index) => (
-          <div key={review.id} className="card-elevated p-5 animate-fade-in-up" style={{animationDelay: `${0.1 * index}s`}}>
+          <div 
+            key={review.id} 
+            className="card-elevated p-5 animate-fade-in-up cursor-pointer hover:shadow-lg transition-shadow" 
+            style={{animationDelay: `${0.1 * index}s`}}
+            onClick={() => setSelectedReview(review)}
+          >
             <div className="p-0">
               <div className="flex items-start space-x-3">
                 <div className="w-10 h-10 bg-app-medium rounded-full flex-shrink-0 flex items-center justify-center">
@@ -117,6 +125,7 @@ export default function RecentReviews() {
                     <span className="text-xs text-app-medium">
                       {formatDate(review.createdAt!)}
                     </span>
+                    <ExternalLink className="w-3 h-3 text-app-medium ml-auto" />
                   </div>
                 </div>
               </div>
@@ -124,6 +133,94 @@ export default function RecentReviews() {
           </div>
         ))}
       </div>
+
+      {/* Review Detail Modal */}
+      {selectedReview && (
+        <Dialog open={true} onOpenChange={() => setSelectedReview(null)}>
+          <DialogContent className="max-w-md mx-auto">
+            <DialogHeader>
+              <DialogTitle className="text-app-dark">Review Details</DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-4">
+              {/* Product Info */}
+              <div className="border-b pb-4">
+                <h3 className="font-medium text-app-dark">
+                  {selectedReview.productName}
+                </h3>
+                <p className="text-sm text-app-medium">
+                  {selectedReview.productBrand ? `by ${selectedReview.productBrand}` : ''}
+                </p>
+              </div>
+
+              {/* User Info */}
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-app-medium rounded-full flex items-center justify-center">
+                  <User className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <p className="font-medium text-app-dark text-sm">
+                    {selectedReview.userName || selectedReview.userEmail || `User ${selectedReview.userId}`}
+                  </p>
+                  <p className="text-xs text-app-medium">
+                    {formatDate(selectedReview.createdAt!)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Rating */}
+              <div>
+                <p className="text-sm font-medium text-app-dark mb-2">Rating</p>
+                <div className="flex items-center">
+                  {renderStars(selectedReview.rating)}
+                  <span className="ml-2 text-sm text-app-medium">
+                    {selectedReview.rating}/5 stars
+                  </span>
+                </div>
+              </div>
+
+              {/* Difficulty */}
+              <div>
+                <p className="text-sm font-medium text-app-dark mb-2">Assembly Difficulty</p>
+                <span
+                  className={`text-xs px-3 py-1 rounded-full ${
+                    DIFFICULTY_COLORS[selectedReview.difficulty as keyof typeof DIFFICULTY_COLORS]
+                  }`}
+                >
+                  {selectedReview.difficulty} Assembly
+                </span>
+              </div>
+
+              {/* Comment */}
+              {selectedReview.comment && (
+                <div>
+                  <p className="text-sm font-medium text-app-dark mb-2">Comment</p>
+                  <p className="text-sm text-app-dark bg-gray-50 p-3 rounded-lg">
+                    "{selectedReview.comment}"
+                  </p>
+                </div>
+              )}
+
+              {/* Defects */}
+              {selectedReview.defects && selectedReview.defects.length > 0 && (
+                <div>
+                  <p className="text-sm font-medium text-app-dark mb-2">Reported Issues</p>
+                  <div className="space-y-2">
+                    {selectedReview.defects.map((defect, index) => (
+                      <span 
+                        key={index}
+                        className="inline-block text-xs px-2 py-1 rounded-full bg-red-50 text-red-600 mr-2"
+                      >
+                        {defect.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </section>
   );
 }
