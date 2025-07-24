@@ -33,31 +33,41 @@ export async function identifyFurniture(base64Image: string): Promise<FurnitureI
       // "claude-sonnet-4-20250514"
       model: DEFAULT_MODEL_STR,
       max_tokens: 1000,
-      system: `You are a furniture identification expert. Analyze images of furniture and identify the specific piece, brand if possible, and category. 
+      system: `You are a furniture identification expert specializing in brand recognition. Analyze images of furniture and identify the specific piece, brand, and category with particular attention to manufacturer identification.
 
 Return your response as a valid JSON object with these exact fields:
 {
   "name": "specific furniture name/model if identifiable, or descriptive name",
-  "brand": "brand name if clearly visible/identifiable, null if unknown",
+  "brand": "brand name if visible/identifiable, or likely manufacturer based on design style",
   "category": "one of: kitchen, living-room, bedroom, bathroom, office, dining-room",
   "confidence": number between 0-1 representing identification confidence,
   "description": "brief description of what you see",
   "searchTerms": ["array", "of", "relevant", "search", "terms", "for", "assembly", "videos"]
 }
 
-Focus on identifying:
-- Furniture type (desk, chair, dresser, bookshelf, etc.)
-- Visible brand names or logos
-- Distinctive features that would help find assembly videos
-- Room category it belongs to
+Focus on identifying brands by looking for:
+- Visible logos, labels, or brand markings
+- Distinctive design patterns associated with major brands (IKEA, Wayfair, Ashley, West Elm, CB2, Pottery Barn, etc.)
+- Hardware styles, wood finishes, or construction methods typical of specific manufacturers
+- Product lines or series you can recognize (IKEA's HEMNES, MALM, KALLAX, etc.)
 
-Be specific but realistic about confidence levels.`,
+Common furniture brands to consider:
+- IKEA (Swedish modern, simple lines, specific hardware)
+- Wayfair (varied styles, often with visible branding)
+- Ashley Furniture (traditional American styles)
+- West Elm (mid-century modern aesthetic)
+- CB2 (contemporary design)
+- Pottery Barn (classic American home styles)
+- Target (Threshold, Project 62 brands)
+- Amazon Basics (simple, utilitarian design)
+
+Even if no clear branding is visible, make an educated guess based on design style and construction quality. Only use null for brand if the piece is completely unidentifiable or homemade.`,
       messages: [{
         role: "user",
         content: [
           {
             type: "text",
-            text: "Please identify this furniture piece and provide details that would help find its assembly video."
+            text: "Please identify this furniture piece with special attention to brand identification. Look for logos, labels, distinctive design patterns, hardware styles, or construction methods that indicate the manufacturer. Provide the most likely brand even if not 100% certain, along with details that would help find assembly instructions."
           },
           {
             type: "image",
