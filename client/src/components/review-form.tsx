@@ -101,15 +101,8 @@ export default function ReviewForm({ isOpen, onClose, product }: ReviewFormProps
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto">
         <DialogHeader className="border-b pb-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <DialogTitle className="text-app-dark">Leave a Review</DialogTitle>
-              <p className="text-sm text-app-medium mt-1">{product.name}</p>
-            </div>
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              <X className="w-5 h-5" />
-            </Button>
-          </div>
+          <DialogTitle className="text-app-dark">Leave a Review</DialogTitle>
+          <p className="text-sm text-app-medium mt-1">{product.name}</p>
         </DialogHeader>
 
         <div className="space-y-6 p-4">

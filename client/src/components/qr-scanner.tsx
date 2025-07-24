@@ -45,12 +45,7 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md mx-auto p-0 overflow-hidden">
         <DialogHeader className="p-4 border-b">
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-app-dark">Scan QR Code</DialogTitle>
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              <X className="w-5 h-5" />
-            </Button>
-          </div>
+          <DialogTitle className="text-app-dark">Scan QR Code</DialogTitle>
         </DialogHeader>
 
         {/* Camera Feed Area */}
