@@ -94,7 +94,7 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
     return [...Array(5)].map((_, i) => (
       <Star
         key={i}
-        className={`w-4 h-4 ${
+        className={`w-3 h-3 ${
           i < rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
         }`}
       />
@@ -107,17 +107,17 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
       <div className="mb-8">
         <h2 className="text-xl font-bold text-app-dark mb-5 tracking-tight">New & Trending</h2>
         <div
-          className="card-elevated cursor-pointer bg-gradient-to-r from-app-light/20 to-white p-6 animate-fade-in-up"
+          className="card-elevated cursor-pointer bg-gradient-to-r from-app-light/20 to-white p-3 sm:p-4 animate-fade-in-up"
           onClick={handleTrendingClick}
         >
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-app-primary/10 rounded-xl flex items-center justify-center">
-                <TrendingUp className="w-5 h-5 text-app-primary" />
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-app-primary/10 rounded-xl flex items-center justify-center">
+                <TrendingUp className="w-4 h-4 text-app-primary" />
               </div>
-              <span className="font-bold text-lg text-app-dark">Trending Now</span>
+              <span className="font-bold text-base text-app-dark">Trending Now</span>
             </div>
-            <Badge variant="secondary" className="bg-app-primary text-white text-sm px-3 py-1 rounded-full font-semibold">
+            <Badge variant="secondary" className="bg-app-primary text-white text-xs px-2 py-1 rounded-full font-semibold">
               Sponsored
             </Badge>
           </div>
@@ -128,36 +128,37 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
             const reviewCount = getProductReviews(product.id).length;
             
             return (
-              <div className="flex gap-4">
+              <div className="flex gap-3">
                 <div className="flex-shrink-0">
                   {product.thumbnailUrl && (
                     <img
                       src={product.thumbnailUrl}
                       alt={product.name}
-                      className="w-20 h-20 object-cover rounded-2xl shadow-sm"
+                      className="w-16 h-16 object-cover rounded-xl shadow-sm"
                     />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-app-dark text-base mb-2 truncate">
+                  <h3 className="font-bold text-app-dark text-sm mb-1 truncate">
                     {product.name}
                   </h3>
-                  <p className="text-sm text-app-medium mb-3">{product.brand}</p>
-                  <div className="flex items-center gap-3">
+                  <p className="text-xs text-app-medium mb-2">{product.brand}</p>
+                  <div className="flex flex-col gap-1">
                     <div className="flex items-center">
                       {rating > 0 ? (
                         <>
-                          {renderStars(rating)}
-                          <span className="text-sm text-app-medium ml-1 font-medium">
-                            {rating.toFixed(1)} ({reviewCount} review{reviewCount !== 1 ? 's' : ''})
+                          <div className="flex">
+                            {renderStars(rating).slice(0, 5)}
+                          </div>
+                          <span className="text-xs text-app-medium ml-1 font-medium">
+                            {rating.toFixed(1)} ({reviewCount})
                           </span>
                         </>
                       ) : (
-                        <span className="text-sm text-app-medium">No reviews yet</span>
+                        <span className="text-xs text-app-medium">No reviews yet</span>
                       )}
                     </div>
-                    <span className="text-sm text-app-medium">•</span>
-                    <span className="text-sm text-app-primary font-bold">
+                    <span className="text-xs text-app-primary font-bold">
                       Watch Assembly Video
                     </span>
                   </div>
