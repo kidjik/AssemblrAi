@@ -643,12 +643,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const matches = await searchSimilarFurniture(identification, allProducts);
       console.log(`✓ Found ${matches.length} matching products`);
 
-      // If no local matches found, search the internet
-      let webResults = [];
-      if (matches.length === 0) {
-        console.log('No local matches found, searching web for assembly videos...');
-        webResults = await searchWebForAssemblyVideos(identification);
-        console.log(`✓ Found ${webResults.length} web results`);
+      // Always search the internet for better results, especially when product tags are found
+      console.log('Searching web for assembly videos and product information...');
+      let webResults = await searchWebForAssemblyVideos(identification);
+      console.log(`✓ Found ${webResults.length} web results`);
+      
+      // If we found a product tag but no web results, enhance the search
+      if (identification.tagFound && webResults.length === 0) {
+        console.log('Product tag found but no web results - enhancing search...');
+        // Try additional search terms with the serial number and model
+        if (identification.serialNumber) {
+          const enhancedIdentification = {
+            ...identification,
+            searchTerms: [...identification.searchTerms, identification.serialNumber, `${identification.name} assembly`]
+          };
+          webResults = await searchWebForAssemblyVideos(enhancedIdentification);
+          console.log(`✓ Enhanced search found ${webResults.length} web results`);
+        }
       }
 
       const response = {
