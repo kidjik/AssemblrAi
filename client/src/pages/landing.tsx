@@ -12,7 +12,7 @@ export default function Landing() {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Assembly Helper
+            Furniture Assembly Guide
           </h1>
           <p className="text-lg text-blue-600 font-semibold">
             HOME FURNITURE BUILDING MADE EASY
@@ -74,7 +74,7 @@ export default function Landing() {
         {/* Features Preview */}
         <div className="mt-8 text-center">
           <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
-            Why Choose Assembly Helper?
+            Why Choose Furniture Assembly Guide?
           </h3>
           <div className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
             <div className="flex items-center justify-center space-x-2">
