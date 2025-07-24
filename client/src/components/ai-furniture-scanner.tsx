@@ -331,6 +331,12 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                       </p>
                     )}
                     
+                    {scanResult.identification.model && (
+                      <p className="text-sm text-app-medium">
+                        Model: <span className="font-medium">{scanResult.identification.model}</span>
+                      </p>
+                    )}
+                    
                     <p className="text-sm text-app-medium">
                       Category: <span className="font-medium capitalize">{scanResult.identification.category}</span>
                     </p>
