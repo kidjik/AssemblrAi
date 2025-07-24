@@ -78,12 +78,11 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
   }
 
   return (
-    <section className="max-w-md mx-auto px-4 pb-8">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-app-dark">Popular Instructions</h2>
-        <Button 
-          variant="link" 
-          className="text-app-primary text-sm font-medium p-0"
+    <section className="container-safe pb-8">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-bold text-app-dark tracking-tight">Popular Instructions</h2>
+        <button 
+          className="text-app-primary text-sm font-semibold hover:text-app-primary/80 transition-colors"
           onClick={() => {
             if (onViewAll) {
               onViewAll();
@@ -96,25 +95,26 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
           }}
         >
           View All
-        </Button>
+        </button>
       </div>
       
-      <div className="space-y-4">
+      <div className="space-y-5">
         {/* Show test uploads first in Popular Instructions */}
-        {products.filter(p => p.name.includes('Test')).slice(0, 2).map((product) => {
+        {products.filter(p => p.name.includes('Test')).slice(0, 2).map((product, index) => {
           const rating = getProductRating(product.id);
           const difficulty = getProductDifficulty(product.id);
           
           return (
-            <Card
+            <div
               key={product.id}
-              className="overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+              className="card-elevated overflow-hidden cursor-pointer animate-fade-in-up"
+              style={{animationDelay: `${0.15 * index}s`}}
               onClick={() => onProductSelect(product)}
             >
-              <CardContent className="p-0">
+              <div className="p-0">
                 <div className="relative">
                   {product.videoUrl.includes('youtube.com') || product.videoUrl.includes('youtu.be') ? (
-                    <div className="w-full h-40 bg-gray-900">
+                    <div className="w-full h-48 bg-gray-900 rounded-t-xl overflow-hidden">
                       <img
                         src={(() => {
                           let videoId = '';
@@ -226,8 +226,8 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
                     </span>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           );
         })}
       </div>

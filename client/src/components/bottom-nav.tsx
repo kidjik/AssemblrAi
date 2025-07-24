@@ -20,18 +20,20 @@ export default function BottomNav() {
 
   return (
     <>
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 max-w-md mx-auto">
-        <div className="flex items-center justify-around py-2">
+      <nav className="fixed bottom-0 left-0 right-0 bg-app-surface/95 backdrop-blur-md border-t border-gray-200/60 max-w-md mx-auto shadow-lg">
+        <div className="flex items-center justify-around py-3">
           <Link href="/">
             <Button
               variant="ghost"
               size="sm"
-              className={`flex flex-col items-center p-2 ${
-                isActive("/") ? "text-app-primary" : "text-app-medium hover:text-app-primary"
+              className={`flex flex-col items-center p-3 rounded-xl transition-all duration-200 ${
+                isActive("/") 
+                  ? "text-app-primary bg-app-primary/10" 
+                  : "text-app-medium hover:text-app-primary hover:bg-app-light/50"
               }`}
             >
-              <Home className="w-5 h-5 mb-1" />
-              <span className="text-xs">Home</span>
+              <Home className="w-6 h-6 mb-1" />
+              <span className="text-xs font-semibold">Home</span>
             </Button>
           </Link>
 
@@ -39,35 +41,39 @@ export default function BottomNav() {
             <Button
               variant="ghost"
               size="sm"
-              className={`flex flex-col items-center p-2 ${
-                isActive("/categories") ? "text-app-primary" : "text-app-medium hover:text-app-primary"
+              className={`flex flex-col items-center p-3 rounded-xl transition-all duration-200 ${
+                isActive("/categories") 
+                  ? "text-app-primary bg-app-primary/10" 
+                  : "text-app-medium hover:text-app-primary hover:bg-app-light/50"
               }`}
             >
-              <Grid3X3 className="w-5 h-5 mb-1" />
-              <span className="text-xs">Categories</span>
+              <Grid3X3 className="w-6 h-6 mb-1" />
+              <span className="text-xs font-semibold">Categories</span>
             </Button>
           </Link>
 
           <Button
             variant="ghost"
             size="sm"
-            className="flex flex-col items-center p-2 text-app-medium hover:text-app-primary"
+            className="flex flex-col items-center p-3 rounded-xl text-app-medium hover:text-app-primary hover:bg-app-light/50 transition-all duration-200"
             onClick={handleQRScan}
           >
-            <QrCode className="w-5 h-5 mb-1" />
-            <span className="text-xs">Scan</span>
+            <QrCode className="w-6 h-6 mb-1" />
+            <span className="text-xs font-semibold">Scan</span>
           </Button>
 
           <Link href="/reviews">
             <Button
               variant="ghost"
               size="sm"
-              className={`flex flex-col items-center p-2 ${
-                isActive("/reviews") ? "text-app-primary" : "text-app-medium hover:text-app-primary"
+              className={`flex flex-col items-center p-3 rounded-xl transition-all duration-200 ${
+                isActive("/reviews") 
+                  ? "text-app-primary bg-app-primary/10" 
+                  : "text-app-medium hover:text-app-primary hover:bg-app-light/50"
               }`}
             >
-              <Star className="w-5 h-5 mb-1" />
-              <span className="text-xs">Reviews</span>
+              <Star className="w-6 h-6 mb-1" />
+              <span className="text-xs font-semibold">Reviews</span>
             </Button>
           </Link>
 
@@ -75,12 +81,14 @@ export default function BottomNav() {
             <Button
               variant="ghost"
               size="sm"
-              className={`flex flex-col items-center p-2 ${
-                isActive("/profile") ? "text-app-primary" : "text-app-medium hover:text-app-primary"
+              className={`flex flex-col items-center p-3 rounded-xl transition-all duration-200 ${
+                isActive("/profile") 
+                  ? "text-app-primary bg-app-primary/10" 
+                  : "text-app-medium hover:text-app-primary hover:bg-app-light/50"
               }`}
             >
-              <User className="w-5 h-5 mb-1" />
-              <span className="text-xs">Profile</span>
+              <User className="w-6 h-6 mb-1" />
+              <span className="text-xs font-semibold">Profile</span>
             </Button>
           </Link>
         </div>

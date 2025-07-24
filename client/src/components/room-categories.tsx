@@ -68,89 +68,88 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
   };
 
   return (
-    <section className="max-w-md mx-auto px-4 pb-8">
+    <section className="container-safe pb-8">
       {/* New & Trending Section */}
-      <div className="mb-6">
-        <h2 className="text-lg font-semibold text-app-dark mb-4">New & Trending</h2>
-        <Card
-          className="cursor-pointer hover:shadow-md transition-shadow border-app-primary/20 bg-gradient-to-r from-app-light/10 to-white"
+      <div className="mb-8">
+        <h2 className="text-xl font-bold text-app-dark mb-5 tracking-tight">New & Trending</h2>
+        <div
+          className="card-elevated cursor-pointer bg-gradient-to-r from-app-light/20 to-white p-6 animate-fade-in-up"
           onClick={handleTrendingClick}
         >
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-app-primary/10 rounded-xl flex items-center justify-center">
                 <TrendingUp className="w-5 h-5 text-app-primary" />
-                <span className="font-semibold text-app-dark">Trending Now</span>
               </div>
-              <Badge variant="secondary" className="bg-app-primary text-white text-xs">
-                Sponsored
-              </Badge>
+              <span className="font-bold text-lg text-app-dark">Trending Now</span>
             </div>
+            <Badge variant="secondary" className="bg-app-primary text-white text-sm px-3 py-1 rounded-full font-semibold">
+              Sponsored
+            </Badge>
+          </div>
             
-            {sponsoredProducts.length > 0 && (
-              <div className="flex gap-3">
-                <div className="flex-shrink-0">
-                  {sponsoredProducts[0].thumbnailUrl && (
-                    <img
-                      src={sponsoredProducts[0].thumbnailUrl}
-                      alt={sponsoredProducts[0].name}
-                      className="w-16 h-16 object-cover rounded-lg"
-                    />
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-medium text-app-dark text-sm mb-1 truncate">
-                    {sponsoredProducts[0].name}
-                  </h3>
-                  <p className="text-xs text-app-medium mb-2">{sponsoredProducts[0].brand}</p>
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center">
-                      <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                      <span className="text-xs text-app-medium ml-1">4.5</span>
-                    </div>
-                    <span className="text-xs text-app-medium">•</span>
-                    <span className="text-xs text-app-primary font-medium">
-                      Watch Assembly Video
-                    </span>
+          {sponsoredProducts.length > 0 && (
+            <div className="flex gap-4">
+              <div className="flex-shrink-0">
+                {sponsoredProducts[0].thumbnailUrl && (
+                  <img
+                    src={sponsoredProducts[0].thumbnailUrl}
+                    alt={sponsoredProducts[0].name}
+                    className="w-20 h-20 object-cover rounded-2xl shadow-sm"
+                  />
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-bold text-app-dark text-base mb-2 truncate">
+                  {sponsoredProducts[0].name}
+                </h3>
+                <p className="text-sm text-app-medium mb-3">{sponsoredProducts[0].brand}</p>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center">
+                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                    <span className="text-sm text-app-medium ml-1 font-medium">4.5</span>
                   </div>
+                  <span className="text-sm text-app-medium">•</span>
+                  <span className="text-sm text-app-primary font-bold">
+                    Watch Assembly Video
+                  </span>
                 </div>
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Room Categories Section */}
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-app-dark">Browse by Room</h2>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-bold text-app-dark tracking-tight">Browse by Room</h2>
           {onViewAll && (
             <button
               onClick={onViewAll}
-              className="text-app-primary text-sm font-medium hover:text-app-primary/80 transition-colors"
+              className="text-app-primary text-sm font-semibold hover:text-app-primary/80 transition-colors"
             >
               View All
             </button>
           )}
         </div>
-        <div className="grid grid-cols-3 gap-3">
-          {ROOM_CATEGORIES.slice(0, 6).map((category) => (
-            <Card
+        <div className="grid grid-cols-3 gap-4">
+          {ROOM_CATEGORIES.slice(0, 6).map((category, index) => (
+            <div
               key={category}
-              className="cursor-pointer hover:shadow-md transition-shadow"
+              className="card-elevated cursor-pointer p-4 text-center animate-fade-in-up"
+              style={{animationDelay: `${0.1 * index}s`}}
               onClick={() => handleCategoryClick(category)}
             >
-              <CardContent className="p-4 text-center">
-                <img
-                  src={CATEGORY_IMAGES[category]}
-                  alt={CATEGORY_NAMES[category]}
-                  className="w-full h-20 object-cover rounded-lg mb-2"
-                />
-                <p className="text-sm font-medium text-app-dark">
-                  {CATEGORY_NAMES[category]}
-                </p>
-              </CardContent>
-            </Card>
+              <img
+                src={CATEGORY_IMAGES[category]}
+                alt={CATEGORY_NAMES[category]}
+                className="w-full h-20 object-cover rounded-xl mb-3 shadow-sm"
+              />
+              <p className="text-sm font-bold text-app-dark">
+                {CATEGORY_NAMES[category]}
+              </p>
+            </div>
           ))}
         </div>
       </div>

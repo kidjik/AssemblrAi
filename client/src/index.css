@@ -2,70 +2,77 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Partnership Dashboard Tab Fixes */
+/* Enhanced Partnership Dashboard Tab Styling */
 [role="tablist"] {
   display: grid;
   width: 100%;
   grid-template-columns: repeat(4, 1fr);
-  gap: 2px;
-  background-color: #f3f4f6;
-  padding: 2px;
-  border-radius: 8px;
+  gap: 1px;
+  background-color: hsl(220, 14%, 96%);
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid hsl(220, 13%, 91%);
 }
 
 [role="tab"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 4px;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: 6px;
-  transition: all 0.2s;
+  padding: 10px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: all 0.15s ease-in-out;
   min-width: 0;
+  color: hsl(215, 20%, 65%);
+  background: transparent;
 }
 
 @media (min-width: 640px) {
   [role="tab"] {
-    padding: 12px 16px;
-    font-size: 14px;
+    padding: 14px 18px;
+    font-size: 13px;
   }
 }
 
 [role="tab"][aria-selected="true"] {
   background-color: white;
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  color: hsl(213, 94%, 68%);
+  box-shadow: 0 2px 4px 0 rgb(0 0 0 / 0.08), 0 1px 2px 0 rgb(0 0 0 / 0.04);
+  font-weight: 700;
 }
 
 :root {
   --background: hsl(0, 0%, 100%);
-  --foreground: hsl(0, 0%, 9%);
-  --muted: hsl(0, 0%, 96%);
-  --muted-foreground: hsl(0, 0%, 45%);
+  --foreground: hsl(215, 25%, 15%);
+  --muted: hsl(220, 14%, 96%);
+  --muted-foreground: hsl(215, 20%, 55%);
   --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(0, 0%, 9%);
+  --popover-foreground: hsl(215, 25%, 15%);
   --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(0, 0%, 9%);
-  --border: hsl(0, 0%, 89%);
-  --input: hsl(0, 0%, 89%);
+  --card-foreground: hsl(215, 25%, 15%);
+  --border: hsl(220, 13%, 91%);
+  --input: hsl(220, 13%, 91%);
   --primary: hsl(213, 94%, 68%);
   --primary-foreground: hsl(0, 0%, 98%);
-  --secondary: hsl(0, 0%, 96%);
-  --secondary-foreground: hsl(0, 0%, 9%);
+  --secondary: hsl(220, 14%, 96%);
+  --secondary-foreground: hsl(215, 25%, 15%);
   --accent: hsl(48, 96%, 53%);
-  --accent-foreground: hsl(0, 0%, 9%);
+  --accent-foreground: hsl(215, 25%, 15%);
   --destructive: hsl(0, 84%, 60%);
   --destructive-foreground: hsl(0, 0%, 98%);
   --ring: hsl(213, 94%, 68%);
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 
-  /* Custom app colors */
+  /* Enhanced app colors with better contrast */
   --app-primary: hsl(213, 94%, 68%);
   --app-secondary: hsl(158, 64%, 52%);
   --app-accent: hsl(48, 96%, 53%);
   --app-dark: hsl(215, 28%, 17%);
   --app-medium: hsl(215, 20%, 65%);
   --app-light: hsl(220, 14%, 96%);
+  --app-surface: hsl(0, 0%, 100%);
+  --app-surface-subtle: hsl(220, 18%, 98%);
 }
 
 .dark {
@@ -97,13 +104,36 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    /* Mobile scrolling optimization */
+    /* Enhanced mobile scrolling and performance */
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Improved heading hierarchy */
+  h1 {
+    @apply text-2xl font-bold tracking-tight text-app-dark;
+  }
+
+  h2 {
+    @apply text-xl font-semibold tracking-tight text-app-dark;
+  }
+
+  h3 {
+    @apply text-lg font-semibold text-app-dark;
+  }
+
+  /* Enhanced focus states */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-offset-2;
+    --tw-ring-color: var(--app-primary);
   }
 }
 
-/* Custom utilities for the app */
+/* Enhanced custom utilities for the app */
 .bg-app-primary {
   background-color: var(--app-primary);
 }
@@ -126,6 +156,14 @@
 
 .bg-app-light {
   background-color: var(--app-light);
+}
+
+.bg-app-surface {
+  background-color: var(--app-surface);
+}
+
+.bg-app-surface-subtle {
+  background-color: var(--app-surface-subtle);
 }
 
 .text-app-primary {
@@ -156,14 +194,69 @@
   border-color: var(--app-primary);
 }
 
-/* Mobile-first responsive design */
+/* Enhanced card styling */
+.card-elevated {
+  @apply bg-white shadow-sm border border-gray-200/60 rounded-xl;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px 0 rgb(0 0 0 / 0.06);
+}
+
+.card-elevated:hover {
+  @apply shadow-md;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.06);
+}
+
+/* Gradient improvements */
+.gradient-primary {
+  background: linear-gradient(135deg, var(--app-primary) 0%, hsl(213, 94%, 60%) 100%);
+}
+
+.gradient-secondary {
+  background: linear-gradient(135deg, var(--app-secondary) 0%, hsl(158, 64%, 45%) 100%);
+}
+
+/* Enhanced mobile-first responsive design */
 @media (max-width: 768px) {
   .max-w-md {
     max-width: 100%;
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
   }
 }
 
-/* Bottom navigation spacing */
+/* Improved spacing utilities */
 .pb-nav {
-  padding-bottom: 5rem;
+  padding-bottom: 5.5rem;
+}
+
+.container-safe {
+  max-width: 28rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+/* Enhanced animation utilities */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+/* Loading state improvements */
+.skeleton {
+  @apply animate-pulse bg-gray-200 rounded;
+}
+
+.skeleton-dark {
+  @apply animate-pulse bg-gray-300 rounded;
 }
