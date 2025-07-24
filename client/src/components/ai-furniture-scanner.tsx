@@ -49,20 +49,39 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
   const convertToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       console.log('Converting file to base64...', file.name, file.size, file.type);
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result as string;
-        console.log('FileReader result type:', typeof result, 'length:', result?.length);
-        // Remove data URL prefix to get just the base64 string
-        const base64 = result.split(',')[1];
-        console.log('Base64 extracted, length:', base64?.length);
-        resolve(base64);
-      };
-      reader.onerror = (error) => {
-        console.error('FileReader error:', error);
-        reject(error);
-      };
-      reader.readAsDataURL(file);
+      try {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const result = reader.result as string;
+            console.log('FileReader result type:', typeof result, 'length:', result?.length);
+            
+            if (!result || typeof result !== 'string') {
+              throw new Error('Invalid FileReader result');
+            }
+            
+            // Remove data URL prefix to get just the base64 string
+            const base64 = result.split(',')[1];
+            if (!base64) {
+              throw new Error('Failed to extract base64 data');
+            }
+            
+            console.log('Base64 extracted, length:', base64?.length);
+            resolve(base64);
+          } catch (err) {
+            console.error('Error processing FileReader result:', err);
+            reject(err);
+          }
+        };
+        reader.onerror = (error) => {
+          console.error('FileReader error:', error);
+          reject(new Error('Failed to read file'));
+        };
+        reader.readAsDataURL(file);
+      } catch (err) {
+        console.error('Error setting up FileReader:', err);
+        reject(err);
+      }
     });
   };
 
@@ -77,6 +96,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
       console.log('Starting furniture identification...');
       
       // Convert image to base64
+      console.log('Converting image to base64...');
       const base64Image = await convertToBase64(file);
       console.log('Image converted to base64, length:', base64Image.length);
       
