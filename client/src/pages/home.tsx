@@ -118,54 +118,54 @@ export default function Home() {
     <div className="pb-nav bg-app-surface-subtle min-h-screen">
       {/* Header */}
       <header className="bg-app-surface shadow-sm sticky top-0 z-40 border-b border-gray-200/60">
-        <div className="container-safe py-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center space-x-3">
-              <div className="w-12 h-12 gradient-primary rounded-2xl flex items-center justify-center shadow-lg">
-                <Bolt className="text-white w-6 h-6" />
+        <div className="container-safe py-3">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center space-x-2">
+              <div className="w-8 h-8 gradient-primary rounded-xl flex items-center justify-center shadow-sm">
+                <Bolt className="text-white w-4 h-4" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-app-dark tracking-tight">I BUILD IT</h1>
-                <div className="text-sm text-app-medium font-medium">Assembly Platform</div>
+                <h1 className="text-lg font-bold text-app-dark tracking-tight">I BUILD IT</h1>
+                <div className="text-xs text-app-medium font-medium">Assembly Platform</div>
               </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <Button variant="ghost" size="sm" className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-xl">
-                <Search className="w-5 h-5" />
+            <div className="flex items-center space-x-1">
+              <Button variant="ghost" size="sm" className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2">
+                <Search className="w-4 h-4" />
               </Button>
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-xl"
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
                 onClick={() => {
                   setManufacturerInitialTab("upload");
                   setShowManufacturerPanel(true);
                 }}
               >
-                <User className="w-5 h-5" />
+                <User className="w-4 h-4" />
               </Button>
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-xl"
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
                 onClick={() => setShowSponsorDashboard(true)}
                 title="Sponsor Dashboard"
               >
-                <TrendingUp className="w-5 h-5" />
+                <TrendingUp className="w-4 h-4" />
               </Button>
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-xl"
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
                 onClick={() => setShowPartnershipDashboard(true)}
                 title="Partnership Dashboard"
               >
-                <Building2 className="w-5 h-5" />
+                <Building2 className="w-4 h-4" />
               </Button>
             </div>
           </div>
           <div className="text-center">
-            <p className="text-app-primary text-xl font-bold tracking-wide bg-gradient-to-r from-app-primary to-blue-600 bg-clip-text text-transparent">
+            <p className="text-app-primary text-base font-bold tracking-wide bg-gradient-to-r from-app-primary to-blue-600 bg-clip-text text-transparent">
               HOME FURNITURE BUILDING MADE EASY
             </p>
           </div>
@@ -173,31 +173,31 @@ export default function Home() {
       </header>
 
       {/* Quick Actions */}
-      <section className="container-safe py-6">
-        <div className="grid grid-cols-2 gap-4">
+      <section className="container-safe py-4">
+        <div className="grid grid-cols-2 gap-3">
           {/* QR Scanner */}
-          <div className="gradient-primary rounded-2xl p-5 text-white shadow-md animate-fade-in-up">
-            <QrCode className="w-10 h-10 mb-3" />
-            <h3 className="font-bold text-base mb-2">Scan QR Code</h3>
-            <p className="text-blue-100 text-sm mb-4 leading-relaxed">
-              Quick access to assembly instructions
+          <div className="gradient-primary rounded-xl p-4 text-white shadow-sm animate-fade-in-up">
+            <QrCode className="w-7 h-7 mb-2" />
+            <h3 className="font-bold text-sm mb-1">Scan QR Code</h3>
+            <p className="text-blue-100 text-xs mb-3 leading-relaxed">
+              Quick access to instructions
             </p>
             <Button 
               onClick={() => setShowQRScanner(true)}
               size="sm"
-              className="bg-white text-app-primary hover:bg-gray-50 text-sm font-semibold w-full py-2 rounded-xl shadow-sm"
+              className="bg-white text-app-primary hover:bg-gray-50 text-xs font-semibold w-full py-1.5 rounded-lg shadow-sm"
             >
-              <QrCode className="w-4 h-4 mr-2" />
+              <QrCode className="w-3 h-3 mr-1" />
               Scan Now
             </Button>
           </div>
 
           {/* Video Upload */}
-          <div className="gradient-secondary rounded-2xl p-5 text-white shadow-md animate-fade-in-up" style={{animationDelay: '0.1s'}}>
-            <Upload className="w-10 h-10 mb-3" />
-            <h3 className="font-bold text-base mb-2">Upload Video</h3>
-            <p className="text-green-100 text-sm mb-4 leading-relaxed">
-              Share your assembly instructions
+          <div className="gradient-secondary rounded-xl p-4 text-white shadow-sm animate-fade-in-up" style={{animationDelay: '0.1s'}}>
+            <Upload className="w-7 h-7 mb-2" />
+            <h3 className="font-bold text-sm mb-1">Upload Video</h3>
+            <p className="text-green-100 text-xs mb-3 leading-relaxed">
+              Share your instructions
             </p>
             <Button 
               onClick={() => {
@@ -205,25 +205,25 @@ export default function Home() {
                 setShowManufacturerPanel(true);
               }}
               size="sm"
-              className="bg-white text-app-secondary hover:bg-gray-50 text-sm font-semibold w-full py-2 rounded-xl shadow-sm"
+              className="bg-white text-app-secondary hover:bg-gray-50 text-xs font-semibold w-full py-1.5 rounded-lg shadow-sm"
             >
-              <Upload className="w-4 h-4 mr-2" />
+              <Upload className="w-3 h-3 mr-1" />
               Upload Now
             </Button>
           </div>
         </div>
 
         {/* Retailer Integration Feature */}
-        <div className="card-elevated mt-6 p-6 animate-fade-in-up" style={{animationDelay: '0.2s'}}>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-lg text-app-dark">🆕 Shop Major Retailers</h3>
-            <div className="flex space-x-2 text-xl">
+        <div className="card-elevated mt-4 p-4 animate-fade-in-up" style={{animationDelay: '0.2s'}}>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-bold text-base text-app-dark">🆕 Shop Major Retailers</h3>
+            <div className="flex space-x-1 text-lg">
               <span>🛋️</span>
               <span>🏠</span>
               <span>🔨</span>
             </div>
           </div>
-          <p className="text-sm text-app-medium mb-5 leading-relaxed">
+          <p className="text-xs text-app-medium mb-4 leading-relaxed">
             Browse and import assembly videos from IKEA, Wayfair, and Home Depot catalogs
           </p>
           <Button
@@ -233,7 +233,7 @@ export default function Home() {
             }}
             variant="outline"
             size="sm"
-            className="w-full border-2 border-app-primary text-app-primary hover:bg-app-primary hover:text-white font-semibold py-3 rounded-xl transition-all duration-200"
+            className="w-full border-2 border-app-primary text-app-primary hover:bg-app-primary hover:text-white font-semibold py-2 rounded-lg transition-all duration-200 text-xs"
           >
             Browse Retailers
           </Button>
@@ -241,15 +241,15 @@ export default function Home() {
       </section>
 
       {/* Search Bar */}
-      <section className="container-safe pb-6">
+      <section className="container-safe pb-4">
         <div className="relative">
-          <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 text-app-medium w-5 h-5" />
+          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-app-medium w-4 h-4" />
           <Input
             type="text"
             placeholder="Search furniture or brand..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-14 pr-5 py-4 bg-white border-gray-200/60 focus:ring-2 focus:ring-app-primary focus:border-app-primary rounded-2xl text-base shadow-sm"
+            className="pl-12 pr-4 py-3 bg-white border-gray-200/60 focus:ring-2 focus:ring-app-primary focus:border-app-primary rounded-xl text-sm shadow-sm"
           />
         </div>
       </section>
