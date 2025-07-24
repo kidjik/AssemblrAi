@@ -30,6 +30,7 @@ export default function Home() {
   const [showPartnershipDashboard, setShowPartnershipDashboard] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
   const [currentView, setCurrentView] = useState<"home" | "category" | "all" | "all-categories">("home");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
 
@@ -116,13 +117,28 @@ export default function Home() {
     window.location.href = "/api/logout";
   };
 
+  const handleSearchToggle = () => {
+    setShowSearch(!showSearch);
+    if (showSearch) {
+      setSearchQuery("");
+    }
+  };
+
+  const handleSearchSubmit = () => {
+    if (searchQuery.trim()) {
+      // Navigate to all products view with search query
+      setCurrentView("all");
+      setShowSearch(false);
+    }
+  };
+
   // Render different views based on current view
   if (currentView === "category") {
     return <CategoryProducts category={selectedCategory} onBack={handleBackToHome} onProductSelect={handleProductSelect} />;
   }
 
   if (currentView === "all") {
-    return <AllProducts onBack={handleBackToHome} onProductSelect={handleProductSelect} />;
+    return <AllProducts onBack={handleBackToHome} onProductSelect={handleProductSelect} initialSearchQuery={searchQuery} />;
   }
 
   if (currentView === "all-categories") {
@@ -145,7 +161,13 @@ export default function Home() {
               </div>
             </div>
             <div className="flex items-center space-x-1">
-              <Button variant="ghost" size="sm" className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                onClick={handleSearchToggle}
+                title="Search Products"
+              >
                 <Search className="w-4 h-4" />
               </Button>
               <Button 
@@ -188,6 +210,29 @@ export default function Home() {
               </Button>
             </div>
           </div>
+          {/* Search Bar */}
+          {showSearch && (
+            <div className="mt-3 flex space-x-2">
+              <Input
+                type="text"
+                placeholder="Search products..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyPress={(e) => e.key === "Enter" && handleSearchSubmit()}
+                className="flex-1 text-sm h-9 focus:ring-app-primary focus:border-app-primary"
+                autoFocus
+              />
+              <Button
+                onClick={handleSearchSubmit}
+                size="sm"
+                disabled={!searchQuery.trim()}
+                className="bg-app-primary text-white hover:bg-blue-600 px-3 h-9"
+              >
+                <Search className="w-4 h-4" />
+              </Button>
+            </div>
+          )}
+          
           <div className="text-center">
             <p className="text-app-primary text-base font-bold tracking-wide bg-gradient-to-r from-app-primary to-blue-600 bg-clip-text text-transparent">
               HOME FURNITURE BUILDING MADE EASY
