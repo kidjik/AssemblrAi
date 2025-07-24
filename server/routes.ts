@@ -3,7 +3,7 @@ import express from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
 import path from "path";
-import fs from "fs/promises";
+import fs from "fs";
 import { storage } from "./storage";
 import { 
   insertProductSchema, 
@@ -17,9 +17,11 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 // Configure multer for video uploads
 const uploadDir = 'uploads/videos';
 const storage_disk = multer.diskStorage({
-  destination: async (req, file, cb) => {
+  destination: (req, file, cb) => {
     try {
-      await fs.mkdir(uploadDir, { recursive: true });
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
       cb(null, uploadDir);
     } catch (error) {
       cb(error as Error, uploadDir);
@@ -107,11 +109,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     console.log('Serving video:', videoPath);
     
-    // Check if file exists and serve it
+    // Check if file exists first
+    if (!fs.existsSync(videoPath)) {
+      return res.status(404).json({ error: 'Video not found' });
+    }
+    
+    // Serve the file with proper error handling
     res.sendFile(path.resolve(videoPath), (err) => {
       if (err) {
         console.error('Error serving video:', err);
-        res.status(404).json({ error: 'Video not found' });
+        // Only send error response if headers haven't been sent already
+        if (!res.headersSent) {
+          res.status(404).json({ error: 'Video not found' });
+        }
       }
     });
   });
