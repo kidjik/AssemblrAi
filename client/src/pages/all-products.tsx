@@ -8,10 +8,11 @@ import { Product } from "@shared/schema";
 interface AllProductsProps {
   onBack: () => void;
   onProductSelect: (product: Product) => void;
+  initialSearchQuery?: string;
 }
 
-export default function AllProducts({ onBack, onProductSelect }: AllProductsProps) {
-  const [searchQuery, setSearchQuery] = useState("");
+export default function AllProducts({ onBack, onProductSelect, initialSearchQuery = "" }: AllProductsProps) {
+  const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
   const [showVideoPlayer, setShowVideoPlayer] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
