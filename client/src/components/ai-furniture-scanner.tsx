@@ -58,6 +58,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
       
       // Convert image to base64
       const base64Image = await convertToBase64(file);
+      console.log('Image converted to base64, length:', base64Image.length);
       
       // Send to AI analysis endpoint
       const response = await fetch('/api/ai/identify-furniture', {
@@ -65,6 +66,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
         headers: {
           'Content-Type': 'application/json',
         },
+        credentials: 'include', // Include cookies for authentication
         body: JSON.stringify({ image: base64Image }),
       });
 
