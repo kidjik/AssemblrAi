@@ -92,7 +92,15 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
     <div className="max-w-md mx-auto px-4 py-6">
       {/* Header */}
       <div className="flex items-center mb-6">
-        <Button variant="ghost" size="sm" onClick={onBack} className="mr-3">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          onClick={() => {
+            console.log('CategoryProducts - Back button clicked');
+            onBack();
+          }} 
+          className="mr-3"
+        >
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <h1 className="text-xl font-bold text-app-dark">
