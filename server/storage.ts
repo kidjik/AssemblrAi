@@ -179,6 +179,8 @@ export class DatabaseStorage implements IStorage {
         createdAt: reviews.createdAt,
         productName: products.name,
         productBrand: products.brand,
+        productThumbnail: products.thumbnailUrl,
+        productVideoUrl: products.videoUrl,
         userEmail: users.email,
         userName: users.firstName,
       })
