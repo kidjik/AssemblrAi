@@ -115,6 +115,15 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 
 ## Recent Changes
 
+### January 24, 2025 - Video Playback & Deployment Optimization Complete
+- ✓ **Video Modal System Fixed**: Resolved all modal state management issues across Browse by Category, View All, and Popular Instructions
+- ✓ **YouTube Upload Success**: YouTube URL uploads now work perfectly with improved success feedback and form reset timing
+- ✓ **Enhanced Thumbnail Loading**: Fixed YouTube thumbnail loading with comprehensive fallback chain (hqdefault → mqdefault → default.jpg)
+- ✓ **YouTube Shorts Support**: Added support for YouTube Shorts URLs with proper video ID extraction
+- ✓ **Popular Instructions Update**: Test upload videos now prominently featured in Popular Instructions section
+- ✓ **Deployment Guidance**: Added clear warnings about file upload limitations in deployed environments
+- ✓ **Production Recommendation**: YouTube URLs recommended for reliable deployment, local file uploads work only in development
+
 ### January 20, 2025 - Retailer Partnership Dashboard Implementation Complete
 - ✓ **Partnership Management System**: Comprehensive manufacturer onboarding and partnership management
 - ✓ **Database Schema**: Added manufacturer_partners, partnership_applications, and partnership_documents tables
@@ -225,5 +234,11 @@ Brand slogan: "Home furniture building made easy" - to be displayed prominently 
 - Database migrations handled via Drizzle Kit
 - Error handling with appropriate HTTP status codes
 - CORS and security headers configured for production
+
+### File Upload Limitations
+- **Local Development**: Video file uploads work and are stored in `/uploads/videos/`
+- **Deployed Environments**: File uploads don't persist due to ephemeral file systems
+- **Production Recommendation**: Use YouTube URLs for reliable video hosting
+- **User Guidance**: Clear warnings provided in manufacturer upload interface
 
 The application follows a conventional full-stack pattern with clear separation between client and server code, using modern TypeScript throughout for type safety and developer experience.
