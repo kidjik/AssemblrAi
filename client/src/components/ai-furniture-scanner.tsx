@@ -128,8 +128,13 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
     console.log('Camera capture button clicked');
     // Reset the input value to ensure change event fires
     if (cameraInputRef.current) {
+      console.log('Camera input element found, resetting and clicking...');
       cameraInputRef.current.value = '';
+      console.log('About to trigger camera input click...');
       cameraInputRef.current.click();
+      console.log('Camera input click triggered');
+    } else {
+      console.error('Camera input ref not found!');
     }
   };
 
@@ -144,6 +149,10 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     console.log('=== FILE CHANGE EVENT TRIGGERED ===');
+    console.log('Event target:', event.target);
+    console.log('Files array:', event.target.files);
+    console.log('Files length:', event.target.files?.length);
+    
     const file = event.target.files?.[0];
     console.log('File selected:', file ? file.name : 'No file');
     
@@ -221,6 +230,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                   onClick={handleCameraCapture}
                   className="flex flex-col items-center gap-2 h-auto py-4"
                   variant="outline"
+                  type="button"
                 >
                   <Camera className="w-6 h-6" />
                   <span className="text-sm">Take Photo</span>
@@ -230,6 +240,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                   onClick={handleFileUpload}
                   className="flex flex-col items-center gap-2 h-auto py-4"
                   variant="outline"
+                  type="button"
                 >
                   <Upload className="w-6 h-6" />
                   <span className="text-sm">Upload Image</span>
