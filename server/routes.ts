@@ -14,6 +14,7 @@ import {
 import { z } from "zod";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { identifyFurniture, searchSimilarFurniture } from "./ai.js";
+import { searchWebForAssemblyVideos } from "./webSearch.js";
 
 // Configure multer for video uploads
 const uploadDir = 'uploads/videos';
@@ -632,9 +633,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const matches = await searchSimilarFurniture(identification, allProducts);
       console.log(`✓ Found ${matches.length} matching products`);
 
+      // If no local matches found, search the internet
+      let webResults = [];
+      if (matches.length === 0) {
+        console.log('No local matches found, searching web for assembly videos...');
+        webResults = await searchWebForAssemblyVideos(identification);
+        console.log(`✓ Found ${webResults.length} web results`);
+      }
+
       const response = {
         identification,
-        matches
+        matches,
+        webResults
       };
       
       console.log('=== SENDING RESPONSE TO CLIENT ===');

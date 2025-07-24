@@ -14,9 +14,18 @@ interface FurnitureIdentification {
   searchTerms: string[];
 }
 
+interface WebResult {
+  title: string;
+  url: string;
+  description: string;
+  source: 'youtube' | 'manufacturer' | 'tutorial';
+  thumbnail?: string;
+}
+
 interface ScanResult {
   identification: FurnitureIdentification;
   matches: any[];
+  webResults?: WebResult[];
 }
 
 interface AIFurnitureScannerProps {
@@ -285,6 +294,48 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                     <p className="text-xs text-app-medium mt-1">
                       Try uploading this furniture piece to help others!
                     </p>
+                  </div>
+                )}
+
+                {/* Web Search Results */}
+                {scanResult.webResults && scanResult.webResults.length > 0 && (
+                  <div className="space-y-3 mt-6">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1 h-4 bg-blue-500 rounded"></div>
+                      <h4 className="font-medium text-app-dark">Internet Search Results</h4>
+                    </div>
+                    {scanResult.webResults.map((result, index) => (
+                      <Card key={index} className="cursor-pointer hover:shadow-md transition-shadow">
+                        <CardContent className="p-4">
+                          <a href={result.url} target="_blank" rel="noopener noreferrer" className="block">
+                            <div className="flex items-start space-x-3">
+                              <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center">
+                                {result.source === 'youtube' && (
+                                  <div className="w-6 h-6 text-red-600 font-bold text-xs flex items-center justify-center">▶</div>
+                                )}
+                                {result.source === 'manufacturer' && (
+                                  <div className="w-6 h-6 text-blue-600 font-bold text-xs flex items-center justify-center">📋</div>
+                                )}
+                                {result.source === 'tutorial' && (
+                                  <div className="w-6 h-6 text-green-600 font-bold text-xs flex items-center justify-center">🎓</div>
+                                )}
+                              </div>
+                              <div className="flex-1">
+                                <h4 className="font-medium text-app-dark hover:text-blue-600 transition-colors">
+                                  {result.title}
+                                </h4>
+                                <p className="text-sm text-app-medium mt-1">{result.description}</p>
+                                <div className="flex items-center mt-2">
+                                  <Badge variant="outline" className="text-xs capitalize">
+                                    {result.source}
+                                  </Badge>
+                                </div>
+                              </div>
+                            </div>
+                          </a>
+                        </CardContent>
+                      </Card>
+                    ))}
                   </div>
                 )}
               </div>
