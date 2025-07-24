@@ -8,6 +8,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 interface EnrichedReview extends Review {
   productName: string;
   productBrand: string;
+  productThumbnail: string | null;
+  productVideoUrl: string;
   userEmail: string | null;
   userName: string | null;
 }
@@ -143,14 +145,30 @@ export default function RecentReviews() {
             </DialogHeader>
             
             <div className="space-y-4">
-              {/* Product Info */}
+              {/* Product Info with Thumbnail */}
               <div className="border-b pb-4">
-                <h3 className="font-medium text-app-dark">
-                  {selectedReview.productName}
-                </h3>
-                <p className="text-sm text-app-medium">
-                  {selectedReview.productBrand ? `by ${selectedReview.productBrand}` : ''}
-                </p>
+                <div className="flex items-start space-x-3">
+                  {selectedReview.productThumbnail && (
+                    <img 
+                      src={selectedReview.productThumbnail}
+                      alt={selectedReview.productName}
+                      className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
+                    />
+                  )}
+                  <div className="flex-1">
+                    <h3 className="font-medium text-app-dark">
+                      {selectedReview.productName}
+                    </h3>
+                    <p className="text-sm text-app-medium">
+                      {selectedReview.productBrand ? `by ${selectedReview.productBrand}` : ''}
+                    </p>
+                    {selectedReview.productVideoUrl && (
+                      <p className="text-xs text-app-medium mt-1">
+                        {selectedReview.productVideoUrl.includes('youtube') ? 'YouTube Video' : 'Uploaded Video'}
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
 
               {/* User Info */}
