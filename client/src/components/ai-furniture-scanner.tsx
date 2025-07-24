@@ -126,12 +126,20 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
 
   const handleCameraCapture = () => {
     console.log('Camera capture button clicked');
-    cameraInputRef.current?.click();
+    // Reset the input value to ensure change event fires
+    if (cameraInputRef.current) {
+      cameraInputRef.current.value = '';
+      cameraInputRef.current.click();
+    }
   };
 
   const handleFileUpload = () => {
     console.log('File upload button clicked');
-    fileInputRef.current?.click();
+    // Reset the input value to ensure change event fires
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+      fileInputRef.current.click();
+    }
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -470,6 +478,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
             capture="environment"
             className="hidden"
             onChange={handleFileChange}
+            key="camera-input"
           />
           <input
             ref={fileInputRef}
@@ -477,6 +486,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
             accept="image/*"
             className="hidden"
             onChange={handleFileChange}
+            key="file-input"
           />
         </div>
       </DialogContent>
