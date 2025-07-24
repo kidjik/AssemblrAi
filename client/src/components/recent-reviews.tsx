@@ -91,43 +91,60 @@ export default function RecentReviews() {
           >
             <div className="p-0">
               <div className="flex items-start space-x-3">
-                <div className="w-10 h-10 bg-app-medium rounded-full flex-shrink-0 flex items-center justify-center">
-                  <User className="w-5 h-5 text-white" />
+                {/* Product Thumbnail */}
+                <div className="flex-shrink-0">
+                  {review.productThumbnail ? (
+                    <img 
+                      src={review.productThumbnail}
+                      alt={review.productName}
+                      className="w-12 h-12 object-cover rounded-lg"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 bg-app-light rounded-lg flex items-center justify-center">
+                      <span className="text-xs text-app-medium">No Image</span>
+                    </div>
+                  )}
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-1">
-                    <h4 className="font-medium text-app-dark text-sm">
-                      {review.userName || review.userEmail || `User ${review.userId}`}
-                    </h4>
-                    <div className="flex items-center">
+                
+                {/* Review Content */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between mb-1">
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-medium text-app-dark text-sm truncate">
+                        {review.productName} {review.productBrand ? `by ${review.productBrand}` : ''}
+                      </h4>
+                      <p className="text-xs text-app-medium truncate">
+                        Review by {review.userName || review.userEmail || `User ${review.userId}`}
+                      </p>
+                    </div>
+                    <div className="flex items-center ml-2">
                       {renderStars(review.rating)}
                     </div>
                   </div>
-                  <p className="text-xs text-app-medium mb-2">
-                    {review.productName} {review.productBrand ? `by ${review.productBrand}` : ''}
-                  </p>
                   {review.comment && (
-                    <p className="text-sm text-app-dark mb-2">
+                    <p className="text-sm text-app-dark mb-2 line-clamp-2">
                       "{review.comment}"
                     </p>
                   )}
-                  <div className="flex items-center space-x-4 flex-wrap">
-                    <span
-                      className={`text-xs px-2 py-1 rounded-full ${
-                        DIFFICULTY_COLORS[review.difficulty as keyof typeof DIFFICULTY_COLORS]
-                      }`}
-                    >
-                      {review.difficulty} Assembly
-                    </span>
-                    {review.defects && review.defects.length > 0 && (
-                      <span className="text-xs px-2 py-1 rounded-full bg-red-50 text-red-600">
-                        {review.defects.length} issue{review.defects.length > 1 ? 's' : ''} reported
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2 flex-wrap">
+                      <span
+                        className={`text-xs px-2 py-1 rounded-full ${
+                          DIFFICULTY_COLORS[review.difficulty as keyof typeof DIFFICULTY_COLORS]
+                        }`}
+                      >
+                        {review.difficulty}
                       </span>
-                    )}
-                    <span className="text-xs text-app-medium">
-                      {formatDate(review.createdAt!)}
-                    </span>
-                    <ExternalLink className="w-3 h-3 text-app-medium ml-auto" />
+                      {review.defects && review.defects.length > 0 && (
+                        <span className="text-xs px-2 py-1 rounded-full bg-red-50 text-red-600">
+                          {review.defects.length} issue{review.defects.length > 1 ? 's' : ''}
+                        </span>
+                      )}
+                      <span className="text-xs text-app-medium">
+                        {formatDate(review.createdAt!)}
+                      </span>
+                    </div>
+                    <ExternalLink className="w-3 h-3 text-app-medium flex-shrink-0" />
                   </div>
                 </div>
               </div>
