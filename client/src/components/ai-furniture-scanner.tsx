@@ -162,8 +162,13 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
     console.log('File upload button clicked');
     // Reset the input value to ensure change event fires
     if (fileInputRef.current) {
+      console.log('File input element found, resetting and clicking...');
       fileInputRef.current.value = '';
+      console.log('About to trigger file input click...');
       fileInputRef.current.click();
+      console.log('File input click triggered');
+    } else {
+      console.error('File input ref not found!');
     }
   };
 
@@ -245,7 +250,17 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                 Take a photo or upload an image of furniture to find assembly videos
               </p>
               
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3">
+                <Button
+                  onClick={handleFileUpload}
+                  className="flex flex-col items-center gap-2 h-auto py-4"
+                  variant="outline"
+                  type="button"
+                >
+                  <Upload className="w-6 h-6" />
+                  <span className="text-sm">Choose Image</span>
+                </Button>
+                
                 <Button
                   onClick={handleCameraCapture}
                   className="flex flex-col items-center gap-2 h-auto py-4"
@@ -254,16 +269,6 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                 >
                   <Camera className="w-6 h-6" />
                   <span className="text-sm">Take Photo</span>
-                </Button>
-                
-                <Button
-                  onClick={handleFileUpload}
-                  className="flex flex-col items-center gap-2 h-auto py-4"
-                  variant="outline"
-                  type="button"
-                >
-                  <Upload className="w-6 h-6" />
-                  <span className="text-sm">Upload Image</span>
                 </Button>
               </div>
 
@@ -510,6 +515,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
             className="hidden"
             onChange={handleFileChange}
             key="camera-input"
+            style={{ display: 'none' }}
           />
           <input
             ref={fileInputRef}
@@ -518,6 +524,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
             className="hidden"
             onChange={handleFileChange}
             key="file-input"
+            style={{ display: 'none' }}
           />
         </div>
       </DialogContent>
