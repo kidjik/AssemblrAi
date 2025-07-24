@@ -65,6 +65,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Video upload endpoint
+  app.post("/api/upload-video", isAuthenticated, (req, res) => {
+    console.log('Upload endpoint hit, setting up multer middleware...');
+    
+    upload.single('video')(req, res, (err) => {
+      try {
+        if (err) {
+          console.error('Multer error:', err.message);
+          return res.status(400).json({ error: err.message });
+        }
+        
+        console.log('File received:', req.file ? req.file.filename : 'No file');
+        
+        if (!req.file) {
+          return res.status(400).json({ error: 'No video file provided' });
+        }
+
+        const videoUrl = `/api/videos/${req.file.filename}`;
+        console.log('Video uploaded successfully:', videoUrl);
+        
+        res.json({ 
+          success: true, 
+          message: 'Video uploaded successfully',
+          videoUrl: videoUrl,
+          filename: req.file.filename,
+          originalName: req.file.originalname,
+          size: req.file.size
+        });
+      } catch (error) {
+        console.error('Upload processing error:', error);
+        res.status(500).json({ error: 'Error processing upload' });
+      }
+    });
+  });
+
+  // Video serving endpoint
+  app.get("/api/videos/:filename", (req, res) => {
+    const filename = req.params.filename;
+    const videoPath = path.join(uploadDir, filename);
+    
+    console.log('Serving video:', videoPath);
+    
+    // Check if file exists and serve it
+    res.sendFile(path.resolve(videoPath), (err) => {
+      if (err) {
+        console.error('Error serving video:', err);
+        res.status(404).json({ error: 'Video not found' });
+      }
+    });
+  });
+
   // Product routes
   app.get("/api/products", async (req, res) => {
     try {
