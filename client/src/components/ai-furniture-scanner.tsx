@@ -72,8 +72,11 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
         body: JSON.stringify({ image: base64Image }),
       });
 
+      console.log('Response status:', response.status, response.statusText);
+      
       if (!response.ok) {
         const errorData = await response.json();
+        console.log('Error response data:', errorData);
         throw new Error(errorData.message || 'Failed to identify furniture');
       }
 
@@ -83,6 +86,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
       setScanResult(result);
     } catch (err) {
       console.error('Furniture identification error:', err);
+      console.error('Error details:', err.message || err);
       setError(err instanceof Error ? err.message : 'Failed to identify furniture');
     } finally {
       setIsScanning(false);

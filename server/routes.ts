@@ -642,9 +642,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     } catch (error) {
       console.error('❌ AI furniture identification error:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to identify furniture';
       res.status(500).json({ 
-        message: error instanceof Error ? error.message : 'Failed to identify furniture',
-        error: error.message
+        message: errorMessage,
+        error: errorMessage
       });
     }
   });
