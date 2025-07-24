@@ -125,33 +125,40 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
   };
 
   const handleCameraCapture = () => {
+    console.log('Camera capture button clicked');
     cameraInputRef.current?.click();
   };
 
   const handleFileUpload = () => {
+    console.log('File upload button clicked');
     fileInputRef.current?.click();
   };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log('=== FILE CHANGE EVENT TRIGGERED ===');
     const file = event.target.files?.[0];
     console.log('File selected:', file ? file.name : 'No file');
-    if (file) {
-      console.log('File details:', {
-        name: file.name,
-        size: file.size,
-        type: file.type
-      });
-      
-      // Check if it's an image file
-      if (!file.type.startsWith('image/')) {
-        setError('Please select an image file');
-        return;
-      }
-      
-      handleImageCapture(file);
-    } else {
-      console.log('No file was selected');
+    
+    if (!file) {
+      console.log('No file selected, returning early');
+      return;
     }
+    
+    console.log('File details:', {
+      name: file.name,
+      size: file.size,
+      type: file.type
+    });
+    
+    // Check if it's an image file
+    if (!file.type.startsWith('image/')) {
+      console.error('Invalid file type:', file.type);
+      setError('Please select an image file');
+      return;
+    }
+    
+    console.log('Valid image file, calling handleImageCapture...');
+    handleImageCapture(file);
   };
 
   const getConfidenceColor = (confidence: number) => {
