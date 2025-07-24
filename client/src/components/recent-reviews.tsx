@@ -98,6 +98,27 @@ export default function RecentReviews() {
                       src={review.productThumbnail}
                       alt={review.productName}
                       className="w-12 h-12 object-cover rounded-lg"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        // If image fails, try YouTube thumbnail for YouTube videos
+                        if (review.productVideoUrl && (review.productVideoUrl.includes('youtube.com') || review.productVideoUrl.includes('youtu.be'))) {
+                          let videoId = '';
+                          if (review.productVideoUrl.includes('youtube.com/watch')) {
+                            videoId = review.productVideoUrl.split('v=')[1]?.split('&')[0];
+                          } else if (review.productVideoUrl.includes('youtu.be/')) {
+                            videoId = review.productVideoUrl.split('youtu.be/')[1]?.split('?')[0];
+                          } else if (review.productVideoUrl.includes('youtube.com/shorts/')) {
+                            videoId = review.productVideoUrl.split('shorts/')[1]?.split('?')[0];
+                          }
+                          if (videoId) {
+                            target.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                          } else {
+                            target.src = "https://via.placeholder.com/48x48?text=No+Image";
+                          }
+                        } else {
+                          target.src = "https://via.placeholder.com/48x48?text=No+Image";
+                        }
+                      }}
                     />
                   ) : (
                     <div className="w-12 h-12 bg-app-light rounded-lg flex items-center justify-center">
@@ -170,6 +191,27 @@ export default function RecentReviews() {
                       src={selectedReview.productThumbnail}
                       alt={selectedReview.productName}
                       className="w-12 h-12 sm:w-16 sm:h-16 object-cover rounded-lg flex-shrink-0"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        // If image fails, try YouTube thumbnail for YouTube videos
+                        if (selectedReview.productVideoUrl && (selectedReview.productVideoUrl.includes('youtube.com') || selectedReview.productVideoUrl.includes('youtu.be'))) {
+                          let videoId = '';
+                          if (selectedReview.productVideoUrl.includes('youtube.com/watch')) {
+                            videoId = selectedReview.productVideoUrl.split('v=')[1]?.split('&')[0];
+                          } else if (selectedReview.productVideoUrl.includes('youtu.be/')) {
+                            videoId = selectedReview.productVideoUrl.split('youtu.be/')[1]?.split('?')[0];
+                          } else if (selectedReview.productVideoUrl.includes('youtube.com/shorts/')) {
+                            videoId = selectedReview.productVideoUrl.split('shorts/')[1]?.split('?')[0];
+                          }
+                          if (videoId) {
+                            target.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                          } else {
+                            target.src = "https://via.placeholder.com/64x64?text=No+Image";
+                          }
+                        } else {
+                          target.src = "https://via.placeholder.com/64x64?text=No+Image";
+                        }
+                      }}
                     />
                   )}
                   <div className="flex-1 min-w-0">
