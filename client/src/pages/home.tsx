@@ -124,7 +124,7 @@ export default function Home() {
               <div className="w-8 h-8 bg-app-primary rounded-lg flex items-center justify-center">
                 <Bolt className="text-white w-4 h-4" />
               </div>
-              <h1 className="text-xl font-bold text-app-dark">i build it</h1>
+              <h1 className="text-xl font-bold text-app-dark">I BUILD IT</h1>
             </div>
             <div className="flex items-center space-x-4">
               <Button variant="ghost" size="sm" className="text-app-medium hover:text-app-dark">
@@ -162,7 +162,7 @@ export default function Home() {
             </div>
           </div>
           <p className="text-center text-app-primary text-lg font-bold tracking-wide">
-            Home furniture building made easy
+            HOME FURNITURE BUILDING MADE EASY
           </p>
         </div>
       </header>
