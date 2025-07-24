@@ -13,7 +13,7 @@ import AllProducts from "./all-products";
 import AllCategories from "./all-categories";
 
 import { SponsorDashboard } from "@/components/sponsor-dashboard";
-import { PartnershipDashboard } from "@/components/partnership-dashboard";
+import { PartnershipDashboard } from "@/components/partnership-dashboard-simple";
 import CopyrightNotice from "@/components/copyright-notice";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
