@@ -229,6 +229,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Serve video thumbnails
+  app.get("/api/thumbnails/:filename", (req, res) => {
+    const { filename } = req.params;
+    const thumbnailPath = path.join(uploadDir, filename);
+    
+    // Check if thumbnail exists
+    if (fs.existsSync(thumbnailPath)) {
+      res.sendFile(path.resolve(thumbnailPath));
+    } else {
+      // Fallback to a default thumbnail or generate one
+      res.status(404).json({ message: "Thumbnail not found" });
+    }
+  });
+
   // Sponsored products
   app.get("/api/sponsored-products", async (req, res) => {
     try {
