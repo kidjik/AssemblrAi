@@ -103,6 +103,30 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
       const base64Image = await convertToBase64(file);
       console.log('Image converted to base64, length:', base64Image.length);
       
+      // Get user location for region-specific results
+      let userLocation = 'US'; // Default to US
+      try {
+        if (navigator.geolocation) {
+          const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
+          });
+          
+          // Simple location detection - you could enhance this with reverse geocoding
+          const { latitude, longitude } = position.coords;
+          console.log('User coordinates:', latitude, longitude);
+          
+          // Basic region detection (Canada is roughly 45-83°N, -142 to -52°W)
+          if (latitude >= 45 && latitude <= 83 && longitude >= -142 && longitude <= -52) {
+            userLocation = 'Canada';
+            console.log('Location detected: Canada');
+          } else {
+            console.log('Location detected: Outside Canada (defaulting to US)');
+          }
+        }
+      } catch (locationError) {
+        console.log('Location detection failed, using US as default:', locationError);
+      }
+
       // Send to AI analysis endpoint
       console.log('Sending request to AI endpoint...');
       const response = await fetch('/api/ai/identify-furniture', {
@@ -111,7 +135,10 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
           'Content-Type': 'application/json',
         },
         credentials: 'include', // Include cookies for authentication
-        body: JSON.stringify({ image: base64Image }),
+        body: JSON.stringify({ 
+          image: base64Image,
+          location: userLocation 
+        }),
       });
 
       console.log('Response received - Status:', response.status, response.statusText);

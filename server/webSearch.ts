@@ -21,14 +21,16 @@ interface FurnitureIdentification {
   searchTerms: string[];
 }
 
-export async function searchWebForAssemblyVideos(identification: FurnitureIdentification): Promise<WebSearchResult[]> {
+export async function searchWebForAssemblyVideos(identification: FurnitureIdentification, userLocation?: string): Promise<WebSearchResult[]> {
   try {
     console.log('Searching web for furniture information (purchase, reviews, assembly)...');
+    console.log('User location:', userLocation || 'Not specified (defaulting to US)');
     
     const furnitureName = identification.name;
     const brand = identification.brand || 'furniture';
     const serialNumber = identification.serialNumber;
     const tagFound = identification.tagFound;
+    const isCanada = userLocation?.toLowerCase().includes('canada') || userLocation?.toLowerCase().includes('ca');
     
     console.log('Web search for:', furnitureName, 'brand:', brand);
     if (serialNumber) console.log('Serial number found:', serialNumber);
@@ -43,70 +45,104 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     
     // Comprehensive search results including purchase options, reviews, and assembly videos
     const mockResults: WebSearchResult[] = [
-      // Purchase Options - expanded to include more retailers
+      // Purchase Options - location-aware URLs
       {
         title: tagFound ? `${furnitureName} Model ${serialNumber || furnitureName} - Search Results` : `${furnitureName} - Buy Online at IKEA`,
-        url: tagFound ? `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}` : `https://www.ikea.com/us/en/search/products/?q=${encodeURIComponent(furnitureName)}`,
+        url: tagFound ? 
+          `https://www.google.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(searchQuery)}` : 
+          `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(furnitureName)}`,
         description: tagFound ? `Search results for exact model ${furnitureName} with serial ${serialNumber}` : `Shop ${furnitureName} online with delivery and pickup options`,
         source: 'purchase',
-        price: '$149.99',
+        price: isCanada ? 'CAD $199.99' : '$149.99',
         store: tagFound ? 'Multiple Retailers' : 'IKEA',
         rating: 4.3
       },
       {
         title: `${furnitureName} - Wayfair`,
-        url: `https://www.wayfair.com/keyword.php?keyword=${encodeURIComponent(furnitureName)}`,
-        description: `Find ${furnitureName} with free shipping on orders over $35`,
+        url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(furnitureName)}`,
+        description: `Find ${furnitureName} with free shipping on orders over ${isCanada ? 'CAD $50' : '$35'}`,
         source: 'purchase',
-        price: '$179.00',
+        price: isCanada ? 'CAD $239.00' : '$179.00',
         store: 'Wayfair',
         rating: 4.1
       },
       {
         title: `${furnitureName} - Amazon`,
-        url: `https://www.amazon.com/s?k=${encodeURIComponent(furnitureName)}`,
+        url: `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(furnitureName)}`,
         description: `${furnitureName} with fast Prime delivery`,
         source: 'purchase',
-        price: '$165.95',
+        price: isCanada ? 'CAD $219.95' : '$165.95',
         store: 'Amazon',
         rating: 4.0
       },
       {
-        title: `${furnitureName} - Home Depot`,
-        url: `https://www.homedepot.com/s/${encodeURIComponent(furnitureName)}`,
+        title: `${furnitureName} - ${isCanada ? 'Home Depot Canada' : 'Home Depot'}`,
+        url: `https://www.homedepot.${isCanada ? 'ca' : 'com'}/s/${encodeURIComponent(furnitureName)}`,
         description: `Shop ${furnitureName} at Home Depot - in-store pickup available`,
         source: 'purchase',
-        price: '$134.99',
-        store: 'Home Depot',
+        price: isCanada ? 'CAD $179.99' : '$134.99',
+        store: isCanada ? 'Home Depot Canada' : 'Home Depot',
         rating: 4.2
       },
-      {
+      // Include Target and Walmart only for US
+      ...(isCanada ? [] : [{
         title: `${furnitureName} - Target`,
         url: `https://www.target.com/s?searchTerm=${encodeURIComponent(furnitureName)}`,
         description: `Find ${furnitureName} at Target with same-day delivery`,
-        source: 'purchase',
+        source: 'purchase' as const,
         price: '$159.99',
         store: 'Target',
         rating: 4.0
-      },
+      }]),
       {
         title: `${furnitureName} - Walmart`,
-        url: `https://www.walmart.com/search?query=${encodeURIComponent(furnitureName)}`,
+        url: `https://www.walmart.${isCanada ? 'ca' : 'com'}/search?query=${encodeURIComponent(furnitureName)}`,
         description: `Shop ${furnitureName} at Walmart with pickup and delivery`,
         source: 'purchase',
-        price: '$129.88',
+        price: isCanada ? 'CAD $174.88' : '$129.88',
         store: 'Walmart',
         rating: 3.9
       },
-      {
-        title: `${furnitureName} - Overstock`,
-        url: `https://www.overstock.com/search?keywords=${encodeURIComponent(furnitureName)}`,
-        description: `Find discounted ${furnitureName} at Overstock.com`,
-        source: 'purchase',
-        price: '$142.50',
-        store: 'Overstock',
-        rating: 4.1
-      },
+      // Canadian-specific retailers
+      ...(isCanada ? [
+        {
+          title: `${furnitureName} - Canadian Tire`,
+          url: `https://www.canadiantire.ca/en/search-results.html?q=${encodeURIComponent(furnitureName)}`,
+          description: `Find ${furnitureName} at Canadian Tire with in-store pickup`,
+          source: 'purchase' as const,
+          price: 'CAD $169.99',
+          store: 'Canadian Tire',
+          rating: 4.0
+        },
+        {
+          title: `${furnitureName} - Leon's`,
+          url: `https://www.leons.ca/search?q=${encodeURIComponent(furnitureName)}`,
+          description: `Shop ${furnitureName} at Leon's - Canada's furniture store`,
+          source: 'purchase' as const,
+          price: 'CAD $189.99',
+          store: 'Leon\'s',
+          rating: 4.1
+        },
+        {
+          title: `${furnitureName} - The Brick`,
+          url: `https://www.thebrick.com/search?q=${encodeURIComponent(furnitureName)}`,
+          description: `Find ${furnitureName} at The Brick with financing options`,
+          source: 'purchase' as const,
+          price: 'CAD $179.99',
+          store: 'The Brick',
+          rating: 3.9
+        }
+      ] : [
+        {
+          title: `${furnitureName} - Overstock`,
+          url: `https://www.overstock.com/search?keywords=${encodeURIComponent(furnitureName)}`,
+          description: `Find discounted ${furnitureName} at Overstock.com`,
+          source: 'purchase' as const,
+          price: '$142.50',
+          store: 'Overstock',
+          rating: 4.1
+        }
+      ]),
       {
         title: `${furnitureName} - Ashley HomeStore`,
         url: `https://www.ashleyfurniture.com/search/?q=${encodeURIComponent(furnitureName)}`,
