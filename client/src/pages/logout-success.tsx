@@ -48,7 +48,7 @@ export default function LogoutSuccess() {
           </div>
           
           <p className="text-xs text-app-medium mt-6">
-            Thanks for using I BUILD IT - HOME FURNITURE BUILDING MADE EASY
+            Thanks for using IBuildIt - scan it, buy it, build it with IBuildIt
           </p>
         </CardContent>
       </Card>

@@ -26,11 +26,11 @@ export default function LoginPage() {
           <div className="flex items-center justify-center gap-2 mb-2">
             <Building2 className="w-6 h-6 text-blue-600" />
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-              I BUILD IT
+              IBuildIt
             </h1>
           </div>
-          <p className="text-lg text-blue-600 font-semibold">
-            HOME FURNITURE BUILDING MADE EASY
+          <p className="text-lg text-purple-600 font-semibold">
+            scan it, buy it, build it with IBuildIt
           </p>
         </div>
 
