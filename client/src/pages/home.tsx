@@ -115,8 +115,21 @@ export default function Home() {
     console.log('HOME - View changed to home');
   };
 
-  const handleLogout = () => {
-    window.location.href = "/api/logout";
+  const handleLogout = async () => {
+    try {
+      // Clear any local state first
+      setShowVideoPlayer(false);
+      setShowReviewForm(false);
+      setSelectedProduct(null);
+      setCurrentView("home");
+      
+      // Force a hard logout by clearing session and redirecting
+      window.location.href = "/api/logout";
+    } catch (error) {
+      console.error('Logout failed:', error);
+      // Fallback: redirect to home
+      window.location.href = "/";
+    }
   };
 
   const handleSearchToggle = () => {
