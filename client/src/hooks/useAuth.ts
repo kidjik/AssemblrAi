@@ -19,8 +19,9 @@ export function useAuth() {
     retry: false,
     refetchInterval: false,
     refetchOnWindowFocus: false,
-    refetchOnMount: true,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnMount: false, // Disable automatic mounting to prevent loops
+    staleTime: Infinity, // Never automatically refetch
+    enabled: false, // Disable automatic execution
   });
 
   const logout = async () => {
@@ -49,10 +50,11 @@ export function useAuth() {
     }
   };
 
+  // Force guest mode for now to stop the auth loop
   return {
-    user,
-    isLoading,
-    isAuthenticated: !!user,
+    user: null,
+    isLoading: false,
+    isAuthenticated: false,
     logout,
   };
 }
