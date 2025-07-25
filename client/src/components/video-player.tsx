@@ -333,8 +333,10 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
                   onClick={(e) => {
                     console.log('Fullscreen button clicked!');
                     e.preventDefault();
-                    e.stopPropagation(); // Prevent event bubbling to video click
+                    e.stopPropagation();
+                    console.log('About to call toggleFullscreen...');
                     toggleFullscreen();
+                    console.log('toggleFullscreen called');
                   }}
                   className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
                   size="sm"
