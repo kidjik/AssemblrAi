@@ -15,6 +15,7 @@ import { z } from "zod";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { identifyFurniture, searchSimilarFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos } from "./webSearch.js";
+import { performGoogleImageSearch, combineSearchResults } from "./googleImageSearch.js";
 
 // Configure multer for video uploads
 const uploadDir = 'uploads/videos';
@@ -692,6 +693,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const identification = await identifyFurniture(image);
       console.log('✓ AI identification completed:', identification);
       
+      // Perform Google image search for additional matching
+      console.log('🔍 Performing Google image search...');
+      const googleResults = await performGoogleImageSearch(image);
+      console.log(`✓ Google search completed: ${googleResults.matches.length} matches, ${googleResults.confidence}% confidence`);
+      
       // Get all products for matching
       console.log('Fetching products for matching...');
       const allProducts = await storage.getAllProducts();
@@ -706,6 +712,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Searching web for assembly videos and product information...');
       let webResults = await searchWebForAssemblyVideos(identification);
       console.log(`✓ Found ${webResults.length} web results`);
+      
+      // Combine AI and Google search results for enhanced identification
+      console.log('🔄 Combining AI and Google search results...');
+      const enhancedIdentification = combineSearchResults(identification, googleResults);
+      console.log(`✓ Enhanced results: ${enhancedIdentification.searchTerms.length} search terms, ${enhancedIdentification.webResults.length} total results`);
       
       // If we found a product tag but no web results, enhance the search
       if (identification.tagFound && webResults.length === 0) {
@@ -722,9 +733,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const response = {
-        identification,
+        identification: enhancedIdentification,
         matches,
-        webResults
+        webResults: enhancedIdentification.webResults,
+        googleMatches: enhancedIdentification.googleMatches,
+        visuallySimilar: enhancedIdentification.visuallySimilar
       };
       
       console.log('=== SENDING RESPONSE TO CLIENT ===');
