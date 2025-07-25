@@ -125,6 +125,14 @@ Brand slogan: "HOME FURNITURE BUILDING MADE EASY" - to be displayed prominently 
 - ✓ **Enhanced UX**: Replaced basic alerts with proper modal dialogs for better user experience
 - ✓ **Bottom Navigation Fix**: Optimized navigation layout for better screen fitting with compact icons and spacing
 
+### January 25, 2025 - Video Timestamp & Duration Detection Complete ✅
+- ✅ **Dynamic Duration Detection**: Video player now automatically detects actual video duration from file metadata
+- ✅ **Real-Time Timestamps**: Added current time / total duration display during video playback (e.g., "2:34 / 5:12")
+- ✅ **Enhanced Time Display**: Shows accurate video timestamps for both uploaded files and existing content
+- ✅ **Progressive Time Updates**: Real-time current time updates as video plays with onTimeUpdate event handling
+- ✅ **Metadata Loading**: Uses onLoadedMetadata to extract precise video duration from file headers
+- ✅ **Fallback Support**: Maintains compatibility with existing stored videoDuration values
+
 ### January 25, 2025 - Video Streaming & Buffering Optimization Complete ✅
 - ✅ **Enhanced Video Streaming**: Implemented HTTP range request support for better buffering and seeking
 - ✅ **EPIPE Error Handling**: Resolved video streaming errors when clients disconnect during playback

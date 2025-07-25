@@ -17,6 +17,8 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   const [rating, setRating] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [iframeError, setIframeError] = useState(false);
+  const [videoDuration, setVideoDuration] = useState<number | null>(null);
+  const [currentTime, setCurrentTime] = useState(0);
 
   // Reset state when dialog opens/closes or product changes
   React.useEffect(() => {
@@ -26,8 +28,12 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
       setIframeError(false);
       setRating(0);
       setIsFullscreen(false);
+      setVideoDuration(null);
+      setCurrentTime(0);
     } else if (!isOpen) {
       console.log('Video player dialog is CLOSED');
+      setVideoDuration(null);
+      setCurrentTime(0);
     }
   }, [isOpen, product?.id, product?.name]);
 
@@ -148,7 +154,7 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
                 </div>
                 <h3 className="text-xl font-semibold mb-2">Assembly Video Available</h3>
                 <p className="text-gray-300 mb-1">Watch the complete assembly guide</p>
-                <p className="text-sm text-gray-400">Duration: {product.videoDuration ? formatDuration(product.videoDuration) : 'Unknown'}</p>
+                <p className="text-sm text-gray-400">Duration: {product.videoDuration ? formatDuration(product.videoDuration) : 'Loading...'}</p>
               </div>
               
               <div className="flex flex-col gap-3 w-full max-w-xs">
@@ -193,6 +199,16 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
                 onLoadedData={() => console.log('Video loaded successfully for:', product.name)}
                 onWaiting={() => console.log('Video buffering for:', product.name)}
                 onCanPlayThrough={() => console.log('Video ready to play through for:', product.name)}
+                onLoadedMetadata={(e) => {
+                  const duration = e.currentTarget.duration;
+                  if (duration && !isNaN(duration)) {
+                    setVideoDuration(Math.floor(duration));
+                    console.log(`Video duration detected: ${Math.floor(duration)}s for ${product.name}`);
+                  }
+                }}
+                onTimeUpdate={(e) => {
+                  setCurrentTime(Math.floor(e.currentTarget.currentTime));
+                }}
                 onProgress={(e) => {
                   const buffered = e.currentTarget.buffered;
                   if (buffered.length > 0) {
@@ -246,9 +262,14 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
               </div>
             </div>
           )}
-          {product.videoDuration && (
+          {(videoDuration || product.videoDuration) && (
             <div className="absolute top-3 right-3 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
-              {formatDuration(product.videoDuration)}
+              {formatDuration(videoDuration || product.videoDuration || 0)}
+            </div>
+          )}
+          {!isYouTubeUrl(product.videoUrl) && videoDuration && (
+            <div className="absolute bottom-3 left-3 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
+              {formatDuration(currentTime)} / {formatDuration(videoDuration)}
             </div>
           )}
         </div>
