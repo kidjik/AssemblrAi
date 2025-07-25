@@ -250,15 +250,10 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-app-dark flex items-center gap-2">
-              <Search className="w-5 h-5" />
-              AI Furniture Scanner
-            </DialogTitle>
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              <X className="w-4 h-4" />
-            </Button>
-          </div>
+          <DialogTitle className="text-app-dark flex items-center gap-2">
+            <Search className="w-5 h-5" />
+            AI Furniture Scanner
+          </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 p-1">
