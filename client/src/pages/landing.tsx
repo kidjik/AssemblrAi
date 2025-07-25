@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { QrCode, Camera, Zap, Star, Users, Play, Smartphone, Brain } from "lucide-react";
 
 export default function Landing() {
   const handleLogin = () => {
@@ -7,118 +8,162 @@ export default function Landing() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
-      <div className="container mx-auto px-4 py-8 max-w-md">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100">
+      <div className="container mx-auto px-4 py-6 max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+          <div className="w-16 h-16 bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Play className="w-8 h-8 text-white" />
+          </div>
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2">
             I BUILD IT
           </h1>
-          <p className="text-lg text-blue-600 font-semibold">
+          <p className="text-lg font-semibold text-gray-700 mb-4">
             HOME FURNITURE BUILDING MADE EASY
+          </p>
+          <p className="text-gray-600 text-sm">
+            Your AI-powered furniture assembly companion
           </p>
         </div>
 
-        {/* Hero Section */}
-        <Card className="mb-8">
-          <CardHeader className="text-center">
-            <CardTitle className="text-2xl mb-2">Welcome!</CardTitle>
-            <CardDescription className="text-base">
-              Get step-by-step video instructions for assembling your furniture
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div className="text-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                <div className="font-semibold text-blue-700 dark:text-blue-300">📱</div>
-                <div className="mt-1">QR Code Scanning</div>
-              </div>
-              <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                <div className="font-semibold text-green-700 dark:text-green-300">🎥</div>
-                <div className="mt-1">Video Tutorials</div>
-              </div>
-              <div className="text-center p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
-                <div className="font-semibold text-purple-700 dark:text-purple-300">⭐</div>
-                <div className="mt-1">User Reviews</div>
-              </div>
-              <div className="text-center p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-                <div className="font-semibold text-orange-700 dark:text-orange-300">🏠</div>
-                <div className="mt-1">Room Categories</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Key Features Grid */}
+        <div className="grid grid-cols-2 gap-3 mb-8">
+          <Card className="border-0 shadow-lg bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+            <CardContent className="p-4 text-center">
+              <QrCode className="w-8 h-8 mx-auto mb-2" />
+              <h3 className="font-semibold text-sm">QR Scanner</h3>
+              <p className="text-xs opacity-90">Instant product lookup</p>
+            </CardContent>
+          </Card>
+          
+          <Card className="border-0 shadow-lg bg-gradient-to-br from-purple-500 to-purple-600 text-white">
+            <CardContent className="p-4 text-center">
+              <Brain className="w-8 h-8 mx-auto mb-2" />
+              <h3 className="font-semibold text-sm">AI Scanner</h3>
+              <p className="text-xs opacity-90">Photo identification</p>
+            </CardContent>
+          </Card>
+          
+          <Card className="border-0 shadow-lg bg-gradient-to-br from-green-500 to-green-600 text-white">
+            <CardContent className="p-4 text-center">
+              <Play className="w-8 h-8 mx-auto mb-2" />
+              <h3 className="font-semibold text-sm">Video Guides</h3>
+              <p className="text-xs opacity-90">Step-by-step tutorials</p>
+            </CardContent>
+          </Card>
+          
+          <Card className="border-0 shadow-lg bg-gradient-to-br from-orange-500 to-orange-600 text-white">
+            <CardContent className="p-4 text-center">
+              <Users className="w-8 h-8 mx-auto mb-2" />
+              <h3 className="font-semibold text-sm">Community</h3>
+              <p className="text-xs opacity-90">Reviews & tips</p>
+            </CardContent>
+          </Card>
+        </div>
 
-        {/* Login Section */}
-        <Card>
-          <CardHeader className="text-center">
-            <CardTitle>Get Started</CardTitle>
-            <CardDescription>
-              Sign in to access assembly videos and leave reviews
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Button 
-              onClick={handleLogin}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3"
-              size="lg"
-            >
-              Sign In with Replit
-            </Button>
-            
-            <Button 
-              onClick={() => window.location.href = "/api/auth/google"}
-              className="w-full bg-red-600 hover:bg-red-700 text-white py-3"
-              size="lg"
-            >
-              Sign In with Google
-            </Button>
-            
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
+        {/* Hero Feature */}
+        <Card className="mb-8 border-0 shadow-xl bg-white">
+          <CardContent className="p-6">
+            <div className="flex items-center space-x-4 mb-4">
+              <div className="w-12 h-12 bg-gradient-to-r from-purple-100 to-blue-100 rounded-xl flex items-center justify-center">
+                <Zap className="w-6 h-6 text-purple-600" />
               </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">or</span>
+              <div>
+                <h3 className="font-bold text-gray-900">Smart Recognition</h3>
+                <p className="text-sm text-gray-600">AI-powered furniture identification</p>
               </div>
             </div>
-            
-            <Button 
-              onClick={() => window.location.href = "/"}
-              variant="outline"
-              className="w-full py-3"
-              size="lg"
-            >
-              Continue as Guest
-            </Button>
-            
-            <p className="text-xs text-gray-500 text-center">
-              Guest mode: Browse videos • Sign in to leave reviews
+            <p className="text-sm text-gray-700 leading-relaxed">
+              Simply take a photo of your furniture piece and our AI will instantly identify the brand, model, and provide assembly videos, purchase links, and user reviews.
             </p>
           </CardContent>
         </Card>
 
-        {/* Features Preview */}
+        {/* Login Section */}
+        <Card className="border-0 shadow-xl bg-white">
+          <CardHeader className="text-center pb-4">
+            <CardTitle className="text-xl">Get Started</CardTitle>
+            <CardDescription className="text-gray-600">
+              Choose your preferred way to access the app
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Button 
+              onClick={() => window.location.href = "/"}
+              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3 shadow-lg"
+              size="lg"
+            >
+              <Smartphone className="w-5 h-5 mr-2" />
+              Continue as Guest
+            </Button>
+            
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-gray-200" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white px-3 text-gray-500 font-medium">or sign in for more features</span>
+              </div>
+            </div>
+            
+            <div className="space-y-3">
+              <Button 
+                onClick={handleLogin}
+                variant="outline"
+                className="w-full border-blue-200 hover:bg-blue-50 text-blue-700 py-3"
+                size="lg"
+              >
+                Sign In with Replit
+              </Button>
+              
+              <Button 
+                onClick={() => window.location.href = "/api/auth/google"}
+                variant="outline"
+                className="w-full border-red-200 hover:bg-red-50 text-red-700 py-3"
+                size="lg"
+              >
+                Sign In with Google
+              </Button>
+            </div>
+            
+            <div className="bg-gray-50 rounded-lg p-4 mt-4">
+              <h4 className="font-semibold text-gray-900 text-sm mb-2">Guest vs. Account Benefits</h4>
+              <div className="grid grid-cols-2 gap-4 text-xs">
+                <div>
+                  <p className="font-medium text-gray-700 mb-1">Guest Access:</p>
+                  <ul className="text-gray-600 space-y-1">
+                    <li>• Browse all videos</li>
+                    <li>• Use QR & AI scanner</li>
+                    <li>• View reviews</li>
+                  </ul>
+                </div>
+                <div>
+                  <p className="font-medium text-gray-700 mb-1">Account Benefits:</p>
+                  <ul className="text-gray-600 space-y-1">
+                    <li>• Leave reviews</li>
+                    <li>• Save favorites</li>
+                    <li>• Track projects</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Bottom Feature Highlights */}
         <div className="mt-8 text-center">
-          <h3 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
-            Why Choose Furniture Assembly Guide?
-          </h3>
-          <div className="space-y-3 text-sm text-gray-600 dark:text-gray-400">
-            <div className="flex items-center justify-center space-x-2">
-              <span>✓</span>
-              <span>Instant QR code product lookup</span>
+          <div className="flex items-center justify-center space-x-6 text-sm text-gray-600">
+            <div className="flex items-center space-x-1">
+              <Star className="w-4 h-4 text-yellow-500" />
+              <span>4.8/5 Rating</span>
             </div>
-            <div className="flex items-center justify-center space-x-2">
-              <span>✓</span>
-              <span>Professional assembly videos</span>
+            <div className="flex items-center space-x-1">
+              <Users className="w-4 h-4 text-blue-500" />
+              <span>1000+ Videos</span>
             </div>
-            <div className="flex items-center justify-center space-x-2">
-              <span>✓</span>
-              <span>Community reviews and tips</span>
-            </div>
-            <div className="flex items-center justify-center space-x-2">
-              <span>✓</span>
-              <span>Organized by room categories</span>
+            <div className="flex items-center space-x-1">
+              <Zap className="w-4 h-4 text-purple-500" />
+              <span>AI Powered</span>
             </div>
           </div>
         </div>
