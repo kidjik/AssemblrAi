@@ -32,17 +32,17 @@ export function SponsorDashboard({ isOpen, onClose }: SponsorDashboardProps) {
 
   const { data: advertisements = [], isLoading: adsLoading } = useQuery({
     queryKey: ["/api/advertisements"],
-    enabled: isOpen && isAuthenticated,
+    enabled: isOpen, // Temporary: removed auth requirement
   });
 
   const { data: products = [], isLoading: productsLoading } = useQuery({
     queryKey: ["/api/products"],
-    enabled: isOpen && isAuthenticated,
+    enabled: isOpen, // Temporary: removed auth requirement
   });
 
   const { data: sponsors = [], isLoading: sponsorsLoading } = useQuery({
     queryKey: ["/api/sponsors"],
-    enabled: isOpen && isAuthenticated,
+    enabled: isOpen, // Temporary: removed auth requirement
   });
 
   const createAdMutation = useMutation({
@@ -109,22 +109,21 @@ export function SponsorDashboard({ isOpen, onClose }: SponsorDashboardProps) {
 
   if (!isOpen) return null;
 
-  // Show authentication required message if user is not logged in
-  if (!isAuthenticated) {
-    return (
-      <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-lg max-w-md w-full p-6">
-          <div className="text-center">
-            <h2 className="text-xl font-bold text-app-primary mb-4">Authentication Required</h2>
-            <p className="text-gray-600 mb-4">You need to be signed in to access the sponsor dashboard.</p>
-            <Button onClick={onClose} className="bg-app-primary text-white hover:bg-blue-600">
-              Close
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Temporary bypass for demo - remove authentication requirement
+  // if (!isAuthenticated) {
+  //   return (
+  //     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+  //       <div className="bg-white rounded-lg max-w-md w-full p-6">
+  //         <div className="text-center">
+  //           <h2 className="text-xl font-bold text-app-primary mb-4">Authentication Required</h2>
+  //           <p className="text-gray-600 mb-4">You need to be signed in to access the sponsor dashboard.</p>
+  //           <Button onClick={onClose} className="bg-app-primary text-white hover:bg-blue-600">
+  //             Close
+  //           </Button>
+  //         </div>
+  //       </div>
+  //     );
+  // }
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
