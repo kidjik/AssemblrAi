@@ -202,7 +202,7 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
                           </div>
                         </div>
                       )}
-                      {product.videoDuration && (
+                      {product.videoDuration && product.videoDuration > 0 && product.videoDuration < 7200 && (
                         <div className="absolute bottom-2 right-2 bg-black bg-opacity-70 text-white text-xs px-1 py-0.5 rounded">
                           {formatDuration(product.videoDuration)}
                         </div>

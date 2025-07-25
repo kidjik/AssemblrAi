@@ -119,9 +119,11 @@ export function SponsoredContent({ onProductSelect }: SponsoredContentProps) {
                       <span className="text-xs text-app-medium ml-1">4.5</span>
                     </div>
                     <span className="text-xs text-app-medium">•</span>
-                    <span className="text-xs text-app-medium">
-                      {Math.floor(product.videoDuration! / 60)}:{(product.videoDuration! % 60).toString().padStart(2, '0')} video
-                    </span>
+                    {product.videoDuration && product.videoDuration > 0 && product.videoDuration < 7200 && (
+                      <span className="text-xs text-app-medium">
+                        {Math.floor(product.videoDuration / 60)}:{(product.videoDuration % 60).toString().padStart(2, '0')} video
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex gap-2">

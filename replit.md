@@ -132,6 +132,8 @@ Brand slogan: "HOME FURNITURE BUILDING MADE EASY" - to be displayed prominently 
 - ✅ **Progressive Time Updates**: Real-time current time updates as video plays with onTimeUpdate event handling
 - ✅ **Metadata Loading**: Uses onLoadedMetadata to extract precise video duration from file headers
 - ✅ **Fallback Support**: Maintains compatibility with existing stored videoDuration values
+- ✅ **Thumbnail Duration Fix**: Added smart filtering to hide incorrect duration values on thumbnails (only shows durations between 1s-2hrs)
+- ✅ **Cross-Component Fix**: Applied duration validation to featured-videos, category-products, and sponsored-content components
 
 ### January 25, 2025 - Video Streaming & Buffering Optimization Complete ✅
 - ✅ **Enhanced Video Streaming**: Implemented HTTP range request support for better buffering and seeking
