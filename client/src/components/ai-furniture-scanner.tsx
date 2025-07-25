@@ -311,7 +311,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[95vw] max-w-lg mx-auto max-h-[95vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-app-dark flex items-center gap-2">
             <Search className="w-5 h-5" />
