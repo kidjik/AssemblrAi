@@ -20,20 +20,15 @@ function Router() {
   return (
     <div className="min-h-screen bg-app-light">
       <Switch>
-        {isLoading || !isAuthenticated ? (
-          <Route path="/" component={Landing} />
-        ) : (
-          <>
-            <Route path="/" component={Home} />
-            <Route path="/categories" component={Categories} />
-            <Route path="/reviews" component={Reviews} />
-            <Route path="/profile" component={Profile} />
-            <Route path="/copyright-policy" component={CopyrightPolicy} />
-            <Route path="/all-categories">
-              {() => <AllCategories onBack={() => window.history.back()} onCategorySelect={(cat) => window.location.href = `/categories?category=${cat}`} />}
-            </Route>
-          </>
-        )}
+        <Route path="/landing" component={Landing} />
+        <Route path="/" component={Home} />
+        <Route path="/categories" component={Categories} />
+        <Route path="/reviews" component={Reviews} />
+        <Route path="/profile" component={Profile} />
+        <Route path="/copyright-policy" component={CopyrightPolicy} />
+        <Route path="/all-categories">
+          {() => <AllCategories onBack={() => window.history.back()} onCategorySelect={(cat) => window.location.href = `/categories?category=${cat}`} />}
+        </Route>
         <Route component={NotFound} />
       </Switch>
       <BottomNav />
