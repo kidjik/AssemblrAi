@@ -7,7 +7,7 @@ This is a full-stack web application designed to help users find and watch assem
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
-Brand slogan: "Home Furniture Assembly Made Easy" - to be displayed prominently in the app header. The "scan it, buy it, build it with IBuildIt" concept is used on landing and login pages.
+Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand name, with "Home Furniture Assembly Made Easy" as the main header slogan. The full "scan it, buy it, build it with IBuildIt" concept is used on landing and login pages.
 
 ## System Architecture
 
