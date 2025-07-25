@@ -209,24 +209,28 @@ export default function Home() {
               >
                 <User className="w-4 h-4" />
               </Button>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
-                onClick={() => setShowSponsorDashboard(true)}
-                title="Sponsor Dashboard (Admin)"
-              >
-                <TrendingUp className="w-4 h-4" />
-              </Button>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
-                onClick={() => setShowPartnershipDashboard(true)}
-                title="Partnership Dashboard (Admin)"
-              >
-                <Building2 className="w-4 h-4" />
-              </Button>
+              {user && (
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                  onClick={() => setShowSponsorDashboard(true)}
+                  title="Sponsor Dashboard"
+                >
+                  <TrendingUp className="w-4 h-4" />
+                </Button>
+              )}
+              {user && (
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                  onClick={() => setShowPartnershipDashboard(true)}
+                  title="Partnership Dashboard"
+                >
+                  <Building2 className="w-4 h-4" />
+                </Button>
+              )}
               {user && (
                 <Button 
                   variant="ghost" 
