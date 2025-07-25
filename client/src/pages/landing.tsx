@@ -57,16 +57,35 @@ export default function Landing() {
               Sign in to access assembly videos and leave reviews
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-3">
             <Button 
               onClick={handleLogin}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3"
               size="lg"
             >
-              Get Started - Sign In with Replit
+              Sign In with Replit
             </Button>
-            <p className="text-xs text-gray-500 text-center mt-3">
-              One-click authentication • No passwords needed
+            
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">or</span>
+              </div>
+            </div>
+            
+            <Button 
+              onClick={() => window.location.href = "/"}
+              variant="outline"
+              className="w-full py-3"
+              size="lg"
+            >
+              Continue as Guest
+            </Button>
+            
+            <p className="text-xs text-gray-500 text-center">
+              Guest mode: Browse videos • Sign in to leave reviews
             </p>
           </CardContent>
         </Card>
