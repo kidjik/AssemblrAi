@@ -172,14 +172,7 @@ export default function Home() {
               </div>
               <div>
                 <h1 className="text-lg font-bold text-app-dark tracking-tight">IBuildIt</h1>
-                <div className="text-xs font-medium leading-tight">
-                  <span className="text-purple-600">scan</span>
-                  <span className="text-gray-400 mx-0.5">•</span>
-                  <span className="text-blue-600">buy</span>
-                  <span className="text-gray-400 mx-0.5">•</span>
-                  <span className="text-green-600">build</span>
-                </div>
-                <div className="text-xs text-gray-500 font-normal mt-0.5">
+                <div className="text-xs text-gray-600 font-medium leading-tight">
                   Home Furniture Assembly Made Easy
                 </div>
               </div>
