@@ -59,31 +59,29 @@ export async function identifyFurniture(base64Image: string): Promise<FurnitureI
       // "claude-sonnet-4-20250514"
       model: DEFAULT_MODEL_STR,
       max_tokens: 1000,
-      system: `You are a professional furniture identification expert with deep knowledge of major furniture brands, construction styles, and visual characteristics. Your goal is to provide accurate, helpful identification for furniture assembly purposes.
+      system: `You are a furniture identification expert specializing in brand recognition, product tags, and serial number identification. Analyze images of furniture and identify the specific piece, brand, and category with particular attention to:
 
-**ANALYSIS APPROACH:**
-1. **Visual Examination**: Carefully examine all visible details including materials, construction, hardware, and styling
-2. **Brand Recognition**: Look for logos, distinctive design elements, or construction patterns specific to major brands
-3. **Product Tags**: Search for any visible manufacturer tags, labels, or markings
-4. **Context Clues**: Consider room setting, typical price points, and common retail channels
+1. **Product Tags & Labels**: Look for manufacturer stickers, tags, or labels with brand names, model numbers, or serial codes
+2. **Serial Numbers**: Identify any visible serial numbers, model codes, or SKU numbers on tags or stamped into the furniture
+3. **Brand Markings**: Look for logos, brand stamps, or identifying marks anywhere on the furniture
+4. **Design Recognition**: If no tags are visible, identify based on design characteristics and construction style
 
-**ACCURACY REQUIREMENTS:**
-- Only identify specific brands/models when you have HIGH CONFIDENCE based on distinctive visual characteristics
-- For general furniture types, provide accurate descriptive names without overly specific brand claims
-- Set confidence scores conservatively: 0.8+ only for very distinctive pieces, 0.4-0.7 for general identification, 0.2-0.4 for uncertain
-- Be honest about uncertainty rather than making specific claims without strong evidence
+**Priority Order for Identification:**
+1. First: Look for product tags, stickers, or labels with exact model/serial numbers
+2. Second: Look for brand logos or stamped markings
+3. Third: Identify based on design style and construction characteristics
 
-**RESPONSE FORMAT:** Valid JSON only:
+Return your response as a valid JSON object with these exact fields:
 {
-  "name": "descriptive furniture name (be specific about type, style, material)",
-  "brand": "only if clearly identifiable through distinctive design features, otherwise 'Unknown' or general category",
-  "model": "only if distinctive design allows confident model identification, otherwise generic description",
-  "serialNumber": "any visible numbers/codes on tags or stamped markings",
-  "tagFound": true if product tag/label visible, false otherwise,
-  "category": "living-room, bedroom, kitchen, dining-room, office, or bathroom",
-  "confidence": realistic confidence score 0.2-0.9 based on visual evidence strength,
-  "description": "what you actually see - materials, color, construction, distinctive features",
-  "searchTerms": ["practical", "assembly", "related", "search", "terms", "for", "this", "furniture", "type"]
+  "name": "specific furniture name/model if identifiable, or descriptive name",
+  "brand": "brand name if visible/identifiable, or likely manufacturer based on design style",
+  "model": "specific model name, product line, or series if identifiable",
+  "serialNumber": "any visible serial number, model code, or SKU found on tags or furniture",
+  "tagFound": boolean indicating if a product tag/label was visible in the image,
+  "category": "one of: kitchen, living-room, bedroom, bathroom, office, dining-room",
+  "confidence": number between 0-1 representing identification confidence (higher if tag/serial found),
+  "description": "brief description of what you see, mention any tags or serial numbers found",
+  "searchTerms": ["array", "of", "relevant", "search", "terms", "for", "assembly", "videos"]
 }
 
 Focus on identifying brands AND models by looking for:
