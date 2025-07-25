@@ -127,22 +127,36 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
 
   const toggleFullscreen = async () => {
     const video = videoRef.current;
-    if (!video) return;
+    console.log('Fullscreen button clicked! Video element:', video);
+    
+    if (!video) {
+      console.error('No video element found for fullscreen');
+      return;
+    }
 
     try {
       if (!document.fullscreenElement) {
+        console.log('Entering fullscreen mode...');
         // Try video element fullscreen with cross-browser support
         if (video.requestFullscreen) {
+          console.log('Using standard requestFullscreen');
           await video.requestFullscreen();
         } else if ((video as any).webkitRequestFullscreen) {
+          console.log('Using webkit requestFullscreen');
           await (video as any).webkitRequestFullscreen();
         } else if ((video as any).mozRequestFullScreen) {
+          console.log('Using moz requestFullscreen');
           await (video as any).mozRequestFullScreen();
         } else if ((video as any).msRequestFullscreen) {
+          console.log('Using ms requestFullscreen');
           await (video as any).msRequestFullscreen();
+        } else {
+          console.error('No fullscreen API available');
         }
         setIsFullscreen(true);
+        console.log('Fullscreen state set to true');
       } else {
+        console.log('Exiting fullscreen mode...');
         if (document.exitFullscreen) {
           await document.exitFullscreen();
         } else if ((document as any).webkitExitFullscreen) {
@@ -153,9 +167,11 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
           await (document as any).msExitFullscreen();
         }
         setIsFullscreen(false);
+        console.log('Fullscreen state set to false');
       }
     } catch (error) {
       console.error('Fullscreen error:', error);
+      console.error('Error details:', error.message);
       // Fallback: try to toggle fullscreen state anyway
       setIsFullscreen(!isFullscreen);
     }
