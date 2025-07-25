@@ -145,7 +145,7 @@ export default function Profile() {
         {/* App Info */}
         <div className="text-center mt-8 text-app-medium text-sm">
           <p>Furniture Assembly Guide v1.0.0</p>
-          <p className="mt-1">HOME FURNITURE BUILDING MADE EASY</p>
+          <p className="mt-1">scan it, buy it, build it with IBuildIt</p>
         </div>
       </div>
 

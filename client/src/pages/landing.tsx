@@ -16,10 +16,10 @@ export default function Landing() {
             <Play className="w-6 h-6 text-white" />
           </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2">
-            I BUILD IT
+            IBuildIt
           </h1>
-          <p className="text-base font-semibold text-gray-700 mb-2">
-            HOME FURNITURE BUILDING MADE EASY
+          <p className="text-base font-semibold text-purple-600 mb-2">
+            scan it, buy it, build it with IBuildIt
           </p>
           <p className="text-gray-600 text-xs">
             Your AI-powered furniture assembly companion

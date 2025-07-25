@@ -171,8 +171,8 @@ export default function Home() {
                 <Bolt className="text-white w-4 h-4" />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-app-dark tracking-tight">I BUILD IT</h1>
-                <div className="text-xs text-app-medium font-medium">Furniture Assembly Platform</div>
+                <h1 className="text-lg font-bold text-app-dark tracking-tight">IBuildIt</h1>
+                <div className="text-xs text-purple-600 font-semibold">scan it, buy it, build it with IBuildIt</div>
               </div>
             </div>
             <div className="flex items-center space-x-1">
@@ -269,7 +269,7 @@ export default function Home() {
           
           <div className="text-center">
             <p className="text-app-primary text-base font-bold tracking-wide bg-gradient-to-r from-app-primary to-blue-600 bg-clip-text text-transparent">
-              HOME FURNITURE BUILDING MADE EASY
+              scan it, buy it, build it with IBuildIt
             </p>
           </div>
         </div>
