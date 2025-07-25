@@ -56,6 +56,27 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
     }
   }, [isOpen, onClose]);
 
+  // Handle fullscreen change events
+  React.useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    if (isOpen) {
+      document.addEventListener('fullscreenchange', handleFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+      document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+      document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+      
+      return () => {
+        document.removeEventListener('fullscreenchange', handleFullscreenChange);
+        document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+        document.removeEventListener('mozfullscreenchange', handleFullscreenChange);
+        document.removeEventListener('MSFullscreenChange', handleFullscreenChange);
+      };
+    }
+  }, [isOpen]);
+
   const handleRating = (value: number) => {
     setRating(value);
   };
@@ -104,19 +125,40 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
     return url;
   };
 
-  const toggleFullscreen = () => {
-    const videoElement = document.querySelector('video');
-    const iframeElement = document.querySelector('iframe');
-    const element = videoElement || iframeElement;
-    
-    if (element) {
-      if (document.fullscreenElement) {
-        document.exitFullscreen();
+  const toggleFullscreen = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    try {
+      if (!document.fullscreenElement) {
+        // Try video element fullscreen with cross-browser support
+        if (video.requestFullscreen) {
+          await video.requestFullscreen();
+        } else if ((video as any).webkitRequestFullscreen) {
+          await (video as any).webkitRequestFullscreen();
+        } else if ((video as any).mozRequestFullScreen) {
+          await (video as any).mozRequestFullScreen();
+        } else if ((video as any).msRequestFullscreen) {
+          await (video as any).msRequestFullscreen();
+        }
+        setIsFullscreen(true);
       } else {
-        element.requestFullscreen();
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if ((document as any).webkitExitFullscreen) {
+          await (document as any).webkitExitFullscreen();
+        } else if ((document as any).mozCancelFullScreen) {
+          await (document as any).mozCancelFullScreen();
+        } else if ((document as any).msExitFullscreen) {
+          await (document as any).msExitFullscreen();
+        }
+        setIsFullscreen(false);
       }
+    } catch (error) {
+      console.error('Fullscreen error:', error);
+      // Fallback: try to toggle fullscreen state anyway
+      setIsFullscreen(!isFullscreen);
     }
-    setIsFullscreen(!isFullscreen);
   };
 
   console.log('Video player: Rendering with isOpen:', isOpen, 'product:', product?.name, 'videoUrl:', product?.videoUrl);
