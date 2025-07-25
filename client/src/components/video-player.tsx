@@ -117,13 +117,18 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
         onClose();
       }
     }}>
-      <DialogContent className="max-w-md mx-auto p-0 overflow-hidden sm:max-w-lg !z-50" onPointerDownOutside={(e) => {
-        console.log('Click outside modal detected');
-        e.preventDefault();
-      }} onEscapeKeyDown={(e) => {
-        console.log('ESC key detected in DialogContent');
-        onClose();
-      }}>
+      <DialogContent 
+        className="max-w-md mx-auto p-0 overflow-hidden sm:max-w-lg !z-50" 
+        onPointerDownOutside={(e) => {
+          console.log('Click outside modal detected');
+          // Don't prevent default, allow normal close behavior
+        }} 
+        onEscapeKeyDown={(e) => {
+          console.log('ESC key detected in DialogContent');
+          onClose();
+        }}
+        aria-describedby="video-player-description"
+      >
         <DialogHeader className="p-4 border-b">
           <DialogTitle className="text-app-dark">{product.name}</DialogTitle>
           <div id="video-player-description" className="sr-only">
