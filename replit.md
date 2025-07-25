@@ -137,6 +137,8 @@ Brand slogan: "HOME FURNITURE BUILDING MADE EASY" - to be displayed prominently 
 - ✅ **Complete Duplicate Timestamp Fix**: Completely removed all redundant duration displays from video player
 - ✅ **Single Timestamp Display**: Only shows live "current time / total duration" for local videos, no overlapping duration info
 - ✅ **YouTube Cleanup**: Removed duration text from YouTube video interface to eliminate confusion
+- ✅ **Native Controls Removed**: Disabled HTML5 video native controls that were causing duplicate timestamps
+- ✅ **Custom Video Controls**: Added click-to-play functionality with hover overlay for clean interface
 
 ### January 25, 2025 - Video Streaming & Buffering Optimization Complete ✅
 - ✅ **Enhanced Video Streaming**: Implemented HTTP range request support for better buffering and seeking

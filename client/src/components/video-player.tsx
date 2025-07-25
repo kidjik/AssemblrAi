@@ -179,11 +179,18 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
               <video
                 key={product.id}
                 className="w-full h-64"
-                controls
                 preload="auto"
                 playsInline
                 crossOrigin="anonymous"
                 poster={product.thumbnailUrl || undefined}
+                onClick={(e) => {
+                  const video = e.currentTarget;
+                  if (video.paused) {
+                    video.play();
+                  } else {
+                    video.pause();
+                  }
+                }}
                 onError={(e) => {
                   const error = e.currentTarget.error;
                   console.error('Video loading error:', error);
@@ -262,11 +269,25 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
               </div>
             </div>
           )}
-          {/* Live timestamp for local videos only - no duplicate duration displays */}
-          {!isYouTubeUrl(product.videoUrl) && videoDuration && (
-            <div className="absolute bottom-3 left-3 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
-              {formatDuration(currentTime)} / {formatDuration(videoDuration)}
-            </div>
+          {/* Custom video controls and timestamp for local videos */}
+          {!isYouTubeUrl(product.videoUrl) && (
+            <>
+              {/* Play/Pause button overlay */}
+              <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                <div className="w-16 h-16 bg-black bg-opacity-50 rounded-full flex items-center justify-center">
+                  <svg className="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                </div>
+              </div>
+              
+              {/* Live timestamp */}
+              {videoDuration && (
+                <div className="absolute bottom-3 left-3 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
+                  {formatDuration(currentTime)} / {formatDuration(videoDuration)}
+                </div>
+              )}
+            </>
           )}
         </div>
 
