@@ -5,12 +5,16 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
+import { SimpleLogin } from "@/components/simple-login";
 import { useState } from "react";
 
 export default function Profile() {
-  const { user, logout, isAuthenticated } = useAuth();
+  const { user, logout, isLoading } = useAuth();
   const [showSettings, setShowSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  
+  const isAuthenticated = !!user;
 
   const handleLogout = async () => {
     try {
@@ -51,23 +55,13 @@ export default function Profile() {
               <p className="text-app-medium mb-6">
                 Sign in to save your reviews, track your projects, and access personalized features
               </p>
-              <div className="space-y-3">
-                <Button 
-                  onClick={() => window.location.href = "/api/login"}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-                  size="lg"
-                >
-                  Sign In with Replit
-                </Button>
-                
-                <Button 
-                  onClick={() => window.location.href = "/api/auth/google"}
-                  className="w-full bg-red-600 hover:bg-red-700 text-white"
-                  size="lg"
-                >
-                  Sign In with Google
-                </Button>
-              </div>
+              <Button 
+                onClick={() => setShowLogin(true)}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                size="lg"
+              >
+                Quick Login
+              </Button>
               
               <p className="text-xs text-gray-500 mt-4">
                 Browse as guest • Sign in to unlock all features
@@ -75,6 +69,8 @@ export default function Profile() {
             </CardContent>
           </Card>
         </div>
+        
+        {showLogin && <SimpleLogin onClose={() => setShowLogin(false)} />}
       </div>
     );
   }
