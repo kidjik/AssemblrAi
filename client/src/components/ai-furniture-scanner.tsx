@@ -28,10 +28,20 @@ interface WebResult {
   store?: string;
 }
 
+interface GoogleImageMatch {
+  title: string;
+  url: string;
+  thumbnail: string;
+  source: string;
+  snippet?: string;
+}
+
 interface ScanResult {
   identification: FurnitureIdentification;
   matches: any[];
   webResults?: WebResult[];
+  googleMatches?: GoogleImageMatch[];
+  visuallySimilar?: GoogleImageMatch[];
 }
 
 interface AIFurnitureScannerProps {
@@ -316,7 +326,12 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
               <Loader2 className="w-8 h-8 animate-spin text-app-primary" />
               <div className="text-center">
                 <p className="font-medium text-app-dark">Analyzing furniture...</p>
-                <p className="text-sm text-app-medium">Using AI to identify your furniture piece</p>
+                <p className="text-sm text-app-medium">Using AI and Google image matching</p>
+                <div className="mt-2 text-xs text-app-medium">
+                  <div>• Anthropic AI vision analysis</div>
+                  <div>• Google reverse image search</div>
+                  <div>• Database product matching</div>
+                </div>
               </div>
             </div>
           )}
@@ -425,6 +440,44 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                     <p className="text-xs text-app-medium mt-1">
                       Try uploading this furniture piece to help others!
                     </p>
+                  </div>
+                )}
+
+                {/* Google Image Matches */}
+                {scanResult.googleMatches && scanResult.googleMatches.length > 0 && (
+                  <div className="space-y-4 mt-6">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-1 h-4 bg-blue-500 rounded"></div>
+                      <h4 className="font-medium text-app-dark">Google Image Matches ({scanResult.googleMatches.length})</h4>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {scanResult.googleMatches.slice(0, 4).map((match, index) => (
+                        <Card key={index} className="cursor-pointer hover:shadow-md transition-shadow">
+                          <CardContent className="p-2">
+                            <a href={match.url} target="_blank" rel="noopener noreferrer" className="block">
+                              <div className="flex items-center gap-2">
+                                {match.thumbnail && (
+                                  <img 
+                                    src={match.thumbnail} 
+                                    alt={match.title}
+                                    className="w-12 h-12 object-cover rounded flex-shrink-0"
+                                    onError={(e) => {
+                                      e.currentTarget.style.display = 'none';
+                                    }}
+                                  />
+                                )}
+                                <div className="flex-1 min-w-0">
+                                  <h6 className="font-medium text-xs text-blue-600 hover:text-blue-800 truncate">
+                                    {match.title}
+                                  </h6>
+                                  <p className="text-xs text-app-medium">{match.source}</p>
+                                </div>
+                              </div>
+                            </a>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
                   </div>
                 )}
 
