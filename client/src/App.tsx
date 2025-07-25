@@ -15,22 +15,25 @@ import AllCategories from "@/pages/all-categories";
 import BottomNav from "@/components/bottom-nav";
 
 function Router() {
+  const { isAuthenticated, isLoading } = useAuth();
+
   return (
     <div className="min-h-screen bg-app-light">
       <Switch>
-        {/* Always show landing page at /landing route */}
-        <Route path="/landing" component={Landing} />
-        
-        {/* Main app routes - accessible by both guests and authenticated users */}
-        <Route path="/" component={Home} />
-        <Route path="/categories" component={Categories} />
-        <Route path="/reviews" component={Reviews} />
-        <Route path="/profile" component={Profile} />
-        <Route path="/copyright-policy" component={CopyrightPolicy} />
-        <Route path="/all-categories">
-          {() => <AllCategories onBack={() => window.history.back()} onCategorySelect={(cat) => window.location.href = `/categories?category=${cat}`} />}
-        </Route>
-        
+        {isLoading || !isAuthenticated ? (
+          <Route path="/" component={Landing} />
+        ) : (
+          <>
+            <Route path="/" component={Home} />
+            <Route path="/categories" component={Categories} />
+            <Route path="/reviews" component={Reviews} />
+            <Route path="/profile" component={Profile} />
+            <Route path="/copyright-policy" component={CopyrightPolicy} />
+            <Route path="/all-categories">
+              {() => <AllCategories onBack={() => window.history.back()} onCategorySelect={(cat) => window.location.href = `/categories?category=${cat}`} />}
+            </Route>
+          </>
+        )}
         <Route component={NotFound} />
       </Switch>
       <BottomNav />
