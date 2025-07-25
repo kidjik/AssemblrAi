@@ -154,7 +154,7 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
                 </div>
                 <h3 className="text-xl font-semibold mb-2">Assembly Video Available</h3>
                 <p className="text-gray-300 mb-1">Watch the complete assembly guide</p>
-                <p className="text-sm text-gray-400">Duration: {product.videoDuration ? formatDuration(product.videoDuration) : 'Loading...'}</p>
+                <p className="text-sm text-gray-400">Click below to watch on YouTube</p>
               </div>
               
               <div className="flex flex-col gap-3 w-full max-w-xs">
@@ -262,13 +262,7 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
               </div>
             </div>
           )}
-          {/* Only show top-right duration for YouTube videos or when no live timestamp is available */}
-          {(isYouTubeUrl(product.videoUrl) || !videoDuration) && (videoDuration || product.videoDuration) && (
-            <div className="absolute top-3 right-3 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
-              {formatDuration(videoDuration || product.videoDuration || 0)}
-            </div>
-          )}
-          {/* Live timestamp for local videos */}
+          {/* Live timestamp for local videos only - no duplicate duration displays */}
           {!isYouTubeUrl(product.videoUrl) && videoDuration && (
             <div className="absolute bottom-3 left-3 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
               {formatDuration(currentTime)} / {formatDuration(videoDuration)}
