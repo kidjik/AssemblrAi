@@ -34,9 +34,9 @@ export function useAuth() {
   // User is authenticated if we have user data
   const isAuthenticated = !!user;
   
-  // We're loading if the query is loading AND we don't have an error yet
-  // If we have a 401 error, that means user is not authenticated (guest mode)
-  const isAuthLoading = isLoading && !error;
+  // We're loading only if the query is actively loading and we haven't gotten any response yet
+  // Once we get any response (user data OR 401 error), we're done loading
+  const isAuthLoading = isLoading && !user && !error;
 
   return {
     user,
