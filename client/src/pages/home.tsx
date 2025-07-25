@@ -148,45 +148,86 @@ export default function Home() {
   }
 
   return (
-    <div className="pb-nav bg-app-surface-subtle mobile-container">
+    <div className="pb-nav bg-app-surface-subtle min-h-screen">
       {/* Header */}
       <header className="bg-app-surface shadow-sm sticky top-0 z-40 border-b border-gray-200/60">
-        <div className="container-safe py-1.5 px-2">
-          <div className="flex items-center justify-between">
+        <div className="container-safe py-3">
+          <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-2">
-              <div className="w-7 h-7 gradient-primary rounded-lg flex items-center justify-center shadow-sm">
-                <Bolt className="text-white w-3.5 h-3.5" />
+              <div className="w-8 h-8 gradient-primary rounded-xl flex items-center justify-center shadow-sm">
+                <Bolt className="text-white w-4 h-4" />
               </div>
               <div>
-                <h1 className="text-sm font-bold text-app-dark tracking-tight">I BUILD IT</h1>
+                <h1 className="text-lg font-bold text-app-dark tracking-tight">I BUILD IT</h1>
+                <div className="text-xs text-app-medium font-medium">Furniture Assembly Platform</div>
               </div>
             </div>
-            <div className="flex items-center space-x-0.5">
+            <div className="flex items-center space-x-1">
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2 touch-target"
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
                 onClick={handleSearchToggle}
-                title="Search"
+                title="Search Products"
               >
                 <Search className="w-4 h-4" />
               </Button>
-              {user && (
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2 touch-target"
-                  onClick={handleLogout}
-                  title="Sign Out"
-                >
-                  <LogOut className="w-4 h-4" />
-                </Button>
-              )}
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                onClick={() => {
+                  console.log('AI Scanner button clicked');
+                  setShowAIScanner(true);
+                }}
+                title="AI Furniture Scanner"
+              >
+                <Bolt className="w-4 h-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                onClick={() => {
+                  setManufacturerInitialTab("upload");
+                  setShowManufacturerPanel(true);
+                }}
+                title="User Portal"
+              >
+                <User className="w-4 h-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                onClick={() => setShowSponsorDashboard(true)}
+                title="Sponsor Dashboard"
+              >
+                <TrendingUp className="w-4 h-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                onClick={() => setShowPartnershipDashboard(true)}
+                title="Partnership Dashboard"
+              >
+                <Building2 className="w-4 h-4" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                onClick={handleLogout}
+                title="Sign Out"
+              >
+                <LogOut className="w-4 h-4" />
+              </Button>
             </div>
           </div>
           {/* Search Bar */}
           {showSearch && (
-            <div className="mt-2 flex space-x-2">
+            <div className="mt-3 flex space-x-2">
               <Input
                 type="text"
                 placeholder="Search products..."
@@ -206,35 +247,41 @@ export default function Home() {
               </Button>
             </div>
           )}
+          
+          <div className="text-center">
+            <p className="text-app-primary text-base font-bold tracking-wide bg-gradient-to-r from-app-primary to-blue-600 bg-clip-text text-transparent">
+              HOME FURNITURE BUILDING MADE EASY
+            </p>
+          </div>
         </div>
       </header>
 
       {/* Quick Actions */}
-      <section className="container-safe py-3 px-2">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <section className="container-safe py-4">
+        <div className="grid grid-cols-3 gap-2">
           {/* QR Scanner */}
-          <div className="gradient-primary rounded-xl p-3 text-white shadow-sm animate-fade-in-up mobile-friendly">
+          <div className="gradient-primary rounded-xl p-3 text-white shadow-sm animate-fade-in-up">
             <QrCode className="w-6 h-6 mb-2" />
-            <h3 className="font-bold text-sm mb-1">Scan QR Code</h3>
+            <h3 className="font-bold text-xs mb-1">Scan QR</h3>
             <p className="text-blue-100 text-xs mb-2 leading-relaxed">
-              Find assembly videos instantly
+              Quick access
             </p>
             <Button 
               onClick={() => setShowQRScanner(true)}
               size="sm"
-              className="bg-white text-app-primary hover:bg-gray-50 text-xs font-semibold w-full py-2 rounded-lg shadow-sm touch-target mobile-friendly"
+              className="bg-white text-app-primary hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
             >
               <QrCode className="w-3 h-3 mr-1" />
-              Start Scanning
+              Scan
             </Button>
           </div>
 
           {/* AI Scanner */}
-          <div className="bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl p-4 text-white shadow-sm animate-fade-in-up mobile-friendly" style={{animationDelay: '0.05s'}}>
-            <Camera className="w-7 h-7 mb-3" />
-            <h3 className="font-bold text-sm mb-2">AI Furniture Scanner</h3>
-            <p className="text-purple-100 text-xs mb-3 leading-relaxed">
-              Take photo to identify furniture
+          <div className="bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl p-3 text-white shadow-sm animate-fade-in-up" style={{animationDelay: '0.05s'}}>
+            <Camera className="w-6 h-6 mb-2" />
+            <h3 className="font-bold text-xs mb-1">AI Scan</h3>
+            <p className="text-purple-100 text-xs mb-2 leading-relaxed">
+              Photo identify
             </p>
             <Button 
               onClick={() => {
@@ -242,19 +289,19 @@ export default function Home() {
                 setShowAIScanner(true);
               }}
               size="sm"
-              className="bg-white text-purple-600 hover:bg-gray-50 text-sm font-semibold w-full py-2.5 rounded-lg shadow-sm touch-target mobile-friendly"
+              className="bg-white text-purple-600 hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
             >
-              <Camera className="w-4 h-4 mr-2" />
-              Take Photo
+              <Camera className="w-3 h-3 mr-1" />
+              Scan
             </Button>
           </div>
 
           {/* Video Upload */}
-          <div className="gradient-secondary rounded-xl p-4 text-white shadow-sm animate-fade-in-up mobile-friendly" style={{animationDelay: '0.1s'}}>
-            <Upload className="w-7 h-7 mb-3" />
-            <h3 className="font-bold text-sm mb-2">Share Videos</h3>
-            <p className="text-green-100 text-xs mb-3 leading-relaxed">
-              Upload assembly tutorials
+          <div className="gradient-secondary rounded-xl p-3 text-white shadow-sm animate-fade-in-up" style={{animationDelay: '0.1s'}}>
+            <Upload className="w-6 h-6 mb-2" />
+            <h3 className="font-bold text-xs mb-1">Share</h3>
+            <p className="text-green-100 text-xs mb-2 leading-relaxed">
+              Upload video
             </p>
             <Button 
               onClick={() => {
@@ -262,10 +309,10 @@ export default function Home() {
                 setShowManufacturerPanel(true);
               }}
               size="sm"
-              className="bg-white text-app-secondary hover:bg-gray-50 text-sm font-semibold w-full py-2.5 rounded-lg shadow-sm touch-target mobile-friendly"
+              className="bg-white text-app-secondary hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
             >
-              <Upload className="w-4 h-4 mr-2" />
-              Upload Video
+              <Upload className="w-3 h-3 mr-1" />
+              Share
             </Button>
           </div>
         </div>
