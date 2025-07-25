@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import * as React from "react";
 import { X, Maximize, Star, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,8 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   const [iframeError, setIframeError] = useState(false);
   const [videoDuration, setVideoDuration] = useState<number | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   // Reset state when dialog opens/closes or product changes
   React.useEffect(() => {
@@ -30,10 +32,12 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
       setIsFullscreen(false);
       setVideoDuration(null);
       setCurrentTime(0);
+      setIsPlaying(false);
     } else if (!isOpen) {
       console.log('Video player dialog is CLOSED');
       setVideoDuration(null);
       setCurrentTime(0);
+      setIsPlaying(false);
     }
   }, [isOpen, product?.id, product?.name]);
 
@@ -54,6 +58,19 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
 
   const handleRating = (value: number) => {
     setRating(value);
+  };
+
+  const togglePlayPause = () => {
+    const video = videoRef.current;
+    if (video) {
+      if (video.paused) {
+        video.play();
+        setIsPlaying(true);
+      } else {
+        video.pause();
+        setIsPlaying(false);
+      }
+    }
   };
 
   const formatDuration = (seconds: number) => {
@@ -177,20 +194,16 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
           ) : (
             <div className="relative">
               <video
+                ref={videoRef}
                 key={product.id}
-                className="w-full h-64"
+                className="w-full h-64 cursor-pointer"
                 preload="auto"
                 playsInline
                 crossOrigin="anonymous"
                 poster={product.thumbnailUrl || undefined}
-                onClick={(e) => {
-                  const video = e.currentTarget;
-                  if (video.paused) {
-                    video.play();
-                  } else {
-                    video.pause();
-                  }
-                }}
+                onClick={togglePlayPause}
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
                 onError={(e) => {
                   const error = e.currentTarget.error;
                   console.error('Video loading error:', error);
@@ -273,11 +286,20 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
           {!isYouTubeUrl(product.videoUrl) && (
             <>
               {/* Play/Pause button overlay */}
-              <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+              <div 
+                className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
+                onClick={togglePlayPause}
+              >
                 <div className="w-16 h-16 bg-black bg-opacity-50 rounded-full flex items-center justify-center">
-                  <svg className="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M8 5v14l11-7z"/>
-                  </svg>
+                  {isPlaying ? (
+                    <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                  ) : (
+                    <svg className="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z"/>
+                    </svg>
+                  )}
                 </div>
               </div>
               
