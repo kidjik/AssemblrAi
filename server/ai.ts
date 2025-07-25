@@ -29,24 +29,33 @@ interface FurnitureIdentification {
 }
 
 export async function identifyFurniture(base64Image: string): Promise<FurnitureIdentification> {
-  try {
-    console.log('Calling Anthropic API for furniture identification...');
-    console.log('Base64 image length:', base64Image.length);
-    
-    // Validate base64 image data
-    if (!base64Image || base64Image.length < 100) {
-      throw new Error('Invalid or empty image data provided');
-    }
-    
-    // Check if it's a valid base64 string (should contain only valid base64 characters)
-    const base64Regex = /^[A-Za-z0-9+/]*={0,2}$/;
-    if (!base64Regex.test(base64Image)) {
-      throw new Error('Invalid base64 image format');
-    }
-    
-    console.log('Base64 validation passed, calling Anthropic API...');
-    
-    const response = await anthropic.messages.create({
+  console.log('Starting AI identification process...');
+  console.log('Base64 image length:', base64Image.length);
+  
+  // Validate base64 image data
+  if (!base64Image || base64Image.length < 100) {
+    throw new Error('Invalid or empty image data provided');
+  }
+  
+  // Check if it's a valid base64 string (should contain only valid base64 characters)
+  const base64Regex = /^[A-Za-z0-9+/]*={0,2}$/;
+  if (!base64Regex.test(base64Image)) {
+    throw new Error('Invalid base64 image format');
+  }
+  
+  console.log('Base64 validation passed, calling Anthropic API...');
+  
+  // Retry logic for API overload situations
+  let attempts = 0;
+  const maxAttempts = 3;
+  const baseDelay = 2000; // 2 seconds
+
+  while (attempts < maxAttempts) {
+    try {
+      attempts++;
+      console.log(`Anthropic API attempt ${attempts}/${maxAttempts}...`);
+      
+      const response = await anthropic.messages.create({
       // "claude-sonnet-4-20250514"
       model: DEFAULT_MODEL_STR,
       max_tokens: 1000,
@@ -129,88 +138,94 @@ Look for model numbers, product tags, or distinctive design elements that match 
       }]
     });
 
-    console.log('Anthropic API response received');
-    
-    const content = response.content[0];
-    if (content.type !== 'text') {
-      throw new Error('Unexpected response type from AI');
-    }
+      console.log('Anthropic API response received');
+      
+      const content = response.content[0];
+      if (content.type !== 'text') {
+        throw new Error('Unexpected response type from AI');
+      }
 
-    console.log('AI response text:', content.text);
-    
-    // Clean up the response text by removing markdown code blocks and extracting JSON
-    let cleanText = content.text.trim();
-    
-    // Remove markdown code blocks
-    if (cleanText.startsWith('```json')) {
-      cleanText = cleanText.replace(/^```json\s*/, '').replace(/\s*```.*$/s, '');
-    } else if (cleanText.startsWith('```')) {
-      cleanText = cleanText.replace(/^```\s*/, '').replace(/\s*```.*$/s, '');
-    }
-    
-    // Find JSON object boundaries - look for first { and matching }
-    const jsonStart = cleanText.indexOf('{');
-    const jsonEnd = cleanText.lastIndexOf('}');
-    
-    if (jsonStart === -1 || jsonEnd === -1 || jsonEnd <= jsonStart) {
-      console.error('No valid JSON object found in response');
-      throw new Error('AI response does not contain valid JSON');
-    }
-    
-    // Extract just the JSON part
-    const jsonText = cleanText.substring(jsonStart, jsonEnd + 1);
-    console.log('Extracted JSON:', jsonText);
-    
-    const result = JSON.parse(jsonText);
-    
-    // Validate required fields with better error messages
-    if (!result.name) {
-      console.error('Missing name field in AI response:', result);
-      throw new Error('AI could not identify furniture name');
-    }
-    if (!result.category) {
-      console.error('Missing category field in AI response:', result);
-      throw new Error('AI could not categorize furniture');
-    }
-    if (typeof result.confidence !== 'number') {
-      console.error('Invalid confidence field in AI response:', result);
-      throw new Error('AI confidence score invalid');
-    }
+      console.log('AI response text:', content.text);
+      
+      // Clean up the response text by removing markdown code blocks and extracting JSON
+      let cleanText = content.text.trim();
+      
+      // Remove markdown code blocks
+      if (cleanText.startsWith('```json')) {
+        cleanText = cleanText.replace(/^```json\s*/, '').replace(/\s*```[\s\S]*$/, '');
+      } else if (cleanText.startsWith('```')) {
+        cleanText = cleanText.replace(/^```\s*/, '').replace(/\s*```[\s\S]*$/, '');
+      }
+      
+      // Find JSON object boundaries - look for first { and matching }
+      const jsonStart = cleanText.indexOf('{');
+      const jsonEnd = cleanText.lastIndexOf('}');
+      
+      if (jsonStart === -1 || jsonEnd === -1 || jsonEnd <= jsonStart) {
+        console.error('No valid JSON object found in response');
+        throw new Error('AI response does not contain valid JSON');
+      }
+      
+      // Extract just the JSON part
+      const jsonText = cleanText.substring(jsonStart, jsonEnd + 1);
+      console.log('Extracted JSON:', jsonText);
+      
+      const result = JSON.parse(jsonText);
+      
+      // Validate required fields with better error messages
+      if (!result.name) {
+        console.error('Missing name field in AI response:', result);
+        throw new Error('AI could not identify furniture name');
+      }
+      if (!result.category) {
+        console.error('Missing category field in AI response:', result);
+        throw new Error('AI could not categorize furniture');
+      }
+      if (typeof result.confidence !== 'number') {
+        console.error('Invalid confidence field in AI response:', result);
+        throw new Error('AI confidence score invalid');
+      }
 
-    return {
-      name: result.name,
-      brand: result.brand || undefined,
-      model: result.model || undefined,
-      serialNumber: result.serialNumber || undefined,
-      tagFound: result.tagFound || false,
-      category: result.category,
-      confidence: Math.max(0, Math.min(1, result.confidence)),
-      description: result.description || '',
-      searchTerms: Array.isArray(result.searchTerms) ? result.searchTerms : []
-    };
+      return {
+        name: result.name,
+        brand: result.brand || undefined,
+        model: result.model || undefined,
+        serialNumber: result.serialNumber || undefined,
+        tagFound: result.tagFound || false,
+        category: result.category,
+        confidence: Math.max(0, Math.min(1, result.confidence)),
+        description: result.description || '',
+        searchTerms: Array.isArray(result.searchTerms) ? result.searchTerms : []
+      };
 
-  } catch (error) {
-    console.error('AI furniture identification error:', error);
-    console.error('Error details:', {
-      message: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : 'No stack trace',
-      type: typeof error
-    });
-    
-    // Provide more specific error messages
-    if (error instanceof Error) {
-      if (error.message.includes('JSON')) {
-        throw new Error('AI returned invalid response format. Please try again.');
-      } else if (error.message.includes('API')) {
-        throw new Error('AI service temporarily unavailable. Please try again.');
-      } else if (error.message.includes('timeout')) {
-        throw new Error('Request timed out. Please try again.');
+    } catch (error) {
+      console.error(`API attempt ${attempts} failed:`, error);
+      
+      // Check if this is an overload error that we should retry
+      if (error instanceof Error && 
+          (error.message.includes('529') || 
+           error.message.includes('Overloaded') || 
+           error.message.includes('overloaded_error'))) {
+        
+        if (attempts < maxAttempts) {
+          const delay = baseDelay * attempts; // Exponential backoff
+          console.log(`API overloaded, retrying in ${delay}ms...`);
+          await new Promise(resolve => setTimeout(resolve, delay));
+          continue; // Try again
+        } else {
+          throw new Error('AI service is currently overloaded. Please try again in a few minutes.');
+        }
+      } else {
+        // Non-retryable error, throw immediately
+        throw error;
       }
     }
-    
-    throw new Error(`AI identification failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
+
+  // If we get here, all attempts failed
+  throw new Error('AI service is currently unavailable. Please try again later.');
 }
+
 
 export async function searchSimilarFurniture(identification: FurnitureIdentification, allProducts: any[]): Promise<any[]> {
   // Create search terms from identification
