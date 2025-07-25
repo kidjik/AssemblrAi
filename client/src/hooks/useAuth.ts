@@ -12,26 +12,14 @@ interface User {
 }
 
 export function useAuth() {
-  const queryClient = useQueryClient();
-  
-  // Simple guest-mode approach - don't automatically fetch auth
-  const logout = async () => {
-    try {
-      await apiRequest("/api/auth/logout", { method: "POST" });
-      queryClient.clear();
-      window.location.href = '/';
-    } catch (error) {
-      console.error('Logout error:', error);
-      window.location.href = '/';
-    }
-  };
+  const { data: user, isLoading } = useQuery<User>({
+    queryKey: ["/api/auth/user"],
+    retry: false,
+  });
 
-  // For now, return guest mode to stop auth loops
-  // Authentication will work via SimpleLogin modal when needed
   return {
-    user: null,
-    isLoading: false,
-    isAuthenticated: false,
-    logout,
+    user,
+    isLoading,
+    isAuthenticated: !!user,
   };
 }

@@ -5,25 +5,19 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
-import { SimpleLogin } from "@/components/simple-login";
+
 import { useState } from "react";
 
 export default function Profile() {
-  const { user, logout, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
   const [showSettings, setShowSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
-  const [showLogin, setShowLogin] = useState(false);
+
   
   const isAuthenticated = !!user;
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-    } catch (error) {
-      console.error('Logout failed:', error);
-      // Fallback: force redirect to home
-      window.location.href = '/';
-    }
+  const handleLogout = () => {
+    window.location.href = '/api/logout';
   };
 
   if (!isAuthenticated) {
@@ -56,11 +50,11 @@ export default function Profile() {
                 Sign in to save your reviews, track your projects, and access personalized features
               </p>
               <Button 
-                onClick={() => setShowLogin(true)}
+                onClick={() => window.location.href = "/api/login"}
                 className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                 size="lg"
               >
-                Quick Login
+                Sign In with Replit
               </Button>
               
               <p className="text-xs text-gray-500 mt-4">
@@ -70,7 +64,7 @@ export default function Profile() {
           </Card>
         </div>
         
-        {showLogin && <SimpleLogin onClose={() => setShowLogin(false)} />}
+
       </div>
     );
   }
