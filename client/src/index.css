@@ -2,6 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Mobile-friendly touch targets and interactions */
+@layer utilities {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .mobile-friendly {
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+    touch-action: manipulation;
+  }
+  
+  .container-safe {
+    @apply mx-auto px-4 max-w-md;
+  }
+  
+  /* Smooth scrolling for mobile */
+  .mobile-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  
+  /* Better button spacing on mobile */
+  .mobile-button-group {
+    @apply flex flex-wrap gap-2 justify-center;
+  }
+  
+  .mobile-button-group > * {
+    @apply min-w-[120px] py-3 text-sm font-medium;
+  }
+  
+  /* Safe area support for modern mobile devices */
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  
+  /* Improved mobile scrolling */
+  .mobile-container {
+    height: 100dvh; /* Dynamic viewport height for mobile browsers */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Enhanced focus states for mobile accessibility */
+  .mobile-focus:focus-visible {
+    outline: 2px solid rgb(59 130 246);
+    outline-offset: 2px;
+  }
+}
+
 /* Line clamp utilities for text truncation */
 .line-clamp-1 {
   overflow: hidden;
