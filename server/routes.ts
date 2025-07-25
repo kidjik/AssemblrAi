@@ -12,7 +12,7 @@ import {
   insertAdvertisementSchema
 } from "@shared/schema";
 import { z } from "zod";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { setupSimpleAuth, requireAuth } from "./simpleAuth";
 import { identifyFurniture, searchSimilarFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos } from "./webSearch.js";
 
@@ -55,22 +55,12 @@ const upload = multer({
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
-  await setupAuth(app);
+  setupSimpleAuth(app);
 
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
+  // Auth routes are now handled in setupSimpleAuth
 
   // Video upload endpoint
-  app.post("/api/upload-video", isAuthenticated, (req, res) => {
+  app.post("/api/upload-video", requireAuth, (req, res) => {
     console.log('Upload endpoint hit, setting up multer middleware...');
     
     upload.single('video')(req, res, (err) => {
@@ -242,7 +232,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Protected route for creating products (manufacturers only)
-  app.post("/api/products", isAuthenticated, async (req, res) => {
+  app.post("/api/products", requireAuth, async (req, res) => {
     try {
       const validatedData = insertProductSchema.parse(req.body);
       const product = await storage.createProduct(validatedData);
@@ -257,7 +247,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Video upload endpoint
-  app.post("/api/products/upload-video", isAuthenticated, upload.single('video'), async (req, res) => {
+  app.post("/api/products/upload-video", requireAuth, upload.single('video'), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No video file uploaded" });
@@ -334,7 +324,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/reviews", isAuthenticated, async (req: any, res) => {
+  app.post("/api/reviews", requireAuth, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const reviewData = { ...req.body, userId };
@@ -351,7 +341,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Sponsor routes
-  app.get("/api/sponsors", isAuthenticated, async (req, res) => {
+  app.get("/api/sponsors", requireAuth, async (req, res) => {
     try {
       const sponsors = await storage.getAllSponsors();
       res.json(sponsors);
@@ -361,7 +351,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/sponsors", isAuthenticated, async (req, res) => {
+  app.post("/api/sponsors", requireAuth, async (req, res) => {
     try {
       const validatedData = insertSponsorSchema.parse(req.body);
       const sponsor = await storage.createSponsor(validatedData);
@@ -376,7 +366,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Advertisement routes
-  app.get("/api/advertisements", isAuthenticated, async (req, res) => {
+  app.get("/api/advertisements", requireAuth, async (req, res) => {
     try {
       const advertisements = await storage.getActiveAdvertisements();
       res.json(advertisements);
@@ -386,7 +376,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/advertisements", isAuthenticated, async (req, res) => {
+  app.post("/api/advertisements", requireAuth, async (req, res) => {
     try {
       const validatedData = insertAdvertisementSchema.parse(req.body);
       const advertisement = await storage.createAdvertisement(validatedData);
@@ -462,7 +452,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/retailers/import", isAuthenticated, async (req, res) => {
+  app.post("/api/retailers/import", requireAuth, async (req, res) => {
     try {
       const { retailerName, retailerId } = req.body;
       
@@ -478,7 +468,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/products/:id/sync", isAuthenticated, async (req, res) => {
+  app.post("/api/products/:id/sync", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -498,7 +488,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Manufacturer Partnership routes
-  app.get("/api/manufacturer-partners", isAuthenticated, async (req, res) => {
+  app.get("/api/manufacturer-partners", requireAuth, async (req, res) => {
     try {
       const status = req.query.status as string;
       let partners;
@@ -516,7 +506,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/manufacturer-partners", isAuthenticated, async (req, res) => {
+  app.post("/api/manufacturer-partners", requireAuth, async (req, res) => {
     try {
       const partner = await storage.createManufacturerPartner(req.body);
       res.status(201).json(partner);
@@ -526,7 +516,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/manufacturer-partners/:id", isAuthenticated, async (req, res) => {
+  app.get("/api/manufacturer-partners/:id", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -545,7 +535,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/manufacturer-partners/:id", isAuthenticated, async (req, res) => {
+  app.patch("/api/manufacturer-partners/:id", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -565,7 +555,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Application routes
-  app.get("/api/partnership-applications", isAuthenticated, async (req, res) => {
+  app.get("/api/partnership-applications", requireAuth, async (req, res) => {
     try {
       const manufacturerId = req.query.manufacturerId as string;
       const retailerName = req.query.retailerName as string;
@@ -586,7 +576,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/partnership-applications", isAuthenticated, async (req, res) => {
+  app.post("/api/partnership-applications", requireAuth, async (req, res) => {
     try {
       const application = await storage.createPartnershipApplication(req.body);
       res.status(201).json(application);
@@ -596,7 +586,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/partnership-applications/:id", isAuthenticated, async (req, res) => {
+  app.patch("/api/partnership-applications/:id", requireAuth, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -616,7 +606,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Document routes
-  app.get("/api/partnership-documents", isAuthenticated, async (req, res) => {
+  app.get("/api/partnership-documents", requireAuth, async (req, res) => {
     try {
       const manufacturerId = req.query.manufacturerId as string;
       
@@ -632,7 +622,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/partnership-documents", isAuthenticated, async (req, res) => {
+  app.post("/api/partnership-documents", requireAuth, async (req, res) => {
     try {
       const document = await storage.createPartnershipDocument(req.body);
       res.status(201).json(document);
@@ -642,7 +632,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/partnership-documents/:id/verify", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/partnership-documents/:id/verify", requireAuth, async (req: any, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {

@@ -1,11 +1,11 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { QrCode, Camera, Zap, Star, Users, Play, Smartphone, Brain } from "lucide-react";
+import { SimpleLogin } from "@/components/simple-login";
 
 export default function Landing() {
-  const handleLogin = () => {
-    window.location.href = "/api/login";
-  };
+  const [showLogin, setShowLogin] = useState(false);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 overflow-x-hidden">
@@ -106,25 +106,14 @@ export default function Landing() {
               </div>
             </div>
             
-            <div className="space-y-2">
-              <Button 
-                onClick={handleLogin}
-                variant="outline"
-                className="w-full border-blue-200 hover:bg-blue-50 text-blue-700 py-2.5 text-sm"
-                size="sm"
-              >
-                Sign In with Replit
-              </Button>
-              
-              <Button 
-                onClick={() => window.location.href = "/api/auth/google"}
-                variant="outline"
-                className="w-full border-red-200 hover:bg-red-50 text-red-700 py-2.5 text-sm"
-                size="sm"
-              >
-                Sign In with Google
-              </Button>
-            </div>
+            <Button 
+              onClick={() => setShowLogin(true)}
+              variant="outline"
+              className="w-full border-blue-200 hover:bg-blue-50 text-blue-700 py-2.5 text-sm"
+              size="sm"
+            >
+              Quick Login
+            </Button>
             
             <div className="bg-gray-50 rounded-lg p-3">
               <div className="grid grid-cols-2 gap-3 text-xs">
@@ -167,6 +156,8 @@ export default function Landing() {
           </div>
         </div>
       </div>
+      
+      {showLogin && <SimpleLogin onClose={() => setShowLogin(false)} />}
     </div>
   );
 }
