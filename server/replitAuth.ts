@@ -91,7 +91,7 @@ export async function setupAuth(app: Express) {
     const user = {};
     updateUserSession(user, tokens);
     await upsertUser(tokens.claims(), 'replit');
-    verified(null, user);
+    verified(undefined, user);
   };
 
   // Google OAuth strategy
@@ -118,7 +118,7 @@ export async function setupAuth(app: Express) {
         await upsertUser(profile, 'google');
         return done(null, user);
       } catch (error) {
-        return done(error, null);
+        return done(error, undefined);
       }
     }));
   }
