@@ -12,7 +12,7 @@ export default function Landing() {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Furniture Assembly Guide
+            I BUILD IT
           </h1>
           <p className="text-lg text-blue-600 font-semibold">
             HOME FURNITURE BUILDING MADE EASY
@@ -63,10 +63,10 @@ export default function Landing() {
               className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3"
               size="lg"
             >
-              Sign In to Continue
+              Get Started - Sign In with Replit
             </Button>
             <p className="text-xs text-gray-500 text-center mt-3">
-              Secure authentication powered by Replit
+              One-click authentication • No passwords needed
             </p>
           </CardContent>
         </Card>
