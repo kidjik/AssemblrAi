@@ -151,62 +151,31 @@ export default function Home() {
     <div className="pb-nav bg-app-surface-subtle mobile-container">
       {/* Header */}
       <header className="bg-app-surface shadow-sm sticky top-0 z-40 border-b border-gray-200/60">
-        <div className="container-safe py-2 px-3">
-          <div className="flex items-center justify-between mb-2">
+        <div className="container-safe py-1.5 px-2">
+          <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 gradient-primary rounded-xl flex items-center justify-center shadow-sm">
-                <Bolt className="text-white w-4 h-4" />
+              <div className="w-7 h-7 gradient-primary rounded-lg flex items-center justify-center shadow-sm">
+                <Bolt className="text-white w-3.5 h-3.5" />
               </div>
               <div>
-                <h1 className="text-base sm:text-lg font-bold text-app-dark tracking-tight">I BUILD IT</h1>
-                <div className="text-xs text-app-medium font-medium hidden sm:block">Furniture Assembly Platform</div>
+                <h1 className="text-sm font-bold text-app-dark tracking-tight">I BUILD IT</h1>
               </div>
             </div>
-            <div className="flex items-center space-x-1 overflow-x-auto">
+            <div className="flex items-center space-x-0.5">
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2.5 min-w-[40px] touch-target"
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2 touch-target"
                 onClick={handleSearchToggle}
-                title="Search Products"
+                title="Search"
               >
                 <Search className="w-4 h-4" />
-              </Button>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2.5 min-w-[40px] touch-target hidden sm:flex"
-                onClick={() => {
-                  setManufacturerInitialTab("upload");
-                  setShowManufacturerPanel(true);
-                }}
-                title="User Portal"
-              >
-                <User className="w-4 h-4" />
-              </Button>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2.5 min-w-[40px] touch-target hidden md:flex"
-                onClick={() => setShowSponsorDashboard(true)}
-                title="Sponsor Dashboard"
-              >
-                <TrendingUp className="w-4 h-4" />
-              </Button>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2.5 min-w-[40px] touch-target hidden md:flex"
-                onClick={() => setShowPartnershipDashboard(true)}
-                title="Partnership Dashboard"
-              >
-                <Building2 className="w-4 h-4" />
               </Button>
               {user && (
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2.5 min-w-[40px] touch-target"
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2 touch-target"
                   onClick={handleLogout}
                   title="Sign Out"
                 >
@@ -217,7 +186,7 @@ export default function Home() {
           </div>
           {/* Search Bar */}
           {showSearch && (
-            <div className="mt-3 flex space-x-2">
+            <div className="mt-2 flex space-x-2">
               <Input
                 type="text"
                 placeholder="Search products..."
@@ -237,31 +206,25 @@ export default function Home() {
               </Button>
             </div>
           )}
-          
-          <div className="text-center">
-            <p className="text-app-primary text-base font-bold tracking-wide bg-gradient-to-r from-app-primary to-blue-600 bg-clip-text text-transparent">
-              HOME FURNITURE BUILDING MADE EASY
-            </p>
-          </div>
         </div>
       </header>
 
       {/* Quick Actions */}
-      <section className="container-safe py-4 px-3">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <section className="container-safe py-3 px-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {/* QR Scanner */}
-          <div className="gradient-primary rounded-xl p-4 text-white shadow-sm animate-fade-in-up mobile-friendly">
-            <QrCode className="w-7 h-7 mb-3" />
-            <h3 className="font-bold text-sm mb-2">Scan QR Code</h3>
-            <p className="text-blue-100 text-xs mb-3 leading-relaxed">
+          <div className="gradient-primary rounded-xl p-3 text-white shadow-sm animate-fade-in-up mobile-friendly">
+            <QrCode className="w-6 h-6 mb-2" />
+            <h3 className="font-bold text-sm mb-1">Scan QR Code</h3>
+            <p className="text-blue-100 text-xs mb-2 leading-relaxed">
               Find assembly videos instantly
             </p>
             <Button 
               onClick={() => setShowQRScanner(true)}
               size="sm"
-              className="bg-white text-app-primary hover:bg-gray-50 text-sm font-semibold w-full py-2.5 rounded-lg shadow-sm touch-target mobile-friendly"
+              className="bg-white text-app-primary hover:bg-gray-50 text-xs font-semibold w-full py-2 rounded-lg shadow-sm touch-target mobile-friendly"
             >
-              <QrCode className="w-4 h-4 mr-2" />
+              <QrCode className="w-3 h-3 mr-1" />
               Start Scanning
             </Button>
           </div>
