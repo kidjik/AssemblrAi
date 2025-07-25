@@ -262,11 +262,13 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
               </div>
             </div>
           )}
-          {(videoDuration || product.videoDuration) && (
+          {/* Only show top-right duration for YouTube videos or when no live timestamp is available */}
+          {(isYouTubeUrl(product.videoUrl) || !videoDuration) && (videoDuration || product.videoDuration) && (
             <div className="absolute top-3 right-3 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
               {formatDuration(videoDuration || product.videoDuration || 0)}
             </div>
           )}
+          {/* Live timestamp for local videos */}
           {!isYouTubeUrl(product.videoUrl) && videoDuration && (
             <div className="absolute bottom-3 left-3 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
               {formatDuration(currentTime)} / {formatDuration(videoDuration)}
