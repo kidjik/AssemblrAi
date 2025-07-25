@@ -330,7 +330,10 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
               )}
               <div className="absolute bottom-4 right-4">
                 <Button
-                  onClick={toggleFullscreen}
+                  onClick={(e) => {
+                    e.stopPropagation(); // Prevent event bubbling to video click
+                    toggleFullscreen();
+                  }}
                   className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
                   size="sm"
                 >
@@ -346,7 +349,10 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
               {/* Play/Pause button overlay */}
               <div 
                 className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
-                onClick={togglePlayPause}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  togglePlayPause();
+                }}
               >
                 <div className="w-16 h-16 bg-black bg-opacity-50 rounded-full flex items-center justify-center">
                   {isPlaying ? (
