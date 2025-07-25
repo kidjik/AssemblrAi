@@ -229,7 +229,7 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
                       </div>
                     </div>
                   )}
-                  {product.videoDuration && (
+                  {product.videoDuration && product.videoDuration > 0 && product.videoDuration < 7200 && (
                     <div className="absolute bottom-2 left-2 bg-black bg-opacity-70 text-white text-xs px-2 py-1 rounded">
                       {formatDuration(product.videoDuration)}
                     </div>
