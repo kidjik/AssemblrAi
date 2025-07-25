@@ -174,7 +174,9 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
                 key={product.id}
                 className="w-full h-64"
                 controls
-                preload="metadata"
+                preload="auto"
+                playsInline
+                crossOrigin="anonymous"
                 poster={product.thumbnailUrl || undefined}
                 onError={(e) => {
                   const error = e.currentTarget.error;
@@ -189,6 +191,19 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
                 onLoadStart={() => console.log('Video loading started for:', product.name)}
                 onCanPlay={() => console.log('Video can play for:', product.name)}
                 onLoadedData={() => console.log('Video loaded successfully for:', product.name)}
+                onWaiting={() => console.log('Video buffering for:', product.name)}
+                onCanPlayThrough={() => console.log('Video ready to play through for:', product.name)}
+                onProgress={(e) => {
+                  const buffered = e.currentTarget.buffered;
+                  if (buffered.length > 0) {
+                    const bufferedEnd = buffered.end(0);
+                    const duration = e.currentTarget.duration;
+                    if (duration > 0) {
+                      const percentBuffered = (bufferedEnd / duration) * 100;
+                      console.log(`Video buffered: ${percentBuffered.toFixed(1)}% for ${product.name}`);
+                    }
+                  }
+                }}
               >
                 <source src={product.videoUrl} type="video/mp4" />
                 <source src={product.videoUrl} type="video/webm" />
