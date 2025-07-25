@@ -14,9 +14,10 @@ interface User {
 export function useAuth() {
   const queryClient = useQueryClient();
   
-  const { data: user, isLoading, error } = useQuery<User>({
+  const { data: user, isLoading, error, isError } = useQuery<User>({
     queryKey: ["/api/auth/user"],
     retry: false,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   const logout = async () => {
@@ -34,9 +35,10 @@ export function useAuth() {
   // User is authenticated if we have user data
   const isAuthenticated = !!user;
   
-  // We're loading only if the query is actively loading and we haven't gotten any response yet
-  // Once we get any response (user data OR 401 error), we're done loading
-  const isAuthLoading = isLoading && !user && !error;
+  // We're done loading if we have user data, an error, or the query has finished
+  const isAuthLoading = isLoading && !user && !isError;
+
+  console.log('Auth state:', { isLoading, isAuthLoading, user: !!user, isError, error });
 
   return {
     user,
