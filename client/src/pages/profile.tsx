@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 
 export default function Profile() {
-  const { user, logout } = useAuth();
+  const { user, logout, isAuthenticated } = useAuth();
   const [showSettings, setShowSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
 
@@ -20,11 +20,47 @@ export default function Profile() {
     }
   };
 
-  if (!user) {
+  if (!isAuthenticated) {
     return (
       <div className="pb-nav">
-        <div className="max-w-md mx-auto px-4 py-6 text-center">
-          <p className="text-app-medium">Loading profile...</p>
+        {/* Header */}
+        <header className="bg-white shadow-sm sticky top-0 z-40">
+          <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+            <Link href="/">
+              <Button variant="ghost" size="sm">
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+            </Link>
+            <h1 className="text-xl font-bold text-app-dark">Profile</h1>
+            <div></div>
+          </div>
+        </header>
+
+        {/* Guest Sign-In Prompt */}
+        <div className="max-w-md mx-auto px-4 py-8">
+          <Card>
+            <CardContent className="p-6 text-center">
+              <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <User className="w-10 h-10 text-gray-400" />
+              </div>
+              <h2 className="text-xl font-semibold text-app-dark mb-2">
+                Sign In Required
+              </h2>
+              <p className="text-app-medium mb-6">
+                Sign in to save your reviews, track your projects, and access personalized features
+              </p>
+              <Button 
+                onClick={() => window.location.href = "/api/login"}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white mb-3"
+                size="lg"
+              >
+                Sign In with Replit
+              </Button>
+              <p className="text-xs text-gray-500">
+                Browse as guest • Sign in to unlock all features
+              </p>
+            </CardContent>
+          </Card>
         </div>
       </div>
     );

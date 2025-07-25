@@ -56,8 +56,26 @@ export default function LoginPage() {
               Sign In with Replit
             </Button>
             
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">or</span>
+              </div>
+            </div>
+            
+            <Button 
+              onClick={() => setLocation("/")}
+              variant="outline"
+              className="w-full py-3"
+              size="lg"
+            >
+              Continue as Guest
+            </Button>
+            
             <p className="text-xs text-gray-500 text-center">
-              Secure authentication • No passwords needed
+              Guest mode: Browse and scan • Sign in to leave reviews
             </p>
           </CardContent>
         </Card>

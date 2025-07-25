@@ -17,13 +17,17 @@ import BottomNav from "@/components/bottom-nav";
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
+  // Show landing page only when loading or if user explicitly goes to /landing
+  const showLanding = isLoading;
+
   return (
     <div className="min-h-screen bg-app-light">
       <Switch>
-        {isLoading || !isAuthenticated ? (
+        {showLanding ? (
           <Route path="/" component={Landing} />
         ) : (
           <>
+            <Route path="/landing" component={Landing} />
             <Route path="/" component={Home} />
             <Route path="/categories" component={Categories} />
             <Route path="/reviews" component={Reviews} />
@@ -36,7 +40,7 @@ function Router() {
         )}
         <Route component={NotFound} />
       </Switch>
-      {isAuthenticated && <BottomNav />}
+      <BottomNav />
     </div>
   );
 }
