@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { X, Star } from "lucide-react";
+import { X, Star, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { Product, InsertReview } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -33,6 +34,7 @@ export default function ReviewForm({ isOpen, onClose, product }: ReviewFormProps
   const [selectedDefects, setSelectedDefects] = useState<string[]>([]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { isAuthenticated } = useAuth();
 
   const reviewMutation = useMutation({
     mutationFn: async (review: InsertReview) => {
@@ -103,7 +105,37 @@ export default function ReviewForm({ isOpen, onClose, product }: ReviewFormProps
           <p className="text-sm text-app-medium mt-1">{product.name}</p>
         </DialogHeader>
 
-        <div className="space-y-6 p-4">
+        {!isAuthenticated ? (
+          <div className="p-6 text-center">
+            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <User className="w-8 h-8 text-gray-400" />
+            </div>
+            <h3 className="text-lg font-semibold text-app-dark mb-2">
+              Sign In to Leave Reviews
+            </h3>
+            <p className="text-app-medium mb-4 text-sm">
+              Create an account to share your assembly experience and help other builders
+            </p>
+            <div className="space-y-2">
+              <Button 
+                onClick={() => window.location.href = "/api/login"}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                Sign In with Replit
+              </Button>
+              <Button 
+                onClick={() => window.location.href = "/api/auth/google"}
+                className="w-full bg-red-600 hover:bg-red-700 text-white"
+              >
+                Sign In with Google
+              </Button>
+            </div>
+            <p className="text-xs text-gray-500 mt-3">
+              Browse as guest • Sign in to share reviews
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-6 p-4">
           {/* Assembly Difficulty */}
           <div>
             <label className="block text-sm font-medium text-app-dark mb-2">
@@ -185,17 +217,18 @@ export default function ReviewForm({ isOpen, onClose, product }: ReviewFormProps
               ))}
             </div>
           </div>
-        </div>
 
-        <div className="border-t p-4">
-          <Button
-            onClick={handleSubmit}
-            disabled={reviewMutation.isPending}
-            className="w-full bg-app-primary text-white hover:bg-blue-600 font-medium"
-          >
-            {reviewMutation.isPending ? "Submitting..." : "Submit Review"}
-          </Button>
-        </div>
+          <div className="border-t pt-4">
+            <Button
+              onClick={handleSubmit}
+              disabled={reviewMutation.isPending}
+              className="w-full bg-app-primary text-white hover:bg-blue-600 font-medium"
+            >
+              {reviewMutation.isPending ? "Submitting..." : "Submit Review"}
+            </Button>
+          </div>
+          </div>
+        )}
       </DialogContent>
     </Dialog>
   );
