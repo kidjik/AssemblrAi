@@ -87,7 +87,7 @@ export default function Profile() {
         <Card className="mb-6">
           <CardContent className="p-6 text-center">
             <div className="w-20 h-20 bg-app-primary rounded-full flex items-center justify-center mx-auto mb-4">
-              {user.profileImageUrl ? (
+              {user?.profileImageUrl ? (
                 <img 
                   src={user.profileImageUrl} 
                   alt="Profile" 
@@ -98,10 +98,10 @@ export default function Profile() {
               )}
             </div>
             <h2 className="text-xl font-semibold text-app-dark mb-1">
-              {user.firstName || user.email || 'User'}
+              {user?.firstName || user?.email || 'User'}
             </h2>
-            <p className="text-app-medium">{user.email}</p>
-            {user.role && (
+            <p className="text-app-medium">{user?.email}</p>
+            {user?.role && (
               <span className="inline-block px-2 py-1 rounded-full text-xs bg-app-primary text-white mt-2">
                 {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
               </span>
