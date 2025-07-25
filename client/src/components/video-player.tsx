@@ -125,55 +125,35 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
     return url;
   };
 
-  const toggleFullscreen = async () => {
+  const toggleFullscreen = () => {
+    console.log('Inside toggleFullscreen function');
     const video = videoRef.current;
-    console.log('Fullscreen button clicked! Video element:', video);
+    console.log('Video element:', video);
     
     if (!video) {
       console.error('No video element found for fullscreen');
       return;
     }
 
-    try {
-      if (!document.fullscreenElement) {
-        console.log('Entering fullscreen mode...');
-        // Try video element fullscreen with cross-browser support
-        if (video.requestFullscreen) {
-          console.log('Using standard requestFullscreen');
-          await video.requestFullscreen();
-        } else if ((video as any).webkitRequestFullscreen) {
-          console.log('Using webkit requestFullscreen');
-          await (video as any).webkitRequestFullscreen();
-        } else if ((video as any).mozRequestFullScreen) {
-          console.log('Using moz requestFullscreen');
-          await (video as any).mozRequestFullScreen();
-        } else if ((video as any).msRequestFullscreen) {
-          console.log('Using ms requestFullscreen');
-          await (video as any).msRequestFullscreen();
-        } else {
-          console.error('No fullscreen API available');
-        }
-        setIsFullscreen(true);
-        console.log('Fullscreen state set to true');
+    console.log('Current fullscreen element:', document.fullscreenElement);
+    
+    if (!document.fullscreenElement) {
+      console.log('Attempting to enter fullscreen...');
+      if (video.requestFullscreen) {
+        console.log('Using standard requestFullscreen');
+        video.requestFullscreen().catch(error => {
+          console.error('Fullscreen request failed:', error);
+        });
       } else {
-        console.log('Exiting fullscreen mode...');
-        if (document.exitFullscreen) {
-          await document.exitFullscreen();
-        } else if ((document as any).webkitExitFullscreen) {
-          await (document as any).webkitExitFullscreen();
-        } else if ((document as any).mozCancelFullScreen) {
-          await (document as any).mozCancelFullScreen();
-        } else if ((document as any).msExitFullscreen) {
-          await (document as any).msExitFullscreen();
-        }
-        setIsFullscreen(false);
-        console.log('Fullscreen state set to false');
+        console.error('requestFullscreen not available');
       }
-    } catch (error) {
-      console.error('Fullscreen error:', error);
-      console.error('Error details:', error.message);
-      // Fallback: try to toggle fullscreen state anyway
-      setIsFullscreen(!isFullscreen);
+    } else {
+      console.log('Attempting to exit fullscreen...');
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(error => {
+          console.error('Exit fullscreen failed:', error);
+        });
+      }
     }
   };
 
