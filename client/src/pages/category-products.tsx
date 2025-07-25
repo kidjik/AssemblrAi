@@ -66,8 +66,16 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
   const handleLocalProductSelect = (product: Product) => {
     console.log('CategoryProducts - Local product selected:', product.name);
     console.log('CategoryProducts - Setting modal state to open');
-    setSelectedProduct(product);
-    setShowVideoPlayer(true);
+    
+    // Reset states first
+    setShowVideoPlayer(false);
+    setSelectedProduct(null);
+    
+    // Use requestAnimationFrame to ensure clean state transition
+    requestAnimationFrame(() => {
+      setSelectedProduct(product);
+      setShowVideoPlayer(true);
+    });
   };
 
   const handleVideoClose = () => {
