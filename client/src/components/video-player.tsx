@@ -127,33 +127,38 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
 
   const toggleFullscreen = () => {
     console.log('Inside toggleFullscreen function');
-    const video = videoRef.current;
-    console.log('Video element:', video);
     
-    if (!video) {
-      console.error('No video element found for fullscreen');
-      return;
-    }
-
-    console.log('Current fullscreen element:', document.fullscreenElement);
-    
-    if (!document.fullscreenElement) {
-      console.log('Attempting to enter fullscreen...');
-      if (video.requestFullscreen) {
-        console.log('Using standard requestFullscreen');
-        video.requestFullscreen().catch(error => {
-          console.error('Fullscreen request failed:', error);
-        });
+    try {
+      // Try to use the dialog container instead of video element to avoid cross-origin issues
+      const dialogContent = document.querySelector('[data-radix-dialog-content]') as HTMLElement;
+      console.log('Dialog element found:', !!dialogContent);
+      
+      if (!document.fullscreenElement) {
+        console.log('Attempting to enter fullscreen...');
+        if (dialogContent && dialogContent.requestFullscreen) {
+          console.log('Using dialog element for fullscreen');
+          dialogContent.requestFullscreen().then(() => {
+            console.log('Fullscreen entered successfully');
+            setIsFullscreen(true);
+          }).catch(error => {
+            console.error('Fullscreen request failed:', error);
+          });
+        } else {
+          console.error('Fullscreen not supported');
+        }
       } else {
-        console.error('requestFullscreen not available');
+        console.log('Attempting to exit fullscreen...');
+        if (document.exitFullscreen) {
+          document.exitFullscreen().then(() => {
+            console.log('Fullscreen exited successfully');
+            setIsFullscreen(false);
+          }).catch(error => {
+            console.error('Exit fullscreen failed:', error);
+          });
+        }
       }
-    } else {
-      console.log('Attempting to exit fullscreen...');
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(error => {
-          console.error('Exit fullscreen failed:', error);
-        });
-      }
+    } catch (error) {
+      console.error('Fullscreen toggle error:', error);
     }
   };
 
