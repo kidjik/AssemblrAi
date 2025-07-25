@@ -49,14 +49,25 @@ export default function Profile() {
               <p className="text-app-medium mb-6">
                 Sign in to save your reviews, track your projects, and access personalized features
               </p>
-              <Button 
-                onClick={() => window.location.href = "/api/login"}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white mb-3"
-                size="lg"
-              >
-                Sign In with Replit
-              </Button>
-              <p className="text-xs text-gray-500">
+              <div className="space-y-3">
+                <Button 
+                  onClick={() => window.location.href = "/api/login"}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                  size="lg"
+                >
+                  Sign In with Replit
+                </Button>
+                
+                <Button 
+                  onClick={() => window.location.href = "/api/auth/google"}
+                  className="w-full bg-red-600 hover:bg-red-700 text-white"
+                  size="lg"
+                >
+                  Sign In with Google
+                </Button>
+              </div>
+              
+              <p className="text-xs text-gray-500 mt-4">
                 Browse as guest • Sign in to unlock all features
               </p>
             </CardContent>
