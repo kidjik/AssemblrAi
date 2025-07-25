@@ -29,9 +29,18 @@ export default function LoginPage() {
               IBuildIt
             </h1>
           </div>
-          <p className="text-lg text-purple-600 font-semibold">
-            scan it, buy it, build it with IBuildIt
-          </p>
+          <div className="text-center">
+            <p className="text-lg font-bold text-gray-800 leading-tight">
+              <span className="text-purple-600">scan it</span>
+              <span className="text-gray-400 mx-2">•</span>
+              <span className="text-blue-600">buy it</span>
+              <span className="text-gray-400 mx-2">•</span>
+              <span className="text-green-600">build it</span>
+            </p>
+            <p className="text-sm text-gray-600 font-medium mt-1">
+              with IBuildIt
+            </p>
+          </div>
         </div>
 
         {/* Simple Login Card */}

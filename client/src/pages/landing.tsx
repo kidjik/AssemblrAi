@@ -15,12 +15,21 @@ export default function Landing() {
           <div className="w-12 h-12 bg-gradient-to-r from-purple-600 to-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3">
             <Play className="w-6 h-6 text-white" />
           </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2">
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-3">
             IBuildIt
           </h1>
-          <p className="text-base font-semibold text-purple-600 mb-2">
-            scan it, buy it, build it with IBuildIt
-          </p>
+          <div className="mb-3">
+            <p className="text-lg font-bold text-gray-800 leading-tight">
+              <span className="text-purple-600">scan it</span>
+              <span className="text-gray-400 mx-1">•</span>
+              <span className="text-blue-600">buy it</span>
+              <span className="text-gray-400 mx-1">•</span>
+              <span className="text-green-600">build it</span>
+            </p>
+            <p className="text-sm text-gray-600 font-medium mt-1">
+              with IBuildIt
+            </p>
+          </div>
           <p className="text-gray-600 text-xs">
             Your AI-powered furniture assembly companion
           </p>
