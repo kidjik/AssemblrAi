@@ -105,26 +105,62 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
       
       // Get user location for region-specific results
       let userLocation = 'US'; // Default to US
+      
+      // Try multiple location detection methods
       try {
-        if (navigator.geolocation) {
-          const position = await new Promise<GeolocationPosition>((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 });
-          });
+        // Method 1: Browser timezone detection (more reliable)
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        console.log('User timezone:', timeZone);
+        
+        if (timeZone.includes('Toronto') || timeZone.includes('Vancouver') || 
+            timeZone.includes('Montreal') || timeZone.includes('Calgary') ||
+            timeZone.includes('Ottawa') || timeZone.includes('Edmonton') ||
+            timeZone.includes('Winnipeg') || timeZone.includes('Halifax') ||
+            timeZone.includes('Regina') || timeZone.includes('St_Johns')) {
+          userLocation = 'Canada';
+          console.log('Location detected via timezone: Canada');
+        } else {
+          console.log('Location detected via timezone: Outside Canada (defaulting to US)');
+        }
+      } catch (timezoneError) {
+        console.log('Timezone detection failed:', timezoneError);
+        
+        // Method 2: Language/locale detection
+        try {
+          const language = navigator.language || 'en-US';
+          console.log('User language:', language);
           
-          // Simple location detection - you could enhance this with reverse geocoding
-          const { latitude, longitude } = position.coords;
-          console.log('User coordinates:', latitude, longitude);
-          
-          // Basic region detection (Canada is roughly 45-83°N, -142 to -52°W)
-          if (latitude >= 45 && latitude <= 83 && longitude >= -142 && longitude <= -52) {
+          if (language.includes('CA') || language === 'fr-CA' || language === 'en-CA') {
             userLocation = 'Canada';
-            console.log('Location detected: Canada');
+            console.log('Location detected via language: Canada');
           } else {
-            console.log('Location detected: Outside Canada (defaulting to US)');
+            console.log('Location detected via language: Not Canada (defaulting to US)');
+          }
+        } catch (languageError) {
+          console.log('Language detection failed:', languageError);
+          
+          // Method 3: Geolocation as fallback (if user allows)
+          try {
+            if (navigator.geolocation) {
+              const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+                navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 3000 });
+              });
+              
+              const { latitude, longitude } = position.coords;
+              console.log('User coordinates:', latitude, longitude);
+              
+              // Basic region detection (Canada is roughly 41-83°N, -141 to -52°W)
+              if (latitude >= 41 && latitude <= 83 && longitude >= -141 && longitude <= -52) {
+                userLocation = 'Canada';
+                console.log('Location detected via GPS: Canada');
+              } else {
+                console.log('Location detected via GPS: Outside Canada (defaulting to US)');
+              }
+            }
+          } catch (geoError) {
+            console.log('GPS location detection failed, using default US:', geoError);
           }
         }
-      } catch (locationError) {
-        console.log('Location detection failed, using US as default:', locationError);
       }
 
       // Send to AI analysis endpoint
