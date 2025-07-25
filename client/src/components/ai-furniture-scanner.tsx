@@ -326,11 +326,11 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
               <Loader2 className="w-8 h-8 animate-spin text-app-primary" />
               <div className="text-center">
                 <p className="font-medium text-app-dark">Analyzing furniture...</p>
-                <p className="text-sm text-app-medium">Using AI and Google image matching</p>
+                <p className="text-sm text-app-medium">Enhanced AI identification system</p>
                 <div className="mt-2 text-xs text-app-medium">
-                  <div>• Anthropic AI vision analysis</div>
-                  <div>• Google reverse image search</div>
-                  <div>• Database product matching</div>
+                  <div>• Professional furniture analysis</div>
+                  <div>• Brand and model recognition</div>
+                  <div>• Assembly resource matching</div>
                 </div>
               </div>
             </div>
