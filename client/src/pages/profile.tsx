@@ -143,9 +143,17 @@ export default function Profile() {
         </Card>
 
         {/* App Info */}
-        <div className="text-center mt-8 text-app-medium text-sm">
-          <p>Furniture Assembly Guide v1.0.0</p>
-          <p className="mt-1">scan it, buy it, build it with IBuildIt</p>
+        <div className="text-center mt-8 text-sm">
+          <p className="text-app-medium">IBuildIt v1.0.0</p>
+          <div className="mt-2">
+            <p className="font-medium text-gray-700">
+              <span className="text-purple-600">scan</span>
+              <span className="text-gray-400 mx-1">•</span>
+              <span className="text-blue-600">buy</span>
+              <span className="text-gray-400 mx-1">•</span>
+              <span className="text-green-600">build</span>
+            </p>
+          </div>
         </div>
       </div>
 

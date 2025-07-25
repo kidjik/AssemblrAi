@@ -47,9 +47,18 @@ export default function LogoutSuccess() {
             </Link>
           </div>
           
-          <p className="text-xs text-app-medium mt-6">
-            Thanks for using IBuildIt - scan it, buy it, build it with IBuildIt
-          </p>
+          <div className="text-center mt-6">
+            <p className="text-xs text-app-medium mb-1">
+              Thanks for using IBuildIt
+            </p>
+            <p className="text-xs font-medium">
+              <span className="text-purple-600">scan</span>
+              <span className="text-gray-400 mx-1">•</span>
+              <span className="text-blue-600">buy</span>
+              <span className="text-gray-400 mx-1">•</span>
+              <span className="text-green-600">build</span>
+            </p>
+          </div>
         </CardContent>
       </Card>
     </div>
