@@ -125,6 +125,14 @@ Brand slogan: "HOME FURNITURE BUILDING MADE EASY" - to be displayed prominently 
 - ✓ **Enhanced UX**: Replaced basic alerts with proper modal dialogs for better user experience
 - ✓ **Bottom Navigation Fix**: Optimized navigation layout for better screen fitting with compact icons and spacing
 
+### January 25, 2025 - Google OAuth Integration Added ✅
+- ✅ **Google Sign-In**: Added Google OAuth authentication alongside existing Replit Auth
+- ✅ **Dual Authentication**: Users can now sign in with either Replit or Google accounts
+- ✅ **Google OAuth Strategy**: Implemented passport-google-oauth20 strategy with proper user handling
+- ✅ **UI Updates**: Added red "Sign In with Google" buttons on landing and profile pages
+- ✅ **User Management**: Google users get unique IDs (`google_${id}`) to prevent conflicts
+- ✅ **Session Handling**: Proper logout handling for both authentication providers
+
 ### January 25, 2025 - Guest Mode & Simplified Login Complete ✅
 - ✅ **Guest Access Enabled**: Users can now browse and use the app without a Replit account
 - ✅ **Continue as Guest**: Added guest mode option on both login and landing pages
