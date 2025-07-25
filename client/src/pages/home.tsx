@@ -172,9 +172,6 @@ export default function Home() {
               </div>
               <div>
                 <h1 className="text-lg font-bold text-app-dark tracking-tight">IBuildIt</h1>
-                <div className="text-xs text-gray-600 font-medium leading-tight">
-                  Home Furniture Assembly Made Easy
-                </div>
               </div>
             </div>
             <div className="flex items-center space-x-1">
