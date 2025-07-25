@@ -104,7 +104,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Video serving endpoint
+  // Video serving endpoint with range support for better buffering
   app.get("/api/videos/:filename", (req, res) => {
     const filename = req.params.filename;
     const videoPath = path.join(uploadDir, filename);
@@ -115,17 +115,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!fs.existsSync(videoPath)) {
       return res.status(404).json({ error: 'Video not found' });
     }
-    
-    // Serve the file with proper error handling
-    res.sendFile(path.resolve(videoPath), (err) => {
-      if (err) {
-        console.error('Error serving video:', err);
-        // Only send error response if headers haven't been sent already
-        if (!res.headersSent) {
-          res.status(404).json({ error: 'Video not found' });
+
+    try {
+      const stat = fs.statSync(videoPath);
+      const fileSize = stat.size;
+      const range = req.headers.range;
+
+      // Set appropriate headers for video streaming
+      res.setHeader('Accept-Ranges', 'bytes');
+      res.setHeader('Content-Type', 'video/mp4');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+
+      if (range) {
+        // Handle range requests for better streaming
+        const parts = range.replace(/bytes=/, "").split("-");
+        const start = parseInt(parts[0], 10);
+        const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+        const chunksize = (end - start) + 1;
+        
+        if (start >= fileSize || end >= fileSize) {
+          res.status(416).setHeader('Content-Range', `bytes */${fileSize}`);
+          return res.end();
         }
+
+        const stream = fs.createReadStream(videoPath, { start, end });
+        res.status(206);
+        res.setHeader('Content-Range', `bytes ${start}-${end}/${fileSize}`);
+        res.setHeader('Content-Length', chunksize);
+        
+        // Handle stream errors gracefully
+        stream.on('error', (error) => {
+          console.error('Stream error:', error);
+          if (!res.headersSent) {
+            res.status(500).json({ error: 'Stream error' });
+          }
+        });
+
+        // Pipe with error handling for EPIPE
+        stream.pipe(res).on('error', (error) => {
+          if (error.code === 'EPIPE') {
+            console.log('Client disconnected during streaming');
+          } else {
+            console.error('Pipe error:', error);
+          }
+        });
+      } else {
+        // Serve full file
+        res.setHeader('Content-Length', fileSize);
+        const stream = fs.createReadStream(videoPath);
+        
+        stream.on('error', (error) => {
+          console.error('Stream error:', error);
+          if (!res.headersSent) {
+            res.status(500).json({ error: 'Stream error' });
+          }
+        });
+
+        stream.pipe(res).on('error', (error) => {
+          if (error.code === 'EPIPE') {
+            console.log('Client disconnected during streaming');
+          } else {
+            console.error('Pipe error:', error);
+          }
+        });
       }
-    });
+    } catch (error) {
+      console.error('Error serving video:', error);
+      if (!res.headersSent) {
+        res.status(500).json({ error: 'Internal server error' });
+      }
+    }
   });
 
   // Product routes
