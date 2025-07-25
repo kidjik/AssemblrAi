@@ -17,17 +17,27 @@ import BottomNav from "@/components/bottom-nav";
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
-  // Show landing page only when loading or if user explicitly goes to /landing
-  const showLanding = isLoading;
-
   return (
     <div className="min-h-screen bg-app-light">
       <Switch>
-        {showLanding ? (
-          <Route path="/" component={Landing} />
+        {/* Always show landing page at /landing route */}
+        <Route path="/landing" component={Landing} />
+        
+        {/* Show loading state only while checking auth */}
+        {isLoading ? (
+          <Route path="/">
+            {() => (
+              <div className="min-h-screen flex items-center justify-center">
+                <div className="text-center">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-4"></div>
+                  <p className="text-gray-600">Loading...</p>
+                </div>
+              </div>
+            )}
+          </Route>
         ) : (
           <>
-            <Route path="/landing" component={Landing} />
+            {/* Main app routes - accessible by both guests and authenticated users */}
             <Route path="/" component={Home} />
             <Route path="/categories" component={Categories} />
             <Route path="/reviews" component={Reviews} />
