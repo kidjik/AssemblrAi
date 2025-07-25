@@ -179,6 +179,9 @@ export default function Home() {
                   <span className="text-gray-400 mx-0.5">•</span>
                   <span className="text-green-600">build</span>
                 </div>
+                <div className="text-xs text-gray-500 font-normal mt-0.5">
+                  Home Furniture Assembly Made Easy
+                </div>
               </div>
             </div>
             <div className="flex items-center space-x-1">
