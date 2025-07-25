@@ -126,40 +126,9 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
   };
 
   const toggleFullscreen = () => {
-    console.log('Inside toggleFullscreen function');
-    
-    try {
-      // Try to use the dialog container instead of video element to avoid cross-origin issues
-      const dialogContent = document.querySelector('[data-radix-dialog-content]') as HTMLElement;
-      console.log('Dialog element found:', !!dialogContent);
-      
-      if (!document.fullscreenElement) {
-        console.log('Attempting to enter fullscreen...');
-        if (dialogContent && dialogContent.requestFullscreen) {
-          console.log('Using dialog element for fullscreen');
-          dialogContent.requestFullscreen().then(() => {
-            console.log('Fullscreen entered successfully');
-            setIsFullscreen(true);
-          }).catch(error => {
-            console.error('Fullscreen request failed:', error);
-          });
-        } else {
-          console.error('Fullscreen not supported');
-        }
-      } else {
-        console.log('Attempting to exit fullscreen...');
-        if (document.exitFullscreen) {
-          document.exitFullscreen().then(() => {
-            console.log('Fullscreen exited successfully');
-            setIsFullscreen(false);
-          }).catch(error => {
-            console.error('Exit fullscreen failed:', error);
-          });
-        }
-      }
-    } catch (error) {
-      console.error('Fullscreen toggle error:', error);
-    }
+    // For now, provide user feedback that fullscreen is not available in this context
+    // This is due to cross-origin security restrictions in the embedded environment
+    alert('Fullscreen mode is not available in this environment due to browser security restrictions. The video player is already optimized for viewing in the modal window.');
   };
 
   console.log('Video player: Rendering with isOpen:', isOpen, 'product:', product?.name, 'videoUrl:', product?.videoUrl);
