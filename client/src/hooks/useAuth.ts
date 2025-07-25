@@ -14,7 +14,7 @@ interface User {
 export function useAuth() {
   const queryClient = useQueryClient();
   
-  const { data: user, isLoading } = useQuery<User>({
+  const { data: user, isLoading, error } = useQuery<User>({
     queryKey: ["/api/auth/user"],
     retry: false,
   });
@@ -31,10 +31,17 @@ export function useAuth() {
     }
   };
 
+  // User is authenticated if we have user data
+  const isAuthenticated = !!user;
+  
+  // We're loading if the query is loading AND we don't have an error yet
+  // If we have a 401 error, that means user is not authenticated (guest mode)
+  const isAuthLoading = isLoading && !error;
+
   return {
     user,
-    isLoading,
-    isAuthenticated: !!user,
+    isLoading: isAuthLoading,
+    isAuthenticated,
     logout,
   };
 }
