@@ -32,6 +32,13 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     const tagFound = identification.tagFound;
     const isCanada = userLocation?.toLowerCase().includes('canada') || userLocation?.toLowerCase().includes('ca');
     
+    console.log('🌍 Location processing:', {
+      rawLocation: userLocation,
+      processedLocation: userLocation?.toLowerCase(),
+      isCanadaDetected: isCanada,
+      willShowCanadianStores: isCanada ? 'YES' : 'NO'
+    });
+    
     console.log('Web search for:', furnitureName, 'brand:', brand);
     if (serialNumber) console.log('Serial number found:', serialNumber);
     if (tagFound) console.log('Product tag detected - enhancing search accuracy');
