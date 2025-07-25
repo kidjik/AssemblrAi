@@ -32,8 +32,8 @@ export function useAuth() {
 
   return {
     user,
-    isLoading: false,
-    isAuthenticated: false,
+    isLoading,
+    isAuthenticated: !!user,
     logout,
   };
 }
