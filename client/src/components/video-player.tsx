@@ -328,9 +328,11 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
                   </Button>
                 </div>
               )}
-              <div className="absolute bottom-4 right-4">
+              <div className="absolute bottom-4 right-4 z-20">
                 <Button
                   onClick={(e) => {
+                    console.log('Fullscreen button clicked!');
+                    e.preventDefault();
                     e.stopPropagation(); // Prevent event bubbling to video click
                     toggleFullscreen();
                   }}
@@ -348,11 +350,14 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
             <>
               {/* Play/Pause button overlay */}
               <div 
-                className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer"
+                className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity cursor-pointer z-5"
                 onClick={(e) => {
                   e.stopPropagation();
                   togglePlayPause();
                 }}
+                style={{ pointerEvents: 'none' }} // Allow clicks to pass through when not hovered
+                onMouseEnter={(e) => { e.currentTarget.style.pointerEvents = 'auto'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.pointerEvents = 'none'; }}
               >
                 <div className="w-16 h-16 bg-black bg-opacity-50 rounded-full flex items-center justify-center">
                   {isPlaying ? (
