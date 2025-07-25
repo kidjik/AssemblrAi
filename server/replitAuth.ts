@@ -168,17 +168,21 @@ export async function setupAuth(app: Express) {
 
   app.get("/api/logout", (req, res) => {
     const user = req.user as any;
-    req.logout(() => {
-      if (user?.provider === 'google') {
-        res.redirect("/");
-      } else {
-        res.redirect(
-          client.buildEndSessionUrl(config, {
-            client_id: process.env.REPL_ID!,
-            post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
-          }).href
-        );
+    req.logout((err) => {
+      if (err) {
+        console.error('Logout error:', err);
+        return res.redirect("/");
       }
+      
+      // Clear session
+      req.session.destroy((sessionErr) => {
+        if (sessionErr) {
+          console.error('Session destroy error:', sessionErr);
+        }
+        
+        // Always redirect to home for now (avoiding complex OIDC logout flow)
+        res.redirect("/");
+      });
     });
   });
 }

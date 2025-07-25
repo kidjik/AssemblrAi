@@ -17,6 +17,8 @@ export default function Profile() {
       await logout();
     } catch (error) {
       console.error('Logout failed:', error);
+      // Fallback: force redirect to home
+      window.location.href = '/';
     }
   };
 
