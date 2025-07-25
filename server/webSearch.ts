@@ -43,7 +43,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     
     // Comprehensive search results including purchase options, reviews, and assembly videos
     const mockResults: WebSearchResult[] = [
-      // Purchase Options - enhanced with serial number when available
+      // Purchase Options - expanded to include more retailers
       {
         title: tagFound ? `${furnitureName} Model ${serialNumber || furnitureName} - Search Results` : `${furnitureName} - Buy Online at IKEA`,
         url: tagFound ? `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}` : `https://www.ikea.com/us/en/search/products/?q=${encodeURIComponent(furnitureName)}`,
@@ -70,6 +70,96 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         price: '$165.95',
         store: 'Amazon',
         rating: 4.0
+      },
+      {
+        title: `${furnitureName} - Home Depot`,
+        url: `https://www.homedepot.com/s/${encodeURIComponent(furnitureName)}`,
+        description: `Shop ${furnitureName} at Home Depot - in-store pickup available`,
+        source: 'purchase',
+        price: '$134.99',
+        store: 'Home Depot',
+        rating: 4.2
+      },
+      {
+        title: `${furnitureName} - Target`,
+        url: `https://www.target.com/s?searchTerm=${encodeURIComponent(furnitureName)}`,
+        description: `Find ${furnitureName} at Target with same-day delivery`,
+        source: 'purchase',
+        price: '$159.99',
+        store: 'Target',
+        rating: 4.0
+      },
+      {
+        title: `${furnitureName} - Walmart`,
+        url: `https://www.walmart.com/search?query=${encodeURIComponent(furnitureName)}`,
+        description: `Shop ${furnitureName} at Walmart with pickup and delivery`,
+        source: 'purchase',
+        price: '$129.88',
+        store: 'Walmart',
+        rating: 3.9
+      },
+      {
+        title: `${furnitureName} - Overstock`,
+        url: `https://www.overstock.com/search?keywords=${encodeURIComponent(furnitureName)}`,
+        description: `Find discounted ${furnitureName} at Overstock.com`,
+        source: 'purchase',
+        price: '$142.50',
+        store: 'Overstock',
+        rating: 4.1
+      },
+      {
+        title: `${furnitureName} - Ashley HomeStore`,
+        url: `https://www.ashleyfurniture.com/search/?q=${encodeURIComponent(furnitureName)}`,
+        description: brand?.toLowerCase().includes('ashley') ? `Official Ashley Furniture ${furnitureName} with warranty` : `Similar ${furnitureName} styles at Ashley HomeStore`,
+        source: 'purchase',
+        price: brand?.toLowerCase().includes('ashley') ? '$189.99' : '$174.99',
+        store: 'Ashley HomeStore',
+        rating: brand?.toLowerCase().includes('ashley') ? 4.4 : 4.1
+      },
+      {
+        title: `${furnitureName} - Lowe's`,
+        url: `https://www.lowes.com/search?searchTerm=${encodeURIComponent(furnitureName)}`,
+        description: `Shop ${furnitureName} at Lowe's with installation services available`,
+        source: 'purchase',
+        price: '$144.99',
+        store: 'Lowe\'s',
+        rating: 4.1
+      },
+      {
+        title: `${furnitureName} - Costco`,
+        url: `https://www.costco.com/CatalogSearch?keyword=${encodeURIComponent(furnitureName)}`,
+        description: `Find ${furnitureName} at Costco Wholesale with member pricing`,
+        source: 'purchase',
+        price: '$139.99',
+        store: 'Costco',
+        rating: 4.3
+      },
+      {
+        title: `${furnitureName} - West Elm`,
+        url: `https://www.westelm.com/search/results.html?words=${encodeURIComponent(furnitureName)}`,
+        description: `Modern ${furnitureName} designs at West Elm with free design services`,
+        source: 'purchase',
+        price: '$199.99',
+        store: 'West Elm',
+        rating: 4.2
+      },
+      {
+        title: `${furnitureName} - Crate & Barrel`,
+        url: `https://www.crateandbarrel.com/search?query=${encodeURIComponent(furnitureName)}`,
+        description: `Quality ${furnitureName} at Crate & Barrel with white glove delivery`,
+        source: 'purchase',
+        price: '$219.95',
+        store: 'Crate & Barrel',
+        rating: 4.3
+      },
+      {
+        title: `${furnitureName} - Rooms To Go`,
+        url: `https://www.roomstogo.com/search?q=${encodeURIComponent(furnitureName)}`,
+        description: `Find ${furnitureName} at Rooms To Go with financing options`,
+        source: 'purchase',
+        price: '$167.99',
+        store: 'Rooms To Go',
+        rating: 3.8
       },
       // Assembly Videos
       {
@@ -103,6 +193,14 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     ];
 
     console.log(`Found ${mockResults.length} comprehensive results for furniture`);
+    
+    // Log breakdown by category for debugging
+    const purchaseCount = mockResults.filter(r => r.source === 'purchase').length;
+    const videoCount = mockResults.filter(r => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).length;
+    const reviewCount = mockResults.filter(r => r.source === 'review').length;
+    
+    console.log(`Results breakdown: ${purchaseCount} purchase options, ${videoCount} assembly videos, ${reviewCount} reviews`);
+    
     return mockResults;
 
   } catch (error) {
