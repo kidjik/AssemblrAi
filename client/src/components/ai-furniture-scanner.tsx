@@ -587,6 +587,13 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                             <strong>🔥 Best deals shown first!</strong> Price ranges are estimates. Click links to see current pricing, availability, and exact product details.
                           </p>
                         </div>
+                        {scanResult.identification.tagFound && (
+                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-2 mb-3">
+                            <p className="text-xs text-blue-800">
+                              <strong>⚠️ Product Tag Detected:</strong> AI identified "{scanResult.identification.model}" with code {scanResult.identification.serialNumber}. Please verify the exact product match on retailer sites, as similar models may have different specifications.
+                            </p>
+                          </div>
+                        )}
                         <div className="space-y-2">
                           {scanResult.webResults.filter(r => r.source === 'purchase').map((result, index) => {
                             const isSaleItem = result.store?.includes('SALE') || result.store?.includes('CLEARANCE') || result.store?.includes('DEAL');
