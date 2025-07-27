@@ -219,7 +219,11 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **User Confirmation**: Successfully tested - Canadian user confirmed finding desired products on Canadian retailer sites
 - ✅ **Production Ready**: Timezone-based detection proven more reliable than GPS for international users
 
-### January 26, 2025 - AI Scanner Image Size Fix Complete ✅
+### January 26, 2025 - AI Scanner Price Accuracy & Image Size Fix Complete ✅
+- ✅ **Price Accuracy Improved**: Replaced hardcoded exact prices with realistic price ranges (e.g., "$120-250" instead of "$149.99")
+- ✅ **Price Disclaimer Added**: Clear warning that "Price ranges shown are estimates" with instruction to check retailer sites for current pricing
+- ✅ **Realistic Price Ranges**: Updated all 13+ retailer price displays to show appropriate ranges for different price tiers
+- ✅ **User Transparency**: Added prominent amber notice box explaining price estimates and directing users to click for actual prices
 - ✅ **Image Compression Added**: Implemented automatic image compression for photos over 5MB using HTML5 Canvas
 - ✅ **Size Optimization**: Images automatically resized to max 1024px on longest side with 80% JPEG quality
 - ✅ **Server Validation**: Added server-side validation with proper 413 error response for oversized images
