@@ -26,8 +26,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     console.log('Searching web for furniture information (purchase, reviews, assembly)...');
     console.log('User location:', userLocation || 'Not specified (defaulting to US)');
     
-    const brand = identification.brand || 'furniture';
-    const model = identification.model || identification.name;
+    const brand = identification.brand;
+    const model = identification.model;
     const serialNumber = identification.serialNumber;
     const tagFound = identification.tagFound;
     const isCanada = userLocation?.toLowerCase().includes('canada') || userLocation?.toLowerCase().includes('ca');
@@ -39,22 +39,37 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       (description.includes('tv tray') || description.includes('adjustable') && description.includes('table')) &&
       (description.includes('white') || description.includes('plastic')) &&
       (description.includes('metal legs') || description.includes('height')) &&
-      (brand.toLowerCase().includes('unknown') || brand.toLowerCase().includes('generic'))
+      (!brand || brand.toLowerCase().includes('unknown') || brand.toLowerCase().includes('generic'))
     );
     
     console.log('🔍 Smart detection analysis:', {
       originalBrand: brand,
+      originalModel: model,
       isLikelyTableMate,
       description: description.substring(0, 100) + '...',
       confidence: identification.confidence
     });
     
-    // Override unknown brand with Table Mate if characteristics match
-    const smartBrand = isLikelyTableMate ? 'Table Mate' : brand;
-    const smartModel = isLikelyTableMate ? 'Table Mate' : model;
+    // Determine search strategy based on available information
+    let searchTerm: string;
     
-    // Use brand + model for precise search, avoiding duplicates
-    const searchTerm = smartBrand !== 'furniture' && smartBrand !== smartModel ? `${smartBrand} ${smartModel}` : (smartBrand !== 'furniture' ? smartBrand : smartModel);
+    if (isLikelyTableMate) {
+      // Override with Table Mate for specific product recognition
+      searchTerm = 'Table Mate';
+      console.log('✅ Smart detection: Identified as Table Mate based on characteristics');
+    } else if (brand && model && brand.toLowerCase() !== 'unknown' && model.toLowerCase() !== 'unknown') {
+      // Use brand + model when both are known and specific
+      searchTerm = brand !== model ? `${brand} ${model}` : brand;
+    } else if (brand && brand.toLowerCase() !== 'unknown') {
+      // Use brand only when it's specific
+      searchTerm = brand;
+    } else if (model && model.toLowerCase() !== 'unknown') {
+      // Use model only when it's specific
+      searchTerm = model;
+    } else {
+      // Fall back to the furniture name/description
+      searchTerm = identification.name;
+    }
     
     console.log('🌍 Location processing:', {
       rawLocation: userLocation,
@@ -63,7 +78,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       willShowCanadianStores: isCanada ? 'YES' : 'NO'
     });
     
-    console.log('Web search for:', searchTerm, '(original brand:', brand, 'smart brand:', smartBrand, 'model:', smartModel, ')');
+    console.log('Web search for:', searchTerm, '(original brand:', brand, 'original model:', model, ')');
     if (isLikelyTableMate) console.log('✅ Smart detection: Identified as Table Mate based on characteristics');
     if (serialNumber) console.log('Serial number found:', serialNumber);
     if (tagFound) console.log('Product tag detected - enhancing search accuracy');
@@ -77,7 +92,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     
     // Smart retailer prioritization based on product type
     const isTableMate = searchTerm.toLowerCase().includes('table mate');
-    const isIKEA = smartBrand.toLowerCase().includes('ikea') || searchTerm.toLowerCase().includes('ikea') || searchTerm.toLowerCase().includes('kallax');
+    const isIKEA = (brand && brand.toLowerCase().includes('ikea')) || searchTerm.toLowerCase().includes('ikea') || searchTerm.toLowerCase().includes('kallax');
     
     // Build purchase options with smart retailer prioritization
     const purchaseOptions: WebSearchResult[] = [];
@@ -294,8 +309,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         thumbnail: 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg'
       },
       {
-        title: `${brand} ${searchTerm} Assembly Guide`,
-        url: `https://www.${brand.toLowerCase()}.com/assembly-instructions`,
+        title: `${brand || 'Manufacturer'} ${searchTerm} Assembly Guide`,
+        url: brand ? `https://www.${brand.toLowerCase()}.com/assembly-instructions` : `https://www.google.com/search?q=${encodeURIComponent(searchTerm + ' assembly instructions')}`,
         description: `Official assembly instructions and parts list`,
         source: 'manufacturer'
       },
