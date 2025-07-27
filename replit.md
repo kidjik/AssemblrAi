@@ -221,6 +221,8 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 
 ### January 27, 2025 - AI Search Precision & Identification Accuracy Complete ✅
 - ✅ **Search Query Optimization**: Fixed search to use "Brand + Model" instead of full descriptive names for more precise results
+- ✅ **Duplicate Term Prevention**: Fixed "Table Mate Table Mate" redundancy - now searches just "Table Mate" when brand equals model
+- ✅ **Smart Search Logic**: Avoids duplicate terms in search queries for more accurate retailer results
 - ✅ **Table Mate Search Fix**: "Table Mate" now searches correctly instead of overly descriptive "Table Mate Adjustable TV Tray Table"
 - ✅ **Brand-Model Focused Results**: Search queries now prioritize exact brand and model combinations over generic descriptions
 - ✅ **Reduced Search Noise**: Eliminates irrelevant results from other brands when searching for specific models

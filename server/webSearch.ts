@@ -32,8 +32,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     const tagFound = identification.tagFound;
     const isCanada = userLocation?.toLowerCase().includes('canada') || userLocation?.toLowerCase().includes('ca');
     
-    // Use brand + model for precise search instead of full descriptive name
-    const searchTerm = brand !== 'furniture' ? `${brand} ${model}` : model;
+    // Use brand + model for precise search, avoiding duplicates
+    const searchTerm = brand !== 'furniture' && brand !== model ? `${brand} ${model}` : (brand !== 'furniture' ? brand : model);
     
     console.log('🌍 Location processing:', {
       rawLocation: userLocation,
