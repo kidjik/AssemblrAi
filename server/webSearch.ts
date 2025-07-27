@@ -107,16 +107,26 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     const regularResults: WebSearchResult[] = [
       // Regular Purchase Options - location-aware URLs
       {
-        title: tagFound ? `${furnitureName} Model ${serialNumber || 'N/A'} - IKEA Official` : `${furnitureName} - Buy Online at IKEA`,
+        title: tagFound ? `${furnitureName} Model ${serialNumber || 'N/A'} - IKEA Direct Link` : `${furnitureName} - Buy Online at IKEA`,
         url: tagFound ? 
-          `https://www.ikea.${isCanada ? 'ca' : 'com'}/en/search/products/?q=${encodeURIComponent(serialNumber || furnitureName)}` : 
-          `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(furnitureName)}`,
-        description: tagFound ? `IKEA official site search using exact product code ${serialNumber} for guaranteed match` : `Shop ${furnitureName} online with delivery and pickup options`,
+          `https://www.google.${isCanada ? 'ca' : 'com'}/search?q=site:ikea.${isCanada ? 'ca' : 'com'}+${encodeURIComponent(serialNumber || furnitureName)}` : 
+          `https://www.ikea.${isCanada ? 'ca' : 'com'}/en/search/products/?q=${encodeURIComponent(furnitureName)}`,
+        description: tagFound ? `Google search for exact product code ${serialNumber} on IKEA official site for direct product page` : `Shop ${furnitureName} online with delivery and pickup options`,
         source: 'purchase',
         price: isCanada ? 'CAD $25-45' : '$20-35',
-        store: 'IKEA Official',
+        store: tagFound ? 'IKEA (via Google)' : 'IKEA Official',
         rating: 4.3
       },
+      // Add exact product code search as second priority
+      ...(tagFound ? [{
+        title: `${brand} ${furnitureName} ${serialNumber} - Exact Match Search`,
+        url: `https://www.google.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(`"${serialNumber}" ${brand} ${furnitureName}`)}`,
+        description: `Google search for exact product code "${serialNumber}" to find the precise product across all retailers`,
+        source: 'purchase' as const,
+        price: isCanada ? 'CAD $25-45' : '$20-35',
+        store: 'Multi-Retailer Search',
+        rating: 4.5
+      }] : []),
       {
         title: tagFound ? `${furnitureName} ${brand} Model ${serialNumber} - Wayfair` : `${furnitureName} - Wayfair`,
         url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(tagFound ? `${brand} ${furnitureName} ${serialNumber}` : furnitureName)}`,
