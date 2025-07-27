@@ -32,8 +32,29 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     const tagFound = identification.tagFound;
     const isCanada = userLocation?.toLowerCase().includes('canada') || userLocation?.toLowerCase().includes('ca');
     
+    // Smart product detection - identify Table Mate even when brand is unclear
+    const description = identification.description?.toLowerCase() || '';
+    const searchTerms = identification.searchTerms?.join(' ').toLowerCase() || '';
+    const isLikelyTableMate = (
+      (description.includes('tv tray') || description.includes('adjustable') && description.includes('table')) &&
+      (description.includes('white') || description.includes('plastic')) &&
+      (description.includes('metal legs') || description.includes('height')) &&
+      (brand.toLowerCase().includes('unknown') || brand.toLowerCase().includes('generic'))
+    );
+    
+    console.log('🔍 Smart detection analysis:', {
+      originalBrand: brand,
+      isLikelyTableMate,
+      description: description.substring(0, 100) + '...',
+      confidence: identification.confidence
+    });
+    
+    // Override unknown brand with Table Mate if characteristics match
+    const smartBrand = isLikelyTableMate ? 'Table Mate' : brand;
+    const smartModel = isLikelyTableMate ? 'Table Mate' : model;
+    
     // Use brand + model for precise search, avoiding duplicates
-    const searchTerm = brand !== 'furniture' && brand !== model ? `${brand} ${model}` : (brand !== 'furniture' ? brand : model);
+    const searchTerm = smartBrand !== 'furniture' && smartBrand !== smartModel ? `${smartBrand} ${smartModel}` : (smartBrand !== 'furniture' ? smartBrand : smartModel);
     
     console.log('🌍 Location processing:', {
       rawLocation: userLocation,
@@ -42,7 +63,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       willShowCanadianStores: isCanada ? 'YES' : 'NO'
     });
     
-    console.log('Web search for:', searchTerm, '(brand:', brand, 'model:', model, ')');
+    console.log('Web search for:', searchTerm, '(original brand:', brand, 'smart brand:', smartBrand, 'model:', smartModel, ')');
+    if (isLikelyTableMate) console.log('✅ Smart detection: Identified as Table Mate based on characteristics');
     if (serialNumber) console.log('Serial number found:', serialNumber);
     if (tagFound) console.log('Product tag detected - enhancing search accuracy');
 
