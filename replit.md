@@ -219,18 +219,9 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **User Confirmation**: Successfully tested - Canadian user confirmed finding desired products on Canadian retailer sites
 - ✅ **Production Ready**: Timezone-based detection proven more reliable than GPS for international users
 
-### January 26, 2025 - AI Scanner Enhanced Product Accuracy & Sales Prioritization Complete ✅
-- ✅ **Product Code Search Enhancement**: When AI detects product tags/serial numbers, retailer links now use exact product codes for better matching
-- ✅ **Retailer-Specific Optimization**: IKEA searches use official product codes, Amazon/Wayfair include brand + model + serial number
-- ✅ **Product Verification Warnings**: Added blue alert box when product tags are detected, warning users to verify exact product matches
-- ✅ **Enhanced Search Terms**: Sales/deals searches now include complete product information (brand + model + serial number) for accuracy
-- ✅ **Sales First Priority**: AI scanner now searches for current sales and deals, displaying them at the top of purchase results
-- ✅ **Seasonal Deal Detection**: Dynamic seasonal sales awareness (Winter/Spring/Summer/Fall) with appropriate messaging
-- ✅ **Enhanced Deal Highlighting**: Sale items get special red gradient backgrounds, "DEAL" badges, and fire emoji icons
-- ✅ **Best Deals Header**: Added "DEALS FIRST" animated badge next to "Where to Buy" section header
-- ✅ **Visual Sale Indicators**: Deal items use red color scheme, larger prices, and "Limited Time Offer" messaging
+### January 26, 2025 - AI Scanner Price Accuracy & Image Size Fix Complete ✅
 - ✅ **Price Accuracy Improved**: Replaced hardcoded exact prices with realistic price ranges (e.g., "$120-250" instead of "$149.99")
-- ✅ **Price Disclaimer Enhanced**: Updated disclaimer to highlight "Best deals shown first!" with fire emoji
+- ✅ **Price Disclaimer Added**: Clear warning that "Price ranges shown are estimates" with instruction to check retailer sites for current pricing
 - ✅ **Realistic Price Ranges**: Updated all 13+ retailer price displays to show appropriate ranges for different price tiers
 - ✅ **User Transparency**: Added prominent amber notice box explaining price estimates and directing users to click for actual prices
 - ✅ **Image Compression Added**: Implemented automatic image compression for photos over 5MB using HTML5 Canvas
