@@ -50,96 +50,33 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     
     console.log('Enhanced search query:', searchQuery);
     
-    // Get current date for seasonal deals
-    const currentMonth = new Date().getMonth(); // 0-11
-    const isWinter = currentMonth >= 11 || currentMonth <= 2;
-    const isSpring = currentMonth >= 3 && currentMonth <= 5;
-    const isSummer = currentMonth >= 6 && currentMonth <= 8;
-    const isFall = currentMonth >= 9 && currentMonth <= 10;
-    
-    // Generate seasonal sales and deals first (prioritized at top)
-    const salesResults: WebSearchResult[] = [
-      // Seasonal Featured Sale Items - appear first
+    // Comprehensive search results including purchase options, reviews, and assembly videos
+    const mockResults: WebSearchResult[] = [
+      // Purchase Options - location-aware URLs
       {
-        title: tagFound ? 
-          `${brand} ${furnitureName} - ${isWinter ? 'WINTER' : isSpring ? 'SPRING' : isSummer ? 'SUMMER' : 'FALL'} SALE at ${isCanada ? 'Leon\'s' : 'Overstock'}` :
-          `${furnitureName} - ${isWinter ? 'WINTER' : isSpring ? 'SPRING' : isSummer ? 'SUMMER' : 'FALL'} SALE at ${isCanada ? 'Leon\'s' : 'Overstock'}`,
-        url: isCanada ? 
-          `https://www.leons.ca/search?q=${encodeURIComponent(tagFound ? `${brand} ${furnitureName}` : furnitureName)}` :
-          `https://www.overstock.com/search?keywords=${encodeURIComponent(tagFound ? `${brand} ${furnitureName}` : furnitureName)}`,
-        description: isCanada ? 
-          `🔥 ${isWinter ? 'WINTER CLEARANCE' : isSpring ? 'SPRING REFRESH' : isSummer ? 'SUMMER SAVINGS' : 'FALL FURNITURE'}: Up to ${isWinter ? '50' : '40'}% off + free delivery over CAD $799${tagFound ? ' (Brand + model search for accuracy)' : ''}` :
-          `🔥 ${isWinter ? 'WINTER BLOWOUT' : isSpring ? 'SPRING SALE' : isSummer ? 'SUMMER DEALS' : 'FALL SAVINGS'}: Up to ${isWinter ? '60' : '50'}% off furniture + free shipping${tagFound ? ' (Brand + model search for accuracy)' : ''}`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $75-160' : '$60-130',
-        store: isCanada ? 'Leon\'s SALE' : 'Overstock SALE',
-        rating: 4.2
-      },
-      {
-        title: tagFound ?
-          `${brand} ${furnitureName} - CLEARANCE at ${isCanada ? 'The Brick' : 'Ashley HomeStore'}` :
-          `${furnitureName} - CLEARANCE at ${isCanada ? 'The Brick' : 'Ashley HomeStore'}`,
-        url: isCanada ?
-          `https://www.thebrick.com/search?q=${encodeURIComponent(tagFound ? `${brand} ${furnitureName}` : furnitureName)}` :
-          `https://www.ashleyfurniture.com/search/?q=${encodeURIComponent(tagFound ? `${brand} ${furnitureName}` : furnitureName)}`,
-        description: isCanada ?
-          `💯 CLEARANCE EVENT: Floor models up to 60% off + ${isWinter ? '36 months' : '24 months'} financing available${tagFound ? ' (Brand + model search)' : ''}` :
-          `💯 ${isWinter ? 'NEW YEAR SALE' : isSpring ? 'SPRING CLEANING' : isSummer ? 'SUMMER CLOSEOUT' : 'BLACK FRIDAY PREVIEW'}: Buy one get one 50% off + 0% APR financing${tagFound ? ' (Brand + model search)' : ''}`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $85-170' : '$65-140',
-        store: isCanada ? 'The Brick CLEARANCE' : 'Ashley CLEARANCE',
-        rating: 4.0
-      },
-      {
-        title: `${furnitureName} - WAREHOUSE DEAL at ${isCanada ? 'Costco' : 'Costco'}`,
-        url: `https://www.costco.${isCanada ? 'ca' : 'com'}/CatalogSearch?keyword=${encodeURIComponent(furnitureName)}`,
-        description: isCanada ?
-          `🚛 WAREHOUSE SAVINGS: Member exclusive pricing + ${isWinter ? 'holiday' : 'seasonal'} white glove delivery` :
-          `🚛 MEMBER DEAL: Bulk pricing + executive member 2% cashback + ${isWinter ? 'holiday' : 'bonus'} rewards`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $80-160' : '$60-130',
-        store: 'Costco MEMBER DEAL',
-        rating: 4.4
-      }
-    ];
-
-    // Regular purchase options
-    const regularResults: WebSearchResult[] = [
-      // Regular Purchase Options - location-aware URLs
-      {
-        title: tagFound ? `${brand} ${furnitureName} - IKEA Official` : `${furnitureName} - Buy Online at IKEA`,
+        title: tagFound ? `${furnitureName} Model ${serialNumber || furnitureName} - Search Results` : `${furnitureName} - Buy Online at IKEA`,
         url: tagFound ? 
-          `https://www.ikea.${isCanada ? 'ca' : 'com'}/en/search/products/?q=${encodeURIComponent(`${brand} ${furnitureName}`)}` : 
-          `https://www.ikea.${isCanada ? 'ca' : 'com'}/en/search/products/?q=${encodeURIComponent(furnitureName)}`,
-        description: tagFound ? `Search IKEA official site using verified brand and model: "${brand} ${furnitureName}"` : `Shop ${furnitureName} online with delivery and pickup options`,
+          `https://www.google.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(searchQuery)}` : 
+          `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(furnitureName)}`,
+        description: tagFound ? `Search results for exact model ${furnitureName} with serial ${serialNumber}` : `Shop ${furnitureName} online with delivery and pickup options`,
         source: 'purchase',
-        price: isCanada ? 'CAD $25-45' : '$20-35',
-        store: 'IKEA Official',
+        price: isCanada ? 'CAD $150-300' : '$120-250',
+        store: tagFound ? 'Multiple Retailers' : 'IKEA',
         rating: 4.3
       },
-      // Add brand + model search as second priority when tag is found
-      ...(tagFound ? [{
-        title: `${brand} ${furnitureName} - Multi-Retailer Search`,
-        url: `https://www.google.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(`"${brand} ${furnitureName}" buy`)}`,
-        description: `Google search for verified product "${brand} ${furnitureName}" across all major retailers`,
-        source: 'purchase' as const,
-        price: isCanada ? 'CAD $25-45' : '$20-35',
-        store: 'All Retailers',
-        rating: 4.5
-      }] : []),
       {
-        title: tagFound ? `${brand} ${furnitureName} - Wayfair` : `${furnitureName} - Wayfair`,
-        url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(tagFound ? `${brand} ${furnitureName}` : furnitureName)}`,
-        description: tagFound ? `Search Wayfair using verified brand and model: "${brand} ${furnitureName}"` : `Find ${furnitureName} with free shipping on orders over ${isCanada ? 'CAD $50' : '$35'}`,
+        title: `${furnitureName} - Wayfair`,
+        url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(furnitureName)}`,
+        description: `Find ${furnitureName} with free shipping on orders over ${isCanada ? 'CAD $50' : '$35'}`,
         source: 'purchase',
         price: isCanada ? 'CAD $180-350' : '$140-280',
         store: 'Wayfair',
         rating: 4.1
       },
       {
-        title: tagFound ? `${brand} ${furnitureName} - Amazon` : `${furnitureName} - Amazon`,
-        url: `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(tagFound ? `${brand} ${furnitureName}` : furnitureName)}`,
-        description: tagFound ? `Search Amazon using verified brand and model: "${brand} ${furnitureName}"` : `${furnitureName} with fast Prime delivery`,
+        title: `${furnitureName} - Amazon`,
+        url: `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(furnitureName)}`,
+        description: `${furnitureName} with fast Prime delivery`,
         source: 'purchase',
         price: isCanada ? 'CAD $160-320' : '$130-260',
         store: 'Amazon',
@@ -298,20 +235,16 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       }
     ];
 
-    // Combine sales deals (prioritized) with regular results
-    const allResults = [...salesResults, ...regularResults];
-
-    console.log(`Found ${allResults.length} comprehensive results for furniture`);
-    console.log(`Including ${salesResults.length} sales/deals at the top`);
+    console.log(`Found ${mockResults.length} comprehensive results for furniture`);
     
     // Log breakdown by category for debugging
-    const purchaseCount = allResults.filter(r => r.source === 'purchase').length;
-    const videoCount = allResults.filter(r => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).length;
-    const reviewCount = allResults.filter(r => r.source === 'review').length;
+    const purchaseCount = mockResults.filter(r => r.source === 'purchase').length;
+    const videoCount = mockResults.filter(r => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).length;
+    const reviewCount = mockResults.filter(r => r.source === 'review').length;
     
     console.log(`Results breakdown: ${purchaseCount} purchase options, ${videoCount} assembly videos, ${reviewCount} reviews`);
     
-    return allResults;
+    return mockResults;
 
   } catch (error) {
     console.error('Web search error:', error);
