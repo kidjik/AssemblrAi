@@ -154,7 +154,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
 
         // Pipe with error handling for EPIPE
-        stream.pipe(res).on('error', (error) => {
+        stream.pipe(res).on('error', (error: any) => {
           if (error.code === 'EPIPE') {
             console.log('Client disconnected during streaming');
           } else {
@@ -173,7 +173,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         });
 
-        stream.pipe(res).on('error', (error) => {
+        stream.pipe(res).on('error', (error: any) => {
           if (error.code === 'EPIPE') {
             console.log('Client disconnected during streaming');
           } else {
