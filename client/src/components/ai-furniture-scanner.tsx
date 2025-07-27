@@ -577,9 +577,14 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                     {/* Purchase Options */}
                     {scanResult.webResults.filter(r => r.source === 'purchase').length > 0 && (
                       <div>
-                        <div className="flex items-center gap-2 mb-3">
+                        <div className="flex items-center gap-2 mb-2">
                           <div className="w-1 h-4 bg-green-500 rounded"></div>
                           <h4 className="font-medium text-app-dark">Where to Buy</h4>
+                        </div>
+                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-2 mb-3">
+                          <p className="text-xs text-amber-800">
+                            <strong>Price ranges shown are estimates.</strong> Click links to see current pricing, availability, and exact product details.
+                          </p>
                         </div>
                         <div className="space-y-2">
                           {scanResult.webResults.filter(r => r.source === 'purchase').map((result, index) => (
