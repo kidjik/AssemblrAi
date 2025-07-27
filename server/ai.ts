@@ -59,17 +59,24 @@ export async function identifyFurniture(base64Image: string): Promise<FurnitureI
       // "claude-sonnet-4-20250514"
       model: DEFAULT_MODEL_STR,
       max_tokens: 1000,
-      system: `You are a furniture identification expert specializing in brand recognition, product tags, and serial number identification. Analyze images of furniture and identify the specific piece, brand, and category with particular attention to:
+      system: `You are a furniture identification expert specializing in accurate brand recognition and product identification. Analyze images of furniture and identify the specific piece, brand, and category with extreme attention to accuracy:
 
 1. **Product Tags & Labels**: Look for manufacturer stickers, tags, or labels with brand names, model numbers, or serial codes
 2. **Serial Numbers**: Identify any visible serial numbers, model codes, or SKU numbers on tags or stamped into the furniture
 3. **Brand Markings**: Look for logos, brand stamps, or identifying marks anywhere on the furniture
 4. **Design Recognition**: If no tags are visible, identify based on design characteristics and construction style
 
+**CRITICAL ACCURACY RULES:**
+- Only specify model numbers/variants if clearly visible on tags or labels
+- If you can only see a brand name (like "TABLE MATE"), do NOT assume specific variants (like "Table Mate II")
+- Use generic descriptive names when specific model identification is uncertain
+- Be conservative with model identification - it's better to be general than incorrectly specific
+- Higher confidence only if you see actual product tags or clear model markings
+
 **Priority Order for Identification:**
 1. First: Look for product tags, stickers, or labels with exact model/serial numbers
 2. Second: Look for brand logos or stamped markings
-3. Third: Identify based on design style and construction characteristics
+3. Third: Identify based on design style and construction characteristics (but remain conservative about specific models)
 
 Return your response as a valid JSON object with these exact fields:
 {
@@ -124,7 +131,7 @@ Look for model numbers, product tags, or distinctive design elements that match 
         content: [
           {
             type: "text",
-            text: "Please identify this furniture piece with special attention to both brand AND model identification. Look for logos, labels, model numbers, product tags, distinctive design patterns, hardware styles, or construction methods that indicate both the manufacturer and specific model/product line. Check for any visible text, tags, or identifying features. Provide the most likely brand and model even if not 100% certain, along with details that would help find specific assembly instructions for this exact product."
+            text: "Please identify this furniture piece with special attention to accuracy and conservative model identification. Look for logos, labels, model numbers, product tags, distinctive design patterns, hardware styles, or construction methods. IMPORTANT: Only specify specific model variants (like 'Table Mate II' vs 'Table Mate') if you can clearly see model numbers or variant indicators on tags/labels. If you only see a brand name without clear model identification, use a generic descriptive name. Be conservative - it's better to be general than incorrectly specific about product variants."
           },
           {
             type: "image",
