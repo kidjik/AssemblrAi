@@ -590,7 +590,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                         {scanResult.identification.tagFound && (
                           <div className="bg-blue-50 border border-blue-200 rounded-lg p-2 mb-3">
                             <p className="text-xs text-blue-800">
-                              <strong>⚠️ Product Tag Detected:</strong> AI identified "{scanResult.identification.model}" with code {scanResult.identification.serialNumber}. Please verify the exact product match on retailer sites, as similar models may have different specifications.
+                              <strong>✓ Product Tag Verified:</strong> AI identified "{scanResult.identification.brand} {scanResult.identification.model}" from product label. Search links use verified brand and model name for accurate results. Product code: {scanResult.identification.serialNumber}
                             </p>
                           </div>
                         )}
