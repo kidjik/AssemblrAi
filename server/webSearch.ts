@@ -75,11 +75,27 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     
     console.log('Enhanced search query:', searchQuery);
     
-    // Prioritize retailers based on product - Walmart first for Table Mate
+    // Smart retailer prioritization based on product type
     const isTableMate = searchTerm.toLowerCase().includes('table mate');
+    const isIKEA = smartBrand.toLowerCase().includes('ikea') || searchTerm.toLowerCase().includes('ikea') || searchTerm.toLowerCase().includes('kallax');
     
     // Build purchase options with smart retailer prioritization
     const purchaseOptions: WebSearchResult[] = [];
+    
+    // IKEA first for IKEA products (primary seller)
+    if (isIKEA) {
+      purchaseOptions.push({
+        title: tagFound ? `${searchTerm} Model ${serialNumber || searchTerm} - IKEA Official` : `${searchTerm} - Buy Online at IKEA`,
+        url: tagFound ? 
+          `https://www.google.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(searchQuery)}` : 
+          `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(searchTerm)}`,
+        description: tagFound ? `Official IKEA search for exact model ${searchTerm}` : `Shop ${searchTerm} online at IKEA with delivery and pickup options - Primary retailer`,
+        source: 'purchase',
+        price: isCanada ? 'CAD $40-180' : '$30-150',
+        store: 'IKEA',
+        rating: 4.5
+      });
+    }
     
     // Walmart first for Table Mate (primary seller)
     if (isTableMate) {
@@ -100,13 +116,15 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       url: `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(searchTerm)}`,
       description: `${searchTerm} with fast Prime delivery`,
       source: 'purchase',
-      price: isCanada ? 'CAD $28-68' : '$22-52',
+      price: isIKEA ? (isCanada ? 'CAD $35-160' : '$30-140') : 
+             isTableMate ? (isCanada ? 'CAD $28-68' : '$22-52') :
+             (isCanada ? 'CAD $30-150' : '$25-120'),
       store: 'Amazon',
       rating: 4.0
     });
     
-    // IKEA for furniture (but lower priority for Table Mate)
-    if (!isTableMate) {
+    // IKEA for furniture (but only if not already added as primary)
+    if (!isTableMate && !isIKEA) {
       purchaseOptions.push({
         title: tagFound ? `${searchTerm} Model ${serialNumber || searchTerm} - Search Results` : `${searchTerm} - Buy Online at IKEA`,
         url: tagFound ? 
@@ -114,7 +132,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
           `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(searchTerm)}`,
         description: tagFound ? `Search results for exact model ${searchTerm} with serial ${serialNumber}` : `Shop ${searchTerm} online with delivery and pickup options`,
         source: 'purchase',
-        price: isCanada ? 'CAD $25-65' : '$20-50',
+        price: isCanada ? 'CAD $40-180' : '$30-150',
         store: tagFound ? 'Multiple Retailers' : 'IKEA',
         rating: 4.3
       });
@@ -157,13 +175,15 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       });
     }
     
-    // Wayfair (lower priority for Table Mate - specialty furniture)
+    // Wayfair (specialty furniture retailer)
     purchaseOptions.push({
       title: `${searchTerm} - Wayfair`,
       url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(searchTerm)}`,
-      description: isTableMate ? `Similar portable tables at Wayfair` : `Find ${searchTerm} with free shipping on orders over ${isCanada ? 'CAD $50' : '$35'}`,
+      description: isTableMate ? `Similar portable tables at Wayfair` : 
+                   isIKEA ? `Similar cube storage units at Wayfair` :
+                   `Find ${searchTerm} with free shipping on orders over ${isCanada ? 'CAD $50' : '$35'}`,
       source: 'purchase',
-      price: isCanada ? 'CAD $30-70' : '$25-55',
+      price: isCanada ? 'CAD $45-200' : '$35-180',
       store: 'Wayfair',
       rating: 4.1
     });
