@@ -219,20 +219,21 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **User Confirmation**: Successfully tested - Canadian user confirmed finding desired products on Canadian retailer sites
 - ✅ **Production Ready**: Timezone-based detection proven more reliable than GPS for international users
 
-### January 27, 2025 - AI Search Precision & Smart Product Detection Complete ✅
+### January 27, 2025 - AI Search Precision & IKEA Prioritization Complete ✅
 - ✅ **Search Query Optimization**: Fixed search to use "Brand + Model" instead of full descriptive names for more precise results
 - ✅ **Duplicate Term Prevention**: Fixed "Table Mate Table Mate" redundancy - now searches just "Table Mate" when brand equals model
-- ✅ **Smart Retailer Prioritization**: Walmart now appears first for Table Mate searches as the primary retailer where it's actually sold
-- ✅ **Product-Specific Ordering**: Different products get different retailer priorities based on where they're commonly available
+- ✅ **Smart Retailer Prioritization**: IKEA appears first for IKEA products (like KALLAX), Walmart first for Table Mate
+- ✅ **Product-Brand Matching**: System detects IKEA products and prioritizes IKEA.com as primary retailer with "Primary retailer" label
 - ✅ **Enhanced User Experience**: Users see relevant retailers first, reducing frustration from searching non-stocking stores
 - ✅ **Smart Product Detection**: System now identifies Table Mate even when brand letters aren't clearly visible to AI
 - ✅ **Fallback Brand Recognition**: Detects "Unknown/Generic" brand and applies smart logic based on description characteristics
 - ✅ **Characteristic-Based Identification**: Uses physical features (white plastic, adjustable, TV tray, metal legs) to identify products
 - ✅ **Robust Search Recovery**: Prevents failed searches when AI can't read brand names clearly in photos
+- ✅ **IKEA-Specific Pricing**: Corrected IKEA product price ranges to realistic $30-150 USD / $40-180 CAD (KALLAX typically $50-80)
 - ✅ **Exact Product Matching**: Successfully directs users to exact product models with one-click accuracy
-- ✅ **Price Range Accuracy**: Corrected price estimates from $120-300 range to realistic $20-70 range matching actual retail prices
-- ✅ **Realistic Price Estimates**: Updated all retailer price ranges to reflect true market pricing (e.g., Table Mate $32.97 actual vs. previous $150+ estimates)
-- ✅ **User-Tested Success**: Confirmed user found exact Table Mate model with correct $32.97 pricing through AI identification
+- ✅ **Price Range Accuracy**: Product-specific pricing - Table Mate $20-70, IKEA furniture $30-150, general furniture appropriate ranges
+- ✅ **Realistic Price Estimates**: Updated all retailer price ranges to reflect true market pricing across different product categories
+- ✅ **User-Tested Success**: Confirmed accurate identification of both Table Mate and IKEA KALLAX with proper retailer prioritization
 - ✅ **Brand-Model Focused Results**: Search queries now prioritize exact brand and model combinations over generic descriptions
 - ✅ **Reduced Search Noise**: Eliminates irrelevant results from other brands when searching for specific models
 - ✅ **AI Model Precision Improved**: Enhanced AI prompt system to be more conservative about product variant identification
