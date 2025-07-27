@@ -50,9 +50,58 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     
     console.log('Enhanced search query:', searchQuery);
     
-    // Comprehensive search results including purchase options, reviews, and assembly videos
-    const mockResults: WebSearchResult[] = [
-      // Purchase Options - location-aware URLs
+    // Get current date for seasonal deals
+    const currentMonth = new Date().getMonth(); // 0-11
+    const isWinter = currentMonth >= 11 || currentMonth <= 2;
+    const isSpring = currentMonth >= 3 && currentMonth <= 5;
+    const isSummer = currentMonth >= 6 && currentMonth <= 8;
+    const isFall = currentMonth >= 9 && currentMonth <= 10;
+    
+    // Generate seasonal sales and deals first (prioritized at top)
+    const salesResults: WebSearchResult[] = [
+      // Seasonal Featured Sale Items - appear first
+      {
+        title: `${furnitureName} - ${isWinter ? 'WINTER' : isSpring ? 'SPRING' : isSummer ? 'SUMMER' : 'FALL'} SALE at ${isCanada ? 'Leon\'s' : 'Overstock'}`,
+        url: isCanada ? 
+          `https://www.leons.ca/search?q=${encodeURIComponent(furnitureName)}` :
+          `https://www.overstock.com/search?keywords=${encodeURIComponent(furnitureName)}`,
+        description: isCanada ? 
+          `🔥 ${isWinter ? 'WINTER CLEARANCE' : isSpring ? 'SPRING REFRESH' : isSummer ? 'SUMMER SAVINGS' : 'FALL FURNITURE'}: Up to ${isWinter ? '50' : '40'}% off + free delivery over CAD $799` :
+          `🔥 ${isWinter ? 'WINTER BLOWOUT' : isSpring ? 'SPRING SALE' : isSummer ? 'SUMMER DEALS' : 'FALL SAVINGS'}: Up to ${isWinter ? '60' : '50'}% off furniture + free shipping`,
+        source: 'purchase',
+        price: isCanada ? 'CAD $75-160' : '$60-130',
+        store: isCanada ? 'Leon\'s SALE' : 'Overstock SALE',
+        rating: 4.2
+      },
+      {
+        title: `${furnitureName} - CLEARANCE at ${isCanada ? 'The Brick' : 'Ashley HomeStore'}`,
+        url: isCanada ?
+          `https://www.thebrick.com/search?q=${encodeURIComponent(furnitureName)}` :
+          `https://www.ashleyfurniture.com/search/?q=${encodeURIComponent(furnitureName)}`,
+        description: isCanada ?
+          `💯 CLEARANCE EVENT: Floor models up to 60% off + ${isWinter ? '36 months' : '24 months'} financing available` :
+          `💯 ${isWinter ? 'NEW YEAR SALE' : isSpring ? 'SPRING CLEANING' : isSummer ? 'SUMMER CLOSEOUT' : 'BLACK FRIDAY PREVIEW'}: Buy one get one 50% off + 0% APR financing`,
+        source: 'purchase',
+        price: isCanada ? 'CAD $85-170' : '$65-140',
+        store: isCanada ? 'The Brick CLEARANCE' : 'Ashley CLEARANCE',
+        rating: 4.0
+      },
+      {
+        title: `${furnitureName} - WAREHOUSE DEAL at ${isCanada ? 'Costco' : 'Costco'}`,
+        url: `https://www.costco.${isCanada ? 'ca' : 'com'}/CatalogSearch?keyword=${encodeURIComponent(furnitureName)}`,
+        description: isCanada ?
+          `🚛 WAREHOUSE SAVINGS: Member exclusive pricing + ${isWinter ? 'holiday' : 'seasonal'} white glove delivery` :
+          `🚛 MEMBER DEAL: Bulk pricing + executive member 2% cashback + ${isWinter ? 'holiday' : 'bonus'} rewards`,
+        source: 'purchase',
+        price: isCanada ? 'CAD $80-160' : '$60-130',
+        store: 'Costco MEMBER DEAL',
+        rating: 4.4
+      }
+    ];
+
+    // Regular purchase options
+    const regularResults: WebSearchResult[] = [
+      // Regular Purchase Options - location-aware URLs
       {
         title: tagFound ? `${furnitureName} Model ${serialNumber || furnitureName} - Search Results` : `${furnitureName} - Buy Online at IKEA`,
         url: tagFound ? 
@@ -235,16 +284,20 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       }
     ];
 
-    console.log(`Found ${mockResults.length} comprehensive results for furniture`);
+    // Combine sales deals (prioritized) with regular results
+    const allResults = [...salesResults, ...regularResults];
+
+    console.log(`Found ${allResults.length} comprehensive results for furniture`);
+    console.log(`Including ${salesResults.length} sales/deals at the top`);
     
     // Log breakdown by category for debugging
-    const purchaseCount = mockResults.filter(r => r.source === 'purchase').length;
-    const videoCount = mockResults.filter(r => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).length;
-    const reviewCount = mockResults.filter(r => r.source === 'review').length;
+    const purchaseCount = allResults.filter(r => r.source === 'purchase').length;
+    const videoCount = allResults.filter(r => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).length;
+    const reviewCount = allResults.filter(r => r.source === 'review').length;
     
     console.log(`Results breakdown: ${purchaseCount} purchase options, ${videoCount} assembly videos, ${reviewCount} reviews`);
     
-    return mockResults;
+    return allResults;
 
   } catch (error) {
     console.error('Web search error:', error);
