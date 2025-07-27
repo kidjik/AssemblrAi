@@ -53,10 +53,39 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     
     console.log('Enhanced search query:', searchQuery);
     
-    // Comprehensive search results including purchase options, reviews, and assembly videos
-    const mockResults: WebSearchResult[] = [
-      // Purchase Options - location-aware URLs
-      {
+    // Prioritize retailers based on product - Walmart first for Table Mate
+    const isTableMate = searchTerm.toLowerCase().includes('table mate');
+    
+    // Build purchase options with smart retailer prioritization
+    const purchaseOptions: WebSearchResult[] = [];
+    
+    // Walmart first for Table Mate (primary seller)
+    if (isTableMate) {
+      purchaseOptions.push({
+        title: `${searchTerm} - Walmart`,
+        url: `https://www.walmart.${isCanada ? 'ca' : 'com'}/search?query=${encodeURIComponent(searchTerm)}`,
+        description: `Shop ${searchTerm} at Walmart with pickup and delivery - Primary retailer`,
+        source: 'purchase',
+        price: isCanada ? 'CAD $26-64' : '$20-50',
+        store: 'Walmart',
+        rating: 4.2
+      });
+    }
+    
+    // Amazon (always high priority)
+    purchaseOptions.push({
+      title: `${searchTerm} - Amazon`,
+      url: `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(searchTerm)}`,
+      description: `${searchTerm} with fast Prime delivery`,
+      source: 'purchase',
+      price: isCanada ? 'CAD $28-68' : '$22-52',
+      store: 'Amazon',
+      rating: 4.0
+    });
+    
+    // IKEA for furniture (but lower priority for Table Mate)
+    if (!isTableMate) {
+      purchaseOptions.push({
         title: tagFound ? `${searchTerm} Model ${serialNumber || searchTerm} - Search Results` : `${searchTerm} - Buy Online at IKEA`,
         url: tagFound ? 
           `https://www.google.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(searchQuery)}` : 
@@ -66,45 +95,36 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         price: isCanada ? 'CAD $25-65' : '$20-50',
         store: tagFound ? 'Multiple Retailers' : 'IKEA',
         rating: 4.3
-      },
-      {
-        title: `${searchTerm} - Wayfair`,
-        url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(searchTerm)}`,
-        description: `Find ${searchTerm} with free shipping on orders over ${isCanada ? 'CAD $50' : '$35'}`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $30-70' : '$25-55',
-        store: 'Wayfair',
-        rating: 4.1
-      },
-      {
-        title: `${searchTerm} - Amazon`,
-        url: `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(searchTerm)}`,
-        description: `${searchTerm} with fast Prime delivery`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $28-68' : '$22-52',
-        store: 'Amazon',
-        rating: 4.0
-      },
-      {
-        title: `${searchTerm} - ${isCanada ? 'Home Depot Canada' : 'Home Depot'}`,
-        url: `https://www.homedepot.${isCanada ? 'ca' : 'com'}/s/${encodeURIComponent(searchTerm)}`,
-        description: `Shop ${searchTerm} at Home Depot - in-store pickup available`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $24-60' : '$18-45',
-        store: isCanada ? 'Home Depot Canada' : 'Home Depot',
-        rating: 4.2
-      },
-      // Include Target and Walmart only for US
-      ...(isCanada ? [] : [{
+      });
+    }
+    
+    // Home Depot
+    purchaseOptions.push({
+      title: `${searchTerm} - ${isCanada ? 'Home Depot Canada' : 'Home Depot'}`,
+      url: `https://www.homedepot.${isCanada ? 'ca' : 'com'}/s/${encodeURIComponent(searchTerm)}`,
+      description: `Shop ${searchTerm} at Home Depot - in-store pickup available`,
+      source: 'purchase',
+      price: isCanada ? 'CAD $24-60' : '$18-45',
+      store: isCanada ? 'Home Depot Canada' : 'Home Depot',
+      rating: 4.2
+    });
+    
+    // Target (US only)
+    if (!isCanada) {
+      purchaseOptions.push({
         title: `${searchTerm} - Target`,
         url: `https://www.target.com/s?searchTerm=${encodeURIComponent(searchTerm)}`,
         description: `Find ${searchTerm} at Target with same-day delivery`,
-        source: 'purchase' as const,
+        source: 'purchase',
         price: '$25-60',
         store: 'Target',
         rating: 4.0
-      }]),
-      {
+      });
+    }
+    
+    // Walmart again for non-Table Mate items (lower priority)
+    if (!isTableMate) {
+      purchaseOptions.push({
         title: `${searchTerm} - Walmart`,
         url: `https://www.walmart.${isCanada ? 'ca' : 'com'}/search?query=${encodeURIComponent(searchTerm)}`,
         description: `Shop ${searchTerm} at Walmart with pickup and delivery`,
@@ -112,7 +132,23 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         price: isCanada ? 'CAD $26-64' : '$20-50',
         store: 'Walmart',
         rating: 3.9
-      },
+      });
+    }
+    
+    // Wayfair (lower priority for Table Mate - specialty furniture)
+    purchaseOptions.push({
+      title: `${searchTerm} - Wayfair`,
+      url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(searchTerm)}`,
+      description: isTableMate ? `Similar portable tables at Wayfair` : `Find ${searchTerm} with free shipping on orders over ${isCanada ? 'CAD $50' : '$35'}`,
+      source: 'purchase',
+      price: isCanada ? 'CAD $30-70' : '$25-55',
+      store: 'Wayfair',
+      rating: 4.1
+    });
+    
+    // Comprehensive search results including purchase options, reviews, and assembly videos
+    const mockResults: WebSearchResult[] = [
+      ...purchaseOptions,
       // Canadian-specific retailers
       ...(isCanada ? [
         {
