@@ -580,42 +580,56 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                         <div className="flex items-center gap-2 mb-2">
                           <div className="w-1 h-4 bg-green-500 rounded"></div>
                           <h4 className="font-medium text-app-dark">Where to Buy</h4>
+                          <div className="bg-red-500 text-white text-xs px-2 py-1 rounded-full font-bold animate-pulse">DEALS FIRST</div>
                         </div>
                         <div className="bg-amber-50 border border-amber-200 rounded-lg p-2 mb-3">
                           <p className="text-xs text-amber-800">
-                            <strong>Price ranges shown are estimates.</strong> Click links to see current pricing, availability, and exact product details.
+                            <strong>🔥 Best deals shown first!</strong> Price ranges are estimates. Click links to see current pricing, availability, and exact product details.
                           </p>
                         </div>
                         <div className="space-y-2">
-                          {scanResult.webResults.filter(r => r.source === 'purchase').map((result, index) => (
-                            <Card key={index} className="cursor-pointer hover:shadow-md transition-shadow">
-                              <CardContent className="p-3">
-                                <a href={result.url} target="_blank" rel="noopener noreferrer" className="block">
-                                  <div className="flex items-center justify-between">
-                                    <div className="flex items-center space-x-3">
-                                      <div className="w-10 h-10 bg-green-50 rounded-lg flex items-center justify-center">
-                                        <div className="w-5 h-5 text-green-600 font-bold text-xs">🛒</div>
-                                      </div>
-                                      <div className="flex-1">
-                                        <h5 className="font-medium text-app-dark text-sm">{result.store}</h5>
-                                        <p className="text-xs text-app-medium">{result.description}</p>
-                                      </div>
+                          {scanResult.webResults.filter(r => r.source === 'purchase').map((result, index) => {
+                            const isSaleItem = result.store?.includes('SALE') || result.store?.includes('CLEARANCE') || result.store?.includes('DEAL');
+                            return (
+                              <Card key={index} className={`cursor-pointer hover:shadow-md transition-shadow ${isSaleItem ? 'border-2 border-red-200 bg-gradient-to-r from-red-50 to-orange-50' : ''}`}>
+                                <CardContent className="p-3">
+                                  {isSaleItem && (
+                                    <div className="flex items-center gap-1 mb-2">
+                                      <div className="bg-red-500 text-white text-xs px-2 py-1 rounded-full font-bold">DEAL</div>
+                                      <div className="text-xs text-red-600 font-medium">Limited Time Offer</div>
                                     </div>
-                                    <div className="text-right">
-                                      {result.price && (
-                                        <div className="font-bold text-green-600">{result.price}</div>
-                                      )}
-                                      {result.rating && (
-                                        <div className="text-xs text-app-medium">
-                                          ⭐ {result.rating}
+                                  )}
+                                  <a href={result.url} target="_blank" rel="noopener noreferrer" className="block">
+                                    <div className="flex items-center justify-between">
+                                      <div className="flex items-center space-x-3">
+                                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${isSaleItem ? 'bg-red-100' : 'bg-green-50'}`}>
+                                          <div className={`w-5 h-5 font-bold text-xs ${isSaleItem ? 'text-red-600' : 'text-green-600'}`}>
+                                            {isSaleItem ? '🔥' : '🛒'}
+                                          </div>
                                         </div>
-                                      )}
+                                        <div className="flex-1">
+                                          <h5 className="font-medium text-app-dark text-sm">{result.store}</h5>
+                                          <p className="text-xs text-app-medium">{result.description}</p>
+                                        </div>
+                                      </div>
+                                      <div className="text-right">
+                                        {result.price && (
+                                          <div className={`font-bold ${isSaleItem ? 'text-red-600 text-base' : 'text-green-600'}`}>
+                                            {result.price}
+                                          </div>
+                                        )}
+                                        {result.rating && (
+                                          <div className="text-xs text-app-medium">
+                                            ⭐ {result.rating}
+                                          </div>
+                                        )}
+                                      </div>
                                     </div>
-                                  </div>
-                                </a>
-                              </CardContent>
-                            </Card>
-                          ))}
+                                  </a>
+                                </CardContent>
+                              </Card>
+                            );
+                          })}
                         </div>
                       </div>
                     )}
