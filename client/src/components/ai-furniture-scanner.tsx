@@ -49,6 +49,65 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
 
   console.log('AIFurnitureScanner render - isOpen:', isOpen, 'scanResult:', !!scanResult, 'isScanning:', isScanning);
 
+  const compressImage = (file: File): Promise<File> => {
+    return new Promise((resolve, reject) => {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      
+      img.onload = () => {
+        try {
+          // Calculate new dimensions - max 1024px on longest side
+          const maxSize = 1024;
+          let { width, height } = img;
+          
+          if (width > height && width > maxSize) {
+            height = (height * maxSize) / width;
+            width = maxSize;
+          } else if (height > maxSize) {
+            width = (width * maxSize) / height;
+            height = maxSize;
+          }
+          
+          canvas.width = width;
+          canvas.height = height;
+          
+          // Draw and compress image
+          ctx!.drawImage(img, 0, 0, width, height);
+          
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              reject(new Error('Failed to compress image'));
+              return;
+            }
+            
+            const compressedFile = new File([blob], file.name, {
+              type: 'image/jpeg',
+              lastModified: Date.now()
+            });
+            
+            console.log('Image compressed:', {
+              original: `${(file.size / 1024 / 1024).toFixed(2)}MB`,
+              compressed: `${(compressedFile.size / 1024 / 1024).toFixed(2)}MB`,
+              ratio: `${((compressedFile.size / file.size) * 100).toFixed(1)}%`
+            });
+            
+            resolve(compressedFile);
+          }, 'image/jpeg', 0.8); // 80% quality
+        } catch (err) {
+          console.error('Error compressing image:', err);
+          reject(err);
+        }
+      };
+      
+      img.onerror = () => {
+        reject(new Error('Failed to load image for compression'));
+      };
+      
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
   const convertToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       console.log('Converting file to base64...', file.name, file.size, file.type);
@@ -98,9 +157,21 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
     try {
       console.log('Starting furniture identification...');
       
+      // Check file size and compress if needed
+      const maxFileSize = 5 * 1024 * 1024; // 5MB limit
+      let processedFile = file;
+      
+      if (file.size > maxFileSize) {
+        console.log(`File size (${(file.size / 1024 / 1024).toFixed(2)}MB) exceeds 5MB limit, compressing...`);
+        processedFile = await compressImage(file);
+        console.log(`File compressed to ${(processedFile.size / 1024 / 1024).toFixed(2)}MB`);
+      } else {
+        console.log(`File size (${(file.size / 1024 / 1024).toFixed(2)}MB) is within limits`);
+      }
+      
       // Convert image to base64
       console.log('Converting image to base64...');
-      const base64Image = await convertToBase64(file);
+      const base64Image = await convertToBase64(processedFile);
       console.log('Image converted to base64, length:', base64Image.length);
       
       // Get user location for region-specific results
@@ -210,9 +281,23 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
       if (err instanceof Error) {
         console.error('Error message:', err.message);
         console.error('Error stack:', err.stack);
-        errorMessage = err.message;
+        
+        // Handle specific error cases
+        if (err.message.includes('bitrate exceeds') || err.message.includes('5mb') || err.message.includes('5MB')) {
+          errorMessage = 'Image too large. Please try taking a new photo or selecting a smaller image file.';
+        } else if (err.message.includes('Failed to compress')) {
+          errorMessage = 'Unable to process image. Please try a different photo.';
+        } else if (err.message.includes('413')) {
+          errorMessage = 'Image file too large. Please use a smaller image.';
+        } else {
+          errorMessage = err.message;
+        }
       } else if (typeof err === 'string') {
-        errorMessage = err;
+        if (err.includes('bitrate exceeds') || err.includes('5mb') || err.includes('5MB')) {
+          errorMessage = 'Image too large. Please try taking a new photo or selecting a smaller image file.';
+        } else {
+          errorMessage = err;
+        }
       }
       
       setError(errorMessage);

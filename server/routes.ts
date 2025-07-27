@@ -688,6 +688,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('ERROR: Image data is not a string, type:', typeof image);
         return res.status(400).json({ message: 'Image data must be a base64 string' });
       }
+      
+      // Check image size limit (base64 string should be under ~7MB for 5MB image)
+      const maxBase64Size = 7 * 1024 * 1024; // 7MB for base64 (accounts for base64 overhead)
+      if (image.length > maxBase64Size) {
+        console.log(`ERROR: Image data too large: ${(image.length / 1024 / 1024).toFixed(2)}MB`);
+        return res.status(413).json({ 
+          message: 'Image file too large. Please use a smaller image (max 5MB).',
+          error: 'Image bitrate exceeds 5mb limit'
+        });
+      }
       console.log('Starting AI identification process...');
       
       // Get AI identification
