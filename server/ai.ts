@@ -339,7 +339,7 @@ export async function searchSimilarFurniture(identification: FurnitureIdentifica
 export async function getTrendingFurniture(): Promise<TrendingProduct[]> {
   console.log('Generating trending furniture recommendations with AI...');
   
-  const trendingPrompt = `You are a 2025 furniture trend expert with access to the latest modern living room design trends. Based on current interior design data and analysis from expert sources including nimorix.com modern living room trends research, generate 8-10 hot and trending furniture products. 
+  const trendingPrompt = `You are a 2025 furniture trend expert with access to the latest modern living room design trends and top-rated products from major retailers. Based on current interior design data from expert sources including nimorix.com modern living room trends research and Wayfair Canada's top-rated modern living room sets, generate 8-10 hot and trending furniture products.
 
 KEY 2025 LIVING ROOM TRENDS FROM EXPERT SOURCES:
 
@@ -353,20 +353,33 @@ DESIGN MOVEMENTS:
 - Floating furniture layouts (centered sofas, freestanding elements)
 - Industrial softened with warmth (exposed elements + plush textures)
 
+TOP-RATED MODERN LIVING ROOM TRENDS FROM WAYFAIR CANADA:
+- Modern living room sets featuring sectionals, sofas, and coordinated pieces
+- Performance fabrics (Revolution Performance Fabrics®, stain-resistant materials)
+- Multi-functional designs (storage, reclining, sleeper functionality)
+- Premium upholstery materials (genuine leather, leather match, velvet, microfiber)
+- Apartment-size modern sets for smaller spaces
+- Kid/pet-friendly modern furniture with durable materials
+- Power reclining and built-in USB port features for modern living
+- Tufted cushions and removable cushions for easy maintenance
+
 COLOR & MATERIAL TRENDS:
-- Colorful but controlled palettes (sage green, terracotta, blush with neutral bases)
+- Top-rated colors: Beige, brown, white, blue, black, green, yellow & gold
+- Performance fabrics for durability and easy cleaning
+- Leather options (genuine, faux, leather match) for luxury appeal
 - Soft neutrals with unexpected texture (linen, boucle, plaster, raw wood)
-- Beige as the new bold color choice
-- Grey decor in dove, pewter, and charcoal variations
+- Velvet, chenille, and microfiber for comfort and style
 - Texture over pattern (tactile contrast through materials)
 - Statement lighting as sculptural focal points
 
 FURNITURE SPECIFIC TRENDS:
+- Modern living room sets with coordinated pieces (2-5 piece sets)
+- Sectional-focused layouts for family gathering and entertaining  
+- Reclining functionality (manual and power options) for comfort
+- Storage solutions built into modern seating
 - Elevated TV wall features with built-ins and stone cladding
-- Bohemian accents in modern frames (textured rugs, woven lighting)
 - Traditional touches reimagined (antique finds with streamlined decor)
 - Multifunctional spaces with modular furniture and hidden storage
-- Indoor greenery as decor anchors (large trees, cascading vines)
 
 For each trending product, provide:
 1. Name: Descriptive product name reflecting 2025 trends
@@ -407,8 +420,18 @@ Focus on modern living room furniture that reflects these expert-identified 2025
     return trendingProducts;
   } catch (error) {
     console.error('Error generating trending furniture:', error);
-    // Fallback trending products based on 2025 modern living room research from nimorix.com
+    // Fallback trending products based on 2025 modern living room research and Wayfair Canada top-rated sets
     return [
+      {
+        name: "Modern Sectional Living Room Set with Performance Fabric",
+        category: "living-room",
+        trendScore: 96,
+        description: "3-piece modern sectional set with Revolution Performance Fabrics® and stain-resistant technology",
+        whyTrending: "Top-rated on Wayfair Canada - performance fabrics meet modern design for family-friendly luxury",
+        estimatedPrice: "$1,899-3,499",
+        popularRetailers: ["Wayfair", "West Elm", "CB2", "Article"],
+        searchTerms: ["modern sectional set", "performance fabric sofa", "stain resistant furniture"]
+      },
       {
         name: "Curved Boucle Cloud Sofa",
         category: "living-room",
@@ -420,54 +443,64 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         searchTerms: ["curved boucle sofa", "cloud sectional", "kidney shaped seating"]
       },
       {
-        name: "Walnut Mid-Century Low Profile Sofa",
+        name: "Power Reclining Modern Living Room Set",
         category: "living-room", 
-        trendScore: 93,
-        description: "Low-profile sofa with walnut wood frame and plush textiles in the cozy mid-century style",
-        whyTrending: "Cozy mid-century comeback is major 2025 trend mixing vintage shapes with modern comfort",
-        estimatedPrice: "$899-1,799",
-        popularRetailers: ["West Elm", "CB2", "Article", "IKEA"],
-        searchTerms: ["mid century sofa", "walnut frame sofa", "low profile seating"]
+        trendScore: 94,
+        description: "Modern 3-piece set with power reclining, built-in USB ports, and tufted cushions",
+        whyTrending: "Technology integration in furniture - top trend on Wayfair for comfort and convenience",
+        estimatedPrice: "$1,599-2,899",
+        popularRetailers: ["Wayfair", "Ashley Furniture", "Rooms To Go", "Costco"],
+        searchTerms: ["power reclining sofa set", "USB port furniture", "modern recliner set"]
       },
       {
-        name: "Sculptural Asymmetrical Coffee Table",
+        name: "Apartment-Size Modern Living Room Set in Velvet",
+        category: "living-room",
+        trendScore: 92,
+        description: "Compact 2-piece modern set perfect for small spaces in luxurious velvet upholstery",
+        whyTrending: "Small space living trend with luxury materials - highly rated for urban apartments",
+        estimatedPrice: "$799-1,599",
+        popularRetailers: ["Wayfair", "IKEA", "West Elm", "Urban Outfitters"],
+        searchTerms: ["apartment size sofa", "velvet living room set", "small space furniture"]
+      },
+      {
+        name: "Genuine Leather Modern Sofa and Loveseat Set",
         category: "living-room",
         trendScore: 90,
-        description: "Faceted coffee table with asymmetrical design in natural wood or stone",
-        whyTrending: "Sculptural furniture movement makes tables architectural focal points in 2025",
-        estimatedPrice: "$499-999",
-        popularRetailers: ["CB2", "West Elm", "Urban Outfitters", "Anthropologie"],
-        searchTerms: ["sculptural coffee table", "asymmetrical table", "faceted furniture"]
+        description: "Premium genuine leather modern set with removable cushions and sleek silhouette",
+        whyTrending: "Top-rated leather furniture on Wayfair Canada - timeless luxury meets modern design",
+        estimatedPrice: "$2,299-4,199",
+        popularRetailers: ["Wayfair", "West Elm", "Pottery Barn", "CB2"],
+        searchTerms: ["genuine leather sofa set", "modern leather furniture", "premium living room set"]
       },
       {
-        name: "Sage Green Modular Floating Shelving",
+        name: "Kid & Pet Friendly Modern Sectional",
         category: "living-room",
-        trendScore: 87,
-        description: "Freestanding modular shelving system in trendy sage green with natural wood accents",
-        whyTrending: "Colorful but controlled palettes with floating layouts define 2025 modern living rooms",
-        estimatedPrice: "$299-699",
-        popularRetailers: ["IKEA", "CB2", "West Elm", "Target"],
-        searchTerms: ["sage green shelving", "modular shelving", "floating furniture"]
+        trendScore: 88,
+        description: "Durable microfiber sectional with kid/pet-friendly materials and easy maintenance",
+        whyTrending: "Family-focused design trend - top-selling feature on Wayfair for practical modern living",
+        estimatedPrice: "$999-1,899",
+        popularRetailers: ["Wayfair", "IKEA", "Target", "Costco"],
+        searchTerms: ["pet friendly sectional", "kid safe sofa", "microfiber modern furniture"]
       },
       {
-        name: "Charcoal Statement Lighting Pendant",
+        name: "Beige Textured Modern Living Room Set",
         category: "living-room",
-        trendScore: 85,
-        description: "Oversized sculptural pendant light in dark charcoal with brass accents",
-        whyTrending: "Dark moody sophistication with statement lighting as focal points trends in 2025",
-        estimatedPrice: "$199-499",
-        popularRetailers: ["West Elm", "CB2", "IKEA", "Wayfair"],
-        searchTerms: ["statement pendant light", "charcoal lighting", "sculptural lamp"]
+        trendScore: 86,
+        description: "4-piece beige modern set in textured fabric representing beige as the new bold color choice",
+        whyTrending: "Beige dominance in 2025 color trends combined with texture focus from design experts",
+        estimatedPrice: "$1,299-2,399",
+        popularRetailers: ["Wayfair", "West Elm", "CB2", "Article"],
+        searchTerms: ["beige living room set", "textured modern furniture", "neutral tone sofa set"]
       },
       {
-        name: "Beige Textured Boucle Accent Chair",
+        name: "Modern Sleeper Sofa Living Room Set",
         category: "living-room",
-        trendScore: 83,
-        description: "Soft neutral chair in textured boucle fabric representing beige as the new bold",
-        whyTrending: "Soft neutrals with unexpected texture and beige as bold color choice define 2025",
-        estimatedPrice: "$399-799",
-        popularRetailers: ["West Elm", "CB2", "Article", "Urban Outfitters"],
-        searchTerms: ["boucle accent chair", "beige chair", "textured seating"]
+        trendScore: 84,
+        description: "Multi-functional modern set with hidden sleeper sofa for guests and storage compartments",
+        whyTrending: "Multi-functional furniture trend - top-rated on Wayfair for maximizing space utility",
+        estimatedPrice: "$1,199-2,199",
+        popularRetailers: ["Wayfair", "IKEA", "West Elm", "CB2"],
+        searchTerms: ["sleeper sofa set", "convertible living room furniture", "storage sofa modern"]
       }
     ];
   }
