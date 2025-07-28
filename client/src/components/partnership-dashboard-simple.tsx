@@ -62,8 +62,8 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
   // Calculate statistics
   const stats = {
     totalPartners: partners.length,
-    activePartners: partners.filter(p => p.status === 'active').length,
-    pendingPartners: partners.filter(p => p.status === 'pending').length,
+    activePartners: partners.filter(p => p.partnershipStatus === 'active').length,
+    pendingPartners: partners.filter(p => p.partnershipStatus === 'pending').length,
     totalApplications: applications.length,
     pendingApplications: applications.filter(a => a.applicationStatus === 'pending').length,
     approvedApplications: applications.filter(a => a.applicationStatus === 'approved').length,
@@ -261,8 +261,8 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
                             {application.businessPlan}
                           </p>
                           <div className="flex justify-between items-center text-xs text-gray-500">
-                            <span>Categories: {application.productCategories.join(', ')}</span>
-                            <span>Submitted: {new Date(application.submissionDate).toLocaleDateString()}</span>
+                            <span>Categories: {application.productCategories?.join(', ') || 'Not specified'}</span>
+                            <span>Submitted: {application.submissionDate ? new Date(application.submissionDate).toLocaleDateString() : 'Unknown'}</span>
                           </div>
                         </CardContent>
                       </Card>
