@@ -135,90 +135,17 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
       {/* Featured Products Section */}
       <div className="mb-8">
         <h2 className="text-xl font-bold text-app-dark mb-5 tracking-tight">Featured Products</h2>
-        <div
-          className="card-elevated cursor-pointer bg-gradient-to-r from-app-light/20 to-white p-3 sm:p-4 animate-fade-in-up"
-          onClick={handleTrendingClick}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-app-primary/10 rounded-xl flex items-center justify-center">
-                <TrendingUp className="w-4 h-4 text-app-primary" />
-              </div>
-              <span className="font-bold text-base text-app-dark">Featured Products</span>
-            </div>
-            <Badge variant="secondary" className="bg-app-primary text-white text-xs px-2 py-1 rounded-full font-semibold">
-              Featured
-            </Badge>
+        <div className="text-center py-8 bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl border-2 border-dashed border-gray-300">
+          <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <Star className="w-6 h-6 text-orange-600" />
           </div>
-            
-          {sponsoredProducts.length > 0 && (() => {
-            const product = sponsoredProducts[0];
-            const rating = getAverageRating(product.id);
-            const reviewCount = getProductReviews(product.id).length;
-            
-            return (
-              <div className="flex gap-3">
-                <div className="flex-shrink-0">
-                  {product.thumbnailUrl ? (
-                    <img
-                      src={product.thumbnailUrl}
-                      alt={product.name}
-                      className="w-16 h-16 object-cover rounded-xl shadow-sm"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        // If Unsplash image fails, try YouTube thumbnail for YouTube videos
-                        if (product.videoUrl && (product.videoUrl.includes('youtube.com') || product.videoUrl.includes('youtu.be'))) {
-                          let videoId = '';
-                          if (product.videoUrl.includes('youtube.com/watch')) {
-                            videoId = product.videoUrl.split('v=')[1]?.split('&')[0];
-                          } else if (product.videoUrl.includes('youtu.be/')) {
-                            videoId = product.videoUrl.split('youtu.be/')[1]?.split('?')[0];
-                          } else if (product.videoUrl.includes('youtube.com/shorts/')) {
-                            videoId = product.videoUrl.split('shorts/')[1]?.split('?')[0];
-                          }
-                          if (videoId) {
-                            target.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
-                          }
-                        } else {
-                          // Final fallback
-                          target.src = "https://via.placeholder.com/64x64?text=No+Image";
-                        }
-                      }}
-                    />
-                  ) : (
-                    <div className="w-16 h-16 bg-gray-200 rounded-xl flex items-center justify-center">
-                      <span className="text-xs text-gray-500">No Image</span>
-                    </div>
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-app-dark text-sm mb-1 truncate">
-                    {product.name}
-                  </h3>
-                  <p className="text-xs text-app-medium mb-2">{product.brand}</p>
-                  <div className="flex flex-col gap-1">
-                    <div className="flex items-center">
-                      {rating > 0 ? (
-                        <>
-                          <div className="flex">
-                            {renderStars(rating).slice(0, 5)}
-                          </div>
-                          <span className="text-xs text-app-medium ml-1 font-medium">
-                            {rating.toFixed(1)} ({reviewCount})
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-xs text-app-medium">No reviews yet</span>
-                      )}
-                    </div>
-                    <span className="text-xs text-app-primary font-bold">
-                      Watch Assembly Video
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })()}
+          <h3 className="text-base font-semibold text-gray-800 mb-2">Sponsored Content Coming Soon</h3>
+          <p className="text-gray-600 text-sm max-w-xs mx-auto mb-3">
+            This section will feature premium products from our sponsor partners when partnerships are established.
+          </p>
+          <div className="text-sm text-orange-600 font-semibold bg-orange-50 px-3 py-1 rounded-full inline-block">
+            Coming Soon
+          </div>
         </div>
       </div>
 
