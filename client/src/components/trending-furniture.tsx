@@ -101,6 +101,29 @@ export default function TrendingFurniture({ onSearchProduct }: TrendingFurniture
         {trendingProducts.map((product, index) => (
           <Card key={index} className="hover:shadow-lg transition-shadow border-l-4 border-l-orange-500">
             <CardContent className="p-4">
+              {/* Product Image */}
+              <div className="mb-3">
+                <img
+                  src={`https://images.unsplash.com/400x240/?${encodeURIComponent(product.searchTerms[0] || product.name.replace(/[^a-zA-Z0-9\s]/g, ''))}`}
+                  alt={product.name}
+                  className="w-full h-32 object-cover rounded-lg shadow-sm"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    // Fallback to a more generic furniture search
+                    const fallbackTerm = product.category === 'living-room' ? 'modern living room furniture' :
+                                       product.category === 'bedroom' ? 'modern bedroom furniture' :
+                                       product.category === 'kitchen' ? 'modern kitchen furniture' :
+                                       product.category === 'dining-room' ? 'modern dining room furniture' :
+                                       'modern furniture';
+                    target.src = `https://images.unsplash.com/400x240/?${encodeURIComponent(fallbackTerm)}`;
+                    target.onerror = () => {
+                      // Final fallback to a placeholder
+                      target.src = "https://via.placeholder.com/400x240/f3f4f6/9ca3af?text=Furniture";
+                    };
+                  }}
+                />
+              </div>
+
               <div className="flex justify-between items-start mb-3">
                 <div className="flex-1">
                   <h3 className="font-semibold text-lg mb-1 line-clamp-2">{product.name}</h3>
