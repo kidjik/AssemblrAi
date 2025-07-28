@@ -1,10 +1,12 @@
-import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle } from "lucide-react";
-import { Link } from "wouter";
+import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle, ArrowRight } from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/useAuth";
+import { RegisterForm } from "@/components/auth/register-form";
+import { LoginForm } from "@/components/auth/login-form";
 
 import { useState } from "react";
 
@@ -12,12 +14,34 @@ export default function Profile() {
   const { user, isLoading } = useAuth();
   const [showSettings, setShowSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [, setLocation] = useLocation();
 
-  
   const isAuthenticated = !!user;
 
+  const handleAuthSuccess = (data: { user: any; token: string }) => {
+    // Store token in localStorage
+    localStorage.setItem("authToken", data.token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+    
+    // Close dialog and redirect
+    setAuthDialogOpen(false);
+    setLocation("/");
+  };
+
   const handleLogout = () => {
-    window.location.href = '/api/logout';
+    // Clear local storage for password auth
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("user");
+    
+    // If using Replit auth, redirect to logout
+    if (user?.authProvider === "replit" || !user?.authProvider) {
+      window.location.href = '/api/logout';
+    } else {
+      // For local auth, just reload the page
+      window.location.reload();
+    }
   };
 
   if (!isAuthenticated) {
@@ -49,16 +73,66 @@ export default function Profile() {
               <p className="text-app-medium mb-6">
                 Sign in to save your reviews, track your projects, and access personalized features
               </p>
-              <Button 
-                onClick={() => window.location.href = "/api/login"}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-                size="lg"
-              >
-                Sign In with Replit
-              </Button>
+              
+              <div className="space-y-3">
+                <Dialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
+                  <Button 
+                    onClick={() => {
+                      setAuthMode("login");
+                      setAuthDialogOpen(true);
+                    }}
+                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
+                    size="lg"
+                  >
+                    <Mail className="w-4 h-4 mr-2" />
+                    Sign In with Email
+                  </Button>
+                  <DialogContent className="sm:max-w-md">
+                    {authMode === "login" ? (
+                      <LoginForm 
+                        onSuccess={handleAuthSuccess}
+                        onSwitchToRegister={() => setAuthMode("register")}
+                      />
+                    ) : (
+                      <RegisterForm 
+                        onSuccess={handleAuthSuccess}
+                        onSwitchToLogin={() => setAuthMode("login")}
+                      />
+                    )}
+                  </DialogContent>
+                </Dialog>
+                
+                <Button 
+                  onClick={() => window.location.href = "/api/login"}
+                  variant="outline"
+                  className="w-full border-blue-200 hover:bg-blue-50 text-blue-700"
+                  size="lg"
+                >
+                  Sign In with Replit
+                </Button>
+                
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t border-gray-200" />
+                  </div>
+                  <div className="relative flex justify-center text-xs">
+                    <span className="bg-white px-2 text-gray-500">or</span>
+                  </div>
+                </div>
+                
+                <Button 
+                  onClick={() => setLocation('/')}
+                  variant="ghost"
+                  className="w-full text-gray-600 hover:text-gray-800"
+                  size="lg"
+                >
+                  <ArrowRight className="w-4 h-4 mr-2" />
+                  Continue as Guest
+                </Button>
+              </div>
               
               <p className="text-xs text-gray-500 mt-4">
-                Browse as guest • Sign in to unlock all features
+                Create account • Browse as guest • Access all features
               </p>
             </CardContent>
           </Card>
