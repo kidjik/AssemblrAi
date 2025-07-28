@@ -139,9 +139,9 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
           <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
             <Star className="w-6 h-6 text-orange-600" />
           </div>
-          <h3 className="text-base font-semibold text-gray-800 mb-2">Sponsored Content Coming Soon</h3>
+          <h3 className="text-base font-semibold text-gray-800 mb-2">Premium Content Coming Soon</h3>
           <p className="text-gray-600 text-sm max-w-xs mx-auto mb-3">
-            This section will feature premium products from our sponsor partners when partnerships are established.
+            This section will showcase curated product highlights and sponsored content from future retail collaborations.
           </p>
           <div className="text-sm text-orange-600 font-semibold bg-orange-50 px-3 py-1 rounded-full inline-block">
             Coming Soon

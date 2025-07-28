@@ -31,8 +31,11 @@ export default function RetailerBrowser({}: RetailerBrowserProps) {
     <div className="space-y-6">
       {/* Header */}
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-app-dark mb-2">Partner Retailers</h2>
-        <p className="text-app-medium">Discover furniture products from our retail partners</p>
+        <h2 className="text-2xl font-bold text-app-dark mb-2">Browse Retailers</h2>
+        <p className="text-app-medium">Search and explore furniture from major retailers</p>
+        <div className="text-xs text-amber-600 bg-amber-50 rounded-lg p-2 mt-2 border border-amber-200">
+          Note: These are independent retailers. Official partnerships coming soon.
+        </div>
       </div>
 
       {/* Retailer Information */}
@@ -44,7 +47,8 @@ export default function RetailerBrowser({}: RetailerBrowserProps) {
                 <div className="text-2xl">{retailer.logo}</div>
                 <div>
                   <h3 className="font-semibold text-app-dark">{retailer.name}</h3>
-                  <p className="text-sm text-app-medium">Visit {retailer.name} for furniture and assembly videos</p>
+                  <p className="text-sm text-app-medium">Search {retailer.name} catalog for products</p>
+                  <p className="text-xs text-amber-600">Independent retailer</p>
                 </div>
                 <div className="ml-auto">
                   <Button
