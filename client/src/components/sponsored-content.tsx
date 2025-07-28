@@ -52,7 +52,7 @@ export function SponsoredContent({ onProductSelect }: SponsoredContentProps) {
   if (isLoading) {
     return (
       <section className="mb-8">
-        <h2 className="text-lg font-bold text-app-primary mb-4">Sponsored Content</h2>
+        <h2 className="text-lg font-bold text-app-primary mb-4">Featured Products</h2>
         <div className="grid gap-4">
           <div className="animate-pulse bg-gray-200 h-32 rounded-lg"></div>
         </div>
@@ -66,7 +66,7 @@ export function SponsoredContent({ onProductSelect }: SponsoredContentProps) {
 
   return (
     <section className="mb-8">
-      <h2 className="text-lg font-bold text-app-primary mb-4">Sponsored Content</h2>
+      <h2 className="text-lg font-bold text-app-primary mb-4">Featured Products</h2>
       <div className="grid gap-4">
         {sponsoredProducts.map((product: Product) => (
           <Card key={product.id} className="border-app-primary/20 bg-gradient-to-r from-app-light/10 to-white">
@@ -74,7 +74,7 @@ export function SponsoredContent({ onProductSelect }: SponsoredContentProps) {
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary" className="bg-app-primary text-white text-xs">
-                    Sponsored
+                    Featured
                   </Badge>
                   <Badge variant="outline" className="text-xs">
                     {product.category}
