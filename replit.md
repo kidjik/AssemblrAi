@@ -295,6 +295,12 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Consumer Appeal**: Everyday consumers who need help assembling furniture or discovering products they see elsewhere
 - ✅ **Value Proposition**: Clear story of scanning unknown products to get purchase links and assembly videos
 
+### January 28, 2025 - Range Hood Safety Disclaimer Fix Applied ✅
+- ✅ **Safety Detection Enhanced**: Added "range hood", "hood", "exhaust fan", "ventilation hood" to electrical safety detection
+- ✅ **Electrical Warning Coverage**: Range hoods now properly trigger electrical safety disclaimers for professional installation
+- ✅ **User Safety Improved**: BROAN and other range hood scans will now show electrical hazard warnings
+- ✅ **Professional Installation Links**: Users get quick access to licensed electrician searches for proper installation
+
 ### January 28, 2025 - AI Product Scanner QR Code Detection Added ✅
 - ✅ **QR Code Detection**: Enhanced AI scanner to automatically detect and identify QR codes alongside products
 - ✅ **Unified Scanner**: Single AI scanner now handles both product identification and QR code detection
