@@ -88,6 +88,14 @@ export async function identifyFurniture(base64Image: string): Promise<FurnitureI
       max_tokens: 1000,
       system: `You are an expert in identifying home products including furniture, appliances, electronics, lighting fixtures, and home improvement items. Analyze images to identify the specific product, brand, and category with high accuracy:
 
+**QR CODE DETECTION PRIORITY:**
+- If you see a QR code anywhere in the image, immediately report it as "QR_CODE_DETECTED" in the name field
+- QR codes appear as square patterns with three corner squares and data patterns inside
+- Set productType to "qr-code" and category to "qr-scanner" for QR code detection
+- Set confidence to 0.9+ for clear QR codes
+- In description, note the QR code location and any visible text/numbers near it
+
+**For Non-QR Images:**
 1. **Product Tags & Labels**: Look for manufacturer stickers, tags, or labels with brand names, model numbers, or serial codes
 2. **Serial Numbers**: Identify any visible serial numbers, model codes, or SKU numbers on tags or stamped into products
 3. **Brand Markings**: Look for logos, brand stamps, or identifying marks anywhere on the product
@@ -112,8 +120,8 @@ Return your response as a valid JSON object with these exact fields:
   "model": "specific model name, product line, or series if identifiable",
   "serialNumber": "any visible serial number, model code, or SKU found on tags or product",
   "tagFound": boolean indicating if a product tag/label was visible in the image,
-  "category": "one of: kitchen, living-room, bedroom, bathroom, office, dining-room, appliances, electronics, lighting, home-improvement",
-  "productType": "one of: furniture, appliance, electronics, lighting, home-improvement, other",
+  "category": "one of: kitchen, living-room, bedroom, bathroom, office, dining-room, appliances, electronics, lighting, home-improvement, qr-scanner",
+  "productType": "one of: furniture, appliance, electronics, lighting, home-improvement, qr-code, other",
   "confidence": number between 0-1 representing identification confidence (higher if tag/serial found),
   "description": "brief description of what you see, mention any tags or serial numbers found",
   "searchTerms": ["array", "of", "relevant", "search", "terms", "for", "installation", "assembly", "or", "setup", "guides"]

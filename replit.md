@@ -284,15 +284,16 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Canadian Tire First for Canada**: Canadian users now see Canadian Tire as the top retailer for home fixtures per user feedback
 - ✅ **User Safety Priority**: App now warns users about dangerous DIY attempts and provides direct access to professional help
 
-### January 28, 2025 - AI Product Scanner Search Term & Retailer Fix Complete ✅ CONFIRMED WORKING
+### January 28, 2025 - AI Product Scanner QR Code Detection Added ✅
+- ✅ **QR Code Detection**: Enhanced AI scanner to automatically detect and identify QR codes alongside products
+- ✅ **Unified Scanner**: Single AI scanner now handles both product identification and QR code detection
+- ✅ **Smart Recognition**: AI can differentiate between QR codes and physical products automatically
+- ✅ **Interface Updated**: Scanner now shows "Take a photo of furniture, appliances, home products, or QR codes"
+- ✅ **Dual Capability**: "AI + QR scan" label reflects the scanner's expanded functionality
 - ✅ **Search Term Fix**: Fixed ceiling fan search to use "ceiling fan" instead of "ceiling light" for complete product identification
 - ✅ **RONA Integration**: Updated Lowe's Canada references to RONA (rebranded in 2023) with correct rona.ca URLs
 - ✅ **Component Renamed**: Updated "AI Furniture Scanner" to "AI Product Scanner" to reflect broader capabilities
-- ✅ **Updated Messaging**: Changed "Analyzing furniture..." to "Analyzing product..." and updated descriptions
-- ✅ **Interface Updates**: Component now shows "Take a photo of furniture, appliances, or home products"
 - ✅ **User Testing Confirmed**: Successfully identified "5-Blade Ceiling Fan with Light Kit" maintaining full product description
-- ✅ **Lighting Category Working**: Correctly categorized ceiling fan as lighting fixture with hardware store prioritization
-- ✅ **Search Accuracy Improved**: AI scanner now searches for complete product names without truncation
 - ✅ **Retailer Links Fixed**: Canadian users get working RONA links instead of broken Lowe's Canada URLs
 - ✅ **Broader Product Recognition**: Enhanced AI scanner to identify home appliances, electronics, baseboard heaters, light fixtures beyond furniture
 - ✅ **Smart Retailer Matching**: Added product-type specific retailer prioritization (Home Depot for appliances, Best Buy for electronics, etc.)

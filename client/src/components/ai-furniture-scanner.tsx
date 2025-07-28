@@ -262,17 +262,33 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       const result = await response.json();
       console.log('SUCCESS - AI identification result received');
       console.log('Identification:', result.identification);
-      console.log('Matches found:', result.matches?.length || 0);
-      console.log('Web results found:', result.webResults?.length || 0);
       
-      if (result.webResults) {
-        console.log('Web results breakdown:');
-        console.log('- Purchase options:', result.webResults.filter((r: any) => r.source === 'purchase').length);
-        console.log('- Assembly videos:', result.webResults.filter((r: any) => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).length);
-        console.log('- Reviews:', result.webResults.filter((r: any) => r.source === 'review').length);
+      // Check if QR code was detected
+      if (result.identification?.productType === 'qr-code' || result.identification?.name === 'QR_CODE_DETECTED') {
+        console.log('QR Code detected by AI scanner');
+        // TODO: Handle QR code detection - could redirect to QR scanner or process QR data
+        // For now, we'll show the QR detection result
+        setScanResult({
+          ...result,
+          identification: {
+            ...result.identification,
+            name: 'QR Code Detected',
+            description: `QR code found in image. ${result.identification.description || ''}`
+          }
+        });
+      } else {
+        console.log('Matches found:', result.matches?.length || 0);
+        console.log('Web results found:', result.webResults?.length || 0);
+        
+        if (result.webResults) {
+          console.log('Web results breakdown:');
+          console.log('- Purchase options:', result.webResults.filter((r: any) => r.source === 'purchase').length);
+          console.log('- Assembly videos:', result.webResults.filter((r: any) => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).length);
+          console.log('- Reviews:', result.webResults.filter((r: any) => r.source === 'review').length);
+        }
+        
+        setScanResult(result);
       }
-      
-      setScanResult(result);
       console.log('State updated with scan result');
     } catch (err) {
       console.error('Product identification error:', err);
@@ -475,7 +491,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
             <div className="space-y-4">
               <div className="text-center space-y-3">
                 <p className="text-sm text-app-medium">
-                  Take a photo or upload an image of furniture, appliances, or home products to find assembly videos and purchase options
+                  Take a photo of furniture, appliances, home products, or QR codes to find assembly videos and purchase options
                 </p>
                 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left">
