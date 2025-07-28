@@ -19,6 +19,47 @@ interface TrendingFurnitureProps {
   onSearchProduct?: (searchTerms: string[]) => void;
 }
 
+// Helper function to generate better image search keywords
+const getImageKeywords = (product: TrendingProduct) => {
+  const name = product.name.toLowerCase();
+  let keywords = [];
+  
+  // Extract key furniture terms
+  if (name.includes('sectional') || name.includes('sofa')) keywords.push('sectional', 'sofa');
+  if (name.includes('chair')) keywords.push('chair');
+  if (name.includes('table')) keywords.push('table');
+  if (name.includes('bed')) keywords.push('bed');
+  if (name.includes('cabinet')) keywords.push('cabinet');
+  if (name.includes('shelf') || name.includes('bookcase')) keywords.push('bookshelf');
+  if (name.includes('desk')) keywords.push('desk');
+  if (name.includes('dresser')) keywords.push('dresser');
+  
+  // Add colors
+  if (name.includes('burgundy') || name.includes('red')) keywords.push('burgundy');
+  if (name.includes('emerald') || name.includes('green')) keywords.push('emerald');
+  if (name.includes('navy') || name.includes('blue')) keywords.push('navy');
+  if (name.includes('white')) keywords.push('white');
+  if (name.includes('black')) keywords.push('black');
+  
+  // Add materials
+  if (name.includes('velvet')) keywords.push('velvet');
+  if (name.includes('leather')) keywords.push('leather');
+  if (name.includes('wood') || name.includes('oak') || name.includes('walnut')) keywords.push('wood');
+  if (name.includes('metal') || name.includes('steel')) keywords.push('metal');
+  
+  // Add style terms
+  if (name.includes('curved') || name.includes('rounded')) keywords.push('curved');
+  if (name.includes('modern')) keywords.push('modern');
+  if (name.includes('minimalist')) keywords.push('minimalist');
+  
+  // Fallback to category if no specific keywords
+  if (keywords.length === 0) {
+    keywords.push(product.category.replace('-', ' '), 'furniture');
+  }
+  
+  return keywords.slice(0, 3).join(',');
+};
+
 export default function TrendingFurniture({ onSearchProduct }: TrendingFurnitureProps) {
   const { data: trendingProducts = [], isLoading, error } = useQuery<TrendingProduct[]>({
     queryKey: ["/api/trending-furniture"],
@@ -104,22 +145,15 @@ export default function TrendingFurniture({ onSearchProduct }: TrendingFurniture
               {/* Product Image */}
               <div className="mb-3">
                 <img
-                  src={`https://images.unsplash.com/400x240/?${encodeURIComponent(product.searchTerms[0] || product.name.replace(/[^a-zA-Z0-9\s]/g, ''))}`}
+                  src={`https://picsum.photos/400/240?random=${index + 1}`}
                   alt={product.name}
-                  className="w-full h-32 object-cover rounded-lg shadow-sm"
+                  className="w-full h-32 object-cover rounded-lg shadow-sm bg-gradient-to-br from-orange-100 to-red-100"
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
-                    // Fallback to a more generic furniture search
-                    const fallbackTerm = product.category === 'living-room' ? 'modern living room furniture' :
-                                       product.category === 'bedroom' ? 'modern bedroom furniture' :
-                                       product.category === 'kitchen' ? 'modern kitchen furniture' :
-                                       product.category === 'dining-room' ? 'modern dining room furniture' :
-                                       'modern furniture';
-                    target.src = `https://images.unsplash.com/400x240/?${encodeURIComponent(fallbackTerm)}`;
-                    target.onerror = () => {
-                      // Final fallback to a placeholder
-                      target.src = "https://via.placeholder.com/400x240/f3f4f6/9ca3af?text=Furniture";
-                    };
+                    if (!target.src.includes('placeholder')) {
+                      // Fallback to a styled placeholder with product info
+                      target.src = "https://via.placeholder.com/400x240/f97316/ffffff?text=" + encodeURIComponent("🔥 " + product.name.slice(0, 15) + "...");
+                    }
                   }}
                 />
               </div>
