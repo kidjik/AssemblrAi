@@ -41,6 +41,17 @@ interface PriceEstimate {
   }[];
 }
 
+interface TrendingProduct {
+  name: string;
+  category: string;
+  trendScore: number;
+  description: string;
+  whyTrending: string;
+  estimatedPrice: string;
+  popularRetailers: string[];
+  searchTerms: string[];
+}
+
 export async function identifyFurniture(base64Image: string): Promise<FurnitureIdentification> {
   console.log('Starting AI identification process...');
   console.log('Base64 image length:', base64Image.length);
@@ -323,6 +334,86 @@ export async function searchSimilarFurniture(identification: FurnitureIdentifica
     .filter(product => product.matchScore > 0)
     .sort((a, b) => b.matchScore - a.matchScore)
     .slice(0, 10); // Limit to top 10 matches
+}
+
+export async function getTrendingFurniture(): Promise<TrendingProduct[]> {
+  console.log('Generating trending furniture recommendations with AI...');
+  
+  const trendingPrompt = `You are a 2025 furniture trend expert. Based on current interior design trends, generate 8-10 hot and trending furniture products that are popular right now. Consider these 2025 trends:
+
+TRENDING STYLES:
+- Curved & biomorphic furniture with organic, flowing lines
+- Statement entry tables and sculptural pieces  
+- Deep burgundy, wine, emerald green, sapphire blue colors
+- Natural materials (marble, travertine, warm woods)
+- Oversized plush sofas with rounded edges
+- Vintage revival mixed with contemporary pieces
+- Warm metallics (gold, bronze, copper)
+- Sustainable and handcrafted pieces
+
+For each trending product, provide:
+1. Name: Descriptive product name
+2. Category: Room category (living-room, bedroom, kitchen, etc.)
+3. TrendScore: 1-100 (how trending it is)
+4. Description: What makes it special
+5. WhyTrending: Specific trend it represents  
+6. EstimatedPrice: Price range like "$299-699"
+7. PopularRetailers: Where to buy (IKEA, Wayfair, etc.)
+8. SearchTerms: Keywords for finding similar items
+
+Respond in JSON format with an array of products.`;
+
+  try {
+    const response = await anthropic.messages.create({
+      // "claude-sonnet-4-20250514"
+      model: DEFAULT_MODEL_STR,
+      max_tokens: 2000,
+      system: "You are a furniture trend expert providing current 2025 trending furniture recommendations. Respond only with valid JSON.",
+      messages: [{
+        role: "user",
+        content: trendingPrompt
+      }]
+    });
+
+    const responseText = response.content[0].type === 'text' ? response.content[0].text : '';
+    console.log('AI trending furniture response:', responseText.substring(0, 200) + '...');
+
+    // Extract JSON from response
+    const jsonMatch = responseText.match(/\[[\s\S]*\]/);
+    if (!jsonMatch) {
+      throw new Error('No valid JSON array found in AI response');
+    }
+
+    const trendingProducts = JSON.parse(jsonMatch[0]) as TrendingProduct[];
+    console.log(`Generated ${trendingProducts.length} trending furniture items`);
+    
+    return trendingProducts;
+  } catch (error) {
+    console.error('Error generating trending furniture:', error);
+    // Fallback trending products based on 2025 research
+    return [
+      {
+        name: "Curved Sectional Sofa in Deep Burgundy",
+        category: "living-room",
+        trendScore: 95,
+        description: "Luxurious curved sectional with organic flowing lines in rich burgundy velvet",
+        whyTrending: "Curved furniture and bold colors are dominating 2025 design",
+        estimatedPrice: "$1,899-3,499",
+        popularRetailers: ["West Elm", "CB2", "Article", "Wayfair"],
+        searchTerms: ["curved sectional", "burgundy sofa", "organic shaped seating"]
+      },
+      {
+        name: "Biomorphic Stone Coffee Table",
+        category: "living-room", 
+        trendScore: 92,
+        description: "Sculptural coffee table in natural travertine with fluid, nature-inspired form",
+        whyTrending: "Biomorphic modernism and natural stone are key 2025 trends",
+        estimatedPrice: "$699-1,299",
+        popularRetailers: ["CB2", "West Elm", "Urban Outfitters", "Anthropologie"],
+        searchTerms: ["biomorphic coffee table", "stone table", "sculptural furniture"]
+      }
+    ];
+  }
 }
 
 export async function estimateFurniturePrice(

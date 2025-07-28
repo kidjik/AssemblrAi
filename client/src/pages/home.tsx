@@ -11,6 +11,7 @@ import RecentReviews from "@/components/recent-reviews";
 import CategoryProducts from "@/pages/category-products";
 import AllProducts from "./all-products";
 import AllCategories from "./all-categories";
+import TrendingFurniture from "@/components/trending-furniture";
 
 import { SponsorDashboard } from "@/components/sponsor-dashboard";
 import { PartnershipDashboard } from "@/components/partnership-dashboard-simple";
@@ -33,7 +34,7 @@ export default function Home() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
-  const [currentView, setCurrentView] = useState<"home" | "category" | "all" | "all-categories">("home");
+  const [currentView, setCurrentView] = useState<"home" | "category" | "all" | "all-categories" | "whats-hot">("home");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
 
   // Reset view to home when component mounts (fixes bottom nav Home button)
@@ -84,7 +85,12 @@ export default function Home() {
     setShowReviewForm(false);
     setSelectedProduct(null);
     setSelectedCategory(category);
-    setCurrentView("category");
+    
+    if (category === "whats-hot") {
+      setCurrentView("whats-hot");
+    } else {
+      setCurrentView("category");
+    }
   };
 
   const handleViewAllProducts = () => {
@@ -158,6 +164,41 @@ export default function Home() {
 
   if (currentView === "all-categories") {
     return <AllCategories onBack={handleBackToHome} onCategorySelect={handleCategorySelect} />;
+  }
+
+  if (currentView === "whats-hot") {
+    return (
+      <div className="pb-nav bg-app-surface-subtle min-h-screen">
+        <header className="bg-app-surface shadow-sm sticky top-0 z-40 border-b border-gray-200/60">
+          <div className="container-safe py-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={handleBackToHome}
+                  className="text-app-primary border-app-primary hover:bg-app-primary hover:text-white transition-colors"
+                >
+                  ← Back
+                </Button>
+                <div>
+                  <h1 className="text-lg font-bold text-app-dark">What's Hot 🔥</h1>
+                  <p className="text-xs text-app-medium">2025 Trending Furniture</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+        
+        <div className="container-safe py-6">
+          <TrendingFurniture onSearchProduct={(searchTerms) => {
+            // Handle search for similar products
+            setSearchQuery(searchTerms.join(" "));
+            setCurrentView("all");
+          }} />
+        </div>
+      </div>
+    );
   }
 
   return (

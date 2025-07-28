@@ -13,7 +13,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { identifyFurniture, searchSimilarFurniture } from "./ai.js";
+import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos } from "./webSearch.js";
 
 // Configure multer for video uploads
@@ -754,6 +754,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         message: errorMessage,
         error: errorMessage
+      });
+    }
+  });
+
+  // Get trending furniture products using AI
+  app.get("/api/trending-furniture", async (req, res) => {
+    try {
+      console.log('Getting trending furniture products...');
+      const trendingProducts = await getTrendingFurniture();
+      res.json(trendingProducts);
+    } catch (error) {
+      console.error('Error getting trending furniture:', error);
+      res.status(500).json({ 
+        message: "Failed to get trending furniture",
+        error: error instanceof Error ? error.message : 'Unknown error'
       });
     }
   });
