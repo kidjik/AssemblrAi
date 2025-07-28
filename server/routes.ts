@@ -801,19 +801,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
         
-        // If no specific retailer URL, generate product-specific search URLs
+        // If no specific retailer URL, generate product-specific search URLs with smart query logic
         if (!adjustedRetailerUrl) {
-          const searchQuery = encodeURIComponent(`${product.brand} ${product.name}`);
           const brand = product.brand.toLowerCase();
           
           if (brand.includes('ikea')) {
             const domain = location === 'CA' ? 'ikea.com/ca/en' : 'ikea.com/us/en';
+            // Remove IKEA from search when on IKEA site - just search product name
+            const productName = product.name.replace(/IKEA\s*/gi, '').trim();
+            const searchQuery = encodeURIComponent(productName);
             adjustedRetailerUrl = `https://www.${domain}/search/?q=${searchQuery}`;
           } else if (brand.includes('wayfair') || brand.includes('mercury row')) {
             const domain = location === 'CA' ? 'wayfair.ca' : 'wayfair.com';
+            const searchQuery = encodeURIComponent(`${product.brand} ${product.name}`);
             adjustedRetailerUrl = `https://www.${domain}/keyword.php?keyword=${searchQuery}`;
           } else if (brand.includes('west elm') || brand.includes('cb2')) {
             const domain = location === 'CA' ? 'westelm.ca' : 'westelm.com';
+            const searchQuery = encodeURIComponent(`${product.brand} ${product.name}`);
             adjustedRetailerUrl = `https://www.${domain}/search/results.html?words=${searchQuery}`;
           }
         }
