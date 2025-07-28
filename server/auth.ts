@@ -79,6 +79,7 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
       email: user.email,
       role: user.role,
       isActive: user.isActive,
+      authProvider: user.authProvider,
     };
 
     next();
@@ -120,6 +121,7 @@ export const optionalAuthenticate = async (req: AuthenticatedRequest, res: Respo
             email: user.email,
             role: user.role,
             isActive: user.isActive,
+            authProvider: user.authProvider,
           };
         }
       }
