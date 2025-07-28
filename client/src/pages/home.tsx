@@ -369,19 +369,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Search Bar */}
-      <section className="container-safe pb-4">
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-app-medium w-4 h-4" />
-          <Input
-            type="text"
-            placeholder="Search furniture or brand..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-12 pr-4 py-3 bg-white border-gray-200/60 focus:ring-2 focus:ring-app-primary focus:border-app-primary rounded-xl text-sm shadow-sm"
-          />
-        </div>
-      </section>
+
 
       {/* Room Categories */}
       <RoomCategories 
