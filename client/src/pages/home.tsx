@@ -345,7 +345,7 @@ export default function Home() {
         {/* Retailer Integration Feature */}
         <div className="card-elevated mt-4 p-4 animate-fade-in-up" style={{animationDelay: '0.2s'}}>
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold text-base text-app-dark">🆕 Shop Major Retailers</h3>
+            <h3 className="font-bold text-base text-app-dark">🆕 New & Trending Furniture Products</h3>
             <div className="flex space-x-1 text-lg">
               <span>🛋️</span>
               <span>🏠</span>
@@ -353,7 +353,7 @@ export default function Home() {
             </div>
           </div>
           <p className="text-xs text-app-medium mb-4 leading-relaxed">
-            Browse and import assembly videos from IKEA, Wayfair, and Home Depot catalogs
+            Discover the latest furniture products and assembly videos from top retailers
           </p>
           <Button
             onClick={() => {
@@ -364,7 +364,7 @@ export default function Home() {
             size="sm"
             className="w-full border-2 border-app-primary text-app-primary hover:bg-app-primary hover:text-white font-semibold py-2 rounded-lg transition-all duration-200 text-xs"
           >
-            Browse Retailers
+            Explore Products
           </Button>
         </div>
       </section>
