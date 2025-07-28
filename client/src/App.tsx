@@ -21,7 +21,29 @@ function Router() {
     <div className="min-h-screen bg-app-light">
       <Switch>
         <Route path="/landing" component={Landing} />
-        <Route path="/" component={Home} />
+        <Route path="/">
+          {() => {
+            if (isLoading) {
+              return (
+                <div className="min-h-screen flex items-center justify-center">
+                  <div className="text-center">
+                    <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                    <p className="text-gray-600">Loading...</p>
+                  </div>
+                </div>
+              );
+            }
+            
+            // Show landing page for unauthenticated users
+            if (!isAuthenticated) {
+              return <Landing />;
+            }
+            
+            // Show home page for authenticated users
+            return <Home />;
+          }}
+        </Route>
+        <Route path="/home" component={Home} />
         <Route path="/categories" component={Categories} />
         <Route path="/reviews" component={Reviews} />
         <Route path="/profile" component={Profile} />
@@ -31,7 +53,7 @@ function Router() {
         </Route>
         <Route component={NotFound} />
       </Switch>
-      <BottomNav />
+      {isAuthenticated && <BottomNav />}
     </div>
   );
 }
