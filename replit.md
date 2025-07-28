@@ -227,7 +227,7 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Smart Retailer Logic**: IKEA appears first for furniture items, followed by Wayfair for comprehensive furniture shopping
 - ✅ **Comprehensive Logging**: Added detailed furniture categorization tracking for debugging and optimization
 
-### January 28, 2025 - Manufacturer Bestseller System Implementation Complete ✅
+### January 28, 2025 - Location-Aware Manufacturer Bestseller System Complete ✅
 - ✅ **AI Trending System Replaced**: Removed AI-generated "What's Hot" content in favor of real manufacturer data
 - ✅ **Database Schema Enhanced**: Added bestseller tracking fields (salesRank, monthlyViews, isBestSeller, isTopRated, manufacturerPartnerId)
 - ✅ **New API Endpoints**: Created /api/manufacturer-hot-products, /api/bestsellers, /api/top-rated for authentic data
@@ -235,7 +235,11 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Product Performance Tracking**: Added 6 bestseller products with sales ranks, view counts, and difficulty ratings
 - ✅ **Frontend Component Rebuilt**: Completely redesigned trending furniture component to display authentic manufacturer data
 - ✅ **Real Data Integration**: Shows actual prices, retailer links, monthly views, and sales rankings from manufacturers
-- ✅ **User Experience Enhanced**: Replaced "AI trends" with "Manufacturer Bestsellers" showing verified performance data
+- ✅ **Location-Aware Pricing**: Automatic USD to CAD conversion for Canadian users (1.35x conversion rate)
+- ✅ **Regional Retailer Links**: Canadian users get .ca domains (ikea.com/ca, wayfair.ca, westelm.ca)
+- ✅ **Smart Product Search**: Uses exact brand + product name for more accurate retailer search results
+- ✅ **Timezone Detection**: Automatically detects user location via timezone for appropriate pricing and links
+- ✅ **Enhanced Product Links**: Direct retailer-specific search URLs instead of generic Google searches
 
 ### January 28, 2025 - Database Connection & Product Link Fix Complete ✅
 - ✅ **Database Connection Fixed**: Resolved PostgreSQL connection timeout errors with optimized pool configuration
