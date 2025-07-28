@@ -133,7 +133,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
           `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(searchTerm)}`,
         description: tagFound ? `Official IKEA search for exact model ${searchTerm}` : `Shop ${searchTerm} online at IKEA with delivery and pickup options - Major furniture retailer`,
         source: 'purchase',
-        price: isCanada ? 'CAD $40-180' : '$30-150',
+        price: isCanada ? 'CAD $200-800' : '$150-600',
         store: 'IKEA',
         rating: 4.5
       });
@@ -146,7 +146,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(searchTerm)}`,
         description: `Browse ${searchTerm} with free shipping options - Major online furniture retailer`,
         source: 'purchase',
-        price: isCanada ? 'CAD $80-350' : '$60-280',
+        price: isCanada ? 'CAD $250-900' : '$180-700',
         store: 'Wayfair',
         rating: 4.3
       });
@@ -171,8 +171,9 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       url: `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(searchTerm)}`,
       description: `${searchTerm} with fast Prime delivery`,
       source: 'purchase',
-      price: isIKEA ? (isCanada ? 'CAD $35-160' : '$30-140') : 
+      price: isIKEA ? (isCanada ? 'CAD $180-750' : '$150-550') : 
              isTableMate ? (isCanada ? 'CAD $28-68' : '$22-52') :
+             isLargeFurniture ? (isCanada ? 'CAD $200-600' : '$150-450') :
              (isCanada ? 'CAD $30-150' : '$25-120'),
       store: 'Amazon',
       rating: 4.0
