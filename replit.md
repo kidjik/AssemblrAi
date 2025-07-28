@@ -288,7 +288,9 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **User Story Focus**: Redesigned landing page around core use case of discovering products in friends' homes
 - ✅ **Target Audience Messaging**: Clear messaging for home builders, renovators, designers, house flippers, and everyday consumers
 - ✅ **"Scan it, buy it, build it" Workflow**: Step-by-step visual workflow showing the complete user journey
-- ✅ **Real-World Scenarios**: Added specific use cases like "love something at friend's house", "house flipping", "IKEA assembly help"
+- ✅ **Real-World Scenarios**: Added specific use cases like "love something at friend's house", "house flipping", assembly frustration
+- ✅ **Universal Assembly Problem**: Focus on "confusing paper instructions" frustration instead of specific brands/models
+- ✅ **Relatable Language**: "These paper instructions are impossible!" - captures universal furniture assembly experience
 - ✅ **Professional Positioning**: Perfect for home designers and house flippers needing quick product identification and sourcing
 - ✅ **Consumer Appeal**: Everyday consumers who need help assembling furniture or discovering products they see elsewhere
 - ✅ **Value Proposition**: Clear story of scanning unknown products to get purchase links and assembly videos

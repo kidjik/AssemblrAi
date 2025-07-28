@@ -65,7 +65,7 @@ export default function Landing() {
               </div>
               <div className="flex items-start space-x-2">
                 <span className="text-orange-600 font-bold">📱</span>
-                <p><strong>Need assembly help?</strong> From IKEA beds to range hoods - get step-by-step guidance</p>
+                <p><strong>Struggling with confusing paper instructions?</strong> Find clear video tutorials for any product assembly</p>
               </div>
             </div>
           </div>
@@ -106,7 +106,7 @@ export default function Landing() {
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-xs">3. Build It</h4>
-                <p className="text-xs opacity-90">Watch step-by-step assembly videos</p>
+                <p className="text-xs opacity-90">Skip confusing paper instructions - watch clear videos</p>
               </div>
             </CardContent>
           </Card>
@@ -134,8 +134,8 @@ export default function Landing() {
               </div>
               
               <div className="bg-green-50 rounded-lg p-2.5">
-                <p className="font-medium text-green-800 mb-1">🛠️ Assembly help when you need it</p>
-                <p className="text-green-700">From IKEA bookcases to BROAN range hoods → Scan product tags → Watch tutorials</p>
+                <p className="font-medium text-green-800 mb-1">🛠️ "These paper instructions are impossible!"</p>
+                <p className="text-green-700">Scan any product → Skip confusing diagrams → Watch clear video instructions instead</p>
               </div>
             </div>
           </CardContent>
