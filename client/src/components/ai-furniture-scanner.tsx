@@ -742,6 +742,51 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                                     <strong>Find Local Technicians:</strong> Search for "licensed electricians near me", "licensed plumbers near me", or contact your local building department for permit requirements.
                                   </p>
                                 </div>
+                                <div className="mt-3 space-y-2">
+                                  <h6 className="font-semibold text-red-800 text-xs">Quick Links to Find Local Professionals:</h6>
+                                  <div className="grid grid-cols-1 gap-2">
+                                    <a 
+                                      href="https://www.google.com/search?q=licensed+electricians+near+me" 
+                                      target="_blank" 
+                                      rel="noopener noreferrer"
+                                      className="flex items-center gap-2 p-2 bg-white border border-red-200 rounded text-xs text-red-700 hover:bg-red-50 transition-colors"
+                                    >
+                                      <div className="w-4 h-4 text-red-600">🔍</div>
+                                      <span>Find Licensed Electricians Near Me</span>
+                                    </a>
+                                    {getSafetyWarningType(scanResult.identification) === 'plumbing' && (
+                                      <a 
+                                        href="https://www.google.com/search?q=licensed+plumbers+near+me" 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-2 p-2 bg-white border border-red-200 rounded text-xs text-red-700 hover:bg-red-50 transition-colors"
+                                      >
+                                        <div className="w-4 h-4 text-red-600">🔍</div>
+                                        <span>Find Licensed Plumbers Near Me</span>
+                                      </a>
+                                    )}
+                                    {getSafetyWarningType(scanResult.identification) === 'hvac' && (
+                                      <a 
+                                        href="https://www.google.com/search?q=licensed+hvac+technicians+near+me" 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="flex items-center gap-2 p-2 bg-white border border-red-200 rounded text-xs text-red-700 hover:bg-red-50 transition-colors"
+                                      >
+                                        <div className="w-4 h-4 text-red-600">🔍</div>
+                                        <span>Find Licensed HVAC Technicians Near Me</span>
+                                      </a>
+                                    )}
+                                    <a 
+                                      href="https://www.google.com/search?q=building+permits+electrical+work+near+me" 
+                                      target="_blank" 
+                                      rel="noopener noreferrer"
+                                      className="flex items-center gap-2 p-2 bg-white border border-red-200 rounded text-xs text-red-700 hover:bg-red-50 transition-colors"
+                                    >
+                                      <div className="w-4 h-4 text-red-600">📋</div>
+                                      <span>Building Permits & Code Requirements</span>
+                                    </a>
+                                  </div>
+                                </div>
                               </div>
                             </div>
                           </div>
