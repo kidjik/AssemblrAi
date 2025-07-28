@@ -17,6 +17,9 @@ export interface IStorage {
   getProductByQrCode(qrCode: string): Promise<Product | undefined>;
   getProductsByCategory(category: string): Promise<Product[]>;
   getAllProducts(): Promise<Product[]>;
+  getBestSellerProducts(): Promise<Product[]>;
+  getTopRatedProducts(): Promise<Product[]>;
+  getManufacturerHotProducts(manufacturerId?: number): Promise<Product[]>;
   createProduct(product: InsertProduct): Promise<Product>;
   getSponsoredProducts(): Promise<Product[]>;
   
@@ -164,6 +167,36 @@ export class DatabaseStorage implements IStorage {
 
   async getSponsoredProducts(): Promise<Product[]> {
     return await db.select().from(products).where(eq(products.isSponsored, true));
+  }
+
+  async getBestSellerProducts(): Promise<Product[]> {
+    return await db.select().from(products)
+      .where(eq(products.isBestSeller, true))
+      .orderBy(desc(products.salesRank))
+      .limit(10);
+  }
+
+  async getTopRatedProducts(): Promise<Product[]> {
+    return await db.select().from(products)
+      .where(eq(products.isTopRated, true))
+      .orderBy(desc(products.monthlyViews))
+      .limit(10);
+  }
+
+  async getManufacturerHotProducts(manufacturerId?: number): Promise<Product[]> {
+    let query = db.select().from(products);
+    
+    if (manufacturerId) {
+      query = query.where(eq(products.manufacturerPartnerId, manufacturerId));
+    }
+    
+    // Get hot products: bestsellers, top-rated, or high-view products
+    return await query
+      .where(
+        sql`(${products.isBestSeller} = true OR ${products.isTopRated} = true OR ${products.monthlyViews} > 1000)`
+      )
+      .orderBy(desc(products.monthlyViews), desc(products.salesRank))
+      .limit(12);
   }
 
   async getReview(id: number): Promise<Review | undefined> {

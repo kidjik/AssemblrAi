@@ -57,6 +57,13 @@ export const products = pgTable("products", {
   availability: text("availability"), // in-stock, out-of-stock, limited
   retailerUrl: text("retailer_url"), // Direct link to product page
   lastSynced: timestamp("last_synced"), // When data was last updated from retailer
+  // Bestseller and popularity tracking
+  salesRank: integer("sales_rank"), // Manufacturer's sales ranking (1 = best seller)
+  monthlyViews: integer("monthly_views").default(0), // Video view count
+  assemblyDifficulty: text("assembly_difficulty"), // easy, medium, hard
+  isBestSeller: boolean("is_best_seller").default(false), // Manufacturer marks as bestseller
+  isTopRated: boolean("is_top_rated").default(false), // High customer ratings
+  manufacturerPartnerId: integer("manufacturer_partner_id"), // Link to manufacturer partner
   // Sponsored content fields
   isSponsored: boolean("is_sponsored").default(false),
   sponsorId: integer("sponsor_id"), // Reference to sponsor/manufacturer
@@ -257,6 +264,10 @@ export const productsRelations = relations(products, ({ many, one }) => ({
   sponsor: one(sponsors, {
     fields: [products.sponsorId],
     references: [sponsors.id],
+  }),
+  manufacturerPartner: one(manufacturerPartners, {
+    fields: [products.manufacturerPartnerId],
+    references: [manufacturerPartners.id],
   }),
 }));
 

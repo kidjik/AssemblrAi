@@ -768,16 +768,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get trending furniture products using AI
-  app.get("/api/trending-furniture", async (req, res) => {
+  // Get manufacturer hot/bestseller products
+  app.get("/api/manufacturer-hot-products", async (req, res) => {
     try {
-      console.log('Getting trending furniture products...');
-      const trendingProducts = await getTrendingFurniture();
-      res.json(trendingProducts);
+      const manufacturerId = req.query.manufacturerId ? parseInt(req.query.manufacturerId as string) : undefined;
+      console.log('Getting manufacturer hot products...', manufacturerId ? `for manufacturer ${manufacturerId}` : 'for all manufacturers');
+      
+      const hotProducts = await storage.getManufacturerHotProducts(manufacturerId);
+      res.json(hotProducts);
     } catch (error) {
-      console.error('Error getting trending furniture:', error);
+      console.error('Error getting manufacturer hot products:', error);
       res.status(500).json({ 
-        message: "Failed to get trending furniture",
+        message: "Failed to get hot products",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Get bestseller products
+  app.get("/api/bestsellers", async (req, res) => {
+    try {
+      console.log('Getting bestseller products...');
+      const bestsellers = await storage.getBestSellerProducts();
+      res.json(bestsellers);
+    } catch (error) {
+      console.error('Error getting bestsellers:', error);
+      res.status(500).json({ 
+        message: "Failed to get bestsellers",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Get top rated products
+  app.get("/api/top-rated", async (req, res) => {
+    try {
+      console.log('Getting top rated products...');
+      const topRated = await storage.getTopRatedProducts();
+      res.json(topRated);
+    } catch (error) {
+      console.error('Error getting top rated products:', error);
+      res.status(500).json({ 
+        message: "Failed to get top rated products",
         error: error instanceof Error ? error.message : 'Unknown error'
       });
     }
