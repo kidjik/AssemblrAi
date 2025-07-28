@@ -266,6 +266,15 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Registration Working**: Account creation fully functional with proper validation and error handling
 - ✅ **Login Working**: Authentication system verified with test accounts and JWT token generation
 
+### January 28, 2025 - Home Fixture Hardware Store Prioritization Complete ✅
+- ✅ **Hardware Store Prioritization**: Enhanced retailer matching to prioritize hardware stores for home fixtures (lights, doors, sinks, etc.)
+- ✅ **Canadian Tire First for Canada**: Canadian users now see Canadian Tire as the top retailer for home fixtures per user feedback
+- ✅ **Comprehensive Home Fixture Detection**: Added detection for lights, windows, baseboards, doors, handles, sinks, faucets, bathtubs, ranges, heaters, switches, thermostats, HVAC, flooring
+- ✅ **Smart Retailer Logic**: Home fixtures show Canadian Tire → Home Depot → Lowe's priority order in Canada
+- ✅ **User Feedback Integration**: Direct response to user finding products at Canadian Tire while Home Depot had errors
+- ✅ **Enhanced Categorization**: isHomeFixture logic covers lighting, home-improvement, appliances, and specific fixture keywords
+- ✅ **Improved User Experience**: Hardware stores now appear first for appropriate products instead of furniture stores
+
 ### January 28, 2025 - Enhanced AI Scanner for Broader Home Product Categories Complete ✅
 - ✅ **Expanded Product Recognition**: Enhanced AI scanner to identify home appliances, electronics, baseboard heaters, light fixtures beyond furniture
 - ✅ **Smart Retailer Matching**: Added product-type specific retailer prioritization (Home Depot for appliances, Best Buy for electronics, etc.)

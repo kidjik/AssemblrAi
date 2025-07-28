@@ -135,6 +135,27 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     const isLighting = productType === 'lighting';
     const isHomeImprovement = productType === 'home-improvement';
     
+    // Home fixtures that should prioritize hardware stores
+    const isHomeFixture = isLighting || isHomeImprovement || isAppliance ||
+                         identification.description?.toLowerCase().includes('light') ||
+                         identification.description?.toLowerCase().includes('fixture') ||
+                         identification.description?.toLowerCase().includes('ceiling') ||
+                         identification.description?.toLowerCase().includes('baseboard') ||
+                         identification.description?.toLowerCase().includes('heater') ||
+                         identification.description?.toLowerCase().includes('door') ||
+                         identification.description?.toLowerCase().includes('handle') ||
+                         identification.description?.toLowerCase().includes('sink') ||
+                         identification.description?.toLowerCase().includes('faucet') ||
+                         identification.description?.toLowerCase().includes('bathtub') ||
+                         identification.description?.toLowerCase().includes('range') ||
+                         identification.description?.toLowerCase().includes('switch') ||
+                         identification.description?.toLowerCase().includes('thermostat') ||
+                         identification.description?.toLowerCase().includes('hvac') ||
+                         identification.description?.toLowerCase().includes('flooring') ||
+                         identification.description?.toLowerCase().includes('window') ||
+                         identification.description?.toLowerCase().includes('plumbing') ||
+                         identification.description?.toLowerCase().includes('electrical');
+    
     console.log('🏠 Product categorization:', {
       category: identification.category,
       productType,
@@ -144,14 +165,36 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       isElectronics,
       isLighting,
       isHomeImprovement,
+      isHomeFixture,
       searchTerm: searchTerm.toLowerCase()
     });
+    
+    if (isHomeFixture) {
+      console.log('🔧 HOME FIXTURE DETECTED - Prioritizing hardware stores:', {
+        isCanada,
+        willShowCanadianTireFirst: isCanada,
+        retailerPriority: isCanada ? 'Canadian Tire → Home Depot → Lowe\'s' : 'Home Depot → Lowe\'s'
+      });
+    }
     
     // Build purchase options with smart retailer prioritization
     const purchaseOptions: WebSearchResult[] = [];
     
-    // Home Depot first for appliances, lighting, and home improvement
-    if (isAppliance || isLighting || isHomeImprovement) {
+    // Canadian Tire FIRST for home fixtures in Canada (per user feedback)
+    if (isCanada && isHomeFixture) {
+      purchaseOptions.push({
+        title: `${searchTerm} - Canadian Tire`,
+        url: `https://www.canadiantire.ca/en/search-results.html?q=${encodeURIComponent(searchTerm)}`,
+        description: `Find ${searchTerm} at Canadian Tire with in-store pickup - Leading Canadian hardware store`,
+        source: 'purchase',
+        price: 'CAD $30-500',
+        store: 'Canadian Tire',
+        rating: 4.3
+      });
+    }
+    
+    // Home Depot first for home fixtures (appliances, lighting, and home improvement)
+    if (isHomeFixture) {
       purchaseOptions.push({
         title: `${searchTerm} - Home Depot`,
         url: `https://www.homedepot.${isCanada ? 'ca' : 'com'}/s/${encodeURIComponent(searchTerm)}`,
@@ -163,12 +206,12 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       });
     }
     
-    // Lowe's for appliances and home improvement
-    if (isAppliance || isHomeImprovement) {
+    // Lowe's for home fixtures (appliances and home improvement)
+    if (isHomeFixture) {
       purchaseOptions.push({
         title: `${searchTerm} - Lowe's`,
         url: `https://www.lowes.${isCanada ? 'ca' : 'com'}/search?searchTerm=${encodeURIComponent(searchTerm)}`,
-        description: `${searchTerm} with professional installation options`,
+        description: `${searchTerm} with professional installation options - Hardware superstore`,
         source: 'purchase',
         price: isCanada ? 'CAD $45-750' : '$35-550',
         store: 'Lowe\'s',
