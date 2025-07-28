@@ -118,11 +118,6 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user;
-  }
-
   async createUser(insertUser: InsertUser): Promise<User> {
     // Generate unique ID for new user
     const userId = `local_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
