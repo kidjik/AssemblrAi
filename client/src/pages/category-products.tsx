@@ -11,6 +11,7 @@ interface CategoryProductsProps {
   category: string;
   onBack: () => void;
   onProductSelect: (product: Product) => void;
+  onReviewOpen?: (product: Product) => void;
 }
 
 const DIFFICULTY_COLORS = {
@@ -31,7 +32,7 @@ const CATEGORY_NAMES = {
   miscellaneous: "Miscellaneous",
 };
 
-export default function CategoryProducts({ category, onBack, onProductSelect }: CategoryProductsProps) {
+export default function CategoryProducts({ category, onBack, onProductSelect, onReviewOpen }: CategoryProductsProps) {
   const [showVideoPlayer, setShowVideoPlayer] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   
@@ -266,6 +267,12 @@ export default function CategoryProducts({ category, onBack, onProductSelect }: 
         isOpen={showVideoPlayer}
         product={selectedProduct || undefined}
         onClose={handleVideoClose}
+        onReviewOpen={onReviewOpen ? () => {
+          if (selectedProduct && onReviewOpen) {
+            setShowVideoPlayer(false);
+            onReviewOpen(selectedProduct);
+          }
+        } : undefined}
       />
     </div>
   );
