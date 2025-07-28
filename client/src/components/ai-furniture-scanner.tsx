@@ -394,6 +394,70 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
     if (cameraInputRef.current) cameraInputRef.current.value = '';
   };
 
+  // Check if the identified item requires professional installation due to safety risks
+  const isDangerousInstallation = (identification: any) => {
+    const name = identification?.name?.toLowerCase() || '';
+    const description = identification?.description?.toLowerCase() || '';
+    const category = identification?.category?.toLowerCase() || '';
+    const productType = identification?.productType?.toLowerCase() || '';
+    
+    // Electrical installations that require professional work
+    const electricalItems = [
+      'baseboard heater', 'electric heater', 'electrical heater',
+      'ceiling fan', 'light fixture', 'electrical fixture',
+      'thermostat', 'electrical outlet', 'power outlet',
+      'circuit breaker', 'electrical panel', 'junction box',
+      'wiring', 'electrical wiring', 'conduit',
+      'electric water heater', 'electric furnace'
+    ];
+    
+    // Plumbing installations that require professional work
+    const plumbingItems = [
+      'water heater', 'gas water heater', 'tankless water heater',
+      'toilet', 'bathtub', 'shower', 'faucet installation',
+      'garbage disposal', 'dishwasher', 'washing machine hookup',
+      'gas line', 'gas appliance', 'gas stove', 'gas range'
+    ];
+    
+    // HVAC items that require professional work
+    const hvacItems = [
+      'furnace', 'air conditioner', 'hvac', 'ductwork',
+      'heat pump', 'central air', 'ventilation system'
+    ];
+    
+    // Check if any dangerous keywords are present
+    const allDangerousItems = [...electricalItems, ...plumbingItems, ...hvacItems];
+    return allDangerousItems.some(item => 
+      name.includes(item) || description.includes(item)
+    ) || (category === 'home-improvement' && productType === 'appliance');
+  };
+
+  // Get safety warning type based on the identified item
+  const getSafetyWarningType = (identification: any) => {
+    const name = identification?.name?.toLowerCase() || '';
+    const description = identification?.description?.toLowerCase() || '';
+    
+    if (name.includes('electric') || name.includes('electrical') || 
+        name.includes('baseboard heater') || name.includes('ceiling fan') ||
+        name.includes('thermostat') || name.includes('outlet') ||
+        description.includes('electric') || description.includes('wiring')) {
+      return 'electrical';
+    }
+    
+    if (name.includes('gas') || name.includes('water heater') || 
+        name.includes('toilet') || name.includes('plumbing') ||
+        description.includes('gas line') || description.includes('water')) {
+      return 'plumbing';
+    }
+    
+    if (name.includes('hvac') || name.includes('furnace') || 
+        name.includes('air conditioner') || name.includes('ductwork')) {
+      return 'hvac';
+    }
+    
+    return 'general';
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="w-[95vw] max-w-lg mx-auto max-h-[95vh] overflow-y-auto">
@@ -636,6 +700,52 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                           <div className="w-1 h-4 bg-red-500 rounded"></div>
                           <h4 className="font-medium text-app-dark">Assembly Videos</h4>
                         </div>
+
+                        {/* Safety Disclaimer for Dangerous Installations */}
+                        {isDangerousInstallation(scanResult.identification) && (
+                          <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
+                            <div className="flex items-start gap-3">
+                              <div className="flex-shrink-0">
+                                <AlertCircle className="w-6 h-6 text-red-600" />
+                              </div>
+                              <div className="flex-1">
+                                <h5 className="font-bold text-red-800 text-sm mb-2">
+                                  ⚠️ SAFETY WARNING - PROFESSIONAL INSTALLATION REQUIRED
+                                </h5>
+                                {getSafetyWarningType(scanResult.identification) === 'electrical' && (
+                                  <div className="text-sm text-red-700 space-y-2">
+                                    <p><strong>ELECTRICAL HAZARD:</strong> Installation of electrical devices like baseboard heaters, ceiling fans, or light fixtures can result in <strong>serious injury, death, or fire</strong> if not properly installed.</p>
+                                    <p><strong>REQUIRED:</strong> Hire a licensed electrician for all electrical installations. Electrical work typically requires permits and inspections.</p>
+                                    <p><strong>CODE COMPLIANCE:</strong> Must meet local electrical codes and safety standards.</p>
+                                  </div>
+                                )}
+                                {getSafetyWarningType(scanResult.identification) === 'plumbing' && (
+                                  <div className="text-sm text-red-700 space-y-2">
+                                    <p><strong>PLUMBING/GAS HAZARD:</strong> Improper installation can cause water damage, gas leaks, or carbon monoxide poisoning.</p>
+                                    <p><strong>REQUIRED:</strong> Hire a licensed plumber or gas technician for installation.</p>
+                                  </div>
+                                )}
+                                {getSafetyWarningType(scanResult.identification) === 'hvac' && (
+                                  <div className="text-sm text-red-700 space-y-2">
+                                    <p><strong>HVAC HAZARD:</strong> Improper installation can cause carbon monoxide poisoning, gas leaks, or system damage.</p>
+                                    <p><strong>REQUIRED:</strong> Hire a licensed HVAC technician for installation.</p>
+                                  </div>
+                                )}
+                                {getSafetyWarningType(scanResult.identification) === 'general' && (
+                                  <div className="text-sm text-red-700 space-y-2">
+                                    <p><strong>SAFETY HAZARD:</strong> This installation may involve electrical, plumbing, or structural work that can cause <strong>serious injury or death</strong> if not properly performed.</p>
+                                    <p><strong>RECOMMENDED:</strong> Consult with a licensed professional before attempting installation.</p>
+                                  </div>
+                                )}
+                                <div className="mt-3 p-2 bg-red-100 rounded">
+                                  <p className="text-xs text-red-800">
+                                    <strong>Find Local Technicians:</strong> Search for "licensed electricians near me", "licensed plumbers near me", or contact your local building department for permit requirements.
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                         <div className="space-y-2">
                           {scanResult.webResults.filter(r => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).map((result, index) => (
                             <Card key={index} className="cursor-pointer hover:shadow-md transition-shadow">
