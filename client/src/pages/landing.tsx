@@ -20,7 +20,11 @@ export default function Landing() {
     
     // Close dialog and redirect
     setAuthDialogOpen(false);
-    setLocation("/");
+    
+    // Force a page reload to ensure auth state is properly updated
+    setTimeout(() => {
+      window.location.reload();
+    }, 100);
   };
 
   return (
