@@ -423,6 +423,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
     const electricalItems = [
       'baseboard heater', 'electric heater', 'electrical heater',
       'ceiling fan', 'light fixture', 'electrical fixture',
+      'range hood', 'hood', 'exhaust fan', 'ventilation hood',
       'thermostat', 'electrical outlet', 'power outlet',
       'circuit breaker', 'electrical panel', 'junction box',
       'wiring', 'electrical wiring', 'conduit',
@@ -457,8 +458,10 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
     
     if (name.includes('electric') || name.includes('electrical') || 
         name.includes('baseboard heater') || name.includes('ceiling fan') ||
+        name.includes('range hood') || name.includes('hood') || name.includes('exhaust fan') ||
         name.includes('thermostat') || name.includes('outlet') ||
-        description.includes('electric') || description.includes('wiring')) {
+        description.includes('electric') || description.includes('wiring') ||
+        description.includes('exhaust') || description.includes('ventilation')) {
       return 'electrical';
     }
     
