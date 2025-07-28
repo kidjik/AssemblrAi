@@ -14,18 +14,31 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-// Create pool with better connection configuration
+// Create pool with conservative connection configuration
 export const pool = new Pool({ 
   connectionString: process.env.DATABASE_URL,
-  connectionTimeoutMillis: 10000,
+  connectionTimeoutMillis: 5000,
   idleTimeoutMillis: 30000,
-  max: 10
+  max: 3,
+  maxUses: 1000,
+  allowExitOnIdle: false
 });
 
 export const db = drizzle({ client: pool, schema });
 
-// Handle connection errors gracefully
-pool.on('error', (err, client) => {
-  console.error('Unexpected error on idle client', err);
-  process.exit(-1);
+// Handle connection errors gracefully without exiting
+pool.on('error', (err) => {
+  console.error('Database pool error:', err);
+  // Don't exit the process on database errors, let the app handle reconnection
+});
+
+// Graceful shutdown
+process.on('SIGTERM', async () => {
+  console.log('Closing database pool...');
+  await pool.end();
+});
+
+process.on('SIGINT', async () => {
+  console.log('Closing database pool...');
+  await pool.end();
 });
