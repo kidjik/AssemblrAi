@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, Star, ExternalLink, Flame, Eye } from "lucide-react";
+import { TrendingUp, Star, ExternalLink, Flame, Eye, MapPin } from "lucide-react";
+import { useState, useEffect } from "react";
 
 interface BestSellerProduct {
   id: number;
@@ -25,10 +26,47 @@ interface TrendingFurnitureProps {
   onOpenProduct?: (productId: number) => void;
 }
 
-// Helper function to format price display
-const formatPrice = (price: string | null, currency: string) => {
+// Helper function to format price display with location
+const formatPrice = (price: string | null, currency: string, location: string) => {
   if (!price) return "Price TBD";
-  return `${currency} $${price}`;
+  const currencySymbol = location === 'CA' ? 'CAD' : 'USD';
+  return `${currencySymbol} $${price}`;
+};
+
+// Helper function to get retailer-specific search URL
+const getRetailerSearchUrl = (product: BestSellerProduct, location: string) => {
+  const searchQuery = `${product.brand} ${product.name}`;
+  
+  // If we have a direct retailer URL, use it
+  if (product.retailerUrl) {
+    return product.retailerUrl;
+  }
+  
+  // Generate location-specific retailer searches
+  const brand = product.brand.toLowerCase();
+  const encodedQuery = encodeURIComponent(searchQuery);
+  
+  if (brand.includes('ikea')) {
+    const domain = location === 'CA' ? 'ikea.com/ca/en' : 'ikea.com/us/en';
+    return `https://www.${domain}/search/?q=${encodedQuery}`;
+  }
+  
+  if (brand.includes('wayfair') || product.retailerName?.toLowerCase().includes('wayfair')) {
+    const domain = location === 'CA' ? 'wayfair.ca' : 'wayfair.com';
+    return `https://www.${domain}/keyword.php?keyword=${encodedQuery}`;
+  }
+  
+  if (brand.includes('west elm')) {
+    const domain = location === 'CA' ? 'westelm.ca' : 'westelm.com';
+    return `https://www.${domain}/search/results.html?words=${encodedQuery}`;
+  }
+  
+  // Generic search for other retailers
+  const searchSite = location === 'CA' ? 
+    `https://www.google.ca/search?q=${encodedQuery}+buy+canada` :
+    `https://www.google.com/search?q=${encodedQuery}+buy+furniture`;
+  
+  return searchSite;
 };
 
 // Helper function to get difficulty badge color
@@ -47,11 +85,37 @@ const formatViews = (views: number) => {
   return `${views.toLocaleString()} views`;
 };
 
+// Helper function to detect user location
+const detectUserLocation = () => {
+  try {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const language = navigator.language || 'en-US';
+    
+    // Check for Canadian indicators
+    if (timezone.includes('Toronto') || timezone.includes('Vancouver') || 
+        timezone.includes('Montreal') || timezone.includes('Edmonton') ||
+        language.includes('CA') || language.includes('ca')) {
+      return 'CA';
+    }
+    
+    // Default to US
+    return 'US';
+  } catch (error) {
+    return 'US'; // Fallback to US
+  }
+};
+
 export default function TrendingFurniture({ onOpenProduct }: TrendingFurnitureProps) {
+  const [userLocation, setUserLocation] = useState<string>('US');
+  
+  useEffect(() => {
+    setUserLocation(detectUserLocation());
+  }, []);
+
   const { data: bestsellerProducts = [], isLoading, error } = useQuery<BestSellerProduct[]>({
-    queryKey: ["/api/manufacturer-hot-products"],
+    queryKey: ["/api/manufacturer-hot-products", userLocation],
     queryFn: async () => {
-      const response = await fetch("/api/manufacturer-hot-products");
+      const response = await fetch(`/api/manufacturer-hot-products?location=${userLocation}`);
       if (!response.ok) {
         throw new Error("Failed to fetch manufacturer bestsellers");
       }
@@ -145,12 +209,14 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
               <div className="flex justify-between items-center mb-3">
                 <div className="text-sm">
                   <span className="font-medium text-green-700">
-                    {formatPrice(product.price, product.currency)}
+                    {formatPrice(product.price, product.currency, userLocation)}
                   </span>
                 </div>
                 <div className="flex items-center gap-1 text-xs text-gray-500">
                   <Eye className="w-3 h-3" />
                   {formatViews(product.monthlyViews)}
+                  <MapPin className="w-3 h-3 ml-1" />
+                  {userLocation}
                 </div>
               </div>
 
@@ -173,29 +239,17 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
               </div>
 
               <div className="flex gap-2">
-                {product.retailerUrl ? (
-                  <Button 
-                    size="sm" 
-                    className="flex-1 bg-orange-600 hover:bg-orange-700 text-xs"
-                    onClick={() => window.open(product.retailerUrl!, '_blank')}
-                  >
-                    <ExternalLink className="w-3 h-3 mr-1" />
-                    View on {product.retailerName}
-                  </Button>
-                ) : (
-                  <Button 
-                    size="sm" 
-                    className="flex-1 bg-orange-600 hover:bg-orange-700 text-xs"
-                    onClick={() => {
-                      const searchQuery = `${product.brand} ${product.name}`;
-                      const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery + ' buy furniture')}`;
-                      window.open(searchUrl, '_blank');
-                    }}
-                  >
-                    <ExternalLink className="w-3 h-3 mr-1" />
-                    Search Online
-                  </Button>
-                )}
+                <Button 
+                  size="sm" 
+                  className="flex-1 bg-orange-600 hover:bg-orange-700 text-xs"
+                  onClick={() => {
+                    const searchUrl = getRetailerSearchUrl(product, userLocation);
+                    window.open(searchUrl, '_blank');
+                  }}
+                >
+                  <ExternalLink className="w-3 h-3 mr-1" />
+                  {product.retailerName ? `View on ${product.retailerName}` : `Find ${product.brand}`}
+                </Button>
                 
                 {onOpenProduct && (
                   <Button 

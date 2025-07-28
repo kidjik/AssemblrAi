@@ -772,10 +772,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/manufacturer-hot-products", async (req, res) => {
     try {
       const manufacturerId = req.query.manufacturerId ? parseInt(req.query.manufacturerId as string) : undefined;
-      console.log('Getting manufacturer hot products...', manufacturerId ? `for manufacturer ${manufacturerId}` : 'for all manufacturers');
+      const location = req.query.location as string || 'US';
+      console.log('Getting manufacturer hot products...', manufacturerId ? `for manufacturer ${manufacturerId}` : 'for all manufacturers', `location: ${location}`);
       
       const hotProducts = await storage.getManufacturerHotProducts(manufacturerId);
-      res.json(hotProducts);
+      
+      // Adjust pricing and retailer URLs based on location
+      const localizedProducts = hotProducts.map(product => {
+        let adjustedPrice = product.price;
+        let adjustedCurrency = product.currency;
+        let adjustedRetailerUrl = product.retailerUrl;
+        
+        // Convert USD to CAD for Canadian users (approximate 1.35 conversion)
+        if (location === 'CA' && product.currency === 'USD' && product.price) {
+          const usdPrice = parseFloat(product.price);
+          adjustedPrice = Math.round(usdPrice * 1.35).toString();
+          adjustedCurrency = 'CAD';
+        }
+        
+        // Update retailer URLs for Canadian users
+        if (location === 'CA' && product.retailerUrl) {
+          if (product.retailerUrl.includes('ikea.com/us')) {
+            adjustedRetailerUrl = product.retailerUrl.replace('ikea.com/us', 'ikea.com/ca');
+          } else if (product.retailerUrl.includes('wayfair.com')) {
+            adjustedRetailerUrl = product.retailerUrl.replace('wayfair.com', 'wayfair.ca');
+          } else if (product.retailerUrl.includes('westelm.com')) {
+            adjustedRetailerUrl = product.retailerUrl.replace('westelm.com', 'westelm.ca');
+          }
+        }
+        
+        return {
+          ...product,
+          price: adjustedPrice,
+          currency: adjustedCurrency,
+          retailerUrl: adjustedRetailerUrl
+        };
+      });
+      
+      res.json(localizedProducts);
     } catch (error) {
       console.error('Error getting manufacturer hot products:', error);
       res.status(500).json({ 
