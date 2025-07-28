@@ -118,7 +118,7 @@ Focus on identifying brands AND models by looking for:
 - KALLAX (cube storage systems)
 - BEKANT (office desks)
 - BILLY (bookcases - simple, basic design)
-- BRIMNES (bookcases with drawers - dark finishes, combination of shelves and bottom drawers)
+- BRIMNES (tall bookcases with drawers - dark finishes like black/charcoal/gray, combination of upper shelves and 2 bottom drawers, integrated handles)
 - POÄNG (curved armchairs)
 - FRIHETEN (sleeper sofas)
 - KNOXHULT (budget kitchen cabinets)
@@ -337,11 +337,13 @@ Key Pricing Guidelines:
 
 Always err on the higher side for complex furniture like kitchen cabinets, as they often include expensive components.
 
-IMPORTANT: When you see dark wood bookcases with drawers and clean design, consider IKEA BRIMNES series. Look for:
-- Dark finish (black/brown) 
-- Combination of open shelves and drawers
-- Clean, minimal hardware design
-- Laminated particle board construction`,
+IMPORTANT: When you see tall bookcases with drawers, strongly consider IKEA BRIMNES series. Key identifying features:
+- Dark finish (black/brown/charcoal/gray) 
+- Combination of open shelves on top and drawers at bottom (typically 2 drawers)
+- Clean, minimal integrated drawer handles (horizontal style)
+- Laminated particle board construction with smooth edges
+- Height around 74" (190cm), simple modern Scandinavian design
+- Even without visible tags, these design characteristics strongly suggest IKEA BRIMNES`,
         messages: [
           {
             role: 'user',
