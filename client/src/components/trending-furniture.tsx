@@ -36,37 +36,38 @@ const formatPrice = (price: string | null, currency: string, location: string) =
 // Helper function to get retailer-specific search URL
 const getRetailerSearchUrl = (product: BestSellerProduct, location: string) => {
   const searchQuery = `${product.brand} ${product.name}`;
-  
-  // If we have a direct retailer URL, use it
-  if (product.retailerUrl) {
-    return product.retailerUrl;
-  }
-  
-  // Generate location-specific retailer searches
-  const brand = product.brand.toLowerCase();
   const encodedQuery = encodeURIComponent(searchQuery);
+  const brand = product.brand.toLowerCase();
   
+  // Enhanced product-specific search URLs
   if (brand.includes('ikea')) {
     const domain = location === 'CA' ? 'ikea.com/ca/en' : 'ikea.com/us/en';
+    // Use IKEA's product search which is more specific than category browse
     return `https://www.${domain}/search/?q=${encodedQuery}`;
   }
   
-  if (brand.includes('wayfair') || product.retailerName?.toLowerCase().includes('wayfair')) {
+  if (brand.includes('wayfair') || brand.includes('mercury row')) {
     const domain = location === 'CA' ? 'wayfair.ca' : 'wayfair.com';
+    // Wayfair's search is very specific for product names
     return `https://www.${domain}/keyword.php?keyword=${encodedQuery}`;
   }
   
-  if (brand.includes('west elm')) {
+  if (brand.includes('west elm') || brand.includes('cb2')) {
     const domain = location === 'CA' ? 'westelm.ca' : 'westelm.com';
     return `https://www.${domain}/search/results.html?words=${encodedQuery}`;
   }
   
-  // Generic search for other retailers
-  const searchSite = location === 'CA' ? 
-    `https://www.google.ca/search?q=${encodedQuery}+buy+canada` :
-    `https://www.google.com/search?q=${encodedQuery}+buy+furniture`;
+  if (brand.includes('article')) {
+    // Article has good product search
+    return `https://www.article.com/search?q=${encodedQuery}`;
+  }
   
-  return searchSite;
+  // Enhanced generic search with specific product terms
+  const specificSearch = location === 'CA' ? 
+    `https://www.google.ca/search?q="${searchQuery}"+buy+canada+furniture` :
+    `https://www.google.com/search?q="${searchQuery}"+buy+furniture+store`;
+  
+  return specificSearch;
 };
 
 // Helper function to get difficulty badge color
