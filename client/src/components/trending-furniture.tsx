@@ -126,21 +126,118 @@ export default function TrendingFurniture({ onSearchProduct }: TrendingFurniture
                   <span className="font-medium text-green-700">{product.estimatedPrice}</span>
                 </div>
                 <div className="text-xs text-gray-500">
-                  {product.popularRetailers.slice(0, 2).join(', ')}
-                  {product.popularRetailers.length > 2 && ` +${product.popularRetailers.length - 2} more`}
+                  Available at {product.popularRetailers.length} retailers
                 </div>
               </div>
 
-              {onSearchProduct && (
+              <div className="mb-3">
+                <div className="flex flex-wrap gap-1">
+                  {product.popularRetailers.slice(0, 3).map((retailer) => (
+                    <button
+                      key={retailer}
+                      className="text-xs bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded-md transition-colors"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const searchQuery = product.searchTerms[0] || product.name;
+                        let searchUrl = '';
+                        
+                        switch(retailer.toLowerCase()) {
+                          case 'ikea':
+                            searchUrl = `https://www.ikea.com/us/en/search/products/?q=${encodeURIComponent(searchQuery)}`;
+                            break;
+                          case 'wayfair':
+                            searchUrl = `https://www.wayfair.com/keyword.php?keyword=${encodeURIComponent(searchQuery)}`;
+                            break;
+                          case 'west elm':
+                            searchUrl = `https://www.westelm.com/search/results.html?words=${encodeURIComponent(searchQuery)}`;
+                            break;
+                          case 'cb2':
+                            searchUrl = `https://www.cb2.com/search?query=${encodeURIComponent(searchQuery)}`;
+                            break;
+                          case 'article':
+                            searchUrl = `https://www.article.com/search?q=${encodeURIComponent(searchQuery)}`;
+                            break;
+                          case 'restoration hardware':
+                            searchUrl = `https://rh.com/us/en/search/?query=${encodeURIComponent(searchQuery)}`;
+                            break;
+                          case 'anthropologie':
+                            searchUrl = `https://www.anthropologie.com/search?q=${encodeURIComponent(searchQuery)}`;
+                            break;
+                          case 'allmodern':
+                            searchUrl = `https://www.allmodern.com/keyword.php?keyword=${encodeURIComponent(searchQuery)}`;
+                            break;
+                          default:
+                            searchUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery + ' furniture ' + retailer)}`;
+                        }
+                        
+                        window.open(searchUrl, '_blank');
+                      }}
+                    >
+                      {retailer}
+                    </button>
+                  ))}
+                  {product.popularRetailers.length > 3 && (
+                    <span className="text-xs text-gray-400 px-2 py-1">
+                      +{product.popularRetailers.length - 3} more
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex gap-2">
                 <Button 
                   size="sm" 
-                  className="w-full bg-orange-600 hover:bg-orange-700"
-                  onClick={() => onSearchProduct(product.searchTerms)}
+                  className="flex-1 bg-orange-600 hover:bg-orange-700"
+                  onClick={() => {
+                    // Open the first retailer's website with search terms
+                    const retailer = product.popularRetailers[0];
+                    const searchQuery = product.searchTerms[0] || product.name;
+                    let searchUrl = '';
+                    
+                    switch(retailer.toLowerCase()) {
+                      case 'ikea':
+                        searchUrl = `https://www.ikea.com/us/en/search/products/?q=${encodeURIComponent(searchQuery)}`;
+                        break;
+                      case 'wayfair':
+                        searchUrl = `https://www.wayfair.com/keyword.php?keyword=${encodeURIComponent(searchQuery)}`;
+                        break;
+                      case 'west elm':
+                        searchUrl = `https://www.westelm.com/search/results.html?words=${encodeURIComponent(searchQuery)}`;
+                        break;
+                      case 'cb2':
+                        searchUrl = `https://www.cb2.com/search?query=${encodeURIComponent(searchQuery)}`;
+                        break;
+                      case 'article':
+                        searchUrl = `https://www.article.com/search?q=${encodeURIComponent(searchQuery)}`;
+                        break;
+                      case 'restoration hardware':
+                        searchUrl = `https://rh.com/us/en/search/?query=${encodeURIComponent(searchQuery)}`;
+                        break;
+                      case 'anthropologie':
+                        searchUrl = `https://www.anthropologie.com/search?q=${encodeURIComponent(searchQuery)}`;
+                        break;
+                      default:
+                        searchUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery + ' furniture')}`;
+                    }
+                    
+                    window.open(searchUrl, '_blank');
+                  }}
                 >
                   <ExternalLink className="w-4 h-4 mr-2" />
-                  Find Similar Items
+                  Shop {product.popularRetailers[0]}
                 </Button>
-              )}
+                
+                {onSearchProduct && (
+                  <Button 
+                    variant="outline"
+                    size="sm" 
+                    className="flex-1"
+                    onClick={() => onSearchProduct(product.searchTerms)}
+                  >
+                    Find Similar
+                  </Button>
+                )}
+              </div>
             </CardContent>
           </Card>
         ))}
