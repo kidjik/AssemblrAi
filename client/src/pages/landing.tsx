@@ -152,7 +152,10 @@ export default function Landing() {
             </Button>
             
             <Button 
-              onClick={() => setLocation('/')}
+              onClick={() => {
+                // For deployment, navigate to /home to trigger guest mode
+                window.location.href = '/home';
+              }}
               variant="ghost"
               className="w-full text-gray-600 hover:text-gray-800 py-2.5 text-sm"
               size="sm"
