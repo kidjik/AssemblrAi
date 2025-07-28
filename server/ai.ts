@@ -339,29 +339,46 @@ export async function searchSimilarFurniture(identification: FurnitureIdentifica
 export async function getTrendingFurniture(): Promise<TrendingProduct[]> {
   console.log('Generating trending furniture recommendations with AI...');
   
-  const trendingPrompt = `You are a 2025 furniture trend expert. Based on current interior design trends, generate 8-10 hot and trending furniture products that are popular right now. Consider these 2025 trends:
+  const trendingPrompt = `You are a 2025 furniture trend expert with access to the latest modern living room design trends. Based on current interior design data and analysis from expert sources including nimorix.com modern living room trends research, generate 8-10 hot and trending furniture products. 
 
-TRENDING STYLES:
-- Curved & biomorphic furniture with organic, flowing lines
-- Statement entry tables and sculptural pieces  
-- Deep burgundy, wine, emerald green, sapphire blue colors
-- Natural materials (marble, travertine, warm woods)
-- Oversized plush sofas with rounded edges
-- Vintage revival mixed with contemporary pieces
-- Warm metallics (gold, bronze, copper)
-- Sustainable and handcrafted pieces
+KEY 2025 LIVING ROOM TRENDS FROM EXPERT SOURCES:
+
+DESIGN MOVEMENTS:
+- Scandinavian calm meets earthy warmth (natural woods, beige textiles, layered lighting)
+- Cozy mid-century comeback (low-profile sofas, walnut finishes, plush textiles)
+- Dark and moody sophistication (charcoal, navy, deep green with gold/brass accents)
+- Black and white contrast with organic materials and natural wood
+- Curved boucle cloud sofas with kidney shapes and oversized sectionals
+- Sculptural furniture movement (faceted coffee tables, asymmetrical shelves)
+- Floating furniture layouts (centered sofas, freestanding elements)
+- Industrial softened with warmth (exposed elements + plush textures)
+
+COLOR & MATERIAL TRENDS:
+- Colorful but controlled palettes (sage green, terracotta, blush with neutral bases)
+- Soft neutrals with unexpected texture (linen, boucle, plaster, raw wood)
+- Beige as the new bold color choice
+- Grey decor in dove, pewter, and charcoal variations
+- Texture over pattern (tactile contrast through materials)
+- Statement lighting as sculptural focal points
+
+FURNITURE SPECIFIC TRENDS:
+- Elevated TV wall features with built-ins and stone cladding
+- Bohemian accents in modern frames (textured rugs, woven lighting)
+- Traditional touches reimagined (antique finds with streamlined decor)
+- Multifunctional spaces with modular furniture and hidden storage
+- Indoor greenery as decor anchors (large trees, cascading vines)
 
 For each trending product, provide:
-1. Name: Descriptive product name
+1. Name: Descriptive product name reflecting 2025 trends
 2. Category: Room category (living-room, bedroom, kitchen, etc.)
-3. TrendScore: 1-100 (how trending it is)
-4. Description: What makes it special
-5. WhyTrending: Specific trend it represents  
-6. EstimatedPrice: Price range like "$299-699"
-7. PopularRetailers: Where to buy (IKEA, Wayfair, etc.)
+3. TrendScore: 1-100 (how trending it is based on current data)
+4. Description: What makes it special and on-trend
+5. WhyTrending: Specific 2025 trend it represents from the research
+6. EstimatedPrice: Realistic price range like "$299-699"
+7. PopularRetailers: Where to buy (IKEA, Wayfair, West Elm, CB2, etc.)
 8. SearchTerms: Keywords for finding similar items
 
-Respond in JSON format with an array of products.`;
+Focus on modern living room furniture that reflects these expert-identified 2025 trends. Respond in JSON format with an array of products.`;
 
   try {
     const response = await anthropic.messages.create({
@@ -390,27 +407,67 @@ Respond in JSON format with an array of products.`;
     return trendingProducts;
   } catch (error) {
     console.error('Error generating trending furniture:', error);
-    // Fallback trending products based on 2025 research
+    // Fallback trending products based on 2025 modern living room research from nimorix.com
     return [
       {
-        name: "Curved Sectional Sofa in Deep Burgundy",
+        name: "Curved Boucle Cloud Sofa",
         category: "living-room",
         trendScore: 95,
-        description: "Luxurious curved sectional with organic flowing lines in rich burgundy velvet",
-        whyTrending: "Curved furniture and bold colors are dominating 2025 design",
-        estimatedPrice: "$1,899-3,499",
+        description: "Oversized sectional sofa with kidney-shaped curves in soft boucle fabric",
+        whyTrending: "Curved boucle furniture represents the 2025 cozy modern movement with organic shapes",
+        estimatedPrice: "$1,299-2,499",
         popularRetailers: ["West Elm", "CB2", "Article", "Wayfair"],
-        searchTerms: ["curved sectional", "burgundy sofa", "organic shaped seating"]
+        searchTerms: ["curved boucle sofa", "cloud sectional", "kidney shaped seating"]
       },
       {
-        name: "Biomorphic Stone Coffee Table",
+        name: "Walnut Mid-Century Low Profile Sofa",
         category: "living-room", 
-        trendScore: 92,
-        description: "Sculptural coffee table in natural travertine with fluid, nature-inspired form",
-        whyTrending: "Biomorphic modernism and natural stone are key 2025 trends",
-        estimatedPrice: "$699-1,299",
+        trendScore: 93,
+        description: "Low-profile sofa with walnut wood frame and plush textiles in the cozy mid-century style",
+        whyTrending: "Cozy mid-century comeback is major 2025 trend mixing vintage shapes with modern comfort",
+        estimatedPrice: "$899-1,799",
+        popularRetailers: ["West Elm", "CB2", "Article", "IKEA"],
+        searchTerms: ["mid century sofa", "walnut frame sofa", "low profile seating"]
+      },
+      {
+        name: "Sculptural Asymmetrical Coffee Table",
+        category: "living-room",
+        trendScore: 90,
+        description: "Faceted coffee table with asymmetrical design in natural wood or stone",
+        whyTrending: "Sculptural furniture movement makes tables architectural focal points in 2025",
+        estimatedPrice: "$499-999",
         popularRetailers: ["CB2", "West Elm", "Urban Outfitters", "Anthropologie"],
-        searchTerms: ["biomorphic coffee table", "stone table", "sculptural furniture"]
+        searchTerms: ["sculptural coffee table", "asymmetrical table", "faceted furniture"]
+      },
+      {
+        name: "Sage Green Modular Floating Shelving",
+        category: "living-room",
+        trendScore: 87,
+        description: "Freestanding modular shelving system in trendy sage green with natural wood accents",
+        whyTrending: "Colorful but controlled palettes with floating layouts define 2025 modern living rooms",
+        estimatedPrice: "$299-699",
+        popularRetailers: ["IKEA", "CB2", "West Elm", "Target"],
+        searchTerms: ["sage green shelving", "modular shelving", "floating furniture"]
+      },
+      {
+        name: "Charcoal Statement Lighting Pendant",
+        category: "living-room",
+        trendScore: 85,
+        description: "Oversized sculptural pendant light in dark charcoal with brass accents",
+        whyTrending: "Dark moody sophistication with statement lighting as focal points trends in 2025",
+        estimatedPrice: "$199-499",
+        popularRetailers: ["West Elm", "CB2", "IKEA", "Wayfair"],
+        searchTerms: ["statement pendant light", "charcoal lighting", "sculptural lamp"]
+      },
+      {
+        name: "Beige Textured Boucle Accent Chair",
+        category: "living-room",
+        trendScore: 83,
+        description: "Soft neutral chair in textured boucle fabric representing beige as the new bold",
+        whyTrending: "Soft neutrals with unexpected texture and beige as bold color choice define 2025",
+        estimatedPrice: "$399-799",
+        popularRetailers: ["West Elm", "CB2", "Article", "Urban Outfitters"],
+        searchTerms: ["boucle accent chair", "beige chair", "textured seating"]
       }
     ];
   }
