@@ -126,7 +126,7 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
               <Badge className="bg-orange-500 text-white">AI-Powered</Badge>
             </div>
             <p className="text-sm text-gray-700">
-              Discover the hottest furniture trends powered by AI analysis of 2025 design movements
+              Discover trending furniture and design insights powered by AI analysis of current market data
             </p>
           </CardContent>
         </Card>
