@@ -191,14 +191,22 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getManufacturerHotProducts(manufacturerId?: number): Promise<Product[]> {
-    let query = db.select().from(products);
+    const baseQuery = db.select().from(products);
     
     if (manufacturerId) {
-      query = query.where(eq(products.manufacturerPartnerId, manufacturerId));
+      return await baseQuery
+        .where(
+          and(
+            eq(products.manufacturerPartnerId, manufacturerId),
+            sql`(${products.isBestSeller} = true OR ${products.isTopRated} = true OR ${products.monthlyViews} > 1000)`
+          )
+        )
+        .orderBy(desc(products.monthlyViews), desc(products.salesRank))
+        .limit(12);
     }
     
     // Get hot products: bestsellers, top-rated, or high-view products
-    return await query
+    return await baseQuery
       .where(
         sql`(${products.isBestSeller} = true OR ${products.isTopRated} = true OR ${products.monthlyViews} > 1000)`
       )
