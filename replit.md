@@ -284,8 +284,11 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Canadian Tire First for Canada**: Canadian users now see Canadian Tire as the top retailer for home fixtures per user feedback
 - ✅ **User Safety Priority**: App now warns users about dangerous DIY attempts and provides direct access to professional help
 
-### January 28, 2025 - Enhanced AI Scanner for Broader Home Product Categories Complete ✅
-- ✅ **Expanded Product Recognition**: Enhanced AI scanner to identify home appliances, electronics, baseboard heaters, light fixtures beyond furniture
+### January 28, 2025 - AI Product Scanner Rebranding Complete ✅
+- ✅ **Component Renamed**: Updated "AI Furniture Scanner" to "AI Product Scanner" to reflect broader capabilities
+- ✅ **Updated Messaging**: Changed "Analyzing furniture..." to "Analyzing product..." and updated descriptions
+- ✅ **Interface Updates**: Component now shows "Take a photo of furniture, appliances, or home products"
+- ✅ **Broader Product Recognition**: Enhanced AI scanner to identify home appliances, electronics, baseboard heaters, light fixtures beyond furniture
 - ✅ **Smart Retailer Matching**: Added product-type specific retailer prioritization (Home Depot for appliances, Best Buy for electronics, etc.)
 - ✅ **Enhanced Product Types**: Added productType field with categories: furniture, appliance, electronics, lighting, home-improvement, other
 - ✅ **Intelligent Pricing**: Updated AI pricing system to handle diverse product categories with appropriate price ranges

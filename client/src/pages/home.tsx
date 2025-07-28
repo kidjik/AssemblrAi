@@ -16,7 +16,7 @@ import TrendingFurniture from "@/components/trending-furniture";
 import { SponsorDashboard } from "@/components/sponsor-dashboard";
 import { PartnershipDashboard } from "@/components/partnership-dashboard-simple";
 import CopyrightNotice from "@/components/copyright-notice";
-import { AIFurnitureScanner } from "@/components/ai-furniture-scanner";
+import { AIProductScanner } from "@/components/ai-furniture-scanner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Product } from "@shared/schema";
@@ -240,7 +240,7 @@ export default function Home() {
                   console.log('AI Scanner button clicked');
                   setShowAIScanner(true);
                 }}
-                title="AI Furniture Scanner"
+                title="AI Product Scanner"
               >
                 <Bolt className="w-4 h-4" />
               </Button>
@@ -445,7 +445,7 @@ export default function Home() {
         onClose={() => setShowPartnershipDashboard(false)} 
       />
 
-      <AIFurnitureScanner
+      <AIProductScanner
         isOpen={showAIScanner}
         onClose={() => setShowAIScanner(false)}
         onProductSelect={handleProductSelect}

@@ -26,6 +26,8 @@ interface WebResult {
   price?: string;
   rating?: number;
   store?: string;
+  estimatedPrice?: string;
+  priceConfidence?: number;
 }
 
 interface ScanResult {
@@ -34,20 +36,20 @@ interface ScanResult {
   webResults?: WebResult[];
 }
 
-interface AIFurnitureScannerProps {
+interface AIProductScannerProps {
   isOpen: boolean;
   onClose: () => void;
   onProductSelect: (product: any) => void;
 }
 
-export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurnitureScannerProps) {
+export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProductScannerProps) {
   const [isScanning, setIsScanning] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
-  console.log('AIFurnitureScanner render - isOpen:', isOpen, 'scanResult:', !!scanResult, 'isScanning:', isScanning);
+  console.log('AIProductScanner render - isOpen:', isOpen, 'scanResult:', !!scanResult, 'isScanning:', isScanning);
 
   const compressImage = (file: File): Promise<File> => {
     return new Promise((resolve, reject) => {
@@ -254,7 +256,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
       if (!response.ok) {
         const errorData = await response.json();
         console.error('Error response data:', errorData);
-        throw new Error(errorData.message || 'Failed to identify furniture');
+        throw new Error(errorData.message || 'Failed to identify product');
       }
 
       const result = await response.json();
@@ -273,10 +275,10 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
       setScanResult(result);
       console.log('State updated with scan result');
     } catch (err) {
-      console.error('Furniture identification error:', err);
+      console.error('Product identification error:', err);
       
       // Handle different types of errors
-      let errorMessage = 'Failed to identify furniture';
+      let errorMessage = 'Failed to identify product';
       
       if (err instanceof Error) {
         console.error('Error message:', err.message);
@@ -464,7 +466,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
         <DialogHeader>
           <DialogTitle className="text-app-dark flex items-center gap-2">
             <Search className="w-5 h-5" />
-            AI Furniture Scanner
+            AI Product Scanner
           </DialogTitle>
         </DialogHeader>
 
@@ -473,7 +475,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
             <div className="space-y-4">
               <div className="text-center space-y-3">
                 <p className="text-sm text-app-medium">
-                  Take a photo or upload an image of furniture to find assembly videos
+                  Take a photo or upload an image of furniture, appliances, or home products to find assembly videos and purchase options
                 </p>
                 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left">
@@ -522,8 +524,8 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
             <div className="flex flex-col items-center gap-4 py-8">
               <Loader2 className="w-8 h-8 animate-spin text-app-primary" />
               <div className="text-center">
-                <p className="font-medium text-app-dark">Analyzing furniture...</p>
-                <p className="text-sm text-app-medium">Using AI to identify your furniture piece</p>
+                <p className="font-medium text-app-dark">Analyzing product...</p>
+                <p className="text-sm text-app-medium">Using AI to identify your home product</p>
               </div>
             </div>
           )}
