@@ -66,37 +66,64 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       confidence: identification.confidence
     });
     
-    // Determine search strategy based on available information
+    // Determine search strategy based on available information and product type
     let searchTerm: string;
+    const identificationProductType = identification.productType || 'other';
+    
+    // For home fixtures, use generic terms for better search results
+    const isHomeFixtureType = identificationProductType === 'lighting' || identificationProductType === 'home-improvement' || identificationProductType === 'appliance';
     
     if (isLikelyTableMate) {
       // Override with Table Mate for specific product recognition
       searchTerm = 'Table Mate';
       console.log('✅ Smart detection: Identified as Table Mate based on characteristics');
+    } else if (isHomeFixtureType) {
+      // For home fixtures, use simple generic terms for better results
+      if (identification.name.toLowerCase().includes('smoke detector') || identification.name.toLowerCase().includes('smoke alarm')) {
+        searchTerm = 'smoke detector';
+      } else if (identification.name.toLowerCase().includes('light') || identification.name.toLowerCase().includes('fixture')) {
+        searchTerm = identification.name.toLowerCase().includes('ceiling') ? 'ceiling light' : 'light fixture';
+      } else if (identification.name.toLowerCase().includes('thermostat')) {
+        searchTerm = 'thermostat';
+      } else if (identification.name.toLowerCase().includes('heater') || identification.name.toLowerCase().includes('baseboard')) {
+        searchTerm = 'baseboard heater';
+      } else if (identification.name.toLowerCase().includes('door') && identification.name.toLowerCase().includes('handle')) {
+        searchTerm = 'door handle';
+      } else if (identification.name.toLowerCase().includes('faucet')) {
+        searchTerm = 'faucet';
+      } else if (identification.name.toLowerCase().includes('sink')) {
+        searchTerm = 'sink';
+      } else {
+        // Use generic product name for other home fixtures
+        searchTerm = identification.name;
+      }
+      console.log('🏠 Using generic home fixture search term for better results:', searchTerm);
     } else if (brand && model && 
                brand.toLowerCase() !== 'unknown' && 
                model.toLowerCase() !== 'unknown' && 
                !brand.toLowerCase().includes('unknown') && 
                !brand.toLowerCase().includes('generic') &&
-               !model.toLowerCase().includes('unknown')) {
-      // Use brand + model when both are known and specific
+               !model.toLowerCase().includes('unknown') &&
+               !model.toLowerCase().includes('cannot determine')) {
+      // Use brand + model when both are known and specific (but not for complex home fixtures)
       searchTerm = brand !== model ? `${brand} ${model}` : brand;
     } else if (brand && 
                brand.toLowerCase() !== 'unknown' && 
                !brand.toLowerCase().includes('unknown') && 
-               !brand.toLowerCase().includes('generic')) {
-      // Use brand only when it's specific
+               !brand.toLowerCase().includes('generic') &&
+               !isHomeFixtureType) {
+      // Use brand only when it's specific (but not for home fixtures)
       searchTerm = brand;
     } else if (model && 
                model.toLowerCase() !== 'unknown' && 
-               !model.toLowerCase().includes('unknown')) {
+               !model.toLowerCase().includes('unknown') &&
+               !model.toLowerCase().includes('cannot determine')) {
       // Use model only when it's specific
       searchTerm = model;
     } else {
-      // Use the descriptive furniture name when brand/model are unknown
+      // Use the descriptive product name when brand/model are unknown
       searchTerm = identification.name;
       console.log('🔍 Using descriptive name for search since brand/model are unknown:', searchTerm);
-      console.log('🔍 This search term should be unique for each scan based on AI identification');
     }
     
     console.log('🌍 Location processing:', {
