@@ -29,12 +29,12 @@ export default function Landing() {
         {/* Header */}
         <div className="text-center mb-6">
           <div className="w-12 h-12 bg-gradient-to-r from-purple-600 to-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3">
-            <Play className="w-6 h-6 text-white" />
+            <Camera className="w-6 h-6 text-white" />
           </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-3">
             IBuildIt
           </h1>
-          <div className="mb-3">
+          <div className="mb-4">
             <p className="text-lg font-bold text-gray-800 leading-tight">
               <span className="text-purple-600">scan it</span>
               <span className="text-gray-400 mx-1">•</span>
@@ -46,61 +46,87 @@ export default function Landing() {
               with IBuildIt
             </p>
           </div>
-          <p className="text-gray-600 text-xs">
-            Your AI-powered furniture assembly companion
-          </p>
+          
+          {/* Hero Story */}
+          <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 mb-4 text-left">
+            <h2 className="text-sm font-bold text-gray-800 mb-2 text-center">Perfect for Everyone</h2>
+            <div className="space-y-2 text-xs text-gray-700">
+              <p><strong>Building a new home?</strong> Scan furniture at showrooms to get assembly videos</p>
+              <p><strong>Renovating?</strong> Find the exact products you need with purchase links</p>
+              <p><strong>Love something at a friend's house?</strong> Scan it and buy the same piece</p>
+              <p><strong>Home designer or house flipper?</strong> Identify and source furniture instantly</p>
+              <p><strong>Need help assembling?</strong> Get step-by-step video instructions</p>
+            </div>
+          </div>
         </div>
 
-        {/* Key Features Grid */}
-        <div className="grid grid-cols-2 gap-2 mb-6">
-          <Card className="border-0 shadow-md bg-gradient-to-br from-blue-500 to-blue-600 text-white">
-            <CardContent className="p-3 text-center">
-              <QrCode className="w-6 h-6 mx-auto mb-1" />
-              <h3 className="font-semibold text-xs">QR Scanner</h3>
-              <p className="text-xs opacity-80">Instant lookup</p>
+        {/* How It Works */}
+        <div className="space-y-3 mb-6">
+          <h3 className="text-center font-bold text-gray-800 text-sm mb-3">How It Works</h3>
+          
+          <Card className="border-0 shadow-md bg-gradient-to-r from-purple-500 to-purple-600 text-white">
+            <CardContent className="p-3 flex items-center space-x-3">
+              <div className="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                <Camera className="w-4 h-4" />
+              </div>
+              <div className="flex-1">
+                <h4 className="font-semibold text-xs">1. Scan It</h4>
+                <p className="text-xs opacity-90">Take a photo of any furniture or home product</p>
+              </div>
             </CardContent>
           </Card>
           
-          <Card className="border-0 shadow-md bg-gradient-to-br from-purple-500 to-purple-600 text-white">
-            <CardContent className="p-3 text-center">
-              <Brain className="w-6 h-6 mx-auto mb-1" />
-              <h3 className="font-semibold text-xs">AI Scanner</h3>
-              <p className="text-xs opacity-80">Photo ID</p>
+          <Card className="border-0 shadow-md bg-gradient-to-r from-blue-500 to-blue-600 text-white">
+            <CardContent className="p-3 flex items-center space-x-3">
+              <div className="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                <Smartphone className="w-4 h-4" />
+              </div>
+              <div className="flex-1">
+                <h4 className="font-semibold text-xs">2. Buy It</h4>
+                <p className="text-xs opacity-90">Get purchase links from major retailers</p>
+              </div>
             </CardContent>
           </Card>
           
-          <Card className="border-0 shadow-md bg-gradient-to-br from-green-500 to-green-600 text-white">
-            <CardContent className="p-3 text-center">
-              <Play className="w-6 h-6 mx-auto mb-1" />
-              <h3 className="font-semibold text-xs">Video Guides</h3>
-              <p className="text-xs opacity-80">Tutorials</p>
-            </CardContent>
-          </Card>
-          
-          <Card className="border-0 shadow-md bg-gradient-to-br from-orange-500 to-orange-600 text-white">
-            <CardContent className="p-3 text-center">
-              <Users className="w-6 h-6 mx-auto mb-1" />
-              <h3 className="font-semibold text-xs">Community</h3>
-              <p className="text-xs opacity-80">Reviews</p>
+          <Card className="border-0 shadow-md bg-gradient-to-r from-green-500 to-green-600 text-white">
+            <CardContent className="p-3 flex items-center space-x-3">
+              <div className="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
+                <Play className="w-4 h-4" />
+              </div>
+              <div className="flex-1">
+                <h4 className="font-semibold text-xs">3. Build It</h4>
+                <p className="text-xs opacity-90">Watch step-by-step assembly videos</p>
+              </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Hero Feature */}
+        {/* Perfect Scenarios */}
         <Card className="mb-6 border-0 shadow-lg bg-white">
           <CardContent className="p-4">
-            <div className="flex items-center space-x-3 mb-3">
-              <div className="w-10 h-10 bg-gradient-to-r from-purple-100 to-blue-100 rounded-lg flex items-center justify-center">
+            <div className="text-center mb-3">
+              <div className="w-10 h-10 bg-gradient-to-r from-purple-100 to-blue-100 rounded-lg flex items-center justify-center mx-auto mb-2">
                 <Zap className="w-5 h-5 text-purple-600" />
               </div>
-              <div>
-                <h3 className="font-bold text-gray-900 text-sm">Smart Recognition</h3>
-                <p className="text-xs text-gray-600">AI-powered identification</p>
+              <h3 className="font-bold text-gray-900 text-sm">AI-Powered Product Discovery</h3>
+            </div>
+            
+            <div className="space-y-2 text-xs text-gray-700">
+              <div className="bg-purple-50 rounded-lg p-2">
+                <p><strong>Scenario:</strong> You're at a friend's house and love their coffee table</p>
+                <p className="text-purple-700 font-medium">→ Scan it, buy the same one, get assembly help</p>
+              </div>
+              
+              <div className="bg-blue-50 rounded-lg p-2">
+                <p><strong>Scenario:</strong> House flipping and need to furnish quickly</p>
+                <p className="text-blue-700 font-medium">→ Scan inspiration photos, source products, DIY assembly</p>
+              </div>
+              
+              <div className="bg-green-50 rounded-lg p-2">
+                <p><strong>Scenario:</strong> Struggling with IKEA bed assembly</p>
+                <p className="text-green-700 font-medium">→ Scan the product tag, watch step-by-step videos</p>
               </div>
             </div>
-            <p className="text-xs text-gray-700 leading-relaxed">
-              Take a photo and our AI instantly identifies the brand, model, and provides videos, purchase links, and reviews.
-            </p>
           </CardContent>
         </Card>
 
