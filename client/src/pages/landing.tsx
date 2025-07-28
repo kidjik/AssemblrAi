@@ -1,11 +1,27 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { QrCode, Camera, Zap, Star, Users, Play, Smartphone, Brain } from "lucide-react";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { QrCode, Camera, Zap, Star, Users, Play, Smartphone, Brain, Mail, ArrowRight } from "lucide-react";
+import { RegisterForm } from "@/components/auth/register-form";
+import { LoginForm } from "@/components/auth/login-form";
+import { useLocation } from "wouter";
 
 
 export default function Landing() {
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [, setLocation] = useLocation();
 
+  const handleAuthSuccess = (data: { user: any; token: string }) => {
+    // Store token in localStorage
+    localStorage.setItem("authToken", data.token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+    
+    // Close dialog and redirect
+    setAuthDialogOpen(false);
+    setLocation("/");
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 overflow-x-hidden">
@@ -97,23 +113,34 @@ export default function Landing() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Button 
-              onClick={() => window.location.href = "/"}
-              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-2.5 shadow-lg"
-              size="sm"
-            >
-              <Smartphone className="w-4 h-4 mr-2" />
-              Continue as Guest
-            </Button>
-            
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-gray-200" />
-              </div>
-              <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-2 text-gray-500">or sign in</span>
-              </div>
-            </div>
+            <Dialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  onClick={() => {
+                    setAuthMode("login");
+                    setAuthDialogOpen(true);
+                  }}
+                  className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-2.5 shadow-lg"
+                  size="sm"
+                >
+                  <Mail className="w-4 h-4 mr-2" />
+                  Sign In with Email
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                {authMode === "login" ? (
+                  <LoginForm 
+                    onSuccess={handleAuthSuccess}
+                    onSwitchToRegister={() => setAuthMode("register")}
+                  />
+                ) : (
+                  <RegisterForm 
+                    onSuccess={handleAuthSuccess}
+                    onSwitchToLogin={() => setAuthMode("login")}
+                  />
+                )}
+              </DialogContent>
+            </Dialog>
             
             <Button 
               onClick={() => window.location.href = "/api/login"}
@@ -122,6 +149,16 @@ export default function Landing() {
               size="sm"
             >
               Sign In with Replit
+            </Button>
+            
+            <Button 
+              onClick={() => setLocation('/')}
+              variant="ghost"
+              className="w-full text-gray-600 hover:text-gray-800 py-2.5 text-sm"
+              size="sm"
+            >
+              <ArrowRight className="w-4 h-4 mr-2" />
+              Continue as Guest
             </Button>
             
             <div className="bg-gray-50 rounded-lg p-3">

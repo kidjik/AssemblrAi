@@ -5,11 +5,12 @@ import { storage } from './storage';
 
 export interface AuthenticatedRequest extends Request {
   user?: {
-    id: number;
-    username: string;
+    id: string;
+    username?: string;
     email: string;
     role: string;
     isActive: boolean;
+    authProvider: string;
   };
 }
 
@@ -28,13 +29,14 @@ export const verifyPassword = async (password: string, hash: string): Promise<bo
 };
 
 // Generate JWT token
-export const generateToken = (user: { id: number; username: string; email: string; role: string }): string => {
+export const generateToken = (user: { id: string; username?: string; email: string; role: string; authProvider: string }): string => {
   return jwt.sign(
     {
       id: user.id,
       username: user.username,
       email: user.email,
       role: user.role,
+      authProvider: user.authProvider,
     },
     JWT_SECRET,
     { expiresIn: JWT_EXPIRES_IN }

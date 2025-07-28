@@ -1,25 +1,73 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { useState, useEffect } from "react";
 
 interface User {
   id: string;
   email: string;
+  username?: string;
   firstName?: string;
   lastName?: string;
   profileImageUrl?: string;
   role?: string;
+  authProvider?: string;
   isActive: boolean;
 }
 
 export function useAuth() {
-  const { data: user, isLoading } = useQuery<User>({
+  const [localUser, setLocalUser] = useState<User | null>(null);
+  const [localToken, setLocalToken] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+
+  // Check localStorage for password auth
+  useEffect(() => {
+    const token = localStorage.getItem("authToken");
+    const userData = localStorage.getItem("user");
+    
+    if (token && userData) {
+      try {
+        const user = JSON.parse(userData);
+        setLocalUser(user);
+        setLocalToken(token);
+      } catch (error) {
+        console.error("Error parsing stored user data:", error);
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("user");
+      }
+    }
+  }, []);
+
+  // Query for Replit Auth user
+  const { data: replitUser, isLoading: replitLoading } = useQuery<User>({
     queryKey: ["/api/auth/user"],
     retry: false,
+    enabled: !localUser, // Only query if no local user
   });
+
+  const logout = () => {
+    // Clear local storage
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("user");
+    setLocalUser(null);
+    setLocalToken(null);
+    
+    // Clear query cache
+    queryClient.clear();
+    
+    // If was using Replit auth, redirect to logout
+    if (replitUser && !localUser) {
+      window.location.href = "/api/logout";
+    }
+  };
+
+  const user = localUser || replitUser;
+  const isLoading = !localUser && replitLoading;
 
   return {
     user,
     isLoading,
     isAuthenticated: !!user,
+    authProvider: user?.authProvider || (replitUser ? "replit" : localUser ? "local" : null),
+    token: localToken,
+    logout,
   };
 }
