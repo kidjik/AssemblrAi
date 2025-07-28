@@ -18,6 +18,7 @@ interface FurnitureIdentification {
   serialNumber?: string;
   tagFound?: boolean;
   category: string;
+  productType: 'furniture' | 'appliance' | 'electronics' | 'lighting' | 'home-improvement' | 'other';
   confidence: number;
   description: string;
   searchTerms: string[];
@@ -121,25 +122,75 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     const isTableMate = searchTerm.toLowerCase().includes('table mate');
     const isIKEA = (brand && brand.toLowerCase().includes('ikea')) || searchTerm.toLowerCase().includes('ikea') || searchTerm.toLowerCase().includes('kallax');
     
-    // Prioritize furniture retailers for large furniture categories
+    // Smart retailer prioritization based on product type
     const largeFurnitureCategories = ['bedroom', 'living-room', 'kitchen', 'office', 'dining-room'];
     const isLargeFurniture = largeFurnitureCategories.includes(identification.category);
     const furnitureKeywords = ['daybed', 'dresser', 'bed', 'sofa', 'desk', 'bookcase', 'storage', 'cabinet', 'table', 'chair'];
     const hasStorageFurniture = furnitureKeywords.some(keyword => searchTerm.toLowerCase().includes(keyword));
     
-    console.log('🏠 Furniture categorization:', {
+    // Determine product-specific retailer priorities
+    const productType = identification.productType || 'other';
+    const isAppliance = productType === 'appliance';
+    const isElectronics = productType === 'electronics';
+    const isLighting = productType === 'lighting';
+    const isHomeImprovement = productType === 'home-improvement';
+    
+    console.log('🏠 Product categorization:', {
       category: identification.category,
+      productType,
       isLargeFurniture,
       hasStorageFurniture,
-      searchTerm: searchTerm.toLowerCase(),
-      willPrioritizeIKEA: isLargeFurniture || hasStorageFurniture
+      isAppliance,
+      isElectronics,
+      isLighting,
+      isHomeImprovement,
+      searchTerm: searchTerm.toLowerCase()
     });
     
     // Build purchase options with smart retailer prioritization
     const purchaseOptions: WebSearchResult[] = [];
     
+    // Home Depot first for appliances, lighting, and home improvement
+    if (isAppliance || isLighting || isHomeImprovement) {
+      purchaseOptions.push({
+        title: `${searchTerm} - Home Depot`,
+        url: `https://www.homedepot.${isCanada ? 'ca' : 'com'}/s/${encodeURIComponent(searchTerm)}`,
+        description: `Shop ${searchTerm} with installation services available - Leading home improvement retailer`,
+        source: 'purchase',
+        price: isCanada ? 'CAD $50-800' : '$40-600',
+        store: 'Home Depot',
+        rating: 4.4
+      });
+    }
+    
+    // Lowe's for appliances and home improvement
+    if (isAppliance || isHomeImprovement) {
+      purchaseOptions.push({
+        title: `${searchTerm} - Lowe's`,
+        url: `https://www.lowes.${isCanada ? 'ca' : 'com'}/search?searchTerm=${encodeURIComponent(searchTerm)}`,
+        description: `${searchTerm} with professional installation options`,
+        source: 'purchase',
+        price: isCanada ? 'CAD $45-750' : '$35-550',
+        store: 'Lowe\'s',
+        rating: 4.3
+      });
+    }
+    
+    // Best Buy for electronics
+    if (isElectronics) {
+      purchaseOptions.push({
+        title: `${searchTerm} - Best Buy`,
+        url: `https://www.bestbuy.${isCanada ? 'ca' : 'com'}/en-ca/search?search=${encodeURIComponent(searchTerm)}`,
+        description: `${searchTerm} with Geek Squad installation and support`,
+        source: 'purchase',
+        price: isCanada ? 'CAD $100-2000' : '$80-1500',
+        store: 'Best Buy',
+        rating: 4.2
+      });
+    }
+    
     // IKEA first for IKEA products OR large furniture items (major furniture retailer)
-    if (isIKEA || isLargeFurniture || hasStorageFurniture) {
+    if (isIKEA || (isLargeFurniture || hasStorageFurniture) && productType === 'furniture') {
       purchaseOptions.push({
         title: tagFound ? `${searchTerm} Model ${serialNumber || searchTerm} - IKEA Official` : `${searchTerm} - Buy Online at IKEA`,
         url: tagFound ? 
@@ -154,7 +205,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     }
     
     // Wayfair second for large furniture (major online furniture retailer)
-    if (isLargeFurniture || hasStorageFurniture) {
+    if ((isLargeFurniture || hasStorageFurniture) && productType === 'furniture') {
       purchaseOptions.push({
         title: `${searchTerm} - Shop at Wayfair`,
         url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(searchTerm)}`,

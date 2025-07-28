@@ -23,6 +23,7 @@ interface FurnitureIdentification {
   serialNumber?: string;
   tagFound?: boolean;
   category: string;
+  productType: 'furniture' | 'appliance' | 'electronics' | 'lighting' | 'home-improvement' | 'other';
   confidence: number;
   description: string;
   searchTerms: string[];
@@ -85,16 +86,16 @@ export async function identifyFurniture(base64Image: string): Promise<FurnitureI
       // "claude-sonnet-4-20250514"
       model: DEFAULT_MODEL_STR,
       max_tokens: 1000,
-      system: `You are a furniture identification expert specializing in accurate brand recognition and product identification. Analyze images of furniture and identify the specific piece, brand, and category with extreme attention to accuracy:
+      system: `You are an expert in identifying home products including furniture, appliances, electronics, lighting fixtures, and home improvement items. Analyze images to identify the specific product, brand, and category with high accuracy:
 
 1. **Product Tags & Labels**: Look for manufacturer stickers, tags, or labels with brand names, model numbers, or serial codes
-2. **Serial Numbers**: Identify any visible serial numbers, model codes, or SKU numbers on tags or stamped into the furniture
-3. **Brand Markings**: Look for logos, brand stamps, or identifying marks anywhere on the furniture
+2. **Serial Numbers**: Identify any visible serial numbers, model codes, or SKU numbers on tags or stamped into products
+3. **Brand Markings**: Look for logos, brand stamps, or identifying marks anywhere on the product
 4. **Design Recognition**: If no tags are visible, identify based on design characteristics and construction style
 
 **CRITICAL ACCURACY RULES:**
 - Only specify model numbers/variants if clearly visible on tags or labels
-- If you can only see a brand name (like "TABLE MATE"), do NOT assume specific variants (like "Table Mate II")
+- If you can only see a brand name, do NOT assume specific variants
 - Use generic descriptive names when specific model identification is uncertain
 - Be conservative with model identification - it's better to be general than incorrectly specific
 - Higher confidence only if you see actual product tags or clear model markings
@@ -106,52 +107,63 @@ export async function identifyFurniture(base64Image: string): Promise<FurnitureI
 
 Return your response as a valid JSON object with these exact fields:
 {
-  "name": "specific furniture name/model if identifiable, or descriptive name",
+  "name": "specific product name/model if identifiable, or descriptive name",
   "brand": "brand name if visible/identifiable, or likely manufacturer based on design style",
   "model": "specific model name, product line, or series if identifiable",
-  "serialNumber": "any visible serial number, model code, or SKU found on tags or furniture",
+  "serialNumber": "any visible serial number, model code, or SKU found on tags or product",
   "tagFound": boolean indicating if a product tag/label was visible in the image,
-  "category": "one of: kitchen, living-room, bedroom, bathroom, office, dining-room",
+  "category": "one of: kitchen, living-room, bedroom, bathroom, office, dining-room, appliances, electronics, lighting, home-improvement",
+  "productType": "one of: furniture, appliance, electronics, lighting, home-improvement, other",
   "confidence": number between 0-1 representing identification confidence (higher if tag/serial found),
   "description": "brief description of what you see, mention any tags or serial numbers found",
-  "searchTerms": ["array", "of", "relevant", "search", "terms", "for", "assembly", "videos"]
+  "searchTerms": ["array", "of", "relevant", "search", "terms", "for", "installation", "assembly", "or", "setup", "guides"]
 }
 
 Focus on identifying brands AND models by looking for:
 - Visible logos, labels, model numbers, or product tags
 - Distinctive design patterns associated with major brands and their specific product lines
-- Hardware styles, wood finishes, or construction methods typical of specific manufacturers
+- Hardware styles, finishes, or construction methods typical of specific manufacturers
 - Product lines or series you can recognize with specific model names
 
 **Brand and Model Recognition Guide:**
 
+**FURNITURE BRANDS:**
 **IKEA Models:**
 - HEMNES (traditional white/black furniture)
 - MALM (minimalist bedroom furniture)
 - KALLAX (cube storage systems)
 - BEKANT (office desks)
 - BILLY (bookcases - simple, basic design)
-- BRIMNES (tall bookcases with drawers - dark finishes like black/charcoal/gray, combination of upper shelves and 2 bottom drawers, integrated handles)
+- BRIMNES (tall bookcases with drawers - dark finishes)
 - POÄNG (curved armchairs)
 - FRIHETEN (sleeper sofas)
 - KNOXHULT (budget kitchen cabinets)
 
-**Ashley Furniture Models:**
-- Signature Design collections
-- Benchcraft, Millennium series
-- Model numbers often visible on tags
+**Ashley Furniture, Wayfair, West Elm, CB2** models as previously defined.
 
-**Wayfair Models:**
-- House brands: Andover Mills, Birch Lane, Joss & Main
-- Model names often descriptive (e.g., "Solid Wood Platform Bed")
+**APPLIANCE BRANDS:**
+**Kitchen Appliances:**
+- GE, Whirlpool, KitchenAid, Samsung, LG
+- Frigidaire, Bosch, Maytag, Kenmore
+- Look for model numbers on stickers inside door frames or on back panels
 
-**West Elm Models:**
-- Mid-Century, Industrial, Modern Coastal collections
-- Specific names like "Penelope Dining Table"
+**Small Appliances:**
+- Cuisinart, Ninja, Instant Pot, Breville, Hamilton Beach
+- Model numbers typically on bottom or back
 
-**CB2 Models:**
-- Numbered collections, modern names
-- Often geometric or architectural naming
+**HVAC & HOME SYSTEMS:**
+**Baseboard Heaters:**
+- Cadet, Fahrenheat, King Electric, Dimplex
+- Model numbers on end caps or wiring compartments
+
+**Lighting Fixtures:**
+- Kichler, Progress Lighting, Quoizel, Westinghouse
+- Hunter (ceiling fans), Lutron (switches), Philips Hue
+
+**ELECTRONICS:**
+- Samsung, LG, Sony, TCL (TVs)
+- Apple, Google, Amazon (smart home)
+- Look for model stickers on back or bottom of devices
 
 Look for model numbers, product tags, or distinctive design elements that match known furniture lines. Even make educated guesses based on style patterns typical of specific product series.`,
       messages: [{
@@ -228,6 +240,7 @@ Look for model numbers, product tags, or distinctive design elements that match 
         serialNumber: result.serialNumber || undefined,
         tagFound: result.tagFound || false,
         category: result.category,
+        productType: result.productType || 'other',
         confidence: Math.max(0, Math.min(1, result.confidence)),
         description: result.description || '',
         searchTerms: Array.isArray(result.searchTerms) ? result.searchTerms : []
@@ -576,30 +589,46 @@ export async function estimateFurniturePrice(
       const response = await anthropic.messages.create({
         model: DEFAULT_MODEL_STR,
         max_tokens: 800,
-        system: `You are a furniture pricing expert with deep knowledge of current market prices across major retailers. Provide accurate price estimates for furniture based on brand, category, and regional market conditions.
+        system: `You are an expert in pricing home products including furniture, appliances, electronics, lighting fixtures, and home improvement items. Provide accurate price estimates based on brand, category, product type, and regional market conditions.
 
-Key Pricing Guidelines:
-- IKEA furniture: Wide range from $30-400+ depending on item complexity
+Key Pricing Guidelines by Product Type:
+
+FURNITURE:
+- IKEA furniture: $30-400+ depending on complexity
   * Small items (shelves, accessories): $30-100
   * Kitchen cabinets with countertops: $200-400+ CAD
   * Large furniture (beds, sofas, storage): $200-600+
-- Table Mate: Usually $20-50 depending on model
+- Table Mate: $20-50 depending on model
 - Kitchen cabinets: $150-500+ per unit (including countertops and hardware)
 - Large furniture (sofas, dressers, beds): $200-1000+ depending on quality
-- Assembly furniture: Can be expensive for complex items like kitchens
-- Consider brand reputation, material quality, and item complexity
-- Factor in regional pricing differences (Canada vs US)
-- Kitchen furniture typically costs more due to hardware and countertops
 
-Always err on the higher side for complex furniture like kitchen cabinets, as they often include expensive components.
+APPLIANCES:
+- Small appliances (toasters, blenders): $50-300
+- Kitchen appliances (refrigerators, stoves): $800-3000+
+- Laundry appliances: $600-2000+
+- Dishwashers: $400-1500+
+- Consider brand (GE, Whirlpool, Samsung, LG affect pricing significantly)
 
-IMPORTANT: When you see tall bookcases with drawers, strongly consider IKEA BRIMNES series. Key identifying features:
-- Dark finish (black/brown/charcoal/gray) 
-- Combination of open shelves on top and drawers at bottom (typically 2 drawers)
-- Clean, minimal integrated drawer handles (horizontal style)
-- Laminated particle board construction with smooth edges
-- Height around 74" (190cm), simple modern Scandinavian design
-- Even without visible tags, these design characteristics strongly suggest IKEA BRIMNES`,
+ELECTRONICS:
+- TVs: $300-2500+ depending on size and features
+- Smart home devices: $50-400
+- Audio equipment: $100-1000+
+- Computer accessories: $25-500+
+- Gaming equipment: $100-800+
+
+LIGHTING:
+- Light fixtures: $30-500+ depending on style and size
+- Ceiling fans: $100-800+
+- Smart lighting systems: $50-300+
+- Chandeliers/pendant lights: $100-1500+
+
+HVAC & HOME IMPROVEMENT:
+- Baseboard heaters: $100-400+ depending on wattage and brand
+- Thermostats: $50-300+
+- Ventilation systems: $200-1000+
+- Home improvement hardware: $25-500+
+
+IMPORTANT: Consider product complexity, brand reputation, and installation requirements when pricing. Home improvement and appliance items often require professional installation, affecting overall cost.`,
         messages: [
           {
             role: 'user',
@@ -608,19 +637,19 @@ IMPORTANT: When you see tall bookcases with drawers, strongly consider IKEA BRIM
 Brand: ${identification.brand || 'Unknown'}
 Model: ${identification.model || 'Unknown'}
 Category: ${identification.category}
+Product Type: ${identification.productType || 'other'}
 Description: ${identification.description}
 Confidence: ${identification.confidence}%
 Location: ${isCanada ? 'Canada' : 'United States'}
 Currency: ${currency}
 
-IMPORTANT: Kitchen cabinets often cost more than expected due to countertops, hardware, and assembly complexity. Always consider the full unit cost including all components.
-
-For IKEA items specifically:
-- KNOXHULT series: Basic budget kitchen line, complete units $200-400+ CAD
-- BRIMNES series: Popular bedroom/living room storage, bookcases $80-200+ CAD
-- Include all components (shelves, drawers, hardware) in pricing
-- Factor in Canadian retail markup and taxes
-- Look for IKEA's distinctive design features: clean lines, integrated handles, laminated finishes
+IMPORTANT PRICING CONSIDERATIONS:
+- Factor in product complexity, installation requirements, and brand reputation
+- Appliances often require professional installation
+- Electronics pricing varies significantly by features and brand
+- Lighting fixtures range from basic to luxury designer pieces
+- Home improvement items may need additional hardware or professional service
+- Canadian pricing typically 20-30% higher than US due to exchange rates and taxes
 
 Provide a JSON response with:
 {
@@ -681,35 +710,71 @@ Consider current market prices, brand positioning, furniture category, and regio
       if (attempts === maxAttempts) {
         console.log('All price estimation attempts failed, providing fallback estimate');
         
-        // Provide intelligent fallback based on identification data
+        // Provide intelligent fallback based on identification data and product type
         let lowPrice = 25;
         let highPrice = 100;
         
-        if (identification.brand?.toLowerCase().includes('ikea')) {
-          if (identification.category === 'kitchen') {
-            lowPrice = isCanada ? 200 : 150;
-            highPrice = isCanada ? 400 : 300;
-          } else if (identification.category === 'bedroom' || identification.category === 'living-room') {
-            if (identification.description?.toLowerCase().includes('bookcase') || identification.description?.toLowerCase().includes('bookshelf')) {
-              lowPrice = isCanada ? 100 : 80;
-              highPrice = isCanada ? 200 : 160; // IKEA BRIMNES bookcase is $129 CAD
-            } else {
-              lowPrice = isCanada ? 100 : 80;
-              highPrice = isCanada ? 300 : 250;
-            }
+        const productType = identification.productType || 'other';
+        
+        if (productType === 'appliance') {
+          if (identification.description?.toLowerCase().includes('refrigerator') || 
+              identification.description?.toLowerCase().includes('stove') ||
+              identification.description?.toLowerCase().includes('oven')) {
+            lowPrice = isCanada ? 1000 : 800;
+            highPrice = isCanada ? 3000 : 2500;
           } else {
-            lowPrice = isCanada ? 40 : 30;
-            highPrice = isCanada ? 180 : 150;
+            lowPrice = isCanada ? 80 : 60;
+            highPrice = isCanada ? 400 : 300;
           }
-        } else if (identification.category === 'kitchen') {
-          lowPrice = isCanada ? 150 : 120;
-          highPrice = isCanada ? 500 : 400;
-        } else if (identification.category === 'bedroom' || identification.category === 'living-room') {
-          lowPrice = isCanada ? 100 : 80;
-          highPrice = isCanada ? 600 : 500;
-        } else if (identification.description?.toLowerCase().includes('table mate')) {
-          lowPrice = isCanada ? 25 : 20;
-          highPrice = isCanada ? 65 : 50;
+        } else if (productType === 'electronics') {
+          if (identification.description?.toLowerCase().includes('tv') ||
+              identification.description?.toLowerCase().includes('television')) {
+            lowPrice = isCanada ? 400 : 300;
+            highPrice = isCanada ? 2000 : 1500;
+          } else {
+            lowPrice = isCanada ? 100 : 80;
+            highPrice = isCanada ? 600 : 500;
+          }
+        } else if (productType === 'lighting') {
+          lowPrice = isCanada ? 50 : 40;
+          highPrice = isCanada ? 400 : 300;
+        } else if (productType === 'home-improvement') {
+          if (identification.description?.toLowerCase().includes('baseboard') ||
+              identification.description?.toLowerCase().includes('heater')) {
+            lowPrice = isCanada ? 120 : 100;
+            highPrice = isCanada ? 500 : 400;
+          } else {
+            lowPrice = isCanada ? 60 : 50;
+            highPrice = isCanada ? 300 : 250;
+          }
+        } else if (productType === 'furniture') {
+          // Original furniture fallback logic
+          if (identification.brand?.toLowerCase().includes('ikea')) {
+            if (identification.category === 'kitchen') {
+              lowPrice = isCanada ? 200 : 150;
+              highPrice = isCanada ? 400 : 300;
+            } else if (identification.category === 'bedroom' || identification.category === 'living-room') {
+              if (identification.description?.toLowerCase().includes('bookcase') || identification.description?.toLowerCase().includes('bookshelf')) {
+                lowPrice = isCanada ? 100 : 80;
+                highPrice = isCanada ? 200 : 160; // IKEA BRIMNES bookcase is $129 CAD
+              } else {
+                lowPrice = isCanada ? 100 : 80;
+                highPrice = isCanada ? 300 : 250;
+              }
+            } else {
+              lowPrice = isCanada ? 40 : 30;
+              highPrice = isCanada ? 180 : 150;
+            }
+          } else if (identification.category === 'kitchen') {
+            lowPrice = isCanada ? 150 : 120;
+            highPrice = isCanada ? 500 : 400;
+          } else if (identification.category === 'bedroom' || identification.category === 'living-room') {
+            lowPrice = isCanada ? 100 : 80;
+            highPrice = isCanada ? 600 : 500;
+          } else if (identification.description?.toLowerCase().includes('table mate')) {
+            lowPrice = isCanada ? 25 : 20;
+            highPrice = isCanada ? 65 : 50;
+          }
         }
         
         return {
@@ -717,7 +782,7 @@ Consider current market prices, brand positioning, furniture category, and regio
           lowEstimate: lowPrice,
           highEstimate: highPrice,
           confidence: 60,
-          reasoning: 'Estimated based on furniture category and brand analysis',
+          reasoning: `Estimated based on ${productType} category and brand analysis`,
           retailerSpecific: []
         };
       }
