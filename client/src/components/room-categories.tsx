@@ -13,6 +13,7 @@ interface RoomCategoriesProps {
 // Using Product type directly instead of extending
 
 const CATEGORY_IMAGES = {
+  "whats-hot": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=120",
   kitchen: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=120",
   "living-room": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=120",
   bedroom: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=120",
@@ -23,6 +24,7 @@ const CATEGORY_IMAGES = {
 };
 
 const CATEGORY_NAMES = {
+  "whats-hot": "What's Hot 🔥",
   kitchen: "Kitchen",
   "living-room": "Living Room", 
   bedroom: "Bedroom",
