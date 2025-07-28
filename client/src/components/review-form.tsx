@@ -41,7 +41,7 @@ export default function ReviewForm({ isOpen, onClose, product }: ReviewFormProps
   const reviewMutation = useMutation({
     mutationFn: async (review: InsertReview) => {
       console.log("Review submitted:", review);
-      return apiRequest("POST", "/api/reviews", review);
+      return apiRequest("/api/reviews", "POST", review);
     },
     onSuccess: () => {
       toast({
