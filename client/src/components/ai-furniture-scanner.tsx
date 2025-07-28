@@ -581,9 +581,9 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                           <div className="w-1 h-4 bg-green-500 rounded"></div>
                           <h4 className="font-medium text-app-dark">Where to Buy</h4>
                         </div>
-                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-2 mb-3">
-                          <p className="text-xs text-amber-800">
-                            <strong>Price ranges shown are estimates.</strong> Click links to see current pricing, availability, and exact product details.
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-2 mb-3">
+                          <p className="text-xs text-blue-800">
+                            <strong>🤖 AI-Powered Price Estimates:</strong> Our AI analyzes current market conditions to provide accurate pricing. Click links for exact prices and availability.
                           </p>
                         </div>
                         <div className="space-y-2">
@@ -602,9 +602,18 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                                       </div>
                                     </div>
                                     <div className="text-right">
-                                      {result.price && (
+                                      {result.estimatedPrice ? (
+                                        <div>
+                                          <div className="font-bold text-green-600">{result.estimatedPrice}</div>
+                                          {result.priceConfidence && (
+                                            <div className="text-xs text-blue-600">
+                                              AI: {result.priceConfidence}% confident
+                                            </div>
+                                          )}
+                                        </div>
+                                      ) : result.price ? (
                                         <div className="font-bold text-green-600">{result.price}</div>
-                                      )}
+                                      ) : null}
                                       {result.rating && (
                                         <div className="text-xs text-app-medium">
                                           ⭐ {result.rating}

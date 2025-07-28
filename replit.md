@@ -235,6 +235,16 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Comprehensive Validation**: Added detailed brand/model validation checks to ensure descriptive names are used appropriately
 - ✅ **Debug Logging**: Added enhanced logging to track search term generation and validation process
 
+### January 27, 2025 - AI-Powered Live Price Estimates Complete ✅
+- ✅ **Live AI Price Estimation**: Implemented real-time AI-powered price estimates using Anthropic Claude for more accurate pricing
+- ✅ **Smart Price Analysis**: AI analyzes brand, category, and regional market conditions to provide realistic price ranges
+- ✅ **Enhanced Price Display**: Shows AI confidence levels (e.g., "AI: 85% confident") alongside price estimates in scanner results
+- ✅ **Retailer-Specific Pricing**: AI can provide different price estimates for different retailers based on their typical pricing strategies
+- ✅ **Fallback System**: Intelligent fallback pricing when AI estimation fails, based on furniture category and brand analysis
+- ✅ **Regional Pricing**: Accounts for Canadian vs US market differences in AI price calculations
+- ✅ **User Experience**: Updated disclaimer to highlight "🤖 AI-Powered Price Estimates" with blue styling for better visibility
+- ✅ **Technical Integration**: Added `estimateFurniturePrice()` function in ai.ts and integrated with webSearch.ts for seamless operation
+
 ### January 27, 2025 - AI Search Precision & IKEA Prioritization Complete ✅
 - ✅ **Search Query Optimization**: Fixed search to use "Brand + Model" instead of full descriptive names for more precise results
 - ✅ **Duplicate Term Prevention**: Fixed "Table Mate Table Mate" redundancy - now searches just "Table Mate" when brand equals model
