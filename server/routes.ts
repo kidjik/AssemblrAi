@@ -505,9 +505,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/reviews", isAuthenticated, async (req: any, res) => {
+  app.post("/api/reviews", async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      console.log('Reviews POST - Auth header:', req.headers.authorization ? 'Present' : 'Missing');
+      console.log('Reviews POST - Session user:', req.user ? 'Present' : 'Missing');
+      
+      // Check authentication - support both JWT and session auth
+      let userId: string | null = null;
+      
+      // Try JWT authentication first
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.substring(7);
+        const decoded = verifyToken(token);
+        
+        if (decoded) {
+          console.log('JWT decoded successfully:', decoded.id);
+          const user = await storage.getUser(decoded.id);
+          if (user && user.isActive) {
+            userId = user.id;
+            console.log('JWT user authenticated:', userId);
+          }
+        } else {
+          console.log('JWT token verification failed');
+        }
+      }
+      
+      // Fall back to session authentication (for Replit auth)
+      if (!userId && req.user && req.user.claims) {
+        userId = req.user.claims.sub;
+        console.log('Session user authenticated:', userId);
+      }
+      
+      if (!userId) {
+        console.log('No valid authentication found');
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      
       const reviewData = { ...req.body, userId };
       const validatedData = insertReviewSchema.parse(reviewData);
       const review = await storage.createReview(validatedData);
