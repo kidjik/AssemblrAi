@@ -219,6 +219,14 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **User Confirmation**: Successfully tested - Canadian user confirmed finding desired products on Canadian retailer sites
 - ✅ **Production Ready**: Timezone-based detection proven more reliable than GPS for international users
 
+### January 27, 2025 - AI Scanner Unknown Brand/Model Search Fix Complete ✅
+- ✅ **Dynamic Description Search**: Fixed AI scanner to use specific descriptive names from each scan when brand/model are unknown
+- ✅ **Unknown Pattern Detection**: Enhanced logic to detect "Unknown/Generic" and "Unknown" patterns in brand and model fields
+- ✅ **Unique Search Terms**: Each scan now generates unique search terms based on AI-identified furniture description
+- ✅ **Smart Fallback Logic**: System uses identification.name (e.g., "White Daybed with Storage Drawers") instead of generic "unknown" searches
+- ✅ **Comprehensive Validation**: Added detailed brand/model validation checks to ensure descriptive names are used appropriately
+- ✅ **Debug Logging**: Added enhanced logging to track search term generation and validation process
+
 ### January 27, 2025 - AI Search Precision & IKEA Prioritization Complete ✅
 - ✅ **Search Query Optimization**: Fixed search to use "Brand + Model" instead of full descriptive names for more precise results
 - ✅ **Duplicate Term Prevention**: Fixed "Table Mate Table Mate" redundancy - now searches just "Table Mate" when brand equals model
