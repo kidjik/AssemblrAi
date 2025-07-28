@@ -263,6 +263,26 @@ export async function searchSimilarFurniture(identification: FurnitureIdentifica
     let score = 0;
     const productText = `${product.name} ${product.brand} ${product.category}`.toLowerCase();
     
+    // IKEA Brand + Model combination gets highest priority
+    if (identification.brand?.toLowerCase() === 'ikea' && identification.model?.toLowerCase() === 'brimnes') {
+      if (product.brand?.toLowerCase().includes('ikea') && 
+          (product.name.toLowerCase().includes('brimnes') || productText.includes('brimnes'))) {
+        score += 80; // Very high score for IKEA BRIMNES match
+        console.log(`✅ IKEA BRIMNES high-priority match found: ${product.name} (score: ${score})`);
+      }
+    }
+    
+    // General brand + model combination
+    if (identification.brand && identification.model && 
+        identification.brand.toLowerCase() !== 'unknown' && identification.model.toLowerCase() !== 'unknown') {
+      const brandMatch = product.brand?.toLowerCase().includes(identification.brand.toLowerCase());
+      const modelMatch = productText.includes(identification.model.toLowerCase());
+      if (brandMatch && modelMatch) {
+        score += 60; // High score for exact brand + model match
+        console.log(`✅ Brand + Model match found: ${product.name} (score: ${score})`);
+      }
+    }
+    
     // Exact category match gets high score
     if (product.category === identification.category) {
       score += 30;
@@ -271,6 +291,13 @@ export async function searchSimilarFurniture(identification: FurnitureIdentifica
     // Brand match gets high score
     if (identification.brand && product.brand?.toLowerCase().includes(identification.brand.toLowerCase())) {
       score += 25;
+    }
+    
+    // Model-specific matching for common furniture
+    if (identification.model && identification.model.toLowerCase() !== 'unknown') {
+      if (productText.includes(identification.model.toLowerCase())) {
+        score += 35; // High score for model match
+      }
     }
     
     // Search term matches
