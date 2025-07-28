@@ -103,9 +103,9 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
 
   return (
     <section className="container-safe pb-8">
-      {/* New & Trending Section */}
+      {/* Sponsored/Advertising Section */}
       <div className="mb-8">
-        <h2 className="text-xl font-bold text-app-dark mb-5 tracking-tight">New & Trending</h2>
+        <h2 className="text-xl font-bold text-app-dark mb-5 tracking-tight">Sponsored/Advertising</h2>
         <div
           className="card-elevated cursor-pointer bg-gradient-to-r from-app-light/20 to-white p-3 sm:p-4 animate-fade-in-up"
           onClick={handleTrendingClick}
@@ -115,7 +115,7 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
               <div className="w-8 h-8 bg-app-primary/10 rounded-xl flex items-center justify-center">
                 <TrendingUp className="w-4 h-4 text-app-primary" />
               </div>
-              <span className="font-bold text-base text-app-dark">Trending Now</span>
+              <span className="font-bold text-base text-app-dark">Sponsored Content</span>
             </div>
             <Badge variant="secondary" className="bg-app-primary text-white text-xs px-2 py-1 rounded-full font-semibold">
               Sponsored

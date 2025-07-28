@@ -256,6 +256,10 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Match Score Enhancement**: Added priority scoring (80 points) for IKEA + BRIMNES combinations to improve database video discovery
 - ✅ **Match Percentage Display Fix**: Fixed match percentage display to cap at 99% instead of showing unrealistic percentages like 140%
 
+### January 27, 2025 - UI Content Labeling Update Complete ✅
+- ✅ **Sponsored Content Clarity**: Renamed "New & Trending" section to "Sponsored/Advertising" for transparent content labeling
+- ✅ **Advertising Transparency**: Updated "Trending Now" subtitle to "Sponsored Content" for clear user understanding
+
 ### January 27, 2025 - AI Search Precision & IKEA Prioritization Complete ✅
 - ✅ **Search Query Optimization**: Fixed search to use "Brand + Model" instead of full descriptive names for more precise results
 - ✅ **Duplicate Term Prevention**: Fixed "Table Mate Table Mate" redundancy - now searches just "Table Mate" when brand equals model
