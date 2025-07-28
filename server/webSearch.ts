@@ -78,26 +78,36 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       searchTerm = 'Table Mate';
       console.log('✅ Smart detection: Identified as Table Mate based on characteristics');
     } else if (isHomeFixtureType) {
-      // For home fixtures, use simple generic terms for better results
+      // For home fixtures, use brand + generic terms when brand is clearly identified
+      const hasClearBrand = brand && 
+                           brand.toLowerCase() !== 'unknown' && 
+                           !brand.toLowerCase().includes('unknown') && 
+                           !brand.toLowerCase().includes('generic') &&
+                           !brand.toLowerCase().includes('cannot determine');
+      
+      let genericTerm = '';
       if (identification.name.toLowerCase().includes('smoke detector') || identification.name.toLowerCase().includes('smoke alarm')) {
-        searchTerm = 'smoke detector';
+        genericTerm = 'smoke detector';
       } else if (identification.name.toLowerCase().includes('light') || identification.name.toLowerCase().includes('fixture')) {
-        searchTerm = identification.name.toLowerCase().includes('ceiling') ? 'ceiling light' : 'light fixture';
+        genericTerm = identification.name.toLowerCase().includes('ceiling') ? 'ceiling light' : 'light fixture';
       } else if (identification.name.toLowerCase().includes('thermostat')) {
-        searchTerm = 'thermostat';
+        genericTerm = 'thermostat';
       } else if (identification.name.toLowerCase().includes('heater') || identification.name.toLowerCase().includes('baseboard')) {
-        searchTerm = 'baseboard heater';
+        genericTerm = 'baseboard heater';
       } else if (identification.name.toLowerCase().includes('door') && identification.name.toLowerCase().includes('handle')) {
-        searchTerm = 'door handle';
+        genericTerm = 'door handle';
       } else if (identification.name.toLowerCase().includes('faucet')) {
-        searchTerm = 'faucet';
+        genericTerm = 'faucet';
       } else if (identification.name.toLowerCase().includes('sink')) {
-        searchTerm = 'sink';
+        genericTerm = 'sink';
       } else {
         // Use generic product name for other home fixtures
-        searchTerm = identification.name;
+        genericTerm = identification.name;
       }
-      console.log('🏠 Using generic home fixture search term for better results:', searchTerm);
+      
+      // Include brand for better YouTube/installation results when clearly identified
+      searchTerm = hasClearBrand ? `${brand} ${genericTerm}` : genericTerm;
+      console.log('🏠 Using home fixture search term with brand when available:', searchTerm);
     } else if (brand && model && 
                brand.toLowerCase() !== 'unknown' && 
                model.toLowerCase() !== 'unknown' && 
