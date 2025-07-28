@@ -357,7 +357,17 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
             </div>
           </div>
           <Button
-            onClick={onReviewOpen}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              console.log('Leave a Review button clicked!');
+              if (onReviewOpen) {
+                console.log('Calling onReviewOpen function');
+                onReviewOpen();
+              } else {
+                console.log('onReviewOpen function is not available');
+              }
+            }}
             className="w-full bg-app-primary text-white hover:bg-blue-600 font-medium"
           >
             <MessageSquare className="w-4 h-4 mr-2" />

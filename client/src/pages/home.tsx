@@ -75,6 +75,8 @@ export default function Home() {
   };
 
   const handleReviewOpen = () => {
+    console.log('HOME - handleReviewOpen called! selectedProduct:', selectedProduct?.name);
+    console.log('HOME - Setting showVideoPlayer to false, showReviewForm to true');
     setShowVideoPlayer(false);
     setShowReviewForm(true);
   };
