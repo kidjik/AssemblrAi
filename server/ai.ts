@@ -419,13 +419,34 @@ Focus on modern living room furniture that reflects these expert-identified 2025
     const responseText = response.content[0].type === 'text' ? response.content[0].text : '';
     console.log('AI trending furniture response:', responseText.substring(0, 200) + '...');
 
-    // Extract JSON from response
-    const jsonMatch = responseText.match(/\[[\s\S]*\]/);
+    // Extract JSON from response - try multiple patterns
+    let jsonMatch = responseText.match(/\[[\s\S]*\]/);
+    
+    // If no array found, try looking for object with array property
+    if (!jsonMatch) {
+      const objectMatch = responseText.match(/\{[\s\S]*"trendingFurniture2025"[\s\S]*\[[\s\S]*\][\s\S]*\}/);
+      if (objectMatch) {
+        try {
+          const parsed = JSON.parse(objectMatch[0]);
+          jsonMatch = [JSON.stringify(parsed.trendingFurniture2025)];
+        } catch (e) {
+          console.log('Failed to parse nested object, using fallback');
+        }
+      }
+    }
+    
     if (!jsonMatch) {
       throw new Error('No valid JSON array found in AI response');
     }
 
-    const trendingProducts = JSON.parse(jsonMatch[0]) as TrendingProduct[];
+    // Clean up common JSON issues
+    let cleanedJson = jsonMatch[0]
+      .replace(/,(\s*[}\]])/g, '$1') // Remove trailing commas
+      .replace(/([^\\])\\([^"\\])/g, '$1\\\\$2') // Fix unescaped backslashes
+      .replace(/\n/g, ' ') // Replace newlines with spaces
+      .trim();
+
+    const trendingProducts = JSON.parse(cleanedJson) as TrendingProduct[];
     console.log(`Generated ${trendingProducts.length} trending furniture items`);
     
     return trendingProducts;
@@ -443,7 +464,7 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         popularRetailers: ["Wayfair", "West Elm", "CB2", "Article"],
         searchTerms: ["modern sectional set", "performance fabric sofa", "stain resistant furniture"],
         specificExample: "Wayfair Mercury Row Sectional Collection",
-        exampleLink: "https://www.wayfair.ca/brand/bnd/mercury-row-b38745.html"
+        exampleLink: "https://www.wayfair.ca/furniture/sb0/living-room-furniture-c215386.html"
       },
       {
         name: "Curved Boucle Cloud Sofa",
@@ -455,7 +476,7 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         popularRetailers: ["West Elm", "CB2", "Article", "Wayfair"],
         searchTerms: ["curved boucle sofa", "cloud sectional", "kidney shaped seating"],
         specificExample: "CB2 Boucle and Curved Furniture Collection",
-        exampleLink: "https://www.cb2.com/curved-furniture/"
+        exampleLink: "https://www.cb2.com/furniture/sofas-and-sectionals/"
       },
       {
         name: "Power Reclining Modern Living Room Set",
@@ -467,7 +488,7 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         popularRetailers: ["Wayfair", "Ashley Furniture", "Rooms To Go", "Costco"],
         searchTerms: ["power reclining sofa set", "USB port furniture", "modern recliner set"],
         specificExample: "Ashley Furniture Power Reclining Collection",
-        exampleLink: "https://www.ashleyfurniture.com/c/furniture/living-room/sofas-and-couches/power-reclining/"
+        exampleLink: "https://www.ashleyfurniture.com/c/furniture/living-room/sofas-and-couches/"
       },
       {
         name: "Apartment-Size Modern Living Room Set in Velvet",
@@ -479,7 +500,7 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         popularRetailers: ["Wayfair", "IKEA", "West Elm", "Urban Outfitters"],
         searchTerms: ["apartment size sofa", "velvet living room set", "small space furniture"],
         specificExample: "IKEA SÖDERHAMN Modular Sofa Series",
-        exampleLink: "https://www.ikea.com/us/en/cat/soederhamn-series-18329/"
+        exampleLink: "https://www.ikea.com/us/en/cat/sofas-10663/"
       },
       {
         name: "Genuine Leather Modern Sofa and Loveseat Set",
@@ -491,7 +512,7 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         popularRetailers: ["Wayfair", "West Elm", "Pottery Barn", "CB2"],
         searchTerms: ["genuine leather sofa set", "modern leather furniture", "premium living room set"],
         specificExample: "West Elm Andes Sectional Collection",
-        exampleLink: "https://www.westelm.com/shop/furniture/sofas-sectionals/andes/"
+        exampleLink: "https://www.westelm.com/shop/furniture/sofas-sectionals/"
       },
       {
         name: "Kid & Pet Friendly Modern Sectional",
