@@ -157,7 +157,15 @@ export default function Home() {
 
   // Render different views based on current view
   if (currentView === "category") {
-    return <CategoryProducts category={selectedCategory} onBack={handleBackToHome} onProductSelect={handleProductSelect} />;
+    return <CategoryProducts 
+      category={selectedCategory} 
+      onBack={handleBackToHome} 
+      onProductSelect={handleProductSelect}
+      onReviewOpen={(product) => {
+        setSelectedProduct(product);
+        handleReviewOpen();
+      }}
+    />;
   }
 
   if (currentView === "all") {
