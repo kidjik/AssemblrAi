@@ -9,10 +9,15 @@ import {
   insertProductSchema, 
   insertReviewSchema, 
   insertSponsorSchema, 
-  insertAdvertisementSchema
+  insertAdvertisementSchema,
+  registerSchema,
+  loginSchema,
+  type RegisterData,
+  type LoginData
 } from "@shared/schema";
 import { z } from "zod";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { generateToken, hashPassword, verifyPassword, type AuthenticatedRequest } from "./auth";
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos } from "./webSearch.js";
 
@@ -66,6 +71,129 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Auth middleware
   await setupAuth(app);
+
+  // Password Authentication Routes
+  app.post('/api/auth/register', async (req, res) => {
+    try {
+      console.log('Registration attempt:', { email: req.body.email, username: req.body.username });
+      
+      const validatedData = registerSchema.parse(req.body);
+      
+      // Check if user already exists
+      const existingUserByEmail = await storage.getUserByEmail(validatedData.email);
+      if (existingUserByEmail) {
+        return res.status(400).json({ message: "User with this email already exists" });
+      }
+
+      const existingUserByUsername = await storage.getUserByUsername(validatedData.username);
+      if (existingUserByUsername) {
+        return res.status(400).json({ message: "Username already taken" });
+      }
+
+      // Hash password
+      const hashedPassword = await hashPassword(validatedData.password);
+
+      // Create user
+      const newUser = await storage.createUser({
+        email: validatedData.email,
+        username: validatedData.username,
+        firstName: validatedData.firstName,
+        lastName: validatedData.lastName,
+        password: hashedPassword,
+        authProvider: "local",
+        role: "user",
+        isActive: true,
+      });
+
+      // Generate JWT token
+      const token = generateToken({
+        id: newUser.id,
+        username: newUser.username!,
+        email: newUser.email!,
+        role: newUser.role,
+        authProvider: newUser.authProvider,
+      });
+
+      console.log('User registered successfully:', { id: newUser.id, email: newUser.email });
+      res.json({ 
+        user: {
+          id: newUser.id,
+          email: newUser.email,
+          username: newUser.username,
+          firstName: newUser.firstName,
+          lastName: newUser.lastName,
+          role: newUser.role,
+          authProvider: newUser.authProvider,
+        },
+        token 
+      });
+    } catch (error) {
+      console.error('Registration error:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: error.errors[0].message });
+      }
+      res.status(500).json({ message: "Failed to create account" });
+    }
+  });
+
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      console.log('Login attempt:', { email: req.body.email });
+      
+      const validatedData = loginSchema.parse(req.body);
+      
+      // Find user by email
+      const user = await storage.getUserByEmail(validatedData.email);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+
+      // Check if user is using password authentication
+      if (user.authProvider !== "local" || !user.password) {
+        return res.status(401).json({ message: "This account uses a different sign-in method" });
+      }
+
+      // Verify password
+      const isValidPassword = await verifyPassword(validatedData.password, user.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+
+      // Check if user is active
+      if (!user.isActive) {
+        return res.status(401).json({ message: "Account is deactivated" });
+      }
+
+      // Generate JWT token
+      const token = generateToken({
+        id: user.id,
+        username: user.username!,
+        email: user.email!,
+        role: user.role,
+        authProvider: user.authProvider,
+      });
+
+      console.log('User logged in successfully:', { id: user.id, email: user.email });
+      res.json({ 
+        user: {
+          id: user.id,
+          email: user.email,
+          username: user.username,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          role: user.role,
+          authProvider: user.authProvider,
+        },
+        token 
+      });
+    } catch (error) {
+      console.error('Login error:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: error.errors[0].message });
+      }
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
 
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
