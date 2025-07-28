@@ -383,31 +383,7 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Retailer Integration Feature */}
-        <div className="card-elevated mt-4 p-4 animate-fade-in-up" style={{animationDelay: '0.2s'}}>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold text-base text-app-dark">🆕 New & Trending Furniture Products</h3>
-            <div className="flex space-x-1 text-lg">
-              <span>🛋️</span>
-              <span>🏠</span>
-              <span>🔨</span>
-            </div>
-          </div>
-          <p className="text-xs text-app-medium mb-4 leading-relaxed">
-            Discover the latest furniture products and assembly videos from top retailers
-          </p>
-          <Button
-            onClick={() => {
-              setManufacturerInitialTab("browse");
-              setShowManufacturerPanel(true);
-            }}
-            variant="outline"
-            size="sm"
-            className="w-full border-2 border-app-primary text-app-primary hover:bg-app-primary hover:text-white font-semibold py-2 rounded-lg transition-all duration-200 text-xs"
-          >
-            Explore Products
-          </Button>
-        </div>
+
       </section>
 
 
