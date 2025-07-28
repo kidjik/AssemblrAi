@@ -40,7 +40,7 @@ export function useAuth() {
   const { data: replitUser, isLoading: replitLoading } = useQuery<User>({
     queryKey: ["/api/auth/user"],
     retry: false,
-    enabled: !localUser, // Only query if no local user
+    enabled: true, // Always try to get user data
   });
 
   const logout = () => {
@@ -61,11 +61,20 @@ export function useAuth() {
 
   const user = localUser || replitUser;
   const isLoading = !localUser && replitLoading;
+  const isAuthenticated = !!user;
+
+  console.log('useAuth state:', { 
+    localUser: !!localUser, 
+    replitUser: !!replitUser, 
+    isAuthenticated, 
+    isLoading,
+    localToken: !!localToken
+  });
 
   return {
     user,
     isLoading,
-    isAuthenticated: !!user,
+    isAuthenticated,
     authProvider: user?.authProvider || (replitUser ? "replit" : localUser ? "local" : null),
     token: localToken,
     logout,

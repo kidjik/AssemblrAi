@@ -34,7 +34,9 @@ export default function ReviewForm({ isOpen, onClose, product }: ReviewFormProps
   const [selectedDefects, setSelectedDefects] = useState<string[]>([]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  
+  console.log('ReviewForm - isAuthenticated:', isAuthenticated, 'user:', user);
 
   const reviewMutation = useMutation({
     mutationFn: async (review: InsertReview) => {
@@ -84,10 +86,19 @@ export default function ReviewForm({ isOpen, onClose, product }: ReviewFormProps
       });
       return;
     }
+    
+    if (!user?.id) {
+      toast({
+        title: "Authentication Error",
+        description: "Please sign in to submit a review.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     const review: InsertReview = {
       productId: product.id,
-      userId: "44574308", // Current authenticated user ID
+      userId: user?.id || "", // Use actual authenticated user ID
       rating,
       difficulty,
       comment: comment.trim() || undefined,
