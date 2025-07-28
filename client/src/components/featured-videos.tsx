@@ -124,8 +124,8 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
       </div>
       
       <div className="space-y-5">
-        {/* Show test uploads first in Popular Instructions */}
-        {products.filter(p => p.name.includes('Test')).slice(0, 2).map((product, index) => {
+        {/* Show uploaded videos in Popular Instructions */}
+        {products.slice(0, 3).map((product, index) => {
           const rating = getAverageRating(product.id);
           const difficulty = getMostCommonDifficulty(product.id);
           const reviewCount = getProductReviews(product.id).length;
