@@ -88,6 +88,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       let genericTerm = '';
       if (identification.name.toLowerCase().includes('smoke detector') || identification.name.toLowerCase().includes('smoke alarm')) {
         genericTerm = 'smoke detector';
+      } else if (identification.name.toLowerCase().includes('ceiling fan')) {
+        genericTerm = 'ceiling fan';
       } else if (identification.name.toLowerCase().includes('light') || identification.name.toLowerCase().includes('fixture')) {
         genericTerm = identification.name.toLowerCase().includes('ceiling') ? 'ceiling light' : 'light fixture';
       } else if (identification.name.toLowerCase().includes('thermostat')) {
@@ -210,7 +212,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       console.log('🔧 HOME FIXTURE DETECTED - Prioritizing hardware stores:', {
         isCanada,
         willShowCanadianTireFirst: isCanada,
-        retailerPriority: isCanada ? 'Canadian Tire → Home Depot → Lowe\'s' : 'Home Depot → Lowe\'s'
+        retailerPriority: isCanada ? 'Canadian Tire → Home Depot → RONA' : 'Home Depot → Lowe\'s'
       });
     }
     
@@ -265,19 +267,19 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       });
     }
     
-    // Lowe's for home fixtures (appliances and home improvement)  
+    // RONA (formerly Lowe's Canada) / Lowe's for home fixtures (appliances and home improvement)  
     if (isHomeFixture) {
       purchaseOptions.push({
-        title: `${searchTerm} - Lowe's`,
+        title: `${searchTerm} - ${isCanada ? 'RONA' : 'Lowe\'s'}`,
         url: isCanada ? 
-          `https://www.lowes.ca/search?q=${encodeURIComponent(searchTerm)}` :
+          `https://www.rona.ca/en/search?q=${encodeURIComponent(searchTerm)}` :
           `https://www.lowes.com/search?searchTerm=${encodeURIComponent(searchTerm)}`,
-        description: `${searchTerm} with professional installation options - Hardware superstore`,
+        description: `${searchTerm} with professional installation options - ${isCanada ? 'RONA' : 'Lowe\'s'} hardware superstore`,
         source: 'purchase',
         price: getPrice('Lowe\'s'),
         estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
         priceConfidence: priceEstimate?.confidence,
-        store: 'Lowe\'s',
+        store: isCanada ? 'RONA' : 'Lowe\'s',
         rating: 4.3
       });
     }
