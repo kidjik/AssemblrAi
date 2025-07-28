@@ -17,7 +17,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { generateToken, hashPassword, verifyPassword, type AuthenticatedRequest } from "./auth";
+import { generateToken, hashPassword, verifyPassword, type AuthenticatedRequest, authorize, USER_ROLES } from "./auth";
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos } from "./webSearch.js";
 
@@ -491,7 +491,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Sponsor routes
-  app.get("/api/sponsors", isAuthenticated, async (req, res) => {
+  app.get("/api/sponsors", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SPONSOR]), async (req, res) => {
     try {
       const sponsors = await storage.getAllSponsors();
       res.json(sponsors);
@@ -501,7 +501,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/sponsors", isAuthenticated, async (req, res) => {
+  app.post("/api/sponsors", isAuthenticated, authorize([USER_ROLES.ADMIN]), async (req, res) => {
     try {
       const validatedData = insertSponsorSchema.parse(req.body);
       const sponsor = await storage.createSponsor(validatedData);
@@ -516,7 +516,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Advertisement routes
-  app.get("/api/advertisements", isAuthenticated, async (req, res) => {
+  app.get("/api/advertisements", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SPONSOR]), async (req, res) => {
     try {
       const advertisements = await storage.getActiveAdvertisements();
       res.json(advertisements);
@@ -526,7 +526,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/advertisements", isAuthenticated, async (req, res) => {
+  app.post("/api/advertisements", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SPONSOR]), async (req, res) => {
     try {
       const validatedData = insertAdvertisementSchema.parse(req.body);
       const advertisement = await storage.createAdvertisement(validatedData);
@@ -638,7 +638,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Manufacturer Partnership routes
-  app.get("/api/manufacturer-partners", async (req, res) => {
+  app.get("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req, res) => {
     try {
       const status = req.query.status as string;
       let partners;
@@ -656,7 +656,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/manufacturer-partners", isAuthenticated, async (req, res) => {
+  app.post("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN]), async (req, res) => {
     try {
       const partner = await storage.createManufacturerPartner(req.body);
       res.status(201).json(partner);
@@ -705,7 +705,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Application routes
-  app.get("/api/partnership-applications", async (req, res) => {
+  app.get("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req, res) => {
     try {
       const manufacturerId = req.query.manufacturerId as string;
       const retailerName = req.query.retailerName as string;
@@ -726,7 +726,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/partnership-applications", isAuthenticated, async (req, res) => {
+  app.post("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req, res) => {
     try {
       const application = await storage.createPartnershipApplication(req.body);
       res.status(201).json(application);
@@ -756,7 +756,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Document routes
-  app.get("/api/partnership-documents", isAuthenticated, async (req, res) => {
+  app.get("/api/partnership-documents", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req, res) => {
     try {
       const manufacturerId = req.query.manufacturerId as string;
       

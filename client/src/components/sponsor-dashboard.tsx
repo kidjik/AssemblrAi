@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TrendingUp, DollarSign, Eye, MousePointer, Plus, Calendar } from "lucide-react";
+import { TrendingUp, DollarSign, Eye, MousePointer, Plus, Calendar, Shield, Lock } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -30,27 +30,27 @@ export function SponsorDashboard({ isOpen, onClose }: SponsorDashboardProps) {
   const queryClient = useQueryClient();
   const { user, isAuthenticated } = useAuth();
 
-  const { data: advertisements = [], isLoading: adsLoading } = useQuery({
+  // Check if user has proper role access
+  const hasAccess = user && (user.role === 'admin' || user.role === 'sponsor');
+
+  const { data: advertisements = [], isLoading: adsLoading } = useQuery<Advertisement[]>({
     queryKey: ["/api/advertisements"],
-    enabled: isOpen, // Temporary: removed auth requirement
+    enabled: isOpen && hasAccess,
   });
 
-  const { data: products = [], isLoading: productsLoading } = useQuery({
+  const { data: products = [], isLoading: productsLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
-    enabled: isOpen, // Temporary: removed auth requirement
+    enabled: isOpen,
   });
 
-  const { data: sponsors = [], isLoading: sponsorsLoading } = useQuery({
+  const { data: sponsors = [], isLoading: sponsorsLoading } = useQuery<Sponsor[]>({
     queryKey: ["/api/sponsors"],
-    enabled: isOpen, // Temporary: removed auth requirement
+    enabled: isOpen && hasAccess,
   });
 
   const createAdMutation = useMutation({
     mutationFn: async (data: AdvertisementFormData) => {
-      return await apiRequest("/api/advertisements", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("/api/advertisements", "POST", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/advertisements"] });
@@ -109,21 +109,33 @@ export function SponsorDashboard({ isOpen, onClose }: SponsorDashboardProps) {
 
   if (!isOpen) return null;
 
-  // Temporary bypass for demo - remove authentication requirement
-  // if (!isAuthenticated) {
-  //   return (
-  //     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-  //       <div className="bg-white rounded-lg max-w-md w-full p-6">
-  //         <div className="text-center">
-  //           <h2 className="text-xl font-bold text-app-primary mb-4">Authentication Required</h2>
-  //           <p className="text-gray-600 mb-4">You need to be signed in to access the sponsor dashboard.</p>
-  //           <Button onClick={onClose} className="bg-app-primary text-white hover:bg-blue-600">
-  //             Close
-  //           </Button>
-  //         </div>
-  //       </div>
-  //     );
-  // }
+  // Role-based access control - only admins and sponsors can access
+  if (!hasAccess) {
+    return (
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Shield className="w-5 h-5 text-red-500" />
+              Access Restricted
+            </DialogTitle>
+          </DialogHeader>
+          <div className="text-center py-4">
+            <Lock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            <p className="text-gray-600 mb-4">
+              The Sponsor Dashboard is only available to administrators and approved sponsors.
+            </p>
+            <p className="text-sm text-gray-500 mb-6">
+              Current role: {user?.role || 'guest'}
+            </p>
+            <Button onClick={onClose} className="bg-app-primary text-white hover:bg-blue-600">
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">

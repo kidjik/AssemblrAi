@@ -69,10 +69,10 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
     approvedApplications: applications.filter(a => a.applicationStatus === 'approved').length,
   };
 
-  // Authentication check - skip for testing
-  const userRole = (user as any)?.role || 'user';
+  // Role-based access control
+  const hasAccess = user && (user.role === 'admin' || user.role === 'manufacturer');
   
-  if (false && !isAuthenticated) {
+  if (!hasAccess) {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent className="max-w-md">
