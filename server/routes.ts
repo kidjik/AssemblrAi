@@ -17,7 +17,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { generateToken, hashPassword, verifyPassword, type AuthenticatedRequest, authorize, USER_ROLES } from "./auth";
+import { generateToken, hashPassword, verifyPassword, verifyToken, type AuthenticatedRequest, authorize, USER_ROLES } from "./auth";
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos } from "./webSearch.js";
 
@@ -195,12 +195,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  // Auth routes - support both JWT and session auth
+  app.get('/api/auth/user', async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
+      // Try JWT authentication first
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.substring(7);
+        const decoded = verifyToken(token);
+        
+        if (decoded) {
+          const user = await storage.getUser(decoded.id);
+          if (user && user.isActive) {
+            return res.json({
+              id: user.id,
+              email: user.email,
+              username: user.username,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              role: user.role,
+              authProvider: user.authProvider,
+              isActive: user.isActive
+            });
+          }
+        }
+      }
+      
+      // Fall back to session authentication (for Replit auth)
+      if (req.user && req.user.claims) {
+        const userId = req.user.claims.sub;
+        const user = await storage.getUser(userId);
+        if (user) {
+          return res.json(user);
+        }
+      }
+      
+      // Not authenticated
+      return res.status(401).json({ message: "Unauthorized" });
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });

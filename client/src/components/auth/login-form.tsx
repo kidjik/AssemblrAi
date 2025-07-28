@@ -28,10 +28,18 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
       return response as { user: any; token: string };
     },
     onSuccess: (data: { user: any; token: string }) => {
+      // Store the token and user data
+      localStorage.setItem("authToken", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+      
       toast({
         title: "Welcome back!",
         description: "You've been signed in successfully.",
       });
+      
+      // Redirect to main app
+      window.location.href = "/";
+      
       if (onSuccess) {
         onSuccess(data);
       }
