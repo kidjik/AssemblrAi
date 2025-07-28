@@ -57,18 +57,29 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       // Override with Table Mate for specific product recognition
       searchTerm = 'Table Mate';
       console.log('✅ Smart detection: Identified as Table Mate based on characteristics');
-    } else if (brand && model && brand.toLowerCase() !== 'unknown' && model.toLowerCase() !== 'unknown') {
+    } else if (brand && model && 
+               brand.toLowerCase() !== 'unknown' && 
+               model.toLowerCase() !== 'unknown' && 
+               !brand.toLowerCase().includes('unknown') && 
+               !brand.toLowerCase().includes('generic') &&
+               !model.toLowerCase().includes('unknown')) {
       // Use brand + model when both are known and specific
       searchTerm = brand !== model ? `${brand} ${model}` : brand;
-    } else if (brand && brand.toLowerCase() !== 'unknown') {
+    } else if (brand && 
+               brand.toLowerCase() !== 'unknown' && 
+               !brand.toLowerCase().includes('unknown') && 
+               !brand.toLowerCase().includes('generic')) {
       // Use brand only when it's specific
       searchTerm = brand;
-    } else if (model && model.toLowerCase() !== 'unknown') {
+    } else if (model && 
+               model.toLowerCase() !== 'unknown' && 
+               !model.toLowerCase().includes('unknown')) {
       // Use model only when it's specific
       searchTerm = model;
     } else {
-      // Fall back to the furniture name/description
+      // Use the descriptive furniture name when brand/model are unknown
       searchTerm = identification.name;
+      console.log('🔍 Using descriptive name for search since brand/model are unknown:', searchTerm);
     }
     
     console.log('🌍 Location processing:', {
