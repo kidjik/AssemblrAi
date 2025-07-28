@@ -103,25 +103,52 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     
     console.log('Enhanced search query:', searchQuery);
     
-    // Smart retailer prioritization based on product type
+    // Smart retailer prioritization based on product type and category
     const isTableMate = searchTerm.toLowerCase().includes('table mate');
     const isIKEA = (brand && brand.toLowerCase().includes('ikea')) || searchTerm.toLowerCase().includes('ikea') || searchTerm.toLowerCase().includes('kallax');
+    
+    // Prioritize furniture retailers for large furniture categories
+    const largeFurnitureCategories = ['bedroom', 'living-room', 'kitchen', 'office', 'dining-room'];
+    const isLargeFurniture = largeFurnitureCategories.includes(identification.category);
+    const furnitureKeywords = ['daybed', 'dresser', 'bed', 'sofa', 'desk', 'bookcase', 'storage', 'cabinet', 'table', 'chair'];
+    const hasStorageFurniture = furnitureKeywords.some(keyword => searchTerm.toLowerCase().includes(keyword));
+    
+    console.log('🏠 Furniture categorization:', {
+      category: identification.category,
+      isLargeFurniture,
+      hasStorageFurniture,
+      searchTerm: searchTerm.toLowerCase(),
+      willPrioritizeIKEA: isLargeFurniture || hasStorageFurniture
+    });
     
     // Build purchase options with smart retailer prioritization
     const purchaseOptions: WebSearchResult[] = [];
     
-    // IKEA first for IKEA products (primary seller)
-    if (isIKEA) {
+    // IKEA first for IKEA products OR large furniture items (major furniture retailer)
+    if (isIKEA || isLargeFurniture || hasStorageFurniture) {
       purchaseOptions.push({
         title: tagFound ? `${searchTerm} Model ${serialNumber || searchTerm} - IKEA Official` : `${searchTerm} - Buy Online at IKEA`,
         url: tagFound ? 
           `https://www.google.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(searchQuery)}` : 
           `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(searchTerm)}`,
-        description: tagFound ? `Official IKEA search for exact model ${searchTerm}` : `Shop ${searchTerm} online at IKEA with delivery and pickup options - Primary retailer`,
+        description: tagFound ? `Official IKEA search for exact model ${searchTerm}` : `Shop ${searchTerm} online at IKEA with delivery and pickup options - Major furniture retailer`,
         source: 'purchase',
         price: isCanada ? 'CAD $40-180' : '$30-150',
         store: 'IKEA',
         rating: 4.5
+      });
+    }
+    
+    // Wayfair second for large furniture (major online furniture retailer)
+    if (isLargeFurniture || hasStorageFurniture) {
+      purchaseOptions.push({
+        title: `${searchTerm} - Shop at Wayfair`,
+        url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(searchTerm)}`,
+        description: `Browse ${searchTerm} with free shipping options - Major online furniture retailer`,
+        source: 'purchase',
+        price: isCanada ? 'CAD $80-350' : '$60-280',
+        store: 'Wayfair',
+        rating: 4.3
       });
     }
     
