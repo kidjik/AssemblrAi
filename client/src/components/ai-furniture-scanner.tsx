@@ -552,7 +552,7 @@ export function AIFurnitureScanner({ isOpen, onClose, onProductSelect }: AIFurni
                           </p>
                           {product.matchScore && (
                             <Badge variant="secondary" className="text-xs mt-1">
-                              {Math.round(product.matchScore)}% match
+                              {Math.min(99, Math.round(product.matchScore))}% match
                             </Badge>
                           )}
                         </div>
