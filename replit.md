@@ -266,16 +266,17 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Registration Working**: Account creation fully functional with proper validation and error handling
 - ✅ **Login Working**: Authentication system verified with test accounts and JWT token generation
 
-### January 28, 2025 - Home Fixture Search Optimization & Hardware Store Prioritization Complete ✅
-- ✅ **Generic Search Terms for Home Fixtures**: Fixed overly specific search terms causing no results (e.g., "smoke detector" instead of "First Alert cannot determine model")
+### January 28, 2025 - Safety Disclaimers for Dangerous DIY & Home Fixture Optimization Complete ✅
+- ✅ **Critical Safety Feature**: Added comprehensive safety disclaimers for dangerous DIY installations (electrical, plumbing, HVAC)
+- ✅ **Electric Baseboard Heater Warning**: Specific warnings for electrical hazards that can cause injury, death, or fire
+- ✅ **Professional Installation Alerts**: Clear messaging to hire licensed electricians, plumbers, or HVAC technicians
+- ✅ **Local Technician Finder**: Guidance to search "licensed electricians near me" and contact building departments
+- ✅ **Multi-Category Safety Coverage**: Electrical (baseboard heaters, ceiling fans, outlets), plumbing (water heaters, gas lines), HVAC systems
+- ✅ **Generic Search Terms for Home Fixtures**: Fixed overly specific search terms causing no results (e.g., "smoke detector" instead of complex model details)
 - ✅ **Smart Search Strategy**: Home fixtures now use generic, successful search terms ("ceiling light", "thermostat", "door handle", etc.)
-- ✅ **Hardware Store Prioritization**: Enhanced retailer matching to prioritize hardware stores for home fixtures (lights, doors, sinks, etc.)
+- ✅ **Hardware Store Prioritization**: Enhanced retailer matching to prioritize hardware stores for home fixtures
 - ✅ **Canadian Tire First for Canada**: Canadian users now see Canadian Tire as the top retailer for home fixtures per user feedback
-- ✅ **Comprehensive Home Fixture Detection**: Added detection for lights, windows, baseboards, doors, handles, sinks, faucets, bathtubs, ranges, heaters, switches, thermostats, HVAC, flooring
-- ✅ **Smart Retailer Logic**: Home fixtures show Canadian Tire → Home Depot → Lowe's priority order in Canada
-- ✅ **User Feedback Integration**: Direct response to user finding products at Canadian Tire while Home Depot had errors, plus search term optimization
-- ✅ **Enhanced Categorization**: isHomeFixture logic covers lighting, home-improvement, appliances, and specific fixture keywords
-- ✅ **Search Result Improvement**: Fixed "too specific details and no results" issue by using practical product names
+- ✅ **User Safety Priority**: App now warns users about dangerous DIY attempts and promotes professional installation for safety
 
 ### January 28, 2025 - Enhanced AI Scanner for Broader Home Product Categories Complete ✅
 - ✅ **Expanded Product Recognition**: Enhanced AI scanner to identify home appliances, electronics, baseboard heaters, light fixtures beyond furniture
