@@ -122,6 +122,8 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
       }
       return response.json();
     },
+    staleTime: 5 * 60 * 1000, // 5 minutes cache
+    gcTime: 10 * 60 * 1000, // 10 minutes garbage collection
   });
 
   if (isLoading) {
