@@ -500,7 +500,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Manufacturer Partnership routes
-  app.get("/api/manufacturer-partners", isAuthenticated, async (req, res) => {
+  app.get("/api/manufacturer-partners", async (req, res) => {
     try {
       const status = req.query.status as string;
       let partners;
@@ -567,7 +567,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Application routes
-  app.get("/api/partnership-applications", isAuthenticated, async (req, res) => {
+  app.get("/api/partnership-applications", async (req, res) => {
     try {
       const manufacturerId = req.query.manufacturerId as string;
       const retailerName = req.query.retailerName as string;

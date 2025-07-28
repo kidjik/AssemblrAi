@@ -101,14 +101,28 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
   const { isAuthenticated, isLoading, user } = useAuth();
 
   // Queries
-  const { data: partners = [] } = useQuery<ManufacturerPartner[]>({
+  const { data: partners = [], isLoading: partnersLoading, error: partnersError } = useQuery<ManufacturerPartner[]>({
     queryKey: ["/api/manufacturer-partners"],
-    enabled: isOpen,
+    enabled: isOpen && isAuthenticated,
+    retry: (failureCount, error: any) => {
+      // Don't retry on 401 errors - user needs to re-authenticate
+      if (error?.message?.includes('401') || error?.status === 401) {
+        return false;
+      }
+      return failureCount < 3;
+    },
   });
 
-  const { data: applications = [] } = useQuery<PartnershipApplication[]>({
+  const { data: applications = [], isLoading: applicationsLoading, error: applicationsError } = useQuery<PartnershipApplication[]>({
     queryKey: ["/api/partnership-applications"],
-    enabled: isOpen,
+    enabled: isOpen && isAuthenticated,
+    retry: (failureCount, error: any) => {
+      // Don't retry on 401 errors - user needs to re-authenticate
+      if (error?.message?.includes('401') || error?.status === 401) {
+        return false;
+      }
+      return failureCount < 3;
+    },
   });
 
   const { data: documents = [] } = useQuery<PartnershipDocument[]>({
@@ -322,10 +336,10 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
             
             <div className="flex gap-3">
               <Button 
-                onClick={() => window.location.href = '/login'} 
+                onClick={() => window.location.href = '/api/login'} 
                 className="flex-1"
               >
-                Login
+                Sign In with Replit
               </Button>
               <Button 
                 variant="outline" 
@@ -597,33 +611,83 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
             </div>
 
             <div className="space-y-4">
-              {applications.map((application) => {
-                const partner = partners.find(p => p.id === application.manufacturerId);
-                return (
-                  <Card key={application.id}>
-                    <CardContent className="p-4">
-                      <div className="flex items-start justify-between mb-4">
-                        <div>
-                          <h4 className="font-semibold">{partner?.companyName} → {application.retailerName}</h4>
-                          <p className="text-sm text-gray-600">Volume: {application.estimatedVolume} products/month</p>
+              {applicationsLoading ? (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <div className="animate-pulse space-y-4">
+                      <div className="h-4 bg-gray-200 rounded w-3/4 mx-auto"></div>
+                      <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto"></div>
+                    </div>
+                    <p className="text-gray-600 mt-4">Loading applications...</p>
+                  </CardContent>
+                </Card>
+              ) : applicationsError ? (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">Unable to Load Applications</h3>
+                    <p className="text-gray-600 mb-4">
+                      There was an error loading partnership applications. This might be due to authentication issues.
+                    </p>
+                    <Button 
+                      onClick={() => window.location.href = '/api/login'}
+                      className="mr-2"
+                    >
+                      Re-authenticate
+                    </Button>
+                    <Button 
+                      variant="outline"
+                      onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/partnership-applications"] })}
+                    >
+                      Retry
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : applications.length === 0 ? (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <FileText className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No Applications Yet</h3>
+                    <p className="text-gray-600 mb-6">
+                      No retailer partnership applications have been submitted yet.
+                    </p>
+                    {selectedPartner && (
+                      <Button onClick={() => setShowApplicationForm(true)}>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Submit First Application
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              ) : (
+                applications.map((application) => {
+                  const partner = partners.find(p => p.id === application.manufacturerId);
+                  return (
+                    <Card key={application.id}>
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between mb-4">
+                          <div>
+                            <h4 className="font-semibold">{partner?.companyName} → {application.retailerName}</h4>
+                            <p className="text-sm text-gray-600">Volume: {application.estimatedVolume} products/month</p>
+                          </div>
+                          <Badge className={`${STATUS_COLORS[application.applicationStatus as keyof typeof STATUS_COLORS]} flex items-center gap-1`}>
+                            {getStatusIcon(application.applicationStatus)}
+                            {application.applicationStatus}
+                          </Badge>
                         </div>
-                        <Badge className={`${STATUS_COLORS[application.applicationStatus as keyof typeof STATUS_COLORS]} flex items-center gap-1`}>
-                          {getStatusIcon(application.applicationStatus)}
-                          {application.applicationStatus}
-                        </Badge>
-                      </div>
 
-                      <div className="space-y-2">
-                        <p className="text-sm"><strong>Categories:</strong> {application.productCategories?.join(", ")}</p>
-                        <p className="text-sm"><strong>Business Plan:</strong> {application.businessPlan}</p>
-                        {application.submissionDate && (
-                          <p className="text-sm"><strong>Submitted:</strong> {new Date(application.submissionDate).toLocaleDateString()}</p>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
+                        <div className="space-y-2">
+                          <p className="text-sm"><strong>Categories:</strong> {application.productCategories?.join(", ")}</p>
+                          <p className="text-sm"><strong>Business Plan:</strong> {application.businessPlan}</p>
+                          {application.submissionDate && (
+                            <p className="text-sm"><strong>Submitted:</strong> {new Date(application.submissionDate).toLocaleDateString()}</p>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })
+              )}
               </div>
             </TabsContent>
 
