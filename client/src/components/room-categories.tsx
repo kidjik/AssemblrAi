@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Product, ROOM_CATEGORIES } from "@shared/schema";
 import { TrendingUp, Star } from "lucide-react";
 
@@ -105,6 +106,32 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
 
   return (
     <section className="container-safe pb-8">
+      {/* What's Hot Section */}
+      <div className="mb-6">
+        <Card 
+          className="cursor-pointer transition-all duration-200 hover:shadow-lg border-0 bg-gradient-to-r from-orange-50 to-red-50 shadow-sm"
+          onClick={() => onCategorySelect ? onCategorySelect('whats-hot') : handleTrendingClick()}
+        >
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl flex items-center justify-center">
+                  <TrendingUp className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg text-gray-900">What's Hot 🔥</h3>
+                  <p className="text-sm text-gray-600">2025 Trending Furniture</p>
+                </div>
+              </div>
+              <Badge className="bg-orange-500 text-white">AI-Powered</Badge>
+            </div>
+            <p className="text-sm text-gray-700">
+              Discover the hottest furniture trends powered by AI analysis of 2025 design movements
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Featured Products Section */}
       <div className="mb-8">
         <h2 className="text-xl font-bold text-app-dark mb-5 tracking-tight">Featured Products</h2>
