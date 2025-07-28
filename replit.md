@@ -248,6 +248,8 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Accurate Price Validation**: AI estimates now correctly predict kitchen cabinet pricing within 5-10% accuracy
 - ✅ **Category-Specific Pricing**: Enhanced pricing logic for kitchen items, IKEA furniture complexity, and Canadian market conditions
 - ✅ **Real-World Testing**: Confirmed accurate pricing for IKEA KNOXHULT kitchen units at CAD $369 (within AI estimate range)
+- ✅ **IKEA BRIMNES Recognition**: Added specific guidance for identifying IKEA BRIMNES bookcases with dark finishes and drawers
+- ✅ **Bookcase Pricing Update**: Updated pricing model with IKEA BRIMNES bookcase at CAD $129 for more accurate estimates
 
 ### January 27, 2025 - AI Search Precision & IKEA Prioritization Complete ✅
 - ✅ **Search Query Optimization**: Fixed search to use "Brand + Model" instead of full descriptive names for more precise results

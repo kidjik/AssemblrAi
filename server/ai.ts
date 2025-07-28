@@ -117,9 +117,11 @@ Focus on identifying brands AND models by looking for:
 - MALM (minimalist bedroom furniture)
 - KALLAX (cube storage systems)
 - BEKANT (office desks)
-- BILLY (bookcases)
+- BILLY (bookcases - simple, basic design)
+- BRIMNES (bookcases with drawers - dark finishes, combination of shelves and bottom drawers)
 - POÄNG (curved armchairs)
 - FRIHETEN (sleeper sofas)
+- KNOXHULT (budget kitchen cabinets)
 
 **Ashley Furniture Models:**
 - Signature Design collections
@@ -333,7 +335,13 @@ Key Pricing Guidelines:
 - Factor in regional pricing differences (Canada vs US)
 - Kitchen furniture typically costs more due to hardware and countertops
 
-Always err on the higher side for complex furniture like kitchen cabinets, as they often include expensive components.`,
+Always err on the higher side for complex furniture like kitchen cabinets, as they often include expensive components.
+
+IMPORTANT: When you see dark wood bookcases with drawers and clean design, consider IKEA BRIMNES series. Look for:
+- Dark finish (black/brown) 
+- Combination of open shelves and drawers
+- Clean, minimal hardware design
+- Laminated particle board construction`,
         messages: [
           {
             role: 'user',
@@ -349,10 +357,12 @@ Currency: ${currency}
 
 IMPORTANT: Kitchen cabinets often cost more than expected due to countertops, hardware, and assembly complexity. Always consider the full unit cost including all components.
 
-For IKEA kitchen items specifically:
-- KNOXHULT series: Basic budget line, but complete units can be $200-400+ CAD
-- Include countertop, doors, drawers, and hardware in pricing
+For IKEA items specifically:
+- KNOXHULT series: Basic budget kitchen line, complete units $200-400+ CAD
+- BRIMNES series: Popular bedroom/living room storage, bookcases $80-200+ CAD
+- Include all components (shelves, drawers, hardware) in pricing
 - Factor in Canadian retail markup and taxes
+- Look for IKEA's distinctive design features: clean lines, integrated handles, laminated finishes
 
 Provide a JSON response with:
 {
@@ -422,8 +432,13 @@ Consider current market prices, brand positioning, furniture category, and regio
             lowPrice = isCanada ? 200 : 150;
             highPrice = isCanada ? 400 : 300;
           } else if (identification.category === 'bedroom' || identification.category === 'living-room') {
-            lowPrice = isCanada ? 100 : 80;
-            highPrice = isCanada ? 300 : 250;
+            if (identification.description?.toLowerCase().includes('bookcase') || identification.description?.toLowerCase().includes('bookshelf')) {
+              lowPrice = isCanada ? 100 : 80;
+              highPrice = isCanada ? 200 : 160; // IKEA BRIMNES bookcase is $129 CAD
+            } else {
+              lowPrice = isCanada ? 100 : 80;
+              highPrice = isCanada ? 300 : 250;
+            }
           } else {
             lowPrice = isCanada ? 40 : 30;
             highPrice = isCanada ? 180 : 150;
