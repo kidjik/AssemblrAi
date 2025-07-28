@@ -121,7 +121,10 @@ export default function Profile() {
                 </div>
                 
                 <Button 
-                  onClick={() => setLocation('/')}
+                  onClick={() => {
+                    // For deployment, navigate to /home to trigger guest mode
+                    window.location.href = '/home';
+                  }}
                   variant="ghost"
                   className="w-full text-gray-600 hover:text-gray-800"
                   size="lg"
