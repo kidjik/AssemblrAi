@@ -7,6 +7,8 @@ interface WebSearchResult {
   price?: string;
   rating?: number;
   store?: string;
+  estimatedPrice?: string;
+  priceConfidence?: number;
 }
 
 interface FurnitureIdentification {
@@ -21,10 +23,22 @@ interface FurnitureIdentification {
   searchTerms: string[];
 }
 
+import { estimateFurniturePrice } from './ai.js';
+
 export async function searchWebForAssemblyVideos(identification: FurnitureIdentification, userLocation?: string): Promise<WebSearchResult[]> {
   try {
     console.log('Searching web for furniture information (purchase, reviews, assembly)...');
     console.log('User location:', userLocation || 'Not specified (defaulting to US)');
+    
+    // Get AI price estimation
+    let priceEstimate;
+    try {
+      priceEstimate = await estimateFurniturePrice(identification, userLocation);
+      console.log('AI price estimation:', priceEstimate);
+    } catch (error) {
+      console.warn('Price estimation failed, using fallback pricing:', error);
+      priceEstimate = null;
+    }
     
     const brand = identification.brand;
     const model = identification.model;
@@ -165,16 +179,33 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       });
     }
     
+    // Helper function to get AI price or fallback
+    const getPrice = (retailerName: string) => {
+      if (priceEstimate) {
+        const retailerSpecific = priceEstimate.retailerSpecific?.find(r => 
+          r.retailer.toLowerCase().includes(retailerName.toLowerCase())
+        );
+        if (retailerSpecific) {
+          return retailerSpecific.priceRange;
+        }
+        // Use general AI estimate
+        return `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}`;
+      }
+      // Fallback to original logic
+      return isTableMate ? (isCanada ? 'CAD $28-68' : '$22-52') :
+             isLargeFurniture ? (isCanada ? 'CAD $200-600' : '$150-450') :
+             (isCanada ? 'CAD $30-150' : '$25-120');
+    };
+
     // Amazon (always high priority)
     purchaseOptions.push({
       title: `${searchTerm} - Amazon`,
       url: `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(searchTerm)}`,
       description: `${searchTerm} with fast Prime delivery`,
       source: 'purchase',
-      price: isIKEA ? (isCanada ? 'CAD $180-750' : '$150-550') : 
-             isTableMate ? (isCanada ? 'CAD $28-68' : '$22-52') :
-             isLargeFurniture ? (isCanada ? 'CAD $200-600' : '$150-450') :
-             (isCanada ? 'CAD $30-150' : '$25-120'),
+      price: getPrice('Amazon'),
+      estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
+      priceConfidence: priceEstimate?.confidence,
       store: 'Amazon',
       rating: 4.0
     });
