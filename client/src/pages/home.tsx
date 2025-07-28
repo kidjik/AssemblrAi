@@ -191,11 +191,7 @@ export default function Home() {
         </header>
         
         <div className="container-safe py-6">
-          <TrendingFurniture onSearchProduct={(searchTerms) => {
-            // Handle search for similar products
-            setSearchQuery(searchTerms.join(" "));
-            setCurrentView("all");
-          }} />
+          <TrendingFurniture />
         </div>
       </div>
     );
