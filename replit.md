@@ -252,6 +252,8 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Bookcase Pricing Update**: Updated pricing model with IKEA BRIMNES bookcase at CAD $129 for more accurate estimates
 - ✅ **Continuous Learning**: AI scanner continues to learn from user feedback - second BRIMNES bookcase confirmed by user for further model refinement
 - ✅ **Recognition Enhancement**: Added more specific BRIMNES identification features (charcoal/gray finishes, integrated handles, 74" height specifications)
+- ✅ **Database Matching Improvement**: Enhanced product matching algorithm to better connect IKEA BRIMNES identification with existing assembly videos
+- ✅ **Match Score Enhancement**: Added priority scoring (80 points) for IKEA + BRIMNES combinations to improve database video discovery
 
 ### January 27, 2025 - AI Search Precision & IKEA Prioritization Complete ✅
 - ✅ **Search Query Optimization**: Fixed search to use "Brand + Model" instead of full descriptive names for more precise results
