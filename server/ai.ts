@@ -321,14 +321,19 @@ export async function estimateFurniturePrice(
         system: `You are a furniture pricing expert with deep knowledge of current market prices across major retailers. Provide accurate price estimates for furniture based on brand, category, and regional market conditions.
 
 Key Pricing Guidelines:
-- IKEA furniture: Typically ranges from $30-200 for most items
+- IKEA furniture: Wide range from $30-400+ depending on item complexity
+  * Small items (shelves, accessories): $30-100
+  * Kitchen cabinets with countertops: $200-400+ CAD
+  * Large furniture (beds, sofas, storage): $200-600+
 - Table Mate: Usually $20-50 depending on model
-- Large furniture (sofas, dressers, beds): $150-800+ depending on quality
-- Assembly furniture: Generally lower cost than pre-assembled
-- Consider brand reputation and material quality
+- Kitchen cabinets: $150-500+ per unit (including countertops and hardware)
+- Large furniture (sofas, dressers, beds): $200-1000+ depending on quality
+- Assembly furniture: Can be expensive for complex items like kitchens
+- Consider brand reputation, material quality, and item complexity
 - Factor in regional pricing differences (Canada vs US)
+- Kitchen furniture typically costs more due to hardware and countertops
 
-Always provide realistic price ranges based on current market conditions, not inflated estimates.`,
+Always err on the higher side for complex furniture like kitchen cabinets, as they often include expensive components.`,
         messages: [
           {
             role: 'user',
@@ -341,6 +346,13 @@ Description: ${identification.description}
 Confidence: ${identification.confidence}%
 Location: ${isCanada ? 'Canada' : 'United States'}
 Currency: ${currency}
+
+IMPORTANT: Kitchen cabinets often cost more than expected due to countertops, hardware, and assembly complexity. Always consider the full unit cost including all components.
+
+For IKEA kitchen items specifically:
+- KNOXHULT series: Basic budget line, but complete units can be $200-400+ CAD
+- Include countertop, doors, drawers, and hardware in pricing
+- Factor in Canadian retail markup and taxes
 
 Provide a JSON response with:
 {
@@ -406,8 +418,19 @@ Consider current market prices, brand positioning, furniture category, and regio
         let highPrice = 100;
         
         if (identification.brand?.toLowerCase().includes('ikea')) {
-          lowPrice = isCanada ? 40 : 30;
-          highPrice = isCanada ? 180 : 150;
+          if (identification.category === 'kitchen') {
+            lowPrice = isCanada ? 200 : 150;
+            highPrice = isCanada ? 400 : 300;
+          } else if (identification.category === 'bedroom' || identification.category === 'living-room') {
+            lowPrice = isCanada ? 100 : 80;
+            highPrice = isCanada ? 300 : 250;
+          } else {
+            lowPrice = isCanada ? 40 : 30;
+            highPrice = isCanada ? 180 : 150;
+          }
+        } else if (identification.category === 'kitchen') {
+          lowPrice = isCanada ? 150 : 120;
+          highPrice = isCanada ? 500 : 400;
         } else if (identification.category === 'bedroom' || identification.category === 'living-room') {
           lowPrice = isCanada ? 100 : 80;
           highPrice = isCanada ? 600 : 500;
