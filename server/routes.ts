@@ -790,7 +790,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           adjustedCurrency = 'CAD';
         }
         
-        // Update retailer URLs for Canadian users
+        // Update retailer URLs for Canadian users with specific product searches
         if (location === 'CA' && product.retailerUrl) {
           if (product.retailerUrl.includes('ikea.com/us')) {
             adjustedRetailerUrl = product.retailerUrl.replace('ikea.com/us', 'ikea.com/ca');
@@ -798,6 +798,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
             adjustedRetailerUrl = product.retailerUrl.replace('wayfair.com', 'wayfair.ca');
           } else if (product.retailerUrl.includes('westelm.com')) {
             adjustedRetailerUrl = product.retailerUrl.replace('westelm.com', 'westelm.ca');
+          }
+        }
+        
+        // If no specific retailer URL, generate product-specific search URLs
+        if (!adjustedRetailerUrl) {
+          const searchQuery = encodeURIComponent(`${product.brand} ${product.name}`);
+          const brand = product.brand.toLowerCase();
+          
+          if (brand.includes('ikea')) {
+            const domain = location === 'CA' ? 'ikea.com/ca/en' : 'ikea.com/us/en';
+            adjustedRetailerUrl = `https://www.${domain}/search/?q=${searchQuery}`;
+          } else if (brand.includes('wayfair') || brand.includes('mercury row')) {
+            const domain = location === 'CA' ? 'wayfair.ca' : 'wayfair.com';
+            adjustedRetailerUrl = `https://www.${domain}/keyword.php?keyword=${searchQuery}`;
+          } else if (brand.includes('west elm') || brand.includes('cb2')) {
+            const domain = location === 'CA' ? 'westelm.ca' : 'westelm.com';
+            adjustedRetailerUrl = `https://www.${domain}/search/results.html?words=${searchQuery}`;
           }
         }
         
