@@ -13,6 +13,8 @@ interface TrendingProduct {
   estimatedPrice: string;
   popularRetailers: string[];
   searchTerms: string[];
+  specificExample?: string;
+  exampleLink?: string;
 }
 
 interface TrendingFurnitureProps {
@@ -177,6 +179,28 @@ export default function TrendingFurniture({ onSearchProduct }: TrendingFurniture
                 </div>
                 <p className="text-xs text-gray-600 pl-6">{product.whyTrending}</p>
               </div>
+
+              {/* Specific Product Example */}
+              {product.specificExample && (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Star className="w-4 h-4 text-blue-600" />
+                    <span className="text-xs font-medium text-blue-700">Specific Example:</span>
+                  </div>
+                  <p className="text-xs text-gray-700 mb-2">{product.specificExample}</p>
+                  {product.exampleLink && (
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      className="w-full text-xs border-blue-300 text-blue-700 hover:bg-blue-100"
+                      onClick={() => window.open(product.exampleLink, '_blank')}
+                    >
+                      <ExternalLink className="w-3 h-3 mr-1" />
+                      View Product
+                    </Button>
+                  )}
+                </div>
+              )}
 
               <div className="flex justify-between items-center mb-3">
                 <div className="text-sm">
