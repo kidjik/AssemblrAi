@@ -347,7 +347,7 @@ export default function Home() {
             <Camera className="w-6 h-6 mb-2" />
             <h3 className="font-bold text-xs mb-1">AI Scan</h3>
             <p className="text-purple-100 text-xs mb-2 leading-relaxed">
-              Photo identify
+              AI + QR scan
             </p>
             <Button 
               onClick={() => {
