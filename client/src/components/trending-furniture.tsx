@@ -35,37 +35,52 @@ const formatPrice = (price: string | null, currency: string, location: string) =
 
 // Helper function to get retailer-specific search URL
 const getRetailerSearchUrl = (product: BestSellerProduct, location: string) => {
-  const searchQuery = `${product.brand} ${product.name}`;
-  const encodedQuery = encodeURIComponent(searchQuery);
   const brand = product.brand.toLowerCase();
   
-  // Enhanced product-specific search URLs
+  // Smart search query - exclude brand name when searching on brand's own website
+  const getSmartSearchQuery = (productName: string, brandName: string, isOwnSite: boolean) => {
+    if (isOwnSite) {
+      // Remove brand name from search when on brand's own site
+      return productName.replace(new RegExp(brandName, 'gi'), '').trim();
+    }
+    return `${brandName} ${productName}`;
+  };
+  
+  // Enhanced product-specific search URLs with smart query logic
   if (brand.includes('ikea')) {
     const domain = location === 'CA' ? 'ikea.com/ca/en' : 'ikea.com/us/en';
-    // Use IKEA's product search which is more specific than category browse
+    const smartQuery = getSmartSearchQuery(product.name, product.brand, true);
+    const encodedQuery = encodeURIComponent(smartQuery);
     return `https://www.${domain}/search/?q=${encodedQuery}`;
   }
   
   if (brand.includes('wayfair') || brand.includes('mercury row')) {
     const domain = location === 'CA' ? 'wayfair.ca' : 'wayfair.com';
-    // Wayfair's search is very specific for product names
+    const isWayfairBrand = brand.includes('wayfair');
+    const smartQuery = getSmartSearchQuery(product.name, product.brand, isWayfairBrand);
+    const encodedQuery = encodeURIComponent(smartQuery);
     return `https://www.${domain}/keyword.php?keyword=${encodedQuery}`;
   }
   
   if (brand.includes('west elm') || brand.includes('cb2')) {
     const domain = location === 'CA' ? 'westelm.ca' : 'westelm.com';
+    const isWestElmBrand = brand.includes('west elm');
+    const smartQuery = getSmartSearchQuery(product.name, product.brand, isWestElmBrand);
+    const encodedQuery = encodeURIComponent(smartQuery);
     return `https://www.${domain}/search/results.html?words=${encodedQuery}`;
   }
   
   if (brand.includes('article')) {
-    // Article has good product search
+    const smartQuery = getSmartSearchQuery(product.name, product.brand, true);
+    const encodedQuery = encodeURIComponent(smartQuery);
     return `https://www.article.com/search?q=${encodedQuery}`;
   }
   
-  // Enhanced generic search with specific product terms
+  // Enhanced generic search with full product terms for other sites
+  const fullSearchQuery = `${product.brand} ${product.name}`;
   const specificSearch = location === 'CA' ? 
-    `https://www.google.ca/search?q="${searchQuery}"+buy+canada+furniture` :
-    `https://www.google.com/search?q="${searchQuery}"+buy+furniture+store`;
+    `https://www.google.ca/search?q="${fullSearchQuery}"+buy+canada+furniture` :
+    `https://www.google.com/search?q="${fullSearchQuery}"+buy+furniture+store`;
   
   return specificSearch;
 };
