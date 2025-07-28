@@ -103,7 +103,7 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
   // Queries
   const { data: partners = [], isLoading: partnersLoading, error: partnersError } = useQuery<ManufacturerPartner[]>({
     queryKey: ["/api/manufacturer-partners"],
-    enabled: isOpen && isAuthenticated,
+    enabled: isOpen,
     retry: (failureCount, error: any) => {
       // Don't retry on 401 errors - user needs to re-authenticate
       if (error?.message?.includes('401') || error?.status === 401) {
@@ -115,7 +115,7 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
 
   const { data: applications = [], isLoading: applicationsLoading, error: applicationsError } = useQuery<PartnershipApplication[]>({
     queryKey: ["/api/partnership-applications"],
-    enabled: isOpen && isAuthenticated,
+    enabled: isOpen,
     retry: (failureCount, error: any) => {
       // Don't retry on 401 errors - user needs to re-authenticate
       if (error?.message?.includes('401') || error?.status === 401) {
@@ -867,8 +867,6 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
             </form>
           </DialogContent>
         </Dialog>
-          </div>
-        </div>
 
         {/* Application Form Dialog */}
         <Dialog open={showApplicationForm} onOpenChange={setShowApplicationForm}>
@@ -934,7 +932,8 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
             </form>
           </DialogContent>
         </Dialog>
-        
+          </Tabs>
+        </div>
       </DialogContent>
     </Dialog>
   );
