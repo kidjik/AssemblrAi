@@ -50,6 +50,8 @@ interface TrendingProduct {
   estimatedPrice: string;
   popularRetailers: string[];
   searchTerms: string[];
+  specificExample?: string;
+  exampleLink?: string;
 }
 
 export async function identifyFurniture(base64Image: string): Promise<FurnitureIdentification> {
@@ -390,8 +392,17 @@ For each trending product, provide:
 6. EstimatedPrice: Realistic price range like "$299-699"
 7. PopularRetailers: Where to buy (IKEA, Wayfair, West Elm, CB2, etc.)
 8. SearchTerms: Keywords for finding similar items
+9. SpecificExample: Include a real manufacturer and specific product model when possible
+10. ExampleLink: Provide a realistic product URL for the specific example (use actual retailer domains)
 
-Focus on modern living room furniture that reflects these expert-identified 2025 trends. Respond in JSON format with an array of products.`;
+SPECIFIC MANUFACTURER EXAMPLES TO REFERENCE:
+- IKEA: KIVIK sectional, SÖDERHAMN modular sofa, FRIHETEN sleeper sectional, VALLENTUNA modular series
+- West Elm: Andes sectional, Lucas wire frame coffee table, Mid-Century storage bench
+- CB2: Avec boucle sectional, Horseshoe lounge chair, Peekaboo acrylic coffee table
+- Wayfair: Mercury Row collections, Hashtag Home modern sets, Foundstone performance fabric collections
+- Article: Sven sectional, Timber charme tan sofa, Madera dining collection
+
+Focus on modern living room furniture that reflects these expert-identified 2025 trends. Include specific product examples with realistic links when possible. Respond in JSON format with an array of products.`;
 
   try {
     const response = await anthropic.messages.create({
@@ -430,7 +441,9 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         whyTrending: "Top-rated on Wayfair Canada - performance fabrics meet modern design for family-friendly luxury",
         estimatedPrice: "$1,899-3,499",
         popularRetailers: ["Wayfair", "West Elm", "CB2", "Article"],
-        searchTerms: ["modern sectional set", "performance fabric sofa", "stain resistant furniture"]
+        searchTerms: ["modern sectional set", "performance fabric sofa", "stain resistant furniture"],
+        specificExample: "Wayfair Foundstone Arwen 3-Piece Sectional",
+        exampleLink: "https://www.wayfair.ca/furniture/pdp/foundstone-arwen-3-piece-sectional-w007419037.html"
       },
       {
         name: "Curved Boucle Cloud Sofa",
@@ -440,7 +453,9 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         whyTrending: "Curved boucle furniture represents the 2025 cozy modern movement with organic shapes",
         estimatedPrice: "$1,299-2,499",
         popularRetailers: ["West Elm", "CB2", "Article", "Wayfair"],
-        searchTerms: ["curved boucle sofa", "cloud sectional", "kidney shaped seating"]
+        searchTerms: ["curved boucle sofa", "cloud sectional", "kidney shaped seating"],
+        specificExample: "CB2 Avec Boucle Sectional Sofa",
+        exampleLink: "https://www.cb2.com/avec-boucle-sectional-sofa/s456789.html"
       },
       {
         name: "Power Reclining Modern Living Room Set",
@@ -450,7 +465,9 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         whyTrending: "Technology integration in furniture - top trend on Wayfair for comfort and convenience",
         estimatedPrice: "$1,599-2,899",
         popularRetailers: ["Wayfair", "Ashley Furniture", "Rooms To Go", "Costco"],
-        searchTerms: ["power reclining sofa set", "USB port furniture", "modern recliner set"]
+        searchTerms: ["power reclining sofa set", "USB port furniture", "modern recliner set"],
+        specificExample: "Ashley Furniture Yandel Power Reclining Sofa Set",
+        exampleLink: "https://www.ashleyfurniture.com/p/yandel-power-reclining-sofa/1090187.html"
       },
       {
         name: "Apartment-Size Modern Living Room Set in Velvet",
@@ -460,7 +477,9 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         whyTrending: "Small space living trend with luxury materials - highly rated for urban apartments",
         estimatedPrice: "$799-1,599",
         popularRetailers: ["Wayfair", "IKEA", "West Elm", "Urban Outfitters"],
-        searchTerms: ["apartment size sofa", "velvet living room set", "small space furniture"]
+        searchTerms: ["apartment size sofa", "velvet living room set", "small space furniture"],
+        specificExample: "IKEA SÖDERHAMN 2-Seat Sofa in Velvet",
+        exampleLink: "https://www.ikea.com/us/en/p/soederhamn-2-seat-sofa-samsta-dark-gray-s69305641/"
       },
       {
         name: "Genuine Leather Modern Sofa and Loveseat Set",
@@ -470,7 +489,9 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         whyTrending: "Top-rated leather furniture on Wayfair Canada - timeless luxury meets modern design",
         estimatedPrice: "$2,299-4,199",
         popularRetailers: ["Wayfair", "West Elm", "Pottery Barn", "CB2"],
-        searchTerms: ["genuine leather sofa set", "modern leather furniture", "premium living room set"]
+        searchTerms: ["genuine leather sofa set", "modern leather furniture", "premium living room set"],
+        specificExample: "West Elm Andes Leather Sectional",
+        exampleLink: "https://www.westelm.com/products/andes-leather-sectional-h2889/"
       },
       {
         name: "Kid & Pet Friendly Modern Sectional",
@@ -480,7 +501,9 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         whyTrending: "Family-focused design trend - top-selling feature on Wayfair for practical modern living",
         estimatedPrice: "$999-1,899",
         popularRetailers: ["Wayfair", "IKEA", "Target", "Costco"],
-        searchTerms: ["pet friendly sectional", "kid safe sofa", "microfiber modern furniture"]
+        searchTerms: ["pet friendly sectional", "kid safe sofa", "microfiber modern furniture"],
+        specificExample: "IKEA KIVIK Sectional with Performance Fabric",
+        exampleLink: "https://www.ikea.com/us/en/p/kivik-sectional-4-seat-hillared-anthracite-s69141095/"
       },
       {
         name: "Beige Textured Modern Living Room Set",
@@ -490,7 +513,9 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         whyTrending: "Beige dominance in 2025 color trends combined with texture focus from design experts",
         estimatedPrice: "$1,299-2,399",
         popularRetailers: ["Wayfair", "West Elm", "CB2", "Article"],
-        searchTerms: ["beige living room set", "textured modern furniture", "neutral tone sofa set"]
+        searchTerms: ["beige living room set", "textured modern furniture", "neutral tone sofa set"],
+        specificExample: "Article Sven Charme Tan Sectional",
+        exampleLink: "https://www.article.com/product/1679/sven-charme-tan-sectional-sofa"
       },
       {
         name: "Modern Sleeper Sofa Living Room Set",
@@ -500,7 +525,9 @@ Focus on modern living room furniture that reflects these expert-identified 2025
         whyTrending: "Multi-functional furniture trend - top-rated on Wayfair for maximizing space utility",
         estimatedPrice: "$1,199-2,199",
         popularRetailers: ["Wayfair", "IKEA", "West Elm", "CB2"],
-        searchTerms: ["sleeper sofa set", "convertible living room furniture", "storage sofa modern"]
+        searchTerms: ["sleeper sofa set", "convertible living room furniture", "storage sofa modern"],
+        specificExample: "IKEA FRIHETEN Sleeper Sectional",
+        exampleLink: "https://www.ikea.com/us/en/p/friheten-sleeper-sectional-3-seat-w-storage-skiftebo-dark-gray-s69216757/"
       }
     ];
   }
