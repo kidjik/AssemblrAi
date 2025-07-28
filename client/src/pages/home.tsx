@@ -316,7 +316,7 @@ export default function Home() {
           
           <div className="text-center">
             <p className="text-app-primary text-base font-bold tracking-wide bg-gradient-to-r from-app-primary to-blue-600 bg-clip-text text-transparent">
-              Home Furniture Assembly Made Easy
+              Home Product Discovery & Assembly
             </p>
           </div>
         </div>
