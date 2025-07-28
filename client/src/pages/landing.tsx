@@ -49,13 +49,24 @@ export default function Landing() {
           
           {/* Hero Story */}
           <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 mb-4 text-left">
-            <h2 className="text-sm font-bold text-gray-800 mb-2 text-center">Perfect for Everyone</h2>
-            <div className="space-y-2 text-xs text-gray-700">
-              <p><strong>Building a new home?</strong> Scan furniture at showrooms to get assembly videos</p>
-              <p><strong>Renovating?</strong> Find the exact products you need with purchase links</p>
-              <p><strong>Love something at a friend's house?</strong> Scan it and buy the same piece</p>
-              <p><strong>Home designer or house flipper?</strong> Identify and source furniture instantly</p>
-              <p><strong>Need help assembling?</strong> Get step-by-step video instructions</p>
+            <h2 className="text-sm font-bold text-gray-800 mb-3 text-center">The Complete Solution</h2>
+            <div className="space-y-2.5 text-xs text-gray-700">
+              <div className="flex items-start space-x-2">
+                <span className="text-purple-600 font-bold">🏠</span>
+                <p><strong>Building or renovating?</strong> Scan furniture at showrooms, get assembly videos and purchase links</p>
+              </div>
+              <div className="flex items-start space-x-2">
+                <span className="text-blue-600 font-bold">💡</span>
+                <p><strong>Love something at a friend's house?</strong> Scan it, buy the same piece, build it yourself</p>
+              </div>
+              <div className="flex items-start space-x-2">
+                <span className="text-green-600 font-bold">🔧</span>
+                <p><strong>Home designers & house flippers:</strong> Instantly identify and source any furniture or appliance</p>
+              </div>
+              <div className="flex items-start space-x-2">
+                <span className="text-orange-600 font-bold">📱</span>
+                <p><strong>Need assembly help?</strong> From IKEA beds to range hoods - get step-by-step guidance</p>
+              </div>
             </div>
           </div>
         </div>
@@ -112,19 +123,19 @@ export default function Landing() {
             </div>
             
             <div className="space-y-2 text-xs text-gray-700">
-              <div className="bg-purple-50 rounded-lg p-2">
-                <p><strong>Scenario:</strong> You're at a friend's house and love their coffee table</p>
-                <p className="text-purple-700 font-medium">→ Scan it, buy the same one, get assembly help</p>
+              <div className="bg-purple-50 rounded-lg p-2.5">
+                <p className="font-medium text-purple-800 mb-1">💜 "I love that coffee table!"</p>
+                <p className="text-purple-700">Scan it → Find where to buy → Get assembly videos → Build it at home</p>
               </div>
               
-              <div className="bg-blue-50 rounded-lg p-2">
-                <p><strong>Scenario:</strong> House flipping and need to furnish quickly</p>
-                <p className="text-blue-700 font-medium">→ Scan inspiration photos, source products, DIY assembly</p>
+              <div className="bg-blue-50 rounded-lg p-2.5">
+                <p className="font-medium text-blue-800 mb-1">🏡 House flipping made easy</p>
+                <p className="text-blue-700">Scan furniture at staged homes → Source identical pieces → DIY assembly to save costs</p>
               </div>
               
-              <div className="bg-green-50 rounded-lg p-2">
-                <p><strong>Scenario:</strong> Struggling with IKEA bed assembly</p>
-                <p className="text-green-700 font-medium">→ Scan the product tag, watch step-by-step videos</p>
+              <div className="bg-green-50 rounded-lg p-2.5">
+                <p className="font-medium text-green-800 mb-1">🛠️ Assembly help when you need it</p>
+                <p className="text-green-700">From IKEA bookcases to BROAN range hoods → Scan product tags → Watch tutorials</p>
               </div>
             </div>
           </CardContent>
