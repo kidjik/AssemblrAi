@@ -266,7 +266,11 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Registration Working**: Account creation fully functional with proper validation and error handling
 - ✅ **Login Working**: Authentication system verified with test accounts and JWT token generation
 
-### January 28, 2025 - Enhanced Safety Disclaimers & Local Technician Finder Complete ✅
+### January 28, 2025 - Retailer Search Fix & Enhanced Safety Features Complete ✅
+- ✅ **Critical Retailer URL Fix**: Fixed Home Depot Canada URL structure (homedepot.ca/search?q= instead of /s/) preventing 404 errors
+- ✅ **Lowe's Canada URL Fix**: Corrected Lowe's Canada search URL format (lowes.ca/search?q= instead of searchTerm=)
+- ✅ **Enhanced Price Integration**: Home Depot and Lowe's now show AI-powered price estimates with confidence levels
+- ✅ **Duplicate Prevention**: Fixed duplicate Home Depot/Lowe's entries for home fixture categories
 - ✅ **Critical Safety Feature**: Added comprehensive safety disclaimers for dangerous DIY installations (electrical, plumbing, HVAC)
 - ✅ **Electric Baseboard Heater Warning**: Specific warnings for electrical hazards that can cause injury, death, or fire
 - ✅ **Professional Installation Alerts**: Clear messaging to hire licensed electricians, plumbers, or HVAC technicians
@@ -275,8 +279,6 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Multi-Category Safety Coverage**: Electrical (baseboard heaters, ceiling fans, outlets), plumbing (water heaters, gas lines), HVAC systems
 - ✅ **Brand-Aware Search Enhancement**: Fixed YouTube search to include brand names (e.g., "STELPRO baseboard heater" instead of generic "baseboard heater")
 - ✅ **Smart Brand Detection**: Home fixtures now include clear brand names like STELPRO for better installation video results
-- ✅ **Generic Search Terms for Home Fixtures**: Fixed overly specific search terms causing no results while preserving brand identity
-- ✅ **Hardware Store Prioritization**: Enhanced retailer matching to prioritize hardware stores for home fixtures
 - ✅ **Canadian Tire First for Canada**: Canadian users now see Canadian Tire as the top retailer for home fixtures per user feedback
 - ✅ **User Safety Priority**: App now warns users about dangerous DIY attempts and provides direct access to professional help
 

@@ -214,6 +214,24 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       });
     }
     
+    // Helper function to get AI price or fallback
+    const getPrice = (retailerName: string) => {
+      if (priceEstimate) {
+        const retailerSpecific = priceEstimate.retailerSpecific?.find(r => 
+          r.retailer.toLowerCase().includes(retailerName.toLowerCase())
+        );
+        if (retailerSpecific) {
+          return retailerSpecific.priceRange;
+        }
+        // Use general AI estimate
+        return `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}`;
+      }
+      // Fallback to original logic
+      return isTableMate ? (isCanada ? 'CAD $28-68' : '$22-52') :
+             isLargeFurniture ? (isCanada ? 'CAD $200-600' : '$150-450') :
+             (isCanada ? 'CAD $30-150' : '$25-120');
+    };
+
     // Build purchase options with smart retailer prioritization
     const purchaseOptions: WebSearchResult[] = [];
     
@@ -234,23 +252,31 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     if (isHomeFixture) {
       purchaseOptions.push({
         title: `${searchTerm} - Home Depot`,
-        url: `https://www.homedepot.${isCanada ? 'ca' : 'com'}/s/${encodeURIComponent(searchTerm)}`,
+        url: isCanada ? 
+          `https://www.homedepot.ca/search?q=${encodeURIComponent(searchTerm)}` :
+          `https://www.homedepot.com/s/${encodeURIComponent(searchTerm)}`,
         description: `Shop ${searchTerm} with installation services available - Leading home improvement retailer`,
         source: 'purchase',
-        price: isCanada ? 'CAD $50-800' : '$40-600',
+        price: getPrice('Home Depot'),
+        estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
+        priceConfidence: priceEstimate?.confidence,
         store: 'Home Depot',
         rating: 4.4
       });
     }
     
-    // Lowe's for home fixtures (appliances and home improvement)
+    // Lowe's for home fixtures (appliances and home improvement)  
     if (isHomeFixture) {
       purchaseOptions.push({
         title: `${searchTerm} - Lowe's`,
-        url: `https://www.lowes.${isCanada ? 'ca' : 'com'}/search?searchTerm=${encodeURIComponent(searchTerm)}`,
+        url: isCanada ? 
+          `https://www.lowes.ca/search?q=${encodeURIComponent(searchTerm)}` :
+          `https://www.lowes.com/search?searchTerm=${encodeURIComponent(searchTerm)}`,
         description: `${searchTerm} with professional installation options - Hardware superstore`,
         source: 'purchase',
-        price: isCanada ? 'CAD $45-750' : '$35-550',
+        price: getPrice('Lowe\'s'),
+        estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
+        priceConfidence: priceEstimate?.confidence,
         store: 'Lowe\'s',
         rating: 4.3
       });
@@ -309,24 +335,6 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         rating: 4.2
       });
     }
-    
-    // Helper function to get AI price or fallback
-    const getPrice = (retailerName: string) => {
-      if (priceEstimate) {
-        const retailerSpecific = priceEstimate.retailerSpecific?.find(r => 
-          r.retailer.toLowerCase().includes(retailerName.toLowerCase())
-        );
-        if (retailerSpecific) {
-          return retailerSpecific.priceRange;
-        }
-        // Use general AI estimate
-        return `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}`;
-      }
-      // Fallback to original logic
-      return isTableMate ? (isCanada ? 'CAD $28-68' : '$22-52') :
-             isLargeFurniture ? (isCanada ? 'CAD $200-600' : '$150-450') :
-             (isCanada ? 'CAD $30-150' : '$25-120');
-    };
 
     // Amazon (always high priority)
     purchaseOptions.push({
@@ -356,16 +364,22 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       });
     }
     
-    // Home Depot
-    purchaseOptions.push({
-      title: `${searchTerm} - ${isCanada ? 'Home Depot Canada' : 'Home Depot'}`,
-      url: `https://www.homedepot.${isCanada ? 'ca' : 'com'}/s/${encodeURIComponent(searchTerm)}`,
-      description: `Shop ${searchTerm} at Home Depot - in-store pickup available`,
-      source: 'purchase',
-      price: isCanada ? 'CAD $24-60' : '$18-45',
-      store: isCanada ? 'Home Depot Canada' : 'Home Depot',
-      rating: 4.2
-    });
+    // Home Depot (only if not already added for home fixtures)
+    if (!isHomeFixture) {
+      purchaseOptions.push({
+        title: `${searchTerm} - ${isCanada ? 'Home Depot Canada' : 'Home Depot'}`,
+        url: isCanada ? 
+          `https://www.homedepot.ca/search?q=${encodeURIComponent(searchTerm)}` :
+          `https://www.homedepot.com/s/${encodeURIComponent(searchTerm)}`,
+        description: `Shop ${searchTerm} at Home Depot - in-store pickup available`,
+        source: 'purchase',
+        price: getPrice('Home Depot'),
+        estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
+        priceConfidence: priceEstimate?.confidence,
+        store: isCanada ? 'Home Depot Canada' : 'Home Depot',
+        rating: 4.2
+      });
+    }
     
     // Target (US only)
     if (!isCanada) {
