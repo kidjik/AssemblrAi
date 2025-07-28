@@ -266,6 +266,15 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - ✅ **Match Score Enhancement**: Added priority scoring (80 points) for IKEA + BRIMNES combinations to improve database video discovery
 - ✅ **Match Percentage Display Fix**: Fixed match percentage display to cap at 99% instead of showing unrealistic percentages like 140%
 
+### January 28, 2025 - Enhanced AI Trending Database with Modern Living Room Design Data ✅
+- ✅ **Modern Living Room Trend Data Integration**: Added comprehensive 2025 modern living room design trends from nimorix.com/41-modern-living-room-2025-ideas to AI trending database
+- ✅ **Expert Design Source Integration**: AI now references authentic modern living room trends including Scandinavian calm, cozy mid-century comeback, dark moody sophistication, and sculptural furniture movement
+- ✅ **Enhanced Trend Categories**: Added specific trend insights like curved boucle cloud sofas, walnut mid-century pieces, statement lighting, and floating furniture layouts
+- ✅ **Color & Material Trend Data**: Integrated 2025 color trends (sage green, terracotta, beige as bold choice) and material preferences (texture over pattern, natural woods)
+- ✅ **AI Prompt Enhancement**: Updated trending furniture AI prompt with comprehensive modern living room design movements and specific furniture trends
+- ✅ **Fallback Product Updates**: Enhanced fallback trending products to reflect authentic 2025 modern living room research with curved boucle sofas, sculptural tables, and sage green modular shelving
+- ✅ **Expert Source Attribution**: AI system now references real design trend research for more accurate and authentic trending furniture recommendations
+
 ### January 28, 2025 - Trending Content Consolidation Complete ✅
 - ✅ **Removed Duplicate Trending Section**: Deleted "🆕 New & Trending Furniture Products" category to avoid confusion with "What's Hot 🔥" section
 - ✅ **Partnership-Free Design**: Modified "What's Hot" feature to remove partnership implications and focus on AI trend analysis
