@@ -80,8 +80,13 @@ export class DatabaseStorage implements IStorage {
   // (IMPORTANT) these user operations are mandatory for Replit Auth.
 
   async getUser(id: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
+    try {
+      const [user] = await db.select().from(users).where(eq(users.id, id));
+      return user;
+    } catch (error) {
+      console.error("Database error in getUser:", error);
+      throw error;
+    }
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
@@ -141,7 +146,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllProducts(): Promise<Product[]> {
-    return await db.select().from(products);
+    try {
+      return await db.select().from(products);
+    } catch (error) {
+      console.error("Database error in getAllProducts:", error);
+      throw error;
+    }
   }
 
   async createProduct(product: InsertProduct): Promise<Product> {
@@ -450,4 +460,15 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+// Initialize storage with connection validation
+let storage: DatabaseStorage;
+
+try {
+  storage = new DatabaseStorage();
+  console.log("Database storage initialized successfully");
+} catch (error) {
+  console.error("Failed to initialize database storage:", error);
+  throw error;
+}
+
+export { storage };

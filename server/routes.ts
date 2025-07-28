@@ -54,6 +54,16 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Test database connection before setting up routes
+  try {
+    console.log("Testing database connection...");
+    await storage.getAllProducts(); // Simple test query
+    console.log("Database connection successful");
+  } catch (error) {
+    console.error("Database connection failed:", error);
+    // Continue anyway but log the error
+  }
+
   // Auth middleware
   await setupAuth(app);
 
