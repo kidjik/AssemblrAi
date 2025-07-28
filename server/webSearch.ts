@@ -45,6 +45,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     console.log('🔍 Smart detection analysis:', {
       originalBrand: brand,
       originalModel: model,
+      identificationName: identification.name,
       isLikelyTableMate,
       description: description.substring(0, 100) + '...',
       confidence: identification.confidence
@@ -80,6 +81,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       // Use the descriptive furniture name when brand/model are unknown
       searchTerm = identification.name;
       console.log('🔍 Using descriptive name for search since brand/model are unknown:', searchTerm);
+      console.log('🔍 This search term should be unique for each scan based on AI identification');
     }
     
     console.log('🌍 Location processing:', {
