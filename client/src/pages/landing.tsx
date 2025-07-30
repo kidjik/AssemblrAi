@@ -55,7 +55,7 @@ export default function Landing() {
           <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 mb-4 text-left">
             <h2 className="text-sm font-bold text-gray-800 mb-3 text-center">About Home Vision AI</h2>
             <div className="text-xs text-gray-700 leading-relaxed mb-3">
-              <p className="mb-2">Home Vision AI is an innovative mobile app that uses advanced AI scanning through your phone's camera to identify household goods. Whether it's furniture, appliances, or fixtures, the app can recognize the item, provide links to where you can purchase it, and most importantly, generate step-by-step video instructions for assembly or installation.</p>
+              <p className="mb-2">Home Vision AI is an innovative mobile app that uses advanced AI scanning through your phone's camera to identify household goods. Whether it's furniture, appliances, or fixtures, the app can recognize the item, provide links to where you can purchase it, and most importantly, provide step-by-step video instructions for assembly or installation.</p>
               
               <p>It's designed for anyone looking to simplify home decorating, renovations, or just needs a hand building new furniture, embodying the slogan: "See It. Shop It. Own It."</p>
             </div>
