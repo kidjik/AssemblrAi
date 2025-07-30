@@ -212,12 +212,13 @@ export default function Home() {
       {/* Header */}
       <header className="bg-app-surface shadow-sm sticky top-0 z-40 border-b border-gray-200/60">
         <div className="container-safe py-3">
-          <div className="flex items-center justify-between mb-2">
+          <div className="relative flex items-center justify-center mb-2">
+            {/* Centered Logo, Name, and Slogan */}
             <div className="flex items-center space-x-2">
               <div className="w-8 h-8 flex items-center justify-center">
                 <img src="/src/assets/home-vision-logo.svg" alt="Home Vision AI" className="w-full h-full" />
               </div>
-              <div>
+              <div className="text-center">
                 <h1 className="text-lg font-bold text-app-dark tracking-tight">Home Vision AI</h1>
                 <div className="text-xs font-medium leading-tight">
                   <span className="text-purple-600">see it</span>
@@ -228,7 +229,9 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="flex items-center space-x-1 ml-[-166px] mr-[-166px]">
+            
+            {/* Action Buttons - Positioned Absolutely to Right */}
+            <div className="absolute right-0 flex items-center space-x-1">
               <Button 
                 variant="ghost" 
                 size="sm" 
