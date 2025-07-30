@@ -6,6 +6,7 @@ import { QrCode, Camera, Zap, Star, Users, Play, Smartphone, Brain, Mail, ArrowR
 import { RegisterForm } from "@/components/auth/register-form";
 import { LoginForm } from "@/components/auth/login-form";
 import { useLocation } from "wouter";
+import homeVisionLogo from "@/assets/home-vision-logo.svg";
 
 
 export default function Landing() {
@@ -33,7 +34,7 @@ export default function Landing() {
         {/* Header */}
         <div className="text-center mb-6">
           <div className="w-12 h-12 mx-auto mb-3">
-            <img src="/src/assets/home-vision-logo.svg" alt="Home Vision AI Logo" className="w-full h-full" />
+            <img src={homeVisionLogo} alt="Home Vision AI Logo" className="w-full h-full" />
           </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-3">
             Home Vision AI

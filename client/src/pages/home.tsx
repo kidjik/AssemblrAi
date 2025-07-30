@@ -12,6 +12,7 @@ import CategoryProducts from "@/pages/category-products";
 import AllProducts from "./all-products";
 import AllCategories from "./all-categories";
 import TrendingFurniture from "@/components/trending-furniture";
+import homeVisionLogo from "@/assets/home-vision-logo.svg";
 
 import { SponsorDashboard } from "@/components/sponsor-dashboard";
 import { PartnershipDashboard } from "@/components/partnership-dashboard-simple";
@@ -216,7 +217,7 @@ export default function Home() {
             {/* Centered Logo, Name, and Slogan */}
             <div className="flex items-center space-x-2">
               <div className="w-8 h-8 flex items-center justify-center">
-                <img src="/src/assets/home-vision-logo.svg" alt="Home Vision AI" className="w-full h-full" />
+                <img src={homeVisionLogo} alt="Home Vision AI" className="w-full h-full" />
               </div>
               <div className="text-center">
                 <h1 className="text-lg font-bold text-app-dark tracking-tight">Home Vision AI</h1>
