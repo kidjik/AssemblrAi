@@ -232,71 +232,71 @@ export default function Home() {
             </div>
             
             {/* Action Buttons - Positioned Absolutely to Right */}
-            <div className="absolute right-0 flex items-center space-x-1">
+            <div className="absolute right-0 flex items-center space-x-0.5">
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1.5 min-w-0"
                 onClick={handleSearchToggle}
                 title="Search Products"
               >
-                <Search className="w-4 h-4" />
+                <Search className="w-3.5 h-3.5" />
               </Button>
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1.5 min-w-0"
                 onClick={() => {
                   console.log('AI Scanner button clicked');
                   setShowAIScanner(true);
                 }}
                 title="AI Product Scanner"
               >
-                <Bolt className="w-4 h-4" />
+                <Bolt className="w-3.5 h-3.5" />
               </Button>
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1.5 min-w-0"
                 onClick={() => {
                   setManufacturerInitialTab("upload");
                   setShowManufacturerPanel(true);
                 }}
                 title="User Portal"
               >
-                <User className="w-4 h-4" />
+                <User className="w-3.5 h-3.5" />
               </Button>
               {user && (user.role === 'admin' || user.role === 'sponsor') && (
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1.5 min-w-0"
                   onClick={() => setShowSponsorDashboard(true)}
                   title="Sponsor Dashboard"
                 >
-                  <TrendingUp className="w-4 h-4" />
+                  <TrendingUp className="w-3.5 h-3.5" />
                 </Button>
               )}
               {user && (user.role === 'admin' || user.role === 'manufacturer') && (
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1.5 min-w-0"
                   onClick={() => setShowPartnershipDashboard(true)}
                   title="Partnership Dashboard"
                 >
-                  <Building2 className="w-4 h-4" />
+                  <Building2 className="w-3.5 h-3.5" />
                 </Button>
               )}
               {user && (
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-lg p-2"
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1.5 min-w-0"
                   onClick={handleLogout}
                   title="Sign Out"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-3.5 h-3.5" />
                 </Button>
               )}
             </div>
