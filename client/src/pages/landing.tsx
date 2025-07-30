@@ -72,7 +72,7 @@ export default function Landing() {
               </div>
               <div className="flex items-start space-x-2">
                 <span className="text-green-600 font-bold">🔧</span>
-                <p><strong>Designers & House Flippers:</strong> Instantly identify and source any furniture or appliance</p>
+                <p><strong>Designers & House Flippers:</strong> Instantly identify and source any furniture, appliance, or even fixtures</p>
               </div>
               <div className="flex items-start space-x-2">
                 <span className="text-orange-600 font-bold">📱</span>
