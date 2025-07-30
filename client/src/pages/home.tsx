@@ -218,13 +218,13 @@ export default function Home() {
                 <Bolt className="text-white w-4 h-4" />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-app-dark tracking-tight">IBuildIt</h1>
+                <h1 className="text-lg font-bold text-app-dark tracking-tight">Home Vision AI</h1>
                 <div className="text-xs font-medium leading-tight">
-                  <span className="text-purple-600">scan</span>
+                  <span className="text-purple-600">see it</span>
                   <span className="text-gray-400 mx-0.5">•</span>
-                  <span className="text-blue-600">buy</span>
+                  <span className="text-blue-600">shop it</span>
                   <span className="text-gray-400 mx-0.5">•</span>
-                  <span className="text-green-600">build</span>
+                  <span className="text-green-600">own it</span>
                 </div>
               </div>
             </div>

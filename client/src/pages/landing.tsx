@@ -36,40 +36,47 @@ export default function Landing() {
             <Camera className="w-6 h-6 text-white" />
           </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-3">
-            IBuildIt
+            Home Vision AI
           </h1>
           <div className="mb-4">
             <p className="text-lg font-bold text-gray-800 leading-tight">
-              <span className="text-purple-600">scan it</span>
+              <span className="text-purple-600">see it</span>
               <span className="text-gray-400 mx-1">•</span>
-              <span className="text-blue-600">buy it</span>
+              <span className="text-blue-600">shop it</span>
               <span className="text-gray-400 mx-1">•</span>
-              <span className="text-green-600">build it</span>
+              <span className="text-green-600">own it</span>
             </p>
             <p className="text-sm text-gray-600 font-medium mt-1">
-              with IBuildIt
+              with Home Vision AI
             </p>
           </div>
           
-          {/* Hero Story */}
+          {/* App Introduction */}
           <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 mb-4 text-left">
-            <h2 className="text-sm font-bold text-gray-800 mb-3 text-center">The Complete Solution</h2>
-            <div className="space-y-2.5 text-xs text-gray-700">
+            <h2 className="text-sm font-bold text-gray-800 mb-3 text-center">About Home Vision AI</h2>
+            <div className="text-xs text-gray-700 leading-relaxed mb-3">
+              <p className="mb-2">Home Vision AI is an innovative mobile app that uses advanced AI scanning through your phone's camera to identify household goods. Whether it's furniture, appliances, or fixtures, the app can recognize the item, provide links to where you can purchase it, and most importantly, generate step-by-step video instructions for assembly or installation.</p>
+              
+              <p>It's designed for anyone looking to simplify home decorating, renovations, or just needs a hand building new furniture, embodying the slogan: "See It. Shop It. Own It."</p>
+            </div>
+            
+            <h3 className="text-xs font-bold text-gray-800 mb-2">Perfect For:</h3>
+            <div className="space-y-2 text-xs text-gray-700">
               <div className="flex items-start space-x-2">
                 <span className="text-purple-600 font-bold">🏠</span>
-                <p><strong>Building or renovating?</strong> Scan furniture at showrooms, get assembly videos and purchase links</p>
+                <p><strong>Home Builders & Renovators:</strong> Scan furniture at showrooms, get assembly videos and purchase links</p>
               </div>
               <div className="flex items-start space-x-2">
                 <span className="text-blue-600 font-bold">💡</span>
-                <p><strong>Love something at a friend's house?</strong> Scan it, buy the same piece, build it yourself</p>
+                <p><strong>Product Discovery:</strong> Love something at a friend's house? Scan it, buy the same piece, build it yourself</p>
               </div>
               <div className="flex items-start space-x-2">
                 <span className="text-green-600 font-bold">🔧</span>
-                <p><strong>Home designers & house flippers:</strong> Instantly identify and source any furniture or appliance</p>
+                <p><strong>Designers & House Flippers:</strong> Instantly identify and source any furniture or appliance</p>
               </div>
               <div className="flex items-start space-x-2">
                 <span className="text-orange-600 font-bold">📱</span>
-                <p><strong>Struggling with confusing paper instructions?</strong> Find clear video tutorials for any product assembly</p>
+                <p><strong>DIY Enthusiasts:</strong> Skip confusing paper instructions with clear video tutorials</p>
               </div>
             </div>
           </div>
@@ -85,7 +92,7 @@ export default function Landing() {
                 <Camera className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-xs">1. Scan It</h4>
+                <h4 className="font-semibold text-xs">1. See It</h4>
                 <p className="text-xs opacity-90">Take a photo of any furniture or home product</p>
               </div>
             </CardContent>
@@ -97,7 +104,7 @@ export default function Landing() {
                 <Smartphone className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-xs">2. Buy It</h4>
+                <h4 className="font-semibold text-xs">2. Shop It</h4>
                 <p className="text-xs opacity-90">Get purchase links from major retailers</p>
               </div>
             </CardContent>
@@ -109,7 +116,7 @@ export default function Landing() {
                 <Play className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-xs">3. Build It</h4>
+                <h4 className="font-semibold text-xs">3. Own It</h4>
                 <p className="text-xs opacity-90">Skip confusing paper instructions - watch clear videos</p>
               </div>
             </CardContent>

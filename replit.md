@@ -1,13 +1,13 @@
-# Assembly Video Tutorial Platform
+# Home Vision AI - Assembly Video Tutorial Platform
 
 ## Overview
 
-This is a full-stack web application designed to help users find and watch assembly videos for various products. The platform features QR code scanning, video content organized by room categories, user reviews, and manufacturer content management capabilities. The app is now deployment-ready with comprehensive functionality including user authentication, PostgreSQL database integration, mobile-responsive design, and reliable thumbnail display across all sections.
+This is a full-stack web application designed to help users find and watch assembly videos for various products. The platform features AI-powered product scanning, QR code scanning, video content organized by room categories, user reviews, and manufacturer content management capabilities. The app is now deployment-ready with comprehensive functionality including user authentication, PostgreSQL database integration, mobile-responsive design, and reliable thumbnail display across all sections.
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
-Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand name, with "Home Product Discovery & Assembly" as the main header slogan. The full "scan it, buy it, build it with IBuildIt" concept is used on landing and login pages.
+Brand name: "Home Vision AI" with slogan "See It • Shop It • Own It" used throughout the application. The app is an innovative mobile platform that uses advanced AI scanning through phone cameras to identify household goods (furniture, appliances, fixtures), provide purchase links, and generate step-by-step video instructions for assembly or installation. Perfect for home decorating, renovations, and furniture assembly needs.
 
 ## System Architecture
 
@@ -115,6 +115,17 @@ Brand slogan: "scan • buy • build" color-coded slogan under IBuildIt brand n
 - `client/src/hooks/useAuth.ts` - Authentication state management
 
 ## Recent Changes
+
+### January 30, 2025 - Complete App Rebranding to "Home Vision AI" ✅
+- ✅ **App Name Change**: Renamed from "IBuildIt" to "Home Vision AI" across all components and pages
+- ✅ **New Slogan Implementation**: Updated from "scan it, buy it, build it" to "See It • Shop It • Own It" throughout the app
+- ✅ **Main Header Update**: Updated app header in home.tsx to display "Home Vision AI" with new color-coded slogan
+- ✅ **Landing Page Rewrite**: Completely rewrote landing page introduction with comprehensive description of Home Vision AI
+- ✅ **App Description Enhancement**: Added detailed explanation: "Home Vision AI is an innovative mobile app that uses advanced AI scanning through your phone's camera to identify household goods. Whether it's furniture, appliances, or fixtures, the app can recognize the item, provide links to where you can purchase it, and most importantly, generate step-by-step video instructions for assembly or installation."
+- ✅ **Target Audience Clarification**: Emphasized perfect for home decorating, renovations, and furniture assembly needs
+- ✅ **HTML Title & Meta**: Updated browser title and meta description with new branding
+- ✅ **How It Works Section**: Updated workflow steps from "Scan It, Buy It, Build It" to "See It, Shop It, Own It"
+- ✅ **Replit.md Documentation**: Updated project documentation to reflect new brand identity and user preferences
 
 ### January 28, 2025 - Product Database Cleanup Complete ✅
 - ✅ **YouTube Video Links Fixed**: Replaced broken/fake video IDs with authentic furniture assembly tutorials
