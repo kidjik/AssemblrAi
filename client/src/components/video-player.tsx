@@ -83,13 +83,17 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
 
   const togglePlayPause = () => {
     const video = videoRef.current;
-    if (video) {
-      if (video.paused) {
-        video.play();
-        setIsPlaying(true);
-      } else {
-        video.pause();
-        setIsPlaying(false);
+    if (video && typeof video.paused !== 'undefined') {
+      try {
+        if (video.paused) {
+          video.play().catch((e) => console.warn('Video play failed:', e));
+          setIsPlaying(true);
+        } else {
+          video.pause();
+          setIsPlaying(false);
+        }
+      } catch (error) {
+        console.warn('Video control error:', error);
       }
     }
   };
@@ -232,24 +236,39 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
                 onWaiting={() => console.log('Video buffering for:', product.name)}
                 onCanPlayThrough={() => console.log('Video ready to play through for:', product.name)}
                 onLoadedMetadata={(e) => {
-                  const duration = e.currentTarget.duration;
-                  if (duration && !isNaN(duration)) {
-                    setVideoDuration(Math.floor(duration));
-                    console.log(`Video duration detected: ${Math.floor(duration)}s for ${product.name}`);
+                  try {
+                    const duration = e.currentTarget.duration;
+                    if (duration && !isNaN(duration) && duration > 0) {
+                      setVideoDuration(Math.floor(duration));
+                      console.log(`Video duration detected: ${Math.floor(duration)}s for ${product.name}`);
+                    }
+                  } catch (error) {
+                    console.warn('Video metadata loading error:', error);
                   }
                 }}
                 onTimeUpdate={(e) => {
-                  setCurrentTime(Math.floor(e.currentTarget.currentTime));
+                  try {
+                    const currentTime = e.currentTarget.currentTime;
+                    if (currentTime && !isNaN(currentTime)) {
+                      setCurrentTime(Math.floor(currentTime));
+                    }
+                  } catch (error) {
+                    console.warn('Video time update error:', error);
+                  }
                 }}
                 onProgress={(e) => {
-                  const buffered = e.currentTarget.buffered;
-                  if (buffered.length > 0) {
-                    const bufferedEnd = buffered.end(0);
-                    const duration = e.currentTarget.duration;
-                    if (duration > 0) {
-                      const percentBuffered = (bufferedEnd / duration) * 100;
-                      console.log(`Video buffered: ${percentBuffered.toFixed(1)}% for ${product.name}`);
+                  try {
+                    const buffered = e.currentTarget.buffered;
+                    if (buffered && buffered.length > 0) {
+                      const bufferedEnd = buffered.end(0);
+                      const duration = e.currentTarget.duration;
+                      if (duration && duration > 0 && !isNaN(duration)) {
+                        const percentBuffered = (bufferedEnd / duration) * 100;
+                        console.log(`Video buffered: ${percentBuffered.toFixed(1)}% for ${product.name}`);
+                      }
                     }
+                  } catch (error) {
+                    console.warn('Video progress tracking error:', error);
                   }
                 }}
               >

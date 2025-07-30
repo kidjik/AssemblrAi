@@ -53,26 +53,32 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
 
   const compressImage = (file: File): Promise<File> => {
     return new Promise((resolve, reject) => {
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      const img = new Image();
-      
-      img.onload = () => {
-        try {
-          // Calculate new dimensions - max 1024px on longest side
-          const maxSize = 1024;
-          let { width, height } = img;
-          
-          if (width > height && width > maxSize) {
-            height = (height * maxSize) / width;
-            width = maxSize;
-          } else if (height > maxSize) {
-            width = (width * maxSize) / height;
-            height = maxSize;
-          }
-          
-          canvas.width = width;
-          canvas.height = height;
+      try {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas context not available'));
+          return;
+        }
+        
+        const img = new Image();
+        
+        img.onload = () => {
+          try {
+            // Calculate new dimensions - max 1024px on longest side
+            const maxSize = 1024;
+            let { width, height } = img;
+            
+            if (width > height && width > maxSize) {
+              height = (height * maxSize) / width;
+              width = maxSize;
+            } else if (height > maxSize) {
+              width = (width * maxSize) / height;
+              height = maxSize;
+            }
+            
+            canvas.width = width;
+            canvas.height = height;
           
           // Draw and compress image
           ctx!.drawImage(img, 0, 0, width, height);
@@ -107,6 +113,10 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       };
       
       img.src = URL.createObjectURL(file);
+      } catch (error) {
+        console.error('Error in compressImage:', error);
+        reject(error);
+      }
     });
   };
 

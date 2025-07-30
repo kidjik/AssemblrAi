@@ -55,9 +55,13 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
       setStream(mediaStream);
       
       if (videoRef.current) {
-        videoRef.current.srcObject = mediaStream;
-        videoRef.current.play();
-        console.log("Camera started successfully");
+        try {
+          videoRef.current.srcObject = mediaStream;
+          videoRef.current.play().catch((e) => console.warn('QR Camera play failed:', e));
+          console.log("Camera started successfully");
+        } catch (error) {
+          console.warn('QR Camera setup error:', error);
+        }
       }
     } catch (error: any) {
       console.error("Camera access error:", error);
@@ -91,11 +95,24 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
   };
 
   const stopCamera = () => {
-    if (stream) {
-      stream.getTracks().forEach(track => {
-        track.stop();
-      });
-      setStream(null);
+    try {
+      if (stream) {
+        stream.getTracks().forEach(track => {
+          try {
+            track.stop();
+          } catch (error) {
+            console.warn('Error stopping camera track:', error);
+          }
+        });
+        setStream(null);
+        console.log("Camera stopped");
+      }
+      
+      if (videoRef.current) {
+        videoRef.current.srcObject = null;
+      }
+    } catch (error) {
+      console.warn('Error in stopCamera:', error);
     }
   };
 
