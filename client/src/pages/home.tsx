@@ -228,7 +228,7 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-1 ml-[-166px] mr-[-166px]">
               <Button 
                 variant="ghost" 
                 size="sm" 
