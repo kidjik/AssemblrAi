@@ -39,6 +39,11 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
       setCameraError(null);
       console.log("Starting camera...");
       
+      // Check if getUserMedia is available
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Camera API not supported. Please use HTTPS or a supported browser.");
+      }
+      
       const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: "environment", // Use back camera on mobile
@@ -54,9 +59,34 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
         videoRef.current.play();
         console.log("Camera started successfully");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Camera access error:", error);
-      setCameraError("Camera access denied. Please allow camera permission and try again.");
+      console.log("Error details:", {
+        name: error.name,
+        message: error.message,
+        isSecureContext: window.isSecureContext,
+        hasMediaDevices: !!navigator.mediaDevices,
+        hasGetUserMedia: !!navigator.mediaDevices?.getUserMedia,
+        location: window.location.protocol + "//" + window.location.host
+      });
+      
+      let errorMessage = "Camera access denied. ";
+      
+      if (error.name === 'NotAllowedError') {
+        errorMessage += "Please click the camera icon in your browser's address bar and allow camera access, then try again.";
+      } else if (error.name === 'NotFoundError') {
+        errorMessage += "No camera found on this device.";
+      } else if (error.name === 'NotSupportedError') {
+        errorMessage += "Camera is not supported in this browser. Try Chrome, Safari, or Firefox.";
+      } else if (error.name === 'NotReadableError') {
+        errorMessage += "Camera is already in use by another application.";
+      } else if (error.message?.includes('HTTPS') || !window.isSecureContext) {
+        errorMessage += "Camera requires a secure connection (HTTPS). Please access the site via HTTPS.";
+      } else {
+        errorMessage += "Please enable camera access in your browser settings and refresh the page.";
+      }
+      
+      setCameraError(errorMessage);
     }
   };
 
@@ -102,24 +132,31 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
         {/* Camera Feed Area */}
         <div className="bg-black relative h-80 flex items-center justify-center">
           {cameraError ? (
-            <div className="text-center text-white p-4">
+            <div className="text-center text-white p-4 max-w-sm mx-auto">
               <Camera className="w-16 h-16 mx-auto mb-4 opacity-50" />
-              <p className="text-sm mb-4">{cameraError}</p>
-              <Button
-                onClick={startCamera}
-                className="bg-white bg-opacity-20 text-white hover:bg-opacity-30 mb-2"
-                size="sm"
-              >
-                Try Again
-              </Button>
-              <br />
-              <Button
-                onClick={simulateScan}
-                className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
-                size="sm"
-              >
-                Demo Scan Instead
-              </Button>
+              <p className="text-sm mb-4 leading-relaxed">{cameraError}</p>
+              <div className="space-y-2">
+                <Button
+                  onClick={startCamera}
+                  className="bg-white bg-opacity-20 text-white hover:bg-opacity-30 w-full"
+                  size="sm"
+                >
+                  Try Camera Again
+                </Button>
+                <Button
+                  onClick={simulateScan}
+                  className="bg-green-500 bg-opacity-80 text-white hover:bg-opacity-90 w-full"
+                  size="sm"
+                >
+                  Use Demo Scan Instead
+                </Button>
+              </div>
+              <div className="mt-4 text-xs opacity-75 text-left">
+                <p className="mb-2"><strong>To enable camera:</strong></p>
+                <p>• Click the camera icon 📷 in your browser's address bar</p>
+                <p>• Select "Allow" for camera access</p>
+                <p>• Refresh the page if needed</p>
+              </div>
             </div>
           ) : stream ? (
             <>
