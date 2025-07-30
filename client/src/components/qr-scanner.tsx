@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { X, QrCode } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { X, QrCode, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Product } from "@shared/schema";
@@ -12,10 +12,61 @@ interface QRScannerProps {
 
 export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerProps) {
   const [isScanning, setIsScanning] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const handleManualSearch = () => {
     onClose();
     // This would navigate to search or categories
+  };
+
+  // Start camera when component opens
+  useEffect(() => {
+    if (isOpen) {
+      startCamera();
+    } else {
+      stopCamera();
+    }
+
+    return () => {
+      stopCamera();
+    };
+  }, [isOpen]);
+
+  const startCamera = async () => {
+    try {
+      setCameraError(null);
+      console.log("Starting camera...");
+      
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: "environment", // Use back camera on mobile
+          width: { ideal: 640 },
+          height: { ideal: 480 }
+        }
+      });
+      
+      setStream(mediaStream);
+      
+      if (videoRef.current) {
+        videoRef.current.srcObject = mediaStream;
+        videoRef.current.play();
+        console.log("Camera started successfully");
+      }
+    } catch (error) {
+      console.error("Camera access error:", error);
+      setCameraError("Camera access denied. Please allow camera permission and try again.");
+    }
+  };
+
+  const stopCamera = () => {
+    if (stream) {
+      stream.getTracks().forEach(track => {
+        track.stop();
+      });
+      setStream(null);
+    }
   };
 
   // Simulate QR scan result for demo
@@ -50,25 +101,71 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
 
         {/* Camera Feed Area */}
         <div className="bg-black relative h-80 flex items-center justify-center">
-          <div className="w-64 h-64 border-2 border-white border-dashed rounded-lg flex items-center justify-center">
-            <div className="text-center text-white">
-              <QrCode className="w-16 h-16 mx-auto mb-2" />
-              <p className="text-sm">
-                {isScanning ? "Scanning..." : "Point camera at QR code"}
-              </p>
-              {!isScanning && (
+          {cameraError ? (
+            <div className="text-center text-white p-4">
+              <Camera className="w-16 h-16 mx-auto mb-4 opacity-50" />
+              <p className="text-sm mb-4">{cameraError}</p>
+              <Button
+                onClick={startCamera}
+                className="bg-white bg-opacity-20 text-white hover:bg-opacity-30 mb-2"
+                size="sm"
+              >
+                Try Again
+              </Button>
+              <br />
+              <Button
+                onClick={simulateScan}
+                className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
+                size="sm"
+              >
+                Demo Scan Instead
+              </Button>
+            </div>
+          ) : stream ? (
+            <>
+              <video
+                ref={videoRef}
+                className="w-full h-full object-cover"
+                autoPlay
+                playsInline
+                muted
+              />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="w-64 h-64 border-2 border-green-400 border-dashed rounded-lg flex items-center justify-center">
+                  <div className="text-center text-white">
+                    {isScanning ? (
+                      <div className="animate-pulse">
+                        <QrCode className="w-16 h-16 mx-auto mb-2" />
+                        <p className="text-sm">Scanning...</p>
+                      </div>
+                    ) : (
+                      <div className="opacity-75">
+                        <QrCode className="w-12 h-12 mx-auto mb-2" />
+                        <p className="text-xs">Align QR code here</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="absolute bottom-4 left-4 right-4 text-center">
                 <Button
                   onClick={simulateScan}
-                  className="mt-4 bg-white bg-opacity-20 text-white hover:bg-opacity-30"
+                  disabled={isScanning}
+                  className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
                   size="sm"
                 >
-                  Simulate Scan
+                  {isScanning ? "Scanning..." : "Demo Scan"}
                 </Button>
-              )}
+              </div>
+            </>
+          ) : (
+            <div className="text-center text-white">
+              <div className="animate-spin w-8 h-8 border-2 border-white border-t-transparent rounded-full mx-auto mb-4"></div>
+              <p className="text-sm">Starting camera...</p>
             </div>
-          </div>
+          )}
           <div className="absolute top-4 left-4 right-4 text-center">
-            <p className="text-white text-sm">Align QR code within the frame</p>
+            <p className="text-white text-sm">Point camera at QR code</p>
           </div>
         </div>
 
