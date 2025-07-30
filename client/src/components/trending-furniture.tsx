@@ -85,13 +85,23 @@ const getRetailerSearchUrl = (product: BestSellerProduct, location: string) => {
   return specificSearch;
 };
 
-// Helper function to get difficulty badge color
+// Helper function to get difficulty badge color and descriptive text
 const getDifficultyColor = (difficulty: string | null) => {
   switch (difficulty?.toLowerCase()) {
     case 'easy': return "bg-green-100 text-green-800";
     case 'medium': return "bg-yellow-100 text-yellow-800";
     case 'hard': return "bg-red-100 text-red-800";
     default: return "bg-gray-100 text-gray-800";
+  }
+};
+
+// Helper function to get difficulty description
+const getDifficultyDescription = (difficulty: string | null) => {
+  switch (difficulty?.toLowerCase()) {
+    case 'easy': return "Easy Assembly (30-60 min)";
+    case 'medium': return "Medium Assembly (1-3 hours)";
+    case 'hard': return "Hard Assembly (3+ hours)";
+    default: return difficulty || "Assembly Info N/A";
   }
 };
 
@@ -244,8 +254,11 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
                     {product.category.replace('-', ' ')}
                   </Badge>
                   {product.assemblyDifficulty && (
-                    <Badge className={`text-xs ${getDifficultyColor(product.assemblyDifficulty)}`}>
-                      {product.assemblyDifficulty}
+                    <Badge 
+                      className={`text-xs ${getDifficultyColor(product.assemblyDifficulty)}`}
+                      title={`Assembly difficulty based on user reviews`}
+                    >
+                      {getDifficultyDescription(product.assemblyDifficulty)}
                     </Badge>
                   )}
                 </div>
