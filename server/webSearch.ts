@@ -26,6 +26,93 @@ interface FurnitureIdentification {
 
 import { estimateFurniturePrice } from './ai.js';
 
+// Quality-based ranking function to prioritize best search results
+function rankResultsByQuality(results: WebSearchResult[], identification: FurnitureIdentification, userLocation?: string): WebSearchResult[] {
+  const searchTerm = identification.name.toLowerCase();
+  const brand = identification.brand?.toLowerCase() || '';
+  const model = identification.model?.toLowerCase() || '';
+  
+  // Calculate quality score for each result
+  const scoredResults = results.map(result => {
+    let qualityScore = 0;
+    
+    // Base score from store rating (0-50 points)
+    if (result.rating) {
+      qualityScore += result.rating * 10; // 4.5 rating = 45 points
+    }
+    
+    // Search relevance scoring (0-40 points)
+    const titleLower = result.title.toLowerCase();
+    const descLower = result.description.toLowerCase();
+    
+    // Exact brand match gets high priority
+    if (brand && brand !== 'unknown' && titleLower.includes(brand)) {
+      qualityScore += 20;
+    }
+    
+    // Exact model match gets high priority  
+    if (model && model !== 'unknown' && titleLower.includes(model)) {
+      qualityScore += 15;
+    }
+    
+    // Product name relevance
+    const productWords = searchTerm.split(' ');
+    const matchedWords = productWords.filter(word => 
+      word.length > 2 && (titleLower.includes(word) || descLower.includes(word))
+    );
+    qualityScore += (matchedWords.length / productWords.length) * 15;
+    
+    // AI price confidence bonus (0-10 points)
+    if (result.priceConfidence) {
+      qualityScore += result.priceConfidence * 10;
+    }
+    
+    // Source type relevance (0-15 points)
+    switch (result.source) {
+      case 'manufacturer':
+        qualityScore += 15; // Official manufacturer highest
+        break;
+      case 'purchase':
+        qualityScore += 10; // Purchase options high
+        break;
+      case 'youtube':
+        qualityScore += 12; // Assembly videos high
+        break;
+      case 'review':
+        qualityScore += 8; // Reviews good
+        break;
+      default:
+        qualityScore += 5;
+    }
+    
+    // Special quality indicators
+    if (descLower.includes('official')) qualityScore += 5;
+    if (descLower.includes('warranty')) qualityScore += 3;
+    if (descLower.includes('free shipping')) qualityScore += 2;
+    if (descLower.includes('installation')) qualityScore += 3;
+    if (descLower.includes('professional')) qualityScore += 3;
+    
+    // Regional preference (small bonus, not priority)
+    const isCanada = userLocation?.toLowerCase().includes('canada');
+    if (isCanada && result.store && ['Canadian Tire', 'RONA', 'Leon\'s', 'The Brick'].includes(result.store)) {
+      qualityScore += 2; // Small regional bonus
+    }
+    
+    return {
+      ...result,
+      qualityScore: Math.round(qualityScore)
+    };
+  });
+  
+  // Sort by quality score (highest first)
+  const rankedResults = scoredResults.sort((a, b) => b.qualityScore - a.qualityScore);
+  
+  console.log('🏆 Quality ranking applied:', rankedResults.slice(0, 5).map(r => `${r.store}: ${r.qualityScore} pts`));
+  
+  // Remove the qualityScore property before returning
+  return rankedResults.map(({ qualityScore, ...result }) => result);
+}
+
 export async function searchWebForAssemblyVideos(identification: FurnitureIdentification, userLocation?: string): Promise<WebSearchResult[]> {
   try {
     console.log('Searching web for furniture information (purchase, reviews, assembly)...');
@@ -234,111 +321,11 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
              (isCanada ? 'CAD $30-150' : '$25-120');
     };
 
-    // Build purchase options with smart retailer prioritization
+    // Build comprehensive purchase options WITHOUT retailer prioritization
+    // Quality ranking will determine the best order based on relevance, ratings, and search quality
     const purchaseOptions: WebSearchResult[] = [];
     
-    // Canadian Tire FIRST for home fixtures in Canada (per user feedback)
-    if (isCanada && isHomeFixture) {
-      purchaseOptions.push({
-        title: `${searchTerm} - Canadian Tire`,
-        url: `https://www.canadiantire.ca/en/search-results.html?q=${encodeURIComponent(searchTerm)}`,
-        description: `Find ${searchTerm} at Canadian Tire with in-store pickup - Leading Canadian hardware store`,
-        source: 'purchase',
-        price: 'CAD $30-500',
-        store: 'Canadian Tire',
-        rating: 4.3
-      });
-    }
-    
-    // Home Depot first for home fixtures (appliances, lighting, and home improvement)
-    if (isHomeFixture) {
-      purchaseOptions.push({
-        title: `${searchTerm} - Home Depot`,
-        url: isCanada ? 
-          `https://www.homedepot.ca/search?q=${encodeURIComponent(searchTerm)}` :
-          `https://www.homedepot.com/s/${encodeURIComponent(searchTerm)}`,
-        description: `Shop ${searchTerm} with installation services available - Leading home improvement retailer`,
-        source: 'purchase',
-        price: getPrice('Home Depot'),
-        estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
-        priceConfidence: priceEstimate?.confidence,
-        store: 'Home Depot',
-        rating: 4.4
-      });
-    }
-    
-    // RONA (formerly Lowe's Canada) / Lowe's for home fixtures (appliances and home improvement)  
-    if (isHomeFixture) {
-      purchaseOptions.push({
-        title: `${searchTerm} - ${isCanada ? 'RONA' : 'Lowe\'s'}`,
-        url: isCanada ? 
-          `https://www.rona.ca/en/search?q=${encodeURIComponent(searchTerm)}` :
-          `https://www.lowes.com/search?searchTerm=${encodeURIComponent(searchTerm)}`,
-        description: `${searchTerm} with professional installation options - ${isCanada ? 'RONA' : 'Lowe\'s'} hardware superstore`,
-        source: 'purchase',
-        price: getPrice('Lowe\'s'),
-        estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
-        priceConfidence: priceEstimate?.confidence,
-        store: isCanada ? 'RONA' : 'Lowe\'s',
-        rating: 4.3
-      });
-    }
-    
-    // Best Buy for electronics
-    if (isElectronics) {
-      purchaseOptions.push({
-        title: `${searchTerm} - Best Buy`,
-        url: `https://www.bestbuy.${isCanada ? 'ca' : 'com'}/en-ca/search?search=${encodeURIComponent(searchTerm)}`,
-        description: `${searchTerm} with Geek Squad installation and support`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $100-2000' : '$80-1500',
-        store: 'Best Buy',
-        rating: 4.2
-      });
-    }
-    
-    // IKEA first for IKEA products OR large furniture items (major furniture retailer)
-    if (isIKEA || (isLargeFurniture || hasStorageFurniture) && productType === 'furniture') {
-      purchaseOptions.push({
-        title: tagFound ? `${searchTerm} Model ${serialNumber || searchTerm} - IKEA Official` : `${searchTerm} - Buy Online at IKEA`,
-        url: tagFound ? 
-          `https://www.google.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(searchQuery)}` : 
-          `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(searchTerm)}`,
-        description: tagFound ? `Official IKEA search for exact model ${searchTerm}` : `Shop ${searchTerm} online at IKEA with delivery and pickup options - Major furniture retailer`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $200-800' : '$150-600',
-        store: 'IKEA',
-        rating: 4.5
-      });
-    }
-    
-    // Wayfair second for large furniture (major online furniture retailer)
-    if ((isLargeFurniture || hasStorageFurniture) && productType === 'furniture') {
-      purchaseOptions.push({
-        title: `${searchTerm} - Shop at Wayfair`,
-        url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(searchTerm)}`,
-        description: `Browse ${searchTerm} with free shipping options - Major online furniture retailer`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $250-900' : '$180-700',
-        store: 'Wayfair',
-        rating: 4.3
-      });
-    }
-    
-    // Walmart first for Table Mate (primary seller)
-    if (isTableMate) {
-      purchaseOptions.push({
-        title: `${searchTerm} - Walmart`,
-        url: `https://www.walmart.${isCanada ? 'ca' : 'com'}/search?query=${encodeURIComponent(searchTerm)}`,
-        description: `Shop ${searchTerm} at Walmart with pickup and delivery - Primary retailer`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $26-64' : '$20-50',
-        store: 'Walmart',
-        rating: 4.2
-      });
-    }
-
-    // Amazon (always high priority)
+    // Amazon
     purchaseOptions.push({
       title: `${searchTerm} - Amazon`,
       url: `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(searchTerm)}`,
@@ -351,34 +338,80 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       rating: 4.0
     });
     
-    // IKEA for furniture (but only if not already added as primary)
-    if (!isTableMate && !isIKEA) {
-      purchaseOptions.push({
-        title: tagFound ? `${searchTerm} Model ${serialNumber || searchTerm} - Search Results` : `${searchTerm} - Buy Online at IKEA`,
-        url: tagFound ? 
-          `https://www.google.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(searchQuery)}` : 
-          `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(searchTerm)}`,
-        description: tagFound ? `Search results for exact model ${searchTerm} with serial ${serialNumber}` : `Shop ${searchTerm} online with delivery and pickup options`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $40-180' : '$30-150',
-        store: tagFound ? 'Multiple Retailers' : 'IKEA',
-        rating: 4.3
-      });
-    }
+    // Home Depot
+    purchaseOptions.push({
+      title: `${searchTerm} - Home Depot`,
+      url: isCanada ? 
+        `https://www.homedepot.ca/search?q=${encodeURIComponent(searchTerm)}` :
+        `https://www.homedepot.com/s/${encodeURIComponent(searchTerm)}`,
+      description: `Shop ${searchTerm} with installation services available`,
+      source: 'purchase',
+      price: getPrice('Home Depot'),
+      estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
+      priceConfidence: priceEstimate?.confidence,
+      store: 'Home Depot',
+      rating: 4.4
+    });
     
-    // Home Depot (only if not already added for home fixtures)
-    if (!isHomeFixture) {
+    // IKEA
+    purchaseOptions.push({
+      title: tagFound ? `${searchTerm} Model ${serialNumber || searchTerm} - IKEA Official` : `${searchTerm} - Buy Online at IKEA`,
+      url: tagFound ? 
+        `https://www.google.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(searchQuery)}` : 
+        `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(searchTerm)}`,
+      description: tagFound ? `Official IKEA search for exact model ${searchTerm}` : `Shop ${searchTerm} online at IKEA with delivery and pickup options`,
+      source: 'purchase',
+      price: isCanada ? 'CAD $40-180' : '$30-150',
+      store: tagFound ? 'Multiple Retailers' : 'IKEA',
+      rating: 4.5
+    });
+    
+    // Wayfair
+    purchaseOptions.push({
+      title: `${searchTerm} - Wayfair`,
+      url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(searchTerm)}`,
+      description: `Find ${searchTerm} with free shipping on orders over ${isCanada ? 'CAD $50' : '$35'}`,
+      source: 'purchase',
+      price: isCanada ? 'CAD $45-200' : '$35-180',
+      store: 'Wayfair',
+      rating: 4.1
+    });
+    
+    // Walmart
+    purchaseOptions.push({
+      title: `${searchTerm} - Walmart`,
+      url: `https://www.walmart.${isCanada ? 'ca' : 'com'}/search?query=${encodeURIComponent(searchTerm)}`,
+      description: `Shop ${searchTerm} at Walmart with pickup and delivery`,
+      source: 'purchase',
+      price: isCanada ? 'CAD $26-64' : '$20-50',
+      store: 'Walmart',
+      rating: 4.2
+    });
+    
+    // RONA/Lowe's
+    purchaseOptions.push({
+      title: `${searchTerm} - ${isCanada ? 'RONA' : 'Lowe\'s'}`,
+      url: isCanada ? 
+        `https://www.rona.ca/en/search?q=${encodeURIComponent(searchTerm)}` :
+        `https://www.lowes.com/search?searchTerm=${encodeURIComponent(searchTerm)}`,
+      description: `${searchTerm} with professional installation options`,
+      source: 'purchase',
+      price: getPrice('Lowe\'s'),
+      estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
+      priceConfidence: priceEstimate?.confidence,
+      store: isCanada ? 'RONA' : 'Lowe\'s',
+      rating: 4.3
+    });
+    
+    // Best Buy (for electronics)
+    if (isElectronics) {
       purchaseOptions.push({
-        title: `${searchTerm} - ${isCanada ? 'Home Depot Canada' : 'Home Depot'}`,
-        url: isCanada ? 
-          `https://www.homedepot.ca/search?q=${encodeURIComponent(searchTerm)}` :
-          `https://www.homedepot.com/s/${encodeURIComponent(searchTerm)}`,
-        description: `Shop ${searchTerm} at Home Depot - in-store pickup available`,
+        title: `${searchTerm} - Best Buy`,
+        url: `https://www.bestbuy.${isCanada ? 'ca' : 'com'}/en-ca/search?search=${encodeURIComponent(searchTerm)}`,
+        description: `${searchTerm} with Geek Squad installation and support`,
         source: 'purchase',
-        price: getPrice('Home Depot'),
-        estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
-        priceConfidence: priceEstimate?.confidence,
-        store: isCanada ? 'Home Depot Canada' : 'Home Depot',
+        price: isCanada ? 'CAD $100-2000' : '$80-1500',
+        store: 'Best Buy',
         rating: 4.2
       });
     }
@@ -395,32 +428,6 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         rating: 4.0
       });
     }
-    
-    // Walmart again for non-Table Mate items (lower priority)
-    if (!isTableMate) {
-      purchaseOptions.push({
-        title: `${searchTerm} - Walmart`,
-        url: `https://www.walmart.${isCanada ? 'ca' : 'com'}/search?query=${encodeURIComponent(searchTerm)}`,
-        description: `Shop ${searchTerm} at Walmart with pickup and delivery`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $26-64' : '$20-50',
-        store: 'Walmart',
-        rating: 3.9
-      });
-    }
-    
-    // Wayfair (specialty furniture retailer)
-    purchaseOptions.push({
-      title: `${searchTerm} - Wayfair`,
-      url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(searchTerm)}`,
-      description: isTableMate ? `Similar portable tables at Wayfair` : 
-                   isIKEA ? `Similar cube storage units at Wayfair` :
-                   `Find ${searchTerm} with free shipping on orders over ${isCanada ? 'CAD $50' : '$35'}`,
-      source: 'purchase',
-      price: isCanada ? 'CAD $45-200' : '$35-180',
-      store: 'Wayfair',
-      rating: 4.1
-    });
     
     // Comprehensive search results including purchase options, reviews, and assembly videos
     const mockResults: WebSearchResult[] = [
@@ -559,7 +566,12 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     
     console.log(`Results breakdown: ${purchaseCount} purchase options, ${videoCount} assembly videos, ${reviewCount} reviews`);
     
-    return mockResults;
+    // Quality-based ranking instead of retailer preference
+    const rankedResults = rankResultsByQuality(mockResults, identification, userLocation);
+    
+    console.log('✅ Results ranked by quality and relevance instead of retailer preference');
+    
+    return rankedResults;
 
   } catch (error) {
     console.error('Web search error:', error);
