@@ -214,8 +214,8 @@ export default function Home() {
         <div className="container-safe py-3">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 gradient-primary rounded-xl flex items-center justify-center shadow-sm">
-                <Bolt className="text-white w-4 h-4" />
+              <div className="w-8 h-8 flex items-center justify-center">
+                <img src="/src/assets/home-vision-logo.svg" alt="Home Vision AI" className="w-full h-full" />
               </div>
               <div>
                 <h1 className="text-lg font-bold text-app-dark tracking-tight">Home Vision AI</h1>
