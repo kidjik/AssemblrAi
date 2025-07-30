@@ -64,7 +64,7 @@ export default function Landing() {
             <div className="space-y-2 text-xs text-gray-700">
               <div className="flex items-start space-x-2">
                 <span className="text-purple-600 font-bold">🏠</span>
-                <p><strong>Home Builders & Renovators:</strong> Scan furniture at showrooms, get assembly videos and purchase links</p>
+                <p><strong>Home Builders & Renovators:</strong> Scan furniture at showrooms, get purchase links and assembly videos</p>
               </div>
               <div className="flex items-start space-x-2">
                 <span className="text-blue-600 font-bold">💡</span>
