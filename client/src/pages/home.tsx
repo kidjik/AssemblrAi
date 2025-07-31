@@ -223,7 +223,7 @@ export default function Home() {
                 <img src={homeVisionLogo} alt="Home Vision AI Logo" className="w-full h-full" />
               </div>
               <h1 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2">
-                Home Vision AI
+                Home Vision
               </h1>
               <div>
                 <p className="text-sm font-bold text-gray-800 leading-tight">
