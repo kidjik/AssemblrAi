@@ -39,19 +39,51 @@ export async function createAffiliateLink(
   productSearchTerm: string,
   userAgent?: string,
   ipAddress?: string,
-  sessionId?: string
+  sessionId?: string,
+  userLocation?: string
 ): Promise<AffiliateLink> {
   try {
-    // Get affiliate program for this retailer
-    const program = await storage.getAffiliateProgramByRetailer(retailerName.toLowerCase());
+    // Determine user region for region-specific affiliate programs
+    const region = userLocation === 'Canada' ? 'Canada' : 'US';
+    
+    // Get region-specific affiliate program for this retailer
+    const program = await storage.getAffiliateProgramByRetailerAndRegion(retailerName.toLowerCase(), region);
     
     if (!program || !program.isActive) {
-      // No affiliate program available for this retailer
-      return {
-        url: originalUrl,
+      // Try fallback to any affiliate program for this retailer if region-specific not found
+      const fallbackProgram = await storage.getAffiliateProgramByRetailer(retailerName.toLowerCase());
+      if (!fallbackProgram || !fallbackProgram.isActive) {
+        return {
+          url: originalUrl,
+          retailerName,
+          commissionRate: 0,
+          isAffiliate: false
+        };
+      }
+      // Use fallback program
+      const affiliateUrl = generateAffiliateUrl(originalUrl, fallbackProgram, productSearchTerm);
+      const estimatedPrice = estimateProductPrice(productSearchTerm);
+      const estimatedCommission = (estimatedPrice * Number(fallbackProgram.commissionRate)) / 100;
+      
+      await storage.createAffiliateClick({
+        affiliateProgramId: fallbackProgram.id,
+        productSearchTerm,
         retailerName,
-        commissionRate: 0,
-        isAffiliate: false
+        originalUrl,
+        affiliateUrl,
+        userAgent: userAgent || null,
+        ipAddress: ipAddress || null,
+        sessionId: sessionId || null,
+        estimatedCommission: estimatedCommission.toFixed(2)
+      });
+      
+      console.log(`🎯 Fallback affiliate link for ${retailerName}: ${Number(fallbackProgram.commissionRate)}% commission (~$${estimatedCommission.toFixed(2)})`);
+      
+      return {
+        url: affiliateUrl,
+        retailerName,
+        commissionRate: Number(fallbackProgram.commissionRate),
+        isAffiliate: true
       };
     }
     
@@ -75,7 +107,7 @@ export async function createAffiliateLink(
       estimatedCommission: estimatedCommission.toFixed(2)
     });
     
-    console.log(`🎯 Affiliate link generated for ${retailerName}: ${Number(program.commissionRate)}% commission (~$${estimatedCommission.toFixed(2)})`);
+    console.log(`🎯 ${region} affiliate link for ${retailerName}: ${Number(program.commissionRate)}% commission (~$${estimatedCommission.toFixed(2)})`);
     
     return {
       url: affiliateUrl,
@@ -122,61 +154,148 @@ export async function initializeAffiliatePrograms(): Promise<void> {
   try {
     console.log('Initializing affiliate programs...');
     
-    // Sample affiliate programs for major retailers
+    // US-based affiliate programs
     const programs = [
       {
         retailerName: 'ikea',
-        programName: 'IKEA Affiliate Program',
+        programName: 'IKEA US Affiliate Program',
         commissionRate: '4.50',
         baseUrl: 'https://www.ikea.com',
-        affiliateId: 'homevisionai-20', // Replace with your actual affiliate ID
+        affiliateId: 'homevisionai-20',
         trackingParameter: 'tag',
-        notes: 'IKEA affiliate program - 4.5% commission on furniture'
+        region: 'US',
+        notes: 'IKEA US affiliate program - 4.5% commission on furniture'
       },
       {
         retailerName: 'wayfair',
-        programName: 'Wayfair Professional Program', 
+        programName: 'Wayfair US Professional Program', 
         commissionRate: '8.00',
         baseUrl: 'https://www.wayfair.com',
-        affiliateId: 'homevisionai_wayfair', // Replace with your actual affiliate ID
+        affiliateId: 'homevisionai_wayfair',
         trackingParameter: 'refid',
-        notes: 'Wayfair affiliate program - 8% commission on home goods'
+        region: 'US',
+        notes: 'Wayfair US affiliate program - 8% commission on home goods'
       },
       {
         retailerName: 'amazon',
-        programName: 'Amazon Associates',
+        programName: 'Amazon Associates US',
         commissionRate: '3.00',
         baseUrl: 'https://www.amazon.com',
-        affiliateId: 'homevisionai-20', // Replace with your actual Amazon Associates ID
+        affiliateId: 'homevisionai-20',
         trackingParameter: 'tag',
-        notes: 'Amazon Associates - 3% commission on furniture & home'
+        region: 'US',
+        notes: 'Amazon Associates US - 3% commission on furniture & home'
       },
       {
         retailerName: 'home depot',
-        programName: 'Home Depot Affiliate Program',
+        programName: 'Home Depot US Affiliate Program',
         commissionRate: '5.00',
         baseUrl: 'https://www.homedepot.com',
-        affiliateId: 'homevisionai_hd', // Replace with your actual affiliate ID
+        affiliateId: 'homevisionai_hd',
         trackingParameter: 'cm_mmc',
-        notes: 'Home Depot affiliate program - 5% commission on home improvement'
+        region: 'US',
+        notes: 'Home Depot US affiliate program - 5% commission on home improvement'
+      },
+      {
+        retailerName: 'lowes',
+        programName: 'Lowes US Affiliate Program',
+        commissionRate: '4.00',
+        baseUrl: 'https://www.lowes.com',
+        affiliateId: 'homevisionai_lowes',
+        trackingParameter: 'cm_mmc',
+        region: 'US',
+        notes: 'Lowes US affiliate program - 4% commission on home improvement'
+      },
+      
+      // Canadian affiliate programs
+      {
+        retailerName: 'ikea',
+        programName: 'IKEA Canada Affiliate Program',
+        commissionRate: '4.50',
+        baseUrl: 'https://www.ikea.com/ca',
+        affiliateId: 'homevisionai_ca',
+        trackingParameter: 'tag',
+        region: 'Canada',
+        notes: 'IKEA Canada affiliate program - 4.5% commission on furniture'
+      },
+      {
+        retailerName: 'wayfair',
+        programName: 'Wayfair Canada Program',
+        commissionRate: '7.00',
+        baseUrl: 'https://www.wayfair.ca',
+        affiliateId: 'homevisionai_wayfair_ca',
+        trackingParameter: 'refid',
+        region: 'Canada',
+        notes: 'Wayfair Canada affiliate program - 7% commission on home goods'
+      },
+      {
+        retailerName: 'amazon',
+        programName: 'Amazon Associates Canada',
+        commissionRate: '3.50',
+        baseUrl: 'https://www.amazon.ca',
+        affiliateId: 'homevisionai-ca-20',
+        trackingParameter: 'tag',
+        region: 'Canada',
+        notes: 'Amazon Associates Canada - 3.5% commission on furniture & home'
       },
       {
         retailerName: 'canadian tire',
         programName: 'Canadian Tire Affiliate Program',
         commissionRate: '6.00',
         baseUrl: 'https://www.canadiantire.ca',
-        affiliateId: 'homevisionai_ct', // Replace with your actual affiliate ID
+        affiliateId: 'homevisionai_ct',
         trackingParameter: 'ref',
+        region: 'Canada',
         notes: 'Canadian Tire affiliate program - 6% commission on home & garden'
+      },
+      {
+        retailerName: 'home depot',
+        programName: 'Home Depot Canada Affiliate Program',
+        commissionRate: '4.50',
+        baseUrl: 'https://www.homedepot.ca',
+        affiliateId: 'homevisionai_hd_ca',
+        trackingParameter: 'cm_mmc',
+        region: 'Canada',
+        notes: 'Home Depot Canada affiliate program - 4.5% commission on home improvement'
+      },
+      {
+        retailerName: 'costco',
+        programName: 'Costco Canada Affiliate Program',
+        commissionRate: '2.50',
+        baseUrl: 'https://www.costco.ca',
+        affiliateId: 'homevisionai_costco_ca',
+        trackingParameter: 'ref',
+        region: 'Canada',
+        notes: 'Costco Canada affiliate program - 2.5% commission on home goods'
+      },
+      {
+        retailerName: 'rona',
+        programName: 'RONA Affiliate Program',
+        commissionRate: '5.50',
+        baseUrl: 'https://www.rona.ca',
+        affiliateId: 'homevisionai_rona',
+        trackingParameter: 'ref',
+        region: 'Canada',
+        notes: 'RONA affiliate program - 5.5% commission on home improvement'
+      },
+      {
+        retailerName: 'leon\'s',
+        programName: 'Leon\'s Furniture Affiliate Program',
+        commissionRate: '7.50',
+        baseUrl: 'https://www.leons.ca',
+        affiliateId: 'homevisionai_leons',
+        trackingParameter: 'ref',
+        region: 'Canada',
+        notes: 'Leon\'s Furniture affiliate program - 7.5% commission on furniture'
       }
     ];
     
     // Create affiliate programs if they don't exist
     for (const programData of programs) {
-      const existing = await storage.getAffiliateProgramByRetailer(programData.retailerName);
+      const existing = await storage.getAffiliateProgramByRetailerAndRegion(programData.retailerName, programData.region);
       if (!existing) {
         await storage.createAffiliateProgram(programData);
-        console.log(`✅ Created affiliate program for ${programData.retailerName} (${programData.commissionRate}% commission)`);
+        console.log(`✅ Created affiliate program for ${programData.retailerName} ${programData.region} (${programData.commissionRate}% commission)`);
       }
     }
     

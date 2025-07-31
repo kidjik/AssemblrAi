@@ -581,7 +581,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
               searchTerm,
               sessionData?.userAgent,
               sessionData?.ipAddress,
-              sessionData?.sessionId
+              sessionData?.sessionId,
+              userLocation
             );
             
             return {
