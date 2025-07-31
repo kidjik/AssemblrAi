@@ -225,7 +225,7 @@ export default function Home() {
               <h1 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2">
                 Home Vision AI
               </h1>
-              <div className="mb-1">
+              <div>
                 <p className="text-sm font-bold text-gray-800 leading-tight">
                   <span className="text-purple-600">see it</span>
                   <span className="text-gray-400 mx-1">•</span>
@@ -233,9 +233,6 @@ export default function Home() {
                   <span className="text-gray-400 mx-1">•</span>
                   <span className="text-green-600">own it</span>
                 </p>
-              </div>
-              <div className="text-xs text-gray-600 font-medium">
-                Home Product Discovery & Assembly
               </div>
             </div>
             
