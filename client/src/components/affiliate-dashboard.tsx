@@ -195,6 +195,7 @@ export function AffiliateDashboard() {
       <Tabs defaultValue="programs" className="space-y-4">
         <TabsList>
           <TabsTrigger value="programs">Affiliate Programs</TabsTrigger>
+          <TabsTrigger value="setup">Setup Instructions</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
           <TabsTrigger value="clicks">Recent Clicks</TabsTrigger>
         </TabsList>
@@ -236,6 +237,100 @@ export function AffiliateDashboard() {
                     </div>
                   </div>
                 ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="setup" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Setup Instructions</CardTitle>
+              <CardDescription>
+                How to activate real affiliate programs and start earning revenue
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div>
+                <h3 className="font-semibold text-lg mb-3">Current Status: Demo Mode</h3>
+                <p className="text-gray-600 mb-4">
+                  The affiliate programs shown are demonstrations with placeholder IDs (prefixed with "DEMO-"). 
+                  They show how the system works but will not generate real revenue.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="font-semibold text-lg mb-3">Step 1: Apply for Affiliate Programs</h3>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <h4 className="font-medium mb-2">🇺🇸 US Retailers</h4>
+                    <ul className="text-sm space-y-1 text-gray-600">
+                      <li>• IKEA US: Apply at ikea.com/us/en/ikea-business/</li>
+                      <li>• Wayfair: Apply at partner.wayfair.com/</li>
+                      <li>• Amazon Associates: affiliate-program.amazon.com</li>
+                      <li>• Home Depot: homedepotaffiliateprogram.com</li>
+                      <li>• Lowes: lowes.com/l/affiliate-program</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 className="font-medium mb-2">🇨🇦 Canadian Retailers</h4>
+                    <ul className="text-sm space-y-1 text-gray-600">
+                      <li>• IKEA Canada: ikea.com/ca/en/ikea-business/</li>
+                      <li>• Wayfair Canada: partner.wayfair.ca/</li>
+                      <li>• Amazon Canada: associates.amazon.ca</li>
+                      <li>• Canadian Tire: Contact business development</li>
+                      <li>• Home Depot Canada: homedepot.ca/en/home/about/affiliates</li>
+                      <li>• Leon's, RONA, Costco: Contact directly</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="font-semibold text-lg mb-3">Step 2: Replace Demo Affiliate IDs</h3>
+                <p className="text-gray-600 mb-2">
+                  Once approved, edit <code className="bg-gray-100 px-1 rounded">server/affiliate.ts</code> and replace:
+                </p>
+                <div className="bg-gray-50 p-3 rounded border">
+                  <pre className="text-sm">
+{`// BEFORE (Demo):
+affiliateId: 'DEMO-homevisionai-20',
+
+// AFTER (Real Home Vision AI account):
+affiliateId: 'homevisionai-approved-id-from-retailer',`}
+                  </pre>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="font-semibold text-lg mb-3">Revenue Potential</h3>
+                <div className="grid md:grid-cols-3 gap-4">
+                  <div className="bg-green-50 p-3 rounded">
+                    <p className="font-medium">Monthly Revenue</p>
+                    <p className="text-2xl font-bold text-green-600">$500-5,000+</p>
+                    <p className="text-xs text-gray-600">Depending on app usage</p>
+                  </div>
+                  <div className="bg-blue-50 p-3 rounded">
+                    <p className="font-medium">Commission Range</p>
+                    <p className="text-2xl font-bold text-blue-600">2.5% - 8%</p>
+                    <p className="text-xs text-gray-600">Per purchase</p>
+                  </div>
+                  <div className="bg-purple-50 p-3 rounded">
+                    <p className="font-medium">Avg. Purchase</p>
+                    <p className="text-2xl font-bold text-purple-600">$200-1,500</p>
+                    <p className="text-xs text-gray-600">Furniture & home goods</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-amber-50 border border-amber-200 p-4 rounded">
+                <h4 className="font-medium text-amber-800 mb-2">Legal Requirements</h4>
+                <ul className="text-sm text-amber-700 space-y-1">
+                  <li>• Add affiliate link disclosures to your app</li>
+                  <li>• Update Terms of Service and Privacy Policy</li>
+                  <li>• Set up proper business entity and tax reporting</li>
+                  <li>• Comply with FTC affiliate marketing guidelines</li>
+                </ul>
               </div>
             </CardContent>
           </Card>
