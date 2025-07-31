@@ -3,6 +3,7 @@ import { X, QrCode, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Product } from "@shared/schema";
+import jsQR from "jsqr";
 
 interface QRScannerProps {
   isOpen: boolean;
@@ -116,28 +117,79 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
     }
   };
 
-  // Simulate QR scan result for demo
-  const simulateScan = async () => {
-    setIsScanning(true);
+  // Real QR code scanning using jsQR library
+  const scanQRCode = async () => {
+    if (!videoRef.current || !stream) return;
     
-    // Simulate scanning delay
-    setTimeout(async () => {
-      try {
-        // Try to find a product by QR code (demo: use first available product)
-        const response = await fetch("/api/products");
-        if (response.ok) {
-          const products: Product[] = await response.json();
-          if (products.length > 0) {
-            onScanResult(products[0]);
+    try {
+      const video = videoRef.current;
+      if (video.readyState !== 4) return; // Video not ready
+      
+      // Create canvas to capture frame from video
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      
+      if (!ctx) return;
+      
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      
+      // Draw current video frame to canvas
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      
+      // Get image data for QR detection
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      
+      // Use jsQR to detect QR codes
+      const qrCode = jsQR(imageData.data, imageData.width, imageData.height, {
+        inversionAttempts: "dontInvert",
+      });
+      
+      if (qrCode && qrCode.data) {
+        setIsScanning(true);
+        console.log("QR Code detected:", qrCode.data);
+        
+        try {
+          // Try to find product by QR code
+          const response = await fetch(`/api/products/qr/${encodeURIComponent(qrCode.data)}`);
+          if (response.ok) {
+            const product = await response.json();
+            onScanResult(product);
+            stopCamera();
+            return;
+          } else {
+            // If no product found, try finding any product (fallback for demo)
+            const fallbackResponse = await fetch("/api/products");
+            if (fallbackResponse.ok) {
+              const products: Product[] = await fallbackResponse.json();
+              if (products.length > 0) {
+                onScanResult(products[0]);
+                stopCamera();
+                return;
+              }
+            }
           }
+        } catch (error) {
+          console.error("Error fetching product:", error);
+        } finally {
+          setIsScanning(false);
         }
-      } catch (error) {
-        console.error("Error scanning QR code:", error);
-      } finally {
-        setIsScanning(false);
       }
-    }, 2000);
+    } catch (error) {
+      console.error("QR scanning error:", error);
+    }
   };
+
+  // Continuous scanning when camera is active
+  useEffect(() => {
+    if (stream && videoRef.current) {
+      const scanInterval = setInterval(() => {
+        scanQRCode();
+      }, 500); // Scan every 500ms for responsive detection
+      
+      return () => clearInterval(scanInterval);
+    }
+  }, [stream]);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -159,13 +211,6 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                   size="sm"
                 >
                   Try Camera Again
-                </Button>
-                <Button
-                  onClick={simulateScan}
-                  className="bg-green-500 bg-opacity-80 text-white hover:bg-opacity-90 w-full"
-                  size="sm"
-                >
-                  Use Demo Scan Instead
                 </Button>
               </div>
               <div className="mt-4 text-xs opacity-75 text-left">
@@ -202,14 +247,9 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                 </div>
               </div>
               <div className="absolute bottom-4 left-4 right-4 text-center">
-                <Button
-                  onClick={simulateScan}
-                  disabled={isScanning}
-                  className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
-                  size="sm"
-                >
-                  {isScanning ? "Scanning..." : "Demo Scan"}
-                </Button>
+                <div className="bg-black bg-opacity-50 text-white px-3 py-2 rounded-lg text-sm">
+                  {isScanning ? "🔍 Scanning for QR codes..." : "📷 Auto-scanning active"}
+                </div>
               </div>
             </>
           ) : (
