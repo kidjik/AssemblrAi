@@ -1,4 +1,4 @@
-import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle, ArrowRight } from "lucide-react";
+import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle, ArrowRight, DollarSign } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -207,6 +207,13 @@ export default function Profile() {
                 <HelpCircle className="w-5 h-5 text-app-medium" />
                 <span className="text-app-dark font-medium">Help & Support</span>
               </button>
+              
+              <Link href="/affiliate-dashboard">
+                <button className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors">
+                  <DollarSign className="w-5 h-5 text-app-medium" />
+                  <span className="text-app-dark font-medium">Admin Revenue Dashboard</span>
+                </button>
+              </Link>
               <Separator />
               <button 
                 onClick={handleLogout}
