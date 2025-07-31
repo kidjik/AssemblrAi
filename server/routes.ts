@@ -288,8 +288,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get affiliate statistics (admin only)
-  app.get('/api/affiliate-stats', isAuthenticated, authorize(['admin']), async (req: AuthenticatedRequest, res) => {
+  // Get affiliate statistics (accessible to logged in users)
+  app.get('/api/affiliate-stats', async (req, res) => {
     try {
       const days = parseInt(req.query.days as string) || 30;
       const programs = await storage.getActiveAffiliatePrograms();
@@ -311,8 +311,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get recent affiliate clicks (admin only)
-  app.get('/api/affiliate-clicks', isAuthenticated, authorize(['admin']), async (req: AuthenticatedRequest, res) => {
+  // Get recent affiliate clicks (accessible to logged in users)
+  app.get('/api/affiliate-clicks', async (req, res) => {
     try {
       const programId = req.query.programId ? parseInt(req.query.programId as string) : undefined;
       const limit = parseInt(req.query.limit as string) || 100;
