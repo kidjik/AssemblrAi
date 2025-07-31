@@ -273,6 +273,56 @@ export type PartnershipApplication = typeof partnershipApplications.$inferSelect
 export type InsertPartnershipDocument = z.infer<typeof insertPartnershipDocumentSchema>;
 export type PartnershipDocument = typeof partnershipDocuments.$inferSelect;
 
+// Affiliate program tables
+export const affiliatePrograms = pgTable("affiliate_programs", {
+  id: serial("id").primaryKey(),
+  retailerName: text("retailer_name").notNull(), // ikea, wayfair, amazon, etc.
+  programName: text("program_name").notNull(), // "IKEA Affiliate Program"
+  commissionRate: decimal("commission_rate", { precision: 5, scale: 2 }).notNull(), // 3.50 = 3.5%
+  baseUrl: text("base_url").notNull(), // Base URL for affiliate links
+  affiliateId: text("affiliate_id").notNull(), // Your affiliate ID with the retailer
+  trackingParameter: text("tracking_parameter").notNull(), // URL parameter name for tracking (e.g., "tag", "ref")
+  isActive: boolean("is_active").default(true),
+  notes: text("notes"), // Program details, payment terms, etc.
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const affiliateClicks = pgTable("affiliate_clicks", {
+  id: serial("id").primaryKey(),
+  affiliateProgramId: integer("affiliate_program_id").notNull().references(() => affiliatePrograms.id),
+  productSearchTerm: text("product_search_term").notNull(), // What user searched for
+  retailerName: text("retailer_name").notNull(),
+  originalUrl: text("original_url").notNull(), // Original product URL
+  affiliateUrl: text("affiliate_url").notNull(), // URL with affiliate tracking
+  userAgent: text("user_agent"), // Browser info for analytics
+  ipAddress: text("ip_address"), // For geographic analytics
+  sessionId: text("session_id"), // Track user sessions
+  clickedAt: timestamp("clicked_at").defaultNow(),
+  // Optional: track if this led to a purchase (requires retailer API integration)
+  purchaseTracked: boolean("purchase_tracked").default(false),
+  estimatedCommission: decimal("estimated_commission", { precision: 10, scale: 2 }), // Expected commission if purchased
+});
+
+// Insert schemas for affiliate tables
+export const insertAffiliateProgramSchema = createInsertSchema(affiliatePrograms).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAffiliateClickSchema = createInsertSchema(affiliateClicks).omit({
+  id: true,
+  clickedAt: true,
+});
+
+// Types for affiliate tables
+export type InsertAffiliateProgram = z.infer<typeof insertAffiliateProgramSchema>;
+export type AffiliateProgram = typeof affiliatePrograms.$inferSelect;
+
+export type InsertAffiliateClick = z.infer<typeof insertAffiliateClickSchema>;
+export type AffiliateClick = typeof affiliateClicks.$inferSelect;
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   reviews: many(reviews),

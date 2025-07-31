@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -74,9 +74,25 @@ export interface IStorage {
   // Partnership Document operations
   getPartnershipDocument(id: number): Promise<PartnershipDocument | undefined>;
   getDocumentsByManufacturer(manufacturerId: number): Promise<PartnershipDocument[]>;
-  getDocumentsByType(manufacturerId: number, documentType: string): Promise<PartnershipDocument[]>;
   createPartnershipDocument(document: InsertPartnershipDocument): Promise<PartnershipDocument>;
-  updateDocumentVerification(id: number, status: string, verifiedBy: number, notes?: string): Promise<PartnershipDocument | undefined>;
+  updateDocumentVerification(id: number, status: string, notes?: string): Promise<PartnershipDocument | undefined>;
+  
+  // Affiliate Program operations
+  getAffiliateProgram(id: number): Promise<AffiliateProgram | undefined>;
+  getAffiliateProgramByRetailer(retailerName: string): Promise<AffiliateProgram | undefined>;
+  getAllAffiliatePrograms(): Promise<AffiliateProgram[]>;
+  getActiveAffiliatePrograms(): Promise<AffiliateProgram[]>;
+  createAffiliateProgram(program: InsertAffiliateProgram): Promise<AffiliateProgram>;
+  updateAffiliateProgram(id: number, updates: Partial<AffiliateProgram>): Promise<AffiliateProgram | undefined>;
+  
+  // Affiliate Click tracking operations
+  createAffiliateClick(click: InsertAffiliateClick): Promise<AffiliateClick>;
+  getAffiliateClicks(programId?: number, limit?: number): Promise<AffiliateClick[]>;
+  getClickStats(programId: number, days?: number): Promise<{
+    totalClicks: number;
+    totalEstimatedCommission: number;
+    uniqueProducts: number;
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -493,18 +509,104 @@ export class DatabaseStorage implements IStorage {
     return newDocument;
   }
 
-  async updateDocumentVerification(id: number, status: string, verifiedBy: number, notes?: string): Promise<PartnershipDocument | undefined> {
+  async updateDocumentVerification(id: number, status: string, notes?: string): Promise<PartnershipDocument | undefined> {
     const [document] = await db
       .update(partnershipDocuments)
       .set({
         verificationStatus: status,
-        verifiedBy,
         verificationDate: new Date(),
         notes: notes || null,
       })
       .where(eq(partnershipDocuments.id, id))
       .returning();
     return document || undefined;
+  }
+
+  // Affiliate Program operations
+  async getAffiliateProgram(id: number): Promise<AffiliateProgram | undefined> {
+    const [program] = await db.select().from(affiliatePrograms).where(eq(affiliatePrograms.id, id));
+    return program || undefined;
+  }
+
+  async getAffiliateProgramByRetailer(retailerName: string): Promise<AffiliateProgram | undefined> {
+    const [program] = await db.select().from(affiliatePrograms).where(eq(affiliatePrograms.retailerName, retailerName));
+    return program || undefined;
+  }
+
+  async getAllAffiliatePrograms(): Promise<AffiliateProgram[]> {
+    return await db.select().from(affiliatePrograms).orderBy(affiliatePrograms.retailerName);
+  }
+
+  async getActiveAffiliatePrograms(): Promise<AffiliateProgram[]> {
+    return await db.select().from(affiliatePrograms).where(eq(affiliatePrograms.isActive, true));
+  }
+
+  async createAffiliateProgram(program: InsertAffiliateProgram): Promise<AffiliateProgram> {
+    const [newProgram] = await db
+      .insert(affiliatePrograms)
+      .values(program)
+      .returning();
+    return newProgram;
+  }
+
+  async updateAffiliateProgram(id: number, updates: Partial<AffiliateProgram>): Promise<AffiliateProgram | undefined> {
+    const [program] = await db
+      .update(affiliatePrograms)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(affiliatePrograms.id, id))
+      .returning();
+    return program || undefined;
+  }
+
+  // Affiliate Click tracking operations
+  async createAffiliateClick(click: InsertAffiliateClick): Promise<AffiliateClick> {
+    const [newClick] = await db
+      .insert(affiliateClicks)
+      .values(click)
+      .returning();
+    return newClick;
+  }
+
+  async getAffiliateClicks(programId?: number, limit = 100): Promise<AffiliateClick[]> {
+    if (programId) {
+      return await db.select()
+        .from(affiliateClicks)
+        .where(eq(affiliateClicks.affiliateProgramId, programId))
+        .orderBy(desc(affiliateClicks.clickedAt))
+        .limit(limit);
+    }
+    
+    return await db.select()
+      .from(affiliateClicks)
+      .orderBy(desc(affiliateClicks.clickedAt))
+      .limit(limit);
+  }
+
+  async getClickStats(programId: number, days = 30): Promise<{
+    totalClicks: number;
+    totalEstimatedCommission: number;
+    uniqueProducts: number;
+  }> {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    const stats = await db
+      .select({
+        totalClicks: sql<number>`count(*)`,
+        totalEstimatedCommission: sql<number>`coalesce(sum(${affiliateClicks.estimatedCommission}), 0)`,
+        uniqueProducts: sql<number>`count(distinct ${affiliateClicks.productSearchTerm})`
+      })
+      .from(affiliateClicks)
+      .where(and(
+        eq(affiliateClicks.affiliateProgramId, programId),
+        sql`${affiliateClicks.clickedAt} >= ${startDate}`
+      ));
+
+    return {
+      totalClicks: Number(stats[0]?.totalClicks || 0),
+      totalEstimatedCommission: Number(stats[0]?.totalEstimatedCommission || 0),
+      uniqueProducts: Number(stats[0]?.uniqueProducts || 0)
+    };
   }
 }
 

@@ -84,6 +84,14 @@ app.use((req, res, next) => {
 
 (async () => {
   const server = await registerRoutes(app);
+  
+  // Initialize affiliate programs
+  try {
+    const { initializeAffiliatePrograms } = await import('./affiliate.js');
+    await initializeAffiliatePrograms();
+  } catch (error) {
+    console.error('Failed to initialize affiliate programs:', error);
+  }
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
