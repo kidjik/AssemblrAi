@@ -161,10 +161,10 @@ export async function initializeAffiliatePrograms(): Promise<void> {
         programName: 'IKEA US Affiliate Program',
         commissionRate: '4.50',
         baseUrl: 'https://www.ikea.com',
-        affiliateId: 'DEMO-homevisionai-20', // Replace with real affiliate ID
+        affiliateId: 'DEMO-homevisionai-20', // Replace with Home Vision AI's real affiliate ID
         trackingParameter: 'tag',
         region: 'US',
-        notes: 'DEMO: IKEA US affiliate program - 4.5% commission on furniture. Replace affiliateId with real ID.'
+        notes: 'DEMO: IKEA US affiliate program - 4.5% commission revenue for Home Vision AI. Replace with real affiliate ID.'
       },
       {
         retailerName: 'wayfair',
@@ -295,11 +295,11 @@ export async function initializeAffiliatePrograms(): Promise<void> {
       const existing = await storage.getAffiliateProgramByRetailerAndRegion(programData.retailerName, programData.region);
       if (!existing) {
         await storage.createAffiliateProgram(programData);
-        console.log(`✅ Created DEMO affiliate program for ${programData.retailerName} ${programData.region} (${programData.commissionRate}% commission)`);
+        console.log(`✅ Created DEMO affiliate program for ${programData.retailerName} ${programData.region} (${programData.commissionRate}% revenue for Home Vision AI)`);
       }
     }
     
-    console.log('DEMO affiliate programs initialized successfully - Replace affiliate IDs with real ones to earn commissions');
+    console.log('DEMO affiliate programs initialized - Replace with real Home Vision AI affiliate IDs to generate revenue');
   } catch (error) {
     console.error('Error initializing affiliate programs:', error);
   }

@@ -7,6 +7,9 @@ Home Vision AI is a full-stack web application designed to help users find and w
 Preferred communication style: Simple, everyday language.
 Brand name: "Home Vision AI" with slogan "See It • Shop It • Own It" used throughout the application. The app is an innovative mobile platform that uses advanced AI scanning through phone cameras to identify household goods (furniture, appliances, fixtures), provide purchase links, and generate step-by-step video instructions for assembly or installation. Perfect for home decorating, renovations, and furniture assembly needs.
 
+## Business Model
+Home Vision AI generates revenue through affiliate commissions when users make purchases via AI scanner recommendations. All affiliate revenue goes to Home Vision AI (not individual users). The affiliate system operates transparently in the background - users simply get helpful purchase links, while the business earns commissions.
+
 ## System Architecture
 
 ### Frontend Architecture
@@ -38,7 +41,7 @@ Brand name: "Home Vision AI" with slogan "See It • Shop It • Own It" used th
 - **Sponsored Content**: Monetization through sponsored assembly videos with purchase links.
 - **Advertisement Management**: Comprehensive sponsor dashboard for campaign management and analytics.
 - **Partnership Management**: Retailer partnership dashboard for manufacturer onboarding, application tracking, and document verification.
-- **Affiliate Program**: Comprehensive system for earning commissions from AI scanner purchase links, including automatic link generation and commission tracking.
+- **Affiliate Revenue System**: Home Vision AI earns affiliate commissions when users make purchases through AI scanner recommendations. Includes automatic affiliate link generation, region-specific programs (US/Canada), and admin revenue tracking dashboard. Currently 13 demo programs (5 US + 8 Canadian retailers) with 2.5%-8% commission rates.
 - **Copyright Protection**: AI-powered content screening, DMCA compliance, and a three-strike enforcement policy.
 - **Dual Authentication**: Users can sign in with password, Google, or Replit accounts.
 - **Guest Mode**: Allows users to browse and use most app features without authentication.

@@ -102,23 +102,24 @@ export function AffiliateDashboard() {
         <div className="flex items-start gap-3">
           <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5" />
           <div>
-            <h3 className="font-semibold text-amber-800 dark:text-amber-200">Demo Affiliate Programs</h3>
+            <h3 className="font-semibold text-amber-800 dark:text-amber-200">Home Vision AI Affiliate Revenue</h3>
             <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-              These are demonstration affiliate programs with placeholder IDs. To earn real commissions, you must:
+              This dashboard shows affiliate programs that generate revenue for Home Vision AI when users make purchases through AI scanner recommendations.
             </p>
-            <ul className="text-sm text-amber-700 dark:text-amber-300 mt-2 space-y-1">
-              <li>• Apply to each retailer's affiliate program individually</li>
-              <li>• Replace "DEMO-" affiliate IDs with your approved real IDs</li>
-              <li>• Set up proper tracking and commission reporting</li>
-            </ul>
+            <div className="bg-amber-100 dark:bg-amber-900 rounded p-3 mt-3">
+              <p className="text-sm text-amber-800 dark:text-amber-200 font-medium">Currently in Demo Mode</p>
+              <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">
+                This is an admin dashboard for business revenue tracking. Replace demo affiliate IDs with real Home Vision AI affiliate accounts to start earning revenue.
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Affiliate Program Dashboard</h1>
-          <p className="text-gray-600">Track commissions and performance from AI scanner purchase links</p>
+          <h1 className="text-3xl font-bold">Business Revenue Dashboard</h1>
+          <p className="text-gray-600">Home Vision AI affiliate revenue from user purchases (Admin Only)</p>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-sm">Time period:</span>
