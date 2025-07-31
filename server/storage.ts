@@ -528,10 +528,7 @@ export class DatabaseStorage implements IStorage {
     return program || undefined;
   }
 
-  async getAffiliateProgramByRetailer(retailerName: string): Promise<AffiliateProgram | undefined> {
-    const [program] = await db.select().from(affiliatePrograms).where(eq(affiliatePrograms.retailerName, retailerName));
-    return program || undefined;
-  }
+
 
   async getAllAffiliatePrograms(): Promise<AffiliateProgram[]> {
     return await db.select().from(affiliatePrograms).orderBy(affiliatePrograms.retailerName);
@@ -539,6 +536,25 @@ export class DatabaseStorage implements IStorage {
 
   async getActiveAffiliatePrograms(): Promise<AffiliateProgram[]> {
     return await db.select().from(affiliatePrograms).where(eq(affiliatePrograms.isActive, true));
+  }
+
+  async getAffiliateProgramByRetailer(retailerName: string): Promise<AffiliateProgram | null> {
+    const results = await db.select()
+      .from(affiliatePrograms)
+      .where(eq(affiliatePrograms.retailerName, retailerName))
+      .limit(1);
+    return results[0] || null;
+  }
+
+  async getAffiliateProgramByRetailerAndRegion(retailerName: string, region: string): Promise<AffiliateProgram | null> {
+    const results = await db.select()
+      .from(affiliatePrograms)
+      .where(and(
+        eq(affiliatePrograms.retailerName, retailerName),
+        eq(affiliatePrograms.region, region)
+      ))
+      .limit(1);
+    return results[0] || null;
   }
 
   async createAffiliateProgram(program: InsertAffiliateProgram): Promise<AffiliateProgram> {

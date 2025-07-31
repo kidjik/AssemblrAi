@@ -282,6 +282,7 @@ export const affiliatePrograms = pgTable("affiliate_programs", {
   baseUrl: text("base_url").notNull(), // Base URL for affiliate links
   affiliateId: text("affiliate_id").notNull(), // Your affiliate ID with the retailer
   trackingParameter: text("tracking_parameter").notNull(), // URL parameter name for tracking (e.g., "tag", "ref")
+  region: text("region").default("US").notNull(), // US, Canada, UK, etc.
   isActive: boolean("is_active").default(true),
   notes: text("notes"), // Program details, payment terms, etc.
   createdAt: timestamp("created_at").defaultNow(),
