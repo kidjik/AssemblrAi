@@ -9,6 +9,9 @@ interface WebSearchResult {
   store?: string;
   estimatedPrice?: string;
   priceConfidence?: number;
+  retailerName?: string; // For affiliate tracking
+  isAffiliate?: boolean; // Whether this link has affiliate tracking
+  commissionRate?: number; // Commission percentage for affiliate links
 }
 
 interface FurnitureIdentification {
@@ -25,6 +28,7 @@ interface FurnitureIdentification {
 }
 
 import { estimateFurniturePrice } from './ai.js';
+import { createAffiliateLink } from './affiliate.js';
 
 // Quality-based ranking function to prioritize best search results
 function rankResultsByQuality(results: WebSearchResult[], identification: FurnitureIdentification, userLocation?: string): WebSearchResult[] {
@@ -113,7 +117,7 @@ function rankResultsByQuality(results: WebSearchResult[], identification: Furnit
   return rankedResults.map(({ qualityScore, ...result }) => result);
 }
 
-export async function searchWebForAssemblyVideos(identification: FurnitureIdentification, userLocation?: string): Promise<WebSearchResult[]> {
+export async function searchWebForAssemblyVideos(identification: FurnitureIdentification, userLocation?: string, sessionData?: { userAgent?: string; ipAddress?: string; sessionId?: string }): Promise<WebSearchResult[]> {
   try {
     console.log('Searching web for furniture information (purchase, reviews, assembly)...');
     console.log('User location:', userLocation || 'Not specified (defaulting to US)');
@@ -566,10 +570,44 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     
     console.log(`Results breakdown: ${purchaseCount} purchase options, ${videoCount} assembly videos, ${reviewCount} reviews`);
     
+    // Apply affiliate links to purchase results
+    const resultsWithAffiliateLinks = await Promise.all(
+      mockResults.map(async (result) => {
+        if (result.source === 'purchase' && result.store) {
+          try {
+            const affiliateLink = await createAffiliateLink(
+              result.url,
+              result.store.toLowerCase(),
+              searchTerm,
+              sessionData?.userAgent,
+              sessionData?.ipAddress,
+              sessionData?.sessionId
+            );
+            
+            return {
+              ...result,
+              url: affiliateLink.url,
+              retailerName: result.store.toLowerCase(),
+              isAffiliate: affiliateLink.isAffiliate,
+              commissionRate: affiliateLink.commissionRate,
+              description: affiliateLink.isAffiliate 
+                ? `${result.description} 💰 ${affiliateLink.commissionRate}% commission`
+                : result.description
+            };
+          } catch (error) {
+            console.error(`Error applying affiliate link for ${result.store}:`, error);
+            return result; // Return original result if affiliate link fails
+          }
+        }
+        return result;
+      })
+    );
+
     // Quality-based ranking instead of retailer preference
-    const rankedResults = rankResultsByQuality(mockResults, identification, userLocation);
+    const rankedResults = rankResultsByQuality(resultsWithAffiliateLinks, identification, userLocation);
     
-    console.log('✅ Results ranked by quality and relevance instead of retailer preference');
+    const affiliateCount = rankedResults.filter(r => r.isAffiliate).length;
+    console.log(`✅ Results ranked by quality with ${affiliateCount} affiliate links for commission earning`);
     
     return rankedResults;
 

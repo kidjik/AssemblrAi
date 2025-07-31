@@ -1,0 +1,305 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Separator } from '@/components/ui/separator';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TrendingUp, DollarSign, MousePointer, Eye, ExternalLink } from 'lucide-react';
+
+interface AffiliateProgram {
+  id: number;
+  retailerName: string;
+  programName: string;
+  commissionRate: string;
+  isActive: boolean;
+  baseUrl: string;
+  notes?: string;
+}
+
+interface AffiliateStats extends AffiliateProgram {
+  totalClicks: number;
+  totalEstimatedCommission: number;
+  uniqueProducts: number;
+}
+
+interface AffiliateClick {
+  id: number;
+  productSearchTerm: string;
+  retailerName: string;
+  estimatedCommission: string;
+  clickedAt: string;
+  userAgent?: string;
+  ipAddress?: string;
+}
+
+export function AffiliateDashboard() {
+  const [programs, setPrograms] = useState<AffiliateProgram[]>([]);
+  const [stats, setStats] = useState<AffiliateStats[]>([]);
+  const [clicks, setClicks] = useState<AffiliateClick[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [selectedDays, setSelectedDays] = useState(30);
+
+  useEffect(() => {
+    loadAffiliateData();
+  }, [selectedDays]);
+
+  const loadAffiliateData = async () => {
+    try {
+      setIsLoading(true);
+      
+      // Load programs and stats in parallel
+      const [programsRes, statsRes, clicksRes] = await Promise.all([
+        fetch('/api/affiliate-programs'),
+        fetch(`/api/affiliate-stats?days=${selectedDays}`),
+        fetch(`/api/affiliate-clicks?limit=100`)
+      ]);
+
+      if (programsRes.ok) {
+        const programsData = await programsRes.json();
+        setPrograms(programsData);
+      }
+
+      if (statsRes.ok) {
+        const statsData = await statsRes.json();
+        setStats(statsData);
+      }
+
+      if (clicksRes.ok) {
+        const clicksData = await clicksRes.json();
+        setClicks(clicksData);
+      }
+    } catch (error) {
+      console.error('Error loading affiliate data:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const totalCommission = stats.reduce((sum, stat) => sum + stat.totalEstimatedCommission, 0);
+  const totalClicks = stats.reduce((sum, stat) => sum + stat.totalClicks, 0);
+  const activePrograms = programs.filter(p => p.isActive).length;
+
+  if (isLoading) {
+    return (
+      <div className="p-6">
+        <div className="space-y-4">
+          <div className="h-8 bg-gray-200 rounded animate-pulse"></div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="h-32 bg-gray-200 rounded animate-pulse"></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Affiliate Program Dashboard</h1>
+          <p className="text-gray-600">Track commissions and performance from AI scanner purchase links</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-sm">Time period:</span>
+          <select 
+            value={selectedDays} 
+            onChange={(e) => setSelectedDays(Number(e.target.value))}
+            className="border rounded px-3 py-1"
+          >
+            <option value={7}>Last 7 days</option>
+            <option value={30}>Last 30 days</option>
+            <option value={90}>Last 90 days</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Overview Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Commission</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">${totalCommission.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground">
+              From {totalClicks} clicks
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Active Programs</CardTitle>
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{activePrograms}</div>
+            <p className="text-xs text-muted-foreground">
+              Out of {programs.length} total
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Clicks</CardTitle>
+            <MousePointer className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{totalClicks}</div>
+            <p className="text-xs text-muted-foreground">
+              Last {selectedDays} days
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Avg. Commission</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              ${totalClicks > 0 ? (totalCommission / totalClicks).toFixed(2) : '0.00'}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Per click
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Tabs defaultValue="programs" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="programs">Affiliate Programs</TabsTrigger>
+          <TabsTrigger value="performance">Performance</TabsTrigger>
+          <TabsTrigger value="clicks">Recent Clicks</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="programs" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Affiliate Programs</CardTitle>
+              <CardDescription>
+                Manage your affiliate partnerships with major retailers
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {programs.map((program) => (
+                  <div key={program.id} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold capitalize">{program.retailerName}</h3>
+                        <Badge variant={program.isActive ? "default" : "secondary"}>
+                          {program.isActive ? "Active" : "Inactive"}
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-gray-600">{program.programName}</p>
+                      <p className="text-sm font-medium text-green-600">
+                        {program.commissionRate}% commission
+                      </p>
+                      {program.notes && (
+                        <p className="text-xs text-gray-500">{program.notes}</p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button variant="outline" size="sm" asChild>
+                        <a href={program.baseUrl} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="h-4 w-4 mr-1" />
+                          Visit
+                        </a>
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="performance" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Performance by Retailer</CardTitle>
+              <CardDescription>
+                Commission earnings and click performance for each affiliate program
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Retailer</TableHead>
+                    <TableHead>Commission Rate</TableHead>
+                    <TableHead>Clicks</TableHead>
+                    <TableHead>Unique Products</TableHead>
+                    <TableHead>Est. Commission</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {stats.map((stat) => (
+                    <TableRow key={stat.id}>
+                      <TableCell className="capitalize font-medium">{stat.retailerName}</TableCell>
+                      <TableCell>{stat.commissionRate}%</TableCell>
+                      <TableCell>{stat.totalClicks}</TableCell>
+                      <TableCell>{stat.uniqueProducts}</TableCell>
+                      <TableCell className="font-medium text-green-600">
+                        ${stat.totalEstimatedCommission.toFixed(2)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="clicks" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Recent Affiliate Clicks</CardTitle>
+              <CardDescription>
+                Latest clicks on affiliate links from the AI scanner
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Product</TableHead>
+                    <TableHead>Retailer</TableHead>
+                    <TableHead>Est. Commission</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>User Agent</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {clicks.slice(0, 20).map((click) => (
+                    <TableRow key={click.id}>
+                      <TableCell className="font-medium">{click.productSearchTerm}</TableCell>
+                      <TableCell className="capitalize">{click.retailerName}</TableCell>
+                      <TableCell className="text-green-600">
+                        ${Number(click.estimatedCommission).toFixed(2)}
+                      </TableCell>
+                      <TableCell>
+                        {new Date(click.clickedAt).toLocaleDateString()} {new Date(click.clickedAt).toLocaleTimeString()}
+                      </TableCell>
+                      <TableCell className="text-xs text-gray-500 max-w-48 truncate">
+                        {click.userAgent?.substring(0, 50)}...
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
