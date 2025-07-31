@@ -213,26 +213,32 @@ export default function Home() {
       {/* Header */}
       <header className="bg-app-surface shadow-sm sticky top-0 z-40 border-b border-gray-200/60">
         <div className="container-safe py-3">
-          <div className="relative flex items-center justify-center mb-2">
+          <div className="relative flex items-center justify-between">
+            {/* Left Spacer for Balance */}
+            <div className="w-24"></div>
+            
             {/* Centered Logo, Name, and Slogan */}
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 flex items-center justify-center">
-                <img src={homeVisionLogo} alt="Home Vision AI" className="w-full h-full" />
-              </div>
-              <div className="text-center">
-                <h1 className="text-lg font-bold text-app-dark tracking-tight">Home Vision AI</h1>
-                <div className="text-xs font-medium leading-tight">
-                  <span className="text-purple-600">see it</span>
-                  <span className="text-gray-400 mx-0.5">•</span>
-                  <span className="text-blue-600">shop it</span>
-                  <span className="text-gray-400 mx-0.5">•</span>
-                  <span className="text-green-600">own it</span>
+            <div className="flex flex-col items-center text-center">
+              <div className="flex items-center space-x-2 mb-1">
+                <div className="w-8 h-8 flex items-center justify-center">
+                  <img src={homeVisionLogo} alt="Home Vision AI" className="w-full h-full" />
                 </div>
+                <h1 className="text-lg font-bold text-app-dark tracking-tight">Home Vision AI</h1>
+              </div>
+              <div className="text-xs font-medium leading-tight mb-1">
+                <span className="text-purple-600">see it</span>
+                <span className="text-gray-400 mx-0.5">•</span>
+                <span className="text-blue-600">shop it</span>
+                <span className="text-gray-400 mx-0.5">•</span>
+                <span className="text-green-600">own it</span>
+              </div>
+              <div className="text-xs text-app-medium font-medium">
+                Home Product Discovery & Assembly
               </div>
             </div>
             
-            {/* Action Buttons - Positioned Absolutely to Right */}
-            <div className="absolute right-0 flex items-center space-x-0.5">
+            {/* Action Buttons - Right Aligned */}
+            <div className="flex items-center space-x-0.5 w-24 justify-end">
               <Button 
                 variant="ghost" 
                 size="sm" 
