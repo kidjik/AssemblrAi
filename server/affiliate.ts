@@ -154,37 +154,37 @@ export async function initializeAffiliatePrograms(): Promise<void> {
   try {
     console.log('Initializing affiliate programs...');
     
-    // US-based affiliate programs
+    // US-based affiliate programs (DEMO - Replace with real affiliate IDs)
     const programs = [
       {
         retailerName: 'ikea',
         programName: 'IKEA US Affiliate Program',
         commissionRate: '4.50',
         baseUrl: 'https://www.ikea.com',
-        affiliateId: 'homevisionai-20',
+        affiliateId: 'DEMO-homevisionai-20', // Replace with real affiliate ID
         trackingParameter: 'tag',
         region: 'US',
-        notes: 'IKEA US affiliate program - 4.5% commission on furniture'
+        notes: 'DEMO: IKEA US affiliate program - 4.5% commission on furniture. Replace affiliateId with real ID.'
       },
       {
         retailerName: 'wayfair',
         programName: 'Wayfair US Professional Program', 
         commissionRate: '8.00',
         baseUrl: 'https://www.wayfair.com',
-        affiliateId: 'homevisionai_wayfair',
+        affiliateId: 'DEMO-homevisionai_wayfair', // Replace with real affiliate ID
         trackingParameter: 'refid',
         region: 'US',
-        notes: 'Wayfair US affiliate program - 8% commission on home goods'
+        notes: 'DEMO: Wayfair US affiliate program - 8% commission. Replace affiliateId with real ID.'
       },
       {
         retailerName: 'amazon',
         programName: 'Amazon Associates US',
         commissionRate: '3.00',
         baseUrl: 'https://www.amazon.com',
-        affiliateId: 'homevisionai-20',
+        affiliateId: 'DEMO-homevisionai-20', // Replace with real affiliate ID
         trackingParameter: 'tag',
         region: 'US',
-        notes: 'Amazon Associates US - 3% commission on furniture & home'
+        notes: 'DEMO: Amazon Associates US - 3% commission. Replace affiliateId with real ID.'
       },
       {
         retailerName: 'home depot',
@@ -295,11 +295,11 @@ export async function initializeAffiliatePrograms(): Promise<void> {
       const existing = await storage.getAffiliateProgramByRetailerAndRegion(programData.retailerName, programData.region);
       if (!existing) {
         await storage.createAffiliateProgram(programData);
-        console.log(`✅ Created affiliate program for ${programData.retailerName} ${programData.region} (${programData.commissionRate}% commission)`);
+        console.log(`✅ Created DEMO affiliate program for ${programData.retailerName} ${programData.region} (${programData.commissionRate}% commission)`);
       }
     }
     
-    console.log('Affiliate programs initialized successfully');
+    console.log('DEMO affiliate programs initialized successfully - Replace affiliate IDs with real ones to earn commissions');
   } catch (error) {
     console.error('Error initializing affiliate programs:', error);
   }

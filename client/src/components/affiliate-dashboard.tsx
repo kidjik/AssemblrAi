@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { TrendingUp, DollarSign, MousePointer, Eye, ExternalLink } from 'lucide-react';
+import { TrendingUp, DollarSign, MousePointer, Eye, ExternalLink, AlertTriangle } from 'lucide-react';
 
 interface AffiliateProgram {
   id: number;
@@ -97,6 +97,24 @@ export function AffiliateDashboard() {
 
   return (
     <div className="p-6 space-y-6">
+      {/* Demo Warning Banner */}
+      <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg p-4">
+        <div className="flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5" />
+          <div>
+            <h3 className="font-semibold text-amber-800 dark:text-amber-200">Demo Affiliate Programs</h3>
+            <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
+              These are demonstration affiliate programs with placeholder IDs. To earn real commissions, you must:
+            </p>
+            <ul className="text-sm text-amber-700 dark:text-amber-300 mt-2 space-y-1">
+              <li>• Apply to each retailer's affiliate program individually</li>
+              <li>• Replace "DEMO-" affiliate IDs with your approved real IDs</li>
+              <li>• Set up proper tracking and commission reporting</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Affiliate Program Dashboard</h1>
