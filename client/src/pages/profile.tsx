@@ -208,12 +208,14 @@ export default function Profile() {
                 <span className="text-app-dark font-medium">Help & Support</span>
               </button>
               
-              <Link href="/affiliate-dashboard">
-                <button className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors">
-                  <DollarSign className="w-5 h-5 text-app-medium" />
-                  <span className="text-app-dark font-medium">Admin Revenue Dashboard</span>
-                </button>
-              </Link>
+              {user?.role === 'admin' && (
+                <Link href="/affiliate-dashboard">
+                  <button className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors">
+                    <DollarSign className="w-5 h-5 text-app-medium" />
+                    <span className="text-app-dark font-medium">Admin Revenue Dashboard</span>
+                  </button>
+                </Link>
+              )}
               <Separator />
               <button 
                 onClick={handleLogout}
