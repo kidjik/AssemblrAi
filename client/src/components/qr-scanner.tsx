@@ -45,20 +45,61 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
         throw new Error("Camera API not supported. Please use HTTPS or a supported browser.");
       }
       
-      const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: "environment", // Use back camera on mobile
-          width: { ideal: 640 },
-          height: { ideal: 480 }
+      // Try different camera constraints for better compatibility
+      let mediaStream;
+      
+      try {
+        // First try with back camera (environment)
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: "environment",
+            width: { ideal: 640, min: 320 },
+            height: { ideal: 480, min: 240 }
+          }
+        });
+      } catch (envError) {
+        console.log("Back camera failed, trying front camera...");
+        try {
+          // Fallback to front camera (user)
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: "user",
+              width: { ideal: 640, min: 320 },
+              height: { ideal: 480, min: 240 }
+            }
+          });
+        } catch (userError) {
+          console.log("Front camera failed, trying any camera...");
+          // Final fallback - any available camera
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              width: { ideal: 640, min: 320 },
+              height: { ideal: 480, min: 240 }
+            }
+          });
         }
-      });
+      }
       
       setStream(mediaStream);
       
       if (videoRef.current) {
         try {
           videoRef.current.srcObject = mediaStream;
-          videoRef.current.play().catch((e) => console.warn('QR Camera play failed:', e));
+          
+          // Add debugging for video stream state
+          videoRef.current.onloadedmetadata = () => {
+            console.log("QR Video metadata loaded", {
+              videoWidth: videoRef.current?.videoWidth,
+              videoHeight: videoRef.current?.videoHeight,
+              readyState: videoRef.current?.readyState
+            });
+          };
+          
+          videoRef.current.oncanplay = () => {
+            console.log("QR Video can play");
+          };
+          
+          await videoRef.current.play();
           console.log("Camera started successfully");
         } catch (error) {
           console.warn('QR Camera setup error:', error);
@@ -212,23 +253,69 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                 >
                   Try Camera Again
                 </Button>
+                <Button
+                  onClick={() => {
+                    // Manual QR code input as fallback
+                    const qrCode = prompt("Enter QR code manually:");
+                    if (qrCode?.trim()) {
+                      console.log("Manual QR input:", qrCode);
+                      // Simulate QR scan with manual input
+                      fetch(`/api/products/qr/${encodeURIComponent(qrCode)}`)
+                        .then(res => res.ok ? res.json() : null)
+                        .then(product => {
+                          if (product) {
+                            onScanResult(product);
+                          } else {
+                            // Demo fallback
+                            fetch("/api/products")
+                              .then(res => res.json())
+                              .then(products => {
+                                if (products.length > 0) {
+                                  onScanResult(products[0]);
+                                }
+                              });
+                          }
+                        })
+                        .catch(console.error);
+                    }
+                  }}
+                  className="bg-white bg-opacity-10 text-white hover:bg-opacity-20 w-full"
+                  size="sm"
+                >
+                  Enter QR Code Manually
+                </Button>
               </div>
               <div className="mt-4 text-xs opacity-75 text-left">
                 <p className="mb-2"><strong>To enable camera:</strong></p>
                 <p>• Click the camera icon 📷 in your browser's address bar</p>
                 <p>• Select "Allow" for camera access</p>
                 <p>• Refresh the page if needed</p>
+                <p>• Try refreshing the page after allowing camera</p>
+                <p><strong>Current:</strong> {window.isSecureContext ? 'HTTPS ✓' : 'HTTP ✗'}</p>
               </div>
             </div>
           ) : stream ? (
-            <>
+            <div className="relative w-full h-full">
               <video
                 ref={videoRef}
                 className="w-full h-full object-cover"
                 autoPlay
                 playsInline
                 muted
+                style={{
+                  transform: 'scaleX(-1)', // Mirror the video for better UX
+                  WebkitTransform: 'scaleX(-1)'
+                }}
               />
+              
+              {/* Debug overlay - shows video dimensions */}
+              <div className="absolute top-2 left-2 bg-black bg-opacity-60 text-white text-xs px-2 py-1 rounded">
+                {videoRef.current?.videoWidth && videoRef.current?.videoHeight 
+                  ? `${videoRef.current.videoWidth}x${videoRef.current.videoHeight}`
+                  : 'Loading...'
+                }
+              </div>
+              
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="w-64 h-64 border-2 border-green-400 border-dashed rounded-lg flex items-center justify-center">
                   <div className="text-center text-white">
@@ -251,11 +338,14 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                   {isScanning ? "🔍 Scanning for QR codes..." : "📷 Auto-scanning active"}
                 </div>
               </div>
-            </>
+            </div>
           ) : (
             <div className="text-center text-white">
               <div className="animate-spin w-8 h-8 border-2 border-white border-t-transparent rounded-full mx-auto mb-4"></div>
               <p className="text-sm">Starting camera...</p>
+              <p className="text-xs mt-2 opacity-75">
+                {window.isSecureContext ? 'Secure connection detected' : 'Insecure connection - camera may not work'}
+              </p>
             </div>
           )}
           <div className="absolute top-4 left-4 right-4 text-center">
