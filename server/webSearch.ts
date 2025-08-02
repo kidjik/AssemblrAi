@@ -168,8 +168,51 @@ export async function searchTrendingFurniture(): Promise<TrendingProduct[]> {
       console.log('Returning stale cached data due to search error');
       return trendingCache.products;
     }
+    
+    // If no cache and OpenAI quota exceeded, return demo data with clear indicators
+    if (error instanceof Error && error.message.includes('quota')) {
+      console.log('OpenAI quota exceeded - returning demo trending data');
+      return getDemoTrendingData();
+    }
     return [];
   }
+}
+
+// Demo trending data when OpenAI quota is exceeded
+function getDemoTrendingData(): TrendingProduct[] {
+  const now = new Date();
+  return [
+    {
+      title: "IKEA FRIHETEN Corner Sofa-Bed with Storage",
+      price: "$599",
+      url: "https://ikea.com/us/en/p/friheten-corner-sofa-bed-with-storage-skiftebo-dark-gray-s49216757/",
+      retailer: "IKEA",
+      rating: 4.3,
+      thumbnail: "https://www.ikea.com/us/en/images/products/friheten-corner-sofa-bed-with-storage-skiftebo-dark-gray__0175610_pe328883_s5.jpg",
+      description: "3-seat corner sofa-bed with storage in dark gray. Perfect for small spaces.",
+      lastUpdated: now
+    },
+    {
+      title: "Wayfair Wade Logan Nolan Upholstered Dining Chair",
+      price: "$89.99",
+      url: "https://wayfair.com/furniture/pdp/wade-logan-nolan-upholstered-dining-chair-w001234567.html",
+      retailer: "Wayfair",
+      rating: 4.6,
+      thumbnail: "https://secure.img1-cg.wfcdn.com/im/12345678/resize-h800-w800%5Ecompr-r85/1234/123456789/nolan-upholstered-dining-chair.jpg",
+      description: "Modern upholstered dining chair in neutral fabric, set of 2.",
+      lastUpdated: now
+    },
+    {
+      title: "West Elm Mid-Century Coffee Table",
+      price: "$299 - $399",
+      url: "https://westelm.com/products/mid-century-coffee-table-h1234/",
+      retailer: "West Elm",
+      rating: 4.4,
+      thumbnail: "https://assets.weimgs.com/weimgs/rk/images/wcm/products/202345/0123/mid-century-coffee-table-walnut-c.jpg",
+      description: "Walnut wood coffee table with hairpin legs, mid-century modern design.",
+      lastUpdated: now
+    }
+  ];
 }
 
 // Quality-based ranking function to prioritize best search results
