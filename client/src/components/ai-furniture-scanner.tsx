@@ -1,9 +1,10 @@
-import { useState, useRef } from 'react';
-import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
+import { useGeolocation, type GeolocationData } from '../hooks/useGeolocation';
 
 interface FurnitureIdentification {
   name: string;
@@ -48,6 +49,16 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  
+  // Add geolocation hook
+  const { location, error: locationError, isLoading: locationLoading, requestLocation, hasPermission } = useGeolocation();
+
+  // Request location when scanner opens
+  useEffect(() => {
+    if (isOpen && !location && !locationError) {
+      requestLocation();
+    }
+  }, [isOpen, location, locationError, requestLocation]);
 
   console.log('AIProductScanner render - isOpen:', isOpen, 'scanResult:', !!scanResult, 'isScanning:', isScanning);
 
@@ -188,61 +199,38 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       
       // Get user location for region-specific results
       let userLocation = 'US'; // Default to US
+      let detailedLocation = null;
       
-      // Try multiple location detection methods
-      try {
-        // Method 1: Browser timezone detection (more reliable)
-        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        console.log('User timezone:', timeZone);
+      if (location) {
+        // Use high-accuracy geolocation data
+        const { latitude, longitude, country, region, city } = location;
+        console.log('📍 Precise location detected:', { 
+          coords: `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`,
+          city, region, country 
+        });
         
-        if (timeZone.includes('Toronto') || timeZone.includes('Vancouver') || 
-            timeZone.includes('Montreal') || timeZone.includes('Calgary') ||
-            timeZone.includes('Ottawa') || timeZone.includes('Edmonton') ||
-            timeZone.includes('Winnipeg') || timeZone.includes('Halifax') ||
-            timeZone.includes('Regina') || timeZone.includes('St_Johns')) {
+        if (country?.toLowerCase().includes('canada') || region?.toLowerCase().includes('quebec') || 
+            region?.toLowerCase().includes('ontario') || region?.toLowerCase().includes('british columbia')) {
           userLocation = 'Canada';
-          console.log('Location detected via timezone: Canada');
-        } else {
-          console.log('Location detected via timezone: Outside Canada (defaulting to US)');
         }
-      } catch (timezoneError) {
-        console.log('Timezone detection failed:', timezoneError);
         
-        // Method 2: Language/locale detection
+        detailedLocation = { latitude, longitude, city, region, country };
+      } else {
+        // Fallback to timezone detection
         try {
-          const language = navigator.language || 'en-US';
-          console.log('User language:', language);
+          const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          console.log('User timezone:', timeZone);
           
-          if (language.includes('CA') || language === 'fr-CA' || language === 'en-CA') {
+          if (timeZone.includes('Toronto') || timeZone.includes('Vancouver') || 
+              timeZone.includes('Montreal') || timeZone.includes('Calgary') ||
+              timeZone.includes('Ottawa') || timeZone.includes('Edmonton') ||
+              timeZone.includes('Winnipeg') || timeZone.includes('Halifax') ||
+              timeZone.includes('Regina') || timeZone.includes('St_Johns')) {
             userLocation = 'Canada';
-            console.log('Location detected via language: Canada');
-          } else {
-            console.log('Location detected via language: Not Canada (defaulting to US)');
+            console.log('Location detected via timezone: Canada');
           }
-        } catch (languageError) {
-          console.log('Language detection failed:', languageError);
-          
-          // Method 3: Geolocation as fallback (if user allows)
-          try {
-            if (navigator.geolocation) {
-              const position = await new Promise<GeolocationPosition>((resolve, reject) => {
-                navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 3000 });
-              });
-              
-              const { latitude, longitude } = position.coords;
-              console.log('User coordinates:', latitude, longitude);
-              
-              // Basic region detection (Canada is roughly 41-83°N, -141 to -52°W)
-              if (latitude >= 41 && latitude <= 83 && longitude >= -141 && longitude <= -52) {
-                userLocation = 'Canada';
-                console.log('Location detected via GPS: Canada');
-              } else {
-                console.log('Location detected via GPS: Outside Canada (defaulting to US)');
-              }
-            }
-          } catch (geoError) {
-            console.log('GPS location detection failed, using default US:', geoError);
-          }
+        } catch (err) {
+          console.log('Timezone detection failed, using default US');
         }
       }
 
@@ -256,7 +244,8 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         credentials: 'include', // Include cookies for authentication
         body: JSON.stringify({ 
           image: base64Image,
-          location: userLocation 
+          location: userLocation,
+          detailedLocation: detailedLocation
         }),
       });
 
@@ -506,6 +495,41 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                 <p className="text-sm text-app-medium">
                   Take a photo of furniture, appliances, home products, or QR codes to find assembly videos and purchase options
                 </p>
+                
+                {/* Location Status Display */}
+                <div className="flex items-center justify-center gap-2 p-2 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  {locationLoading ? (
+                    <>
+                      <Navigation className="h-4 w-4 animate-spin" />
+                      <span className="text-xs text-muted-foreground">Detecting location...</span>
+                    </>
+                  ) : location ? (
+                    <>
+                      <MapPin className="h-4 w-4 text-green-600" />
+                      <span className="text-xs text-green-700 dark:text-green-400">
+                        📍 {location.city ? `${location.city}, ` : ''}{location.region || location.country || 'Location detected'}
+                      </span>
+                    </>
+                  ) : locationError ? (
+                    <>
+                      <MapPin className="h-4 w-4 text-orange-500" />
+                      <span className="text-xs text-orange-600 dark:text-orange-400">Location unavailable</span>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={requestLocation}
+                        className="text-xs h-6 px-2 ml-1"
+                      >
+                        Enable
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <MapPin className="h-4 w-4 text-gray-400" />
+                      <span className="text-xs text-muted-foreground">Getting location...</span>
+                    </>
+                  )}
+                </div>
                 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left">
                   <h4 className="font-medium text-blue-900 text-sm mb-2">🏷️ For Best Results:</h4>

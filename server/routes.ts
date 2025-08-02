@@ -993,7 +993,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Request method:', req.method);
       console.log('Request URL:', req.url);
       console.log('Request headers:', req.headers);
-      const { image, location } = req.body;
+      const { image, location, detailedLocation } = req.body;
       
       if (!image) {
         console.log('ERROR: No image data provided');
@@ -1037,7 +1037,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Always search the internet for better results, especially when product tags are found
       console.log('Searching web for assembly videos and product information...');
       console.log('User location:', location || 'Not specified (defaulting to US)');
-      let webResults = await searchWebForAssemblyVideos(identification, location);
+      if (detailedLocation) {
+        console.log('📍 Detailed location:', {
+          city: detailedLocation.city,
+          region: detailedLocation.region,
+          country: detailedLocation.country,
+          coords: `${detailedLocation.latitude?.toFixed(6)}, ${detailedLocation.longitude?.toFixed(6)}`
+        });
+      }
+      let webResults = await searchWebForAssemblyVideos(identification, location, detailedLocation);
       console.log(`✓ Found ${webResults.length} web results`);
       
       // If we found a product tag but no web results, enhance the search

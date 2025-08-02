@@ -471,7 +471,7 @@ function rankResultsByQuality(results: WebSearchResult[], identification: Furnit
   return rankedResults.map(({ qualityScore, ...result }) => result);
 }
 
-export async function searchWebForAssemblyVideos(identification: FurnitureIdentification, userLocation?: string, sessionData?: { userAgent?: string; ipAddress?: string; sessionId?: string }): Promise<WebSearchResult[]> {
+export async function searchWebForAssemblyVideos(identification: FurnitureIdentification, userLocation?: string, detailedLocation?: any, sessionData?: { userAgent?: string; ipAddress?: string; sessionId?: string }): Promise<WebSearchResult[]> {
   try {
     console.log('Searching web for furniture information (purchase, reviews, assembly)...');
     console.log('User location:', userLocation || 'Not specified (defaulting to US)');
@@ -490,7 +490,10 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     const model = identification.model;
     const serialNumber = identification.serialNumber;
     const tagFound = identification.tagFound;
-    const isCanada = userLocation?.toLowerCase().includes('canada') || userLocation?.toLowerCase().includes('ca');
+    const isCanada = userLocation?.toLowerCase().includes('canada') || userLocation?.toLowerCase().includes('ca') ||
+                     detailedLocation?.country?.toLowerCase().includes('canada') ||
+                     detailedLocation?.region?.toLowerCase().includes('quebec') ||
+                     detailedLocation?.region?.toLowerCase().includes('ontario');
     
     // Smart product detection - identify Table Mate even when brand is unclear
     const description = identification.description?.toLowerCase() || '';
@@ -933,7 +936,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         console.log(`Added ${regionalRetailers.length} regional Canadian retailers`);
         
         // ALWAYS add key Canadian furniture retailers for furniture scans
-        const keyCanadianFurnitureStores = [
+        // Enhanced with detailed location for better regional targeting
+        let keyCanadianFurnitureStores = [
           {
             title: `${searchTerm} - Meubles RD Montreal`,
             url: `https://www.meublesrd.com/en/search?q=${encodeURIComponent(searchTerm)}`,
@@ -962,6 +966,61 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
             rating: 4.3
           }
         ];
+        
+        // Add region-specific retailers based on detailed location
+        if (detailedLocation) {
+          const { city, region } = detailedLocation;
+          console.log(`🌍 Enhanced regional targeting: ${city}, ${region}`);
+          
+          // Quebec-specific retailers
+          if (region?.toLowerCase().includes('quebec') || city?.toLowerCase().includes('montreal') || city?.toLowerCase().includes('quebec')) {
+            keyCanadianFurnitureStores.unshift({
+              title: `${searchTerm} - Meubles RD Montreal (Local)`,
+              url: `https://www.meublesrd.com/en/search?q=${encodeURIComponent(searchTerm)}`,
+              description: `Shop ${searchTerm} at Meubles RD - Your local Montreal furniture specialist`,
+              source: 'purchase' as const,
+              store: 'Meubles RD',
+              price: 'CAD $800-2,500',
+              rating: 4.6
+            });
+            
+            keyCanadianFurnitureStores.push({
+              title: `${searchTerm} - Déco Découverte Quebec`,
+              url: `https://www.decouverte.com/en/search?q=${encodeURIComponent(searchTerm)}`,
+              description: `Local Quebec furniture store specializing in ${searchTerm}`,
+              source: 'purchase' as const,
+              store: 'Déco Découverte',
+              price: 'CAD $600-2,200',
+              rating: 4.3
+            });
+          }
+          
+          // Ontario-specific retailers
+          if (region?.toLowerCase().includes('ontario') || city?.toLowerCase().includes('toronto') || city?.toLowerCase().includes('ottawa')) {
+            keyCanadianFurnitureStores.push({
+              title: `${searchTerm} - The Brick Ontario`,
+              url: `https://www.thebrick.com/search?q=${encodeURIComponent(searchTerm)}`,
+              description: `Find ${searchTerm} at The Brick - Ontario's furniture leader`,
+              source: 'purchase' as const,
+              store: 'The Brick',
+              price: 'CAD $700-2,300',
+              rating: 4.2
+            });
+          }
+          
+          // BC-specific retailers  
+          if (region?.toLowerCase().includes('british columbia') || city?.toLowerCase().includes('vancouver') || city?.toLowerCase().includes('victoria')) {
+            keyCanadianFurnitureStores.push({
+              title: `${searchTerm} - Urban Barn BC`,
+              url: `https://www.urbanbarn.com/search?q=${encodeURIComponent(searchTerm)}`,
+              description: `West Coast furniture styles - ${searchTerm} at Urban Barn`,
+              source: 'purchase' as const,
+              store: 'Urban Barn',
+              price: 'CAD $750-2,400',
+              rating: 4.1
+            });
+          }
+        }
         
         // Only add if not already present
         keyCanadianFurnitureStores.forEach(store => {
