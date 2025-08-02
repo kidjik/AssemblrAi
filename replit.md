@@ -47,9 +47,10 @@ Home Vision AI generates revenue through affiliate commissions when users make p
 - **Guest Mode**: Allows users to browse and use most app features without authentication.
 - **Safety Features**: Critical safety disclaimers for dangerous DIY installations (electrical, plumbing, HVAC) with links to professional help.
 
-## Recent Testing Results
-- **AI Scanner Validation**: Successfully tested with Meubles RD (Montreal, QC) - AI correctly identified regional retailer and provided website link
-- **Retailer Coverage**: Confirmed working with both major chains and local Quebec retailers
+## Recent Testing Results  
+- **AI Scanner Issue**: Meubles RD (Montreal, QC) was scanned but system did not provide retailer website link
+- **System Enhancement**: Added regional retailer search functionality using OpenAI to find local furniture stores
+- **New Feature**: AI now searches for regional retailers like Meubles RD, Structube, and other Quebec/Canadian furniture stores
 - **Date**: January 2025
 
 ## External Dependencies
