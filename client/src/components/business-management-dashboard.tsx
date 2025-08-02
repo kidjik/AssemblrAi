@@ -17,8 +17,8 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto p-0">
+        <DialogHeader className="p-6 pb-0">
           <DialogTitle className="flex items-center space-x-2">
             <Building2 className="w-5 h-5 text-blue-600" />
             <span>Business Management Dashboard</span>
@@ -28,20 +28,23 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6">
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "sponsorship" | "partnerships" | "affiliates")}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="sponsorship" className="flex items-center space-x-2">
+        <div className="px-6 pb-6">
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "sponsorship" | "partnerships" | "affiliates")} className="w-full">
+            <TabsList className="grid w-full grid-cols-3 mb-6 bg-gray-100 p-1 rounded-lg">
+              <TabsTrigger value="sponsorship" className="flex items-center space-x-2 data-[state=active]:bg-white data-[state=active]:shadow-sm">
                 <TrendingUp className="w-4 h-4" />
-                <span>Sponsorship</span>
+                <span className="hidden sm:inline">Sponsorship</span>
+                <span className="sm:hidden">Sponsors</span>
               </TabsTrigger>
-              <TabsTrigger value="partnerships" className="flex items-center space-x-2">
+              <TabsTrigger value="partnerships" className="flex items-center space-x-2 data-[state=active]:bg-white data-[state=active]:shadow-sm">
                 <Building2 className="w-4 h-4" />
-                <span>Partnerships</span>
+                <span className="hidden sm:inline">Partnerships</span>
+                <span className="sm:hidden">Partners</span>
               </TabsTrigger>
-              <TabsTrigger value="affiliates" className="flex items-center space-x-2">
+              <TabsTrigger value="affiliates" className="flex items-center space-x-2 data-[state=active]:bg-white data-[state=active]:shadow-sm">
                 <DollarSign className="w-4 h-4" />
-                <span>Affiliate Programs</span>
+                <span className="hidden sm:inline">Affiliate Programs</span>
+                <span className="sm:hidden">Affiliates</span>
               </TabsTrigger>
             </TabsList>
 
@@ -248,7 +251,7 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
             </TabsContent>
           </Tabs>
 
-          <div className="flex justify-between items-center pt-4 border-t">
+          <div className="flex justify-between items-center pt-6 mt-6 border-t">
             <div className="text-sm text-gray-500">
               Business Management • Super Admin Access Required
             </div>
