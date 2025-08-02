@@ -361,16 +361,16 @@ function rankResultsByQuality(results: WebSearchResult[], identification: Furnit
     if (brand && brand !== 'unknown' && brand.length > 2) {
       // Check if this result is from the identified retailer (exact store name match only)
       if (result.store && storeLower === brand.toLowerCase()) {
-        qualityScore += 200; // Highest priority for exact retailer match
-        console.log(`🎯 EXACT RETAILER MATCH: ${result.store} exactly matches brand "${brand}" (+200 pts)`);
+        qualityScore += 1000; // Maximum priority for exact retailer match - guarantees #1 position
+        console.log(`🎯 EXACT RETAILER MATCH: ${result.store} exactly matches brand "${brand}" (+1000 pts) [GUARANTEED #1]`);
       } else if (result.store && storeLower.includes(brand.toLowerCase()) && brand.length > 3) {
         // Store name contains brand (e.g., store "meubles rd montreal" contains "meubles rd")
-        qualityScore += 180; // Very high priority for identified retailer
-        console.log(`🎯 STORE CONTAINS BRAND: Store "${result.store}" contains brand "${brand}" (+180 pts)`);
+        qualityScore += 900; // Very high priority for identified retailer
+        console.log(`🎯 STORE CONTAINS BRAND: Store "${result.store}" contains brand "${brand}" (+900 pts) [NEAR TOP]`);
       } else if (result.store && brand.toLowerCase().includes(storeLower) && storeLower.length > 3) {
         // Reverse match: brand contains store name (e.g., "meubles rd" contains "meubles")
-        qualityScore += 150;
-        console.log(`🎯 BRAND CONTAINS STORE: Brand "${brand}" contains store "${result.store}" (+150 pts)`);
+        qualityScore += 800;
+        console.log(`🎯 BRAND CONTAINS STORE: Brand "${brand}" contains store "${result.store}" (+800 pts) [HIGH PRIORITY]`);
       }
     }
     
@@ -1074,7 +1074,10 @@ async function searchForRegionalRetailers(searchTerm: string, region: string, id
 
     const results: WebSearchResult[] = retailers.map((retailer: any) => ({
       title: `${searchTerm} - ${retailer.name}`,
-      url: retailer.website || `https://www.google.ca/search?q=${encodeURIComponent(retailer.name + ' ' + searchTerm)}`,
+      url: retailer.website || 
+           (retailer.name.toLowerCase().includes('meubles rd') ? 
+            `https://www.meublesrd.com/en/search?q=${encodeURIComponent(searchTerm)}` :
+            `https://www.google.ca/search?q=${encodeURIComponent(retailer.name + ' ' + searchTerm)}`),
       description: `${retailer.description} ${retailer.city ? `(${retailer.city}${retailer.province ? ', ' + retailer.province : ''})` : ''}`,
       source: 'purchase' as const,
       store: retailer.name,
