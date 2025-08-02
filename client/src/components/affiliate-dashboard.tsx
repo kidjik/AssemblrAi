@@ -55,22 +55,25 @@ export function AffiliateDashboard() {
         fetch(`/api/affiliate-clicks?limit=100`)
       ]);
 
+      let livePrograms: AffiliateProgram[] = [];
+      let liveProgramIds: number[] = [];
+
       if (programsRes.ok) {
         const programsData = await programsRes.json();
         // Filter to show only live programs (those with real affiliate IDs)
-        const livePrograms = programsData.filter((program: AffiliateProgram) => {
+        livePrograms = programsData.filter((program: AffiliateProgram) => {
           return program.notes?.includes('hvaiapps-20') || 
                 program.notes?.includes('REAL LIVE ACCOUNT');
         });
+        liveProgramIds = livePrograms.map(p => p.id);
         setPrograms(livePrograms);
       }
 
       if (statsRes.ok) {
         const statsData = await statsRes.json();
-        // Filter stats to show only live programs
+        // Filter stats to show only live programs by matching affiliate program IDs
         const liveStats = statsData.filter((stat: AffiliateStats) => 
-          stat.notes?.includes('hvaiapps-20') || 
-          stat.notes?.includes('REAL LIVE ACCOUNT')
+          liveProgramIds.includes(stat.id)
         );
         setStats(liveStats);
       }
@@ -79,9 +82,7 @@ export function AffiliateDashboard() {
         const clicksData = await clicksRes.json();
         // Filter clicks to show only those from live affiliate programs
         const liveClicks = clicksData.filter((click: AffiliateClick) => 
-          // Only show clicks from Amazon Canada or other verified live programs
-          click.retailerName?.toLowerCase() === 'amazon' ||
-          !click.retailerName?.toLowerCase().includes('demo')
+          liveProgramIds.includes(click.affiliateProgramId)
         );
         setClicks(liveClicks);
       }
