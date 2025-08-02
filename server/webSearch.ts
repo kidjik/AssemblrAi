@@ -71,21 +71,23 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
     console.log(`Using OpenAI to find trending products for ${retailerName}...`);
     
     // Use OpenAI to get current trending furniture from this retailer
-    const prompt = `Search for the top 3 trending/bestselling furniture items from ${retailerName} in 2025. 
+    const prompt = `Find the top 3 trending/bestselling furniture items from ${retailerName} in 2025. 
     Focus on popular items like sofas, chairs, tables, storage, and home decor.
-    Return ONLY a valid JSON array with this exact format:
-    [
-      {
-        "title": "Product name",
-        "price": "$XXX - $XXX" or "Starting at $XXX",
-        "url": "https://${retailerName.toLowerCase()}.com/product-page",
-        "retailer": "${retailerName}",
-        "rating": 4.5,
-        "thumbnail": "https://example.com/image.jpg",
-        "description": "Brief product description",
-        "lastUpdated": "${new Date().toISOString()}"
-      }
-    ]`;
+    Return ONLY a valid JSON object with this exact format:
+    {
+      "products": [
+        {
+          "title": "Product name",
+          "price": "$XXX - $XXX" or "Starting at $XXX",
+          "url": "https://${retailerName.toLowerCase().replace(' ', '')}.com/product-page",
+          "retailer": "${retailerName}",
+          "rating": 4.5,
+          "thumbnail": "https://example.com/placeholder-image.jpg",
+          "description": "Brief product description",
+          "lastUpdated": "${new Date().toISOString()}"
+        }
+      ]
+    }`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
@@ -103,11 +105,23 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
       max_tokens: 1000
     });
 
-    const result = JSON.parse(response.choices[0].message.content || '{"products": []}');
-    const products = result.products || result || [];
+    const content = response.choices[0].message.content || '{"products": []}';
+    console.log(`OpenAI response for ${retailerName}:`, content.substring(0, 200) + '...');
     
-    console.log(`OpenAI found ${products.length} trending products for ${retailerName}`);
-    return products;
+    const result = JSON.parse(content);
+    let products = [];
+    
+    if (Array.isArray(result.products)) {
+      products = result.products;
+    } else if (Array.isArray(result)) {
+      products = result;
+    } else {
+      console.log(`Unexpected OpenAI response format for ${retailerName}:`, result);
+      products = [];
+    }
+    
+    console.log(`OpenAI found ${products ? products.length : 0} trending products for ${retailerName}`);
+    return Array.isArray(products) ? products : [];
     
   } catch (error) {
     console.error(`Error searching trending products for ${retailerName}:`, error);
@@ -139,8 +153,8 @@ export async function searchTrendingFurniture(): Promise<TrendingProduct[]> {
         // Use OpenAI to search for trending products from this retailer
         const searchResults = await searchTrendingProductsWithAI(retailer.name, retailer.searchQuery);
 
-        // Process results for this retailer
-        const retailerProducts = searchResults.slice(0, 3); // Top 3 per retailer
+        // Process results for this retailer - ensure searchResults is an array
+        const retailerProducts = (Array.isArray(searchResults) ? searchResults : []).slice(0, 3); // Top 3 per retailer
 
         allProducts.push(...retailerProducts);
         console.log(`Found ${retailerProducts.length} trending products from ${retailer.name}`);
@@ -169,12 +183,9 @@ export async function searchTrendingFurniture(): Promise<TrendingProduct[]> {
       return trendingCache.products;
     }
     
-    // If no cache and OpenAI quota exceeded, return demo data with clear indicators
-    if (error instanceof Error && error.message.includes('quota')) {
-      console.log('OpenAI quota exceeded - returning demo trending data');
-      return getDemoTrendingData();
-    }
-    return [];
+    // If no cache and OpenAI has issues, return demo data as fallback
+    console.log('OpenAI request failed - returning demo trending data as fallback');
+    return getDemoTrendingData();
   }
 }
 
