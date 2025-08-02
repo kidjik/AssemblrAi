@@ -22,6 +22,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { generateToken, hashPassword, verifyPassword, verifyToken, type AuthenticatedRequest, authorize, USER_ROLES } from "./auth";
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos, searchTrendingFurniture } from "./webSearch.js";
+import { initializeAffiliatePrograms } from "./affiliate.js";
 
 // Configure multer for video uploads
 const uploadDir = 'uploads/videos';
@@ -69,6 +70,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   } catch (error) {
     console.error("Database connection failed:", error);
     // Continue anyway but log the error
+  }
+
+  // Initialize affiliate programs
+  try {
+    await initializeAffiliatePrograms();
+  } catch (error) {
+    console.error("Error initializing affiliate programs:", error);
   }
 
   // Auth middleware
