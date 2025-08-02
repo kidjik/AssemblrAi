@@ -36,7 +36,7 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   password: varchar("password"), // Hashed password for local accounts (null for Replit Auth)
   authProvider: varchar("auth_provider").notNull().default("replit"), // "replit" or "local"
-  role: text("role").notNull().default("user"), // user, manufacturer, sponsor, admin
+  role: text("role").notNull().default("user"), // user, manufacturer, sponsor, admin, super-admin
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
