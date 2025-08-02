@@ -116,19 +116,33 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
                 </div>
               </div>
 
-              {product.thumbnail && (
-                <div className="mb-3">
-                  <img
-                    src={product.thumbnail}
-                    alt={product.title}
-                    className="w-full h-20 object-cover rounded-lg shadow-sm"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.src = `https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60`;
-                    }}
-                  />
-                </div>
-              )}
+              <div className="mb-3">
+                <img
+                  src={product.thumbnail || `https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60`}
+                  alt={product.title}
+                  className="w-full h-20 object-cover rounded-lg shadow-sm"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    // Create a dynamic placeholder based on product type
+                    const category = product.title.toLowerCase();
+                    let fallbackImage = 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60';
+                    
+                    if (category.includes('sofa') || category.includes('couch')) {
+                      fallbackImage = 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60';
+                    } else if (category.includes('chair') || category.includes('seat')) {
+                      fallbackImage = 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60';
+                    } else if (category.includes('table') || category.includes('desk')) {
+                      fallbackImage = 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60';
+                    } else if (category.includes('bed') || category.includes('mattress')) {
+                      fallbackImage = 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60';
+                    } else if (category.includes('storage') || category.includes('shelf')) {
+                      fallbackImage = 'https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60';
+                    }
+                    
+                    target.src = fallbackImage;
+                  }}
+                />
+              </div>
 
               <div className="flex justify-between items-center mb-3">
                 <div className="text-sm">
