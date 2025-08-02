@@ -27,14 +27,17 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
   // Start camera when component opens
   useEffect(() => {
     if (isOpen) {
-      startCamera();
+      // Small delay to ensure dialog is fully rendered
+      const timer = setTimeout(() => {
+        startCamera();
+      }, 100);
+      return () => {
+        clearTimeout(timer);
+        stopCamera();
+      };
     } else {
       stopCamera();
     }
-
-    return () => {
-      stopCamera();
-    };
   }, [isOpen]);
 
   const startCamera = async () => {
@@ -43,10 +46,23 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
       setIsVideoReady(false);
       setCameraError(null);
       console.log("QR Scanner: Starting camera...");
+      console.log("QR Scanner: Security context:", window.isSecureContext);
+      console.log("QR Scanner: Has media devices:", !!navigator.mediaDevices);
       
       // Check if getUserMedia is available
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error("Camera API not supported. Please use HTTPS or a supported browser.");
+      }
+      
+      // Check permissions first
+      try {
+        const permissions = await navigator.permissions.query({ name: 'camera' as PermissionName });
+        console.log("QR Scanner: Camera permission state:", permissions.state);
+        if (permissions.state === 'denied') {
+          throw new Error("Camera permission denied. Please allow camera access in browser settings.");
+        }
+      } catch (permError) {
+        console.warn("QR Scanner: Permission check failed:", permError);
       }
       
       // Try different camera constraints for better compatibility
@@ -62,7 +78,7 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
           }
         });
       } catch (envError) {
-        console.log("Back camera failed, trying front camera...");
+        console.log("QR Scanner: Back camera failed:", envError.name, envError.message);
         try {
           // Fallback to front camera (user)
           mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -72,8 +88,9 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
               height: { ideal: 480, min: 240 }
             }
           });
+          console.log("QR Scanner: Front camera success");
         } catch (userError) {
-          console.log("Front camera failed, trying any camera...");
+          console.log("QR Scanner: Front camera failed:", userError.name, userError.message);
           // Final fallback - any available camera
           mediaStream = await navigator.mediaDevices.getUserMedia({
             video: {
@@ -81,8 +98,15 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
               height: { ideal: 480, min: 240 }
             }
           });
+          console.log("QR Scanner: Any camera success");
         }
       }
+      
+      console.log("QR Scanner: Media stream obtained:", {
+        active: mediaStream.active,
+        trackCount: mediaStream.getTracks().length,
+        videoTracks: mediaStream.getVideoTracks().length
+      });
       
       setStream(mediaStream);
       
@@ -117,15 +141,23 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
           console.log("QR Camera started successfully");
           
           // Fallback timeout to prevent infinite loading
-          setTimeout(() => {
-            if (!isVideoReady) {
-              console.warn("QR Video timeout - forcing ready state");
-              setIsVideoReady(true);
-              setIsLoadingCamera(false);
-            }
-          }, 5000);
+          const timeoutId = setTimeout(() => {
+            console.warn("QR Video timeout - forcing ready state");
+            setIsVideoReady(true);
+            setIsLoadingCamera(false);
+          }, 3000);
+          
+          // Clear timeout if video loads successfully
+          videoRef.current.addEventListener('loadedmetadata', () => {
+            clearTimeout(timeoutId);
+          });
+          videoRef.current.addEventListener('canplay', () => {
+            clearTimeout(timeoutId);
+          });
         } catch (error) {
           console.warn('QR Camera setup error:', error);
+          setIsLoadingCamera(false);
+          setCameraError("Camera setup failed. Please try again.");
         }
       }
     } catch (error: any) {
@@ -390,21 +422,29 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
               <p className="text-xs opacity-75">
                 {window.isSecureContext ? 'Secure connection ✓' : 'Insecure connection - camera may not work'}
               </p>
-              {isLoadingCamera && (
-                <div className="mt-4">
-                  <Button
-                    onClick={() => {
-                      console.log("Force retry camera");
-                      stopCamera();
-                      setTimeout(() => startCamera(), 500);
-                    }}
-                    className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
-                    size="sm"
-                  >
-                    Retry Camera
-                  </Button>
-                </div>
-              )}
+              <div className="mt-4 space-y-2">
+                <Button
+                  onClick={() => {
+                    console.log("Force retry camera");
+                    stopCamera();
+                    setTimeout(() => startCamera(), 500);
+                  }}
+                  className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
+                  size="sm"
+                >
+                  Retry Camera
+                </Button>
+                <Button
+                  onClick={() => {
+                    console.log("Skip to manual search");
+                    onClose();
+                  }}
+                  className="bg-white bg-opacity-10 text-white hover:bg-opacity-20"
+                  size="sm"
+                >
+                  Skip Camera
+                </Button>
+              </div>
             </div>
           )}
           <div className="absolute top-4 left-4 right-4 text-center">
