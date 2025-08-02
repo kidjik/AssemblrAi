@@ -20,6 +20,7 @@ import CopyrightNotice from "@/components/copyright-notice";
 import { AIProductScanner } from "@/components/ai-furniture-scanner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 import { Product } from "@shared/schema";
 
 export default function Home() {
@@ -469,6 +470,16 @@ export default function Home() {
       {/* Copyright Footer */}  
       <footer className="container-safe pb-24">
         <CopyrightNotice context="footer" />
+        <div className="text-center mt-4 text-xs text-gray-500 space-y-1">
+          <div className="flex justify-center space-x-4">
+            <Link href="/terms-of-service" className="hover:text-blue-600 hover:underline">Terms of Service</Link>
+            <Link href="/privacy-policy" className="hover:text-blue-600 hover:underline">Privacy Policy</Link>
+            <Link href="/copyright-policy" className="hover:text-blue-600 hover:underline">Copyright Policy</Link>
+          </div>
+          <p className="text-gray-400">
+            Home Vision AI is free to use • We earn revenue through affiliate commissions and sponsorships
+          </p>
+        </div>
       </footer>
     </div>
   );
