@@ -26,6 +26,7 @@ interface FurnitureIdentification {
 }
 
 import { estimateFurniturePrice } from './ai.js';
+import { createAffiliateLink } from './affiliate.js';
 
 import OpenAI from 'openai';
 
@@ -680,14 +681,17 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
              (isCanada ? 'CAD $30-150' : '$25-120');
     };
 
-    // Build comprehensive purchase options WITHOUT retailer prioritization
+    // Build comprehensive purchase options WITH affiliate link generation
     // Quality ranking will determine the best order based on relevance, ratings, and search quality
     const purchaseOptions: WebSearchResult[] = [];
     
-    // Amazon
+    // Amazon with affiliate link
+    const amazonBaseUrl = `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(searchTerm)}`;
+    const amazonAffiliateUrl = await createAffiliateLink(amazonBaseUrl, 'Amazon', sessionData);
+    
     purchaseOptions.push({
       title: `${searchTerm} - Amazon`,
-      url: `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(searchTerm)}`,
+      url: amazonAffiliateUrl,
       description: `${searchTerm} with fast Prime delivery`,
       source: 'purchase',
       price: getPrice('Amazon'),
