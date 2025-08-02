@@ -31,7 +31,7 @@ Home Vision AI generates revenue through affiliate commissions when users make p
 - Responsive design optimized for mobile devices with a bottom navigation pattern and touch-friendly interface elements.
 
 ### Core Features
-- **AI-Powered Product Scanning**: Identifies household items via camera, provides purchase links, and assembly videos. Enhanced with tag/serial number detection and location-based retailer prioritization.
+- **AI-Powered Product Scanning**: Identifies household items via camera, provides purchase links, and assembly videos. Enhanced with tag/serial number detection, precise geolocation services, and location-based retailer prioritization.
 - **QR Code Scanning**: Simulated QR scanner for product identification.
 - **Video Player**: Custom video player with fullscreen support, dynamic duration detection, and streaming optimization.
 - **Review System**: Star ratings, difficulty assessment, and defect reporting.
@@ -46,14 +46,17 @@ Home Vision AI generates revenue through affiliate commissions when users make p
 - **Dual Authentication**: Users can sign in with password, Google, or Replit accounts.
 - **Guest Mode**: Allows users to browse and use most app features without authentication.
 - **Safety Features**: Critical safety disclaimers for dangerous DIY installations (electrical, plumbing, HVAC) with links to professional help.
+- **Geolocation Services**: Precise location detection using browser geolocation API with reverse geocoding for accurate city/region identification. Enhances retailer recommendations with region-specific stores (Quebec, Ontario, BC-specific retailers).
 
 ## Recent Testing Results  
 - **AI Scanner Fix**: Fixed ranking algorithm that was incorrectly matching all retailers to identified brands
 - **Regional Retailer Implementation**: Enhanced system to properly include Meubles RD and other local Quebec retailers in scan results
 - **Prioritization Logic**: When AI identifies specific retailer (like Meubles RD), that retailer now gets highest priority in results
 - **Fallback Retailers**: Added Meubles RD, Structube, Déco Découverte, and Tanguay as Canadian local options
-- **Status**: Ready for testing - system should now show Meubles RD link when scanning their advertisements
-- **Date**: January 2025
+- **Furniture Store Prioritization**: Implemented massive +500 point boost for furniture specialists vs -200 penalty for hardware stores
+- **Geolocation Services**: Added precise location detection with reverse geocoding for enhanced regional retailer targeting
+- **Status**: Enhanced with location services - system now provides region-specific retailers based on user's exact location
+- **Date**: August 2025
 
 ## External Dependencies
 
