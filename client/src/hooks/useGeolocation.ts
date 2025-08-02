@@ -49,6 +49,41 @@ export function useGeolocation(): UseGeolocationResult {
     }
   };
 
+  const getLocationFromTimezone = (): Partial<GeolocationData> => {
+    try {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      console.log('User timezone:', timezone);
+      
+      // Map common timezones to countries/regions
+      if (timezone.includes('America/Toronto') || timezone.includes('America/Montreal')) {
+        return { country: 'Canada', region: 'Ontario', city: timezone.includes('Toronto') ? 'Toronto' : 'Montreal' };
+      } else if (timezone.includes('America/Vancouver')) {
+        return { country: 'Canada', region: 'British Columbia', city: 'Vancouver' };
+      } else if (timezone.includes('America/Winnipeg')) {
+        return { country: 'Canada', region: 'Manitoba', city: 'Winnipeg' };
+      } else if (timezone.includes('America/Halifax')) {
+        return { country: 'Canada', region: 'Nova Scotia', city: 'Halifax' };
+      } else if (timezone.includes('America/New_York')) {
+        return { country: 'United States', region: 'New York' };
+      } else if (timezone.includes('America/Chicago')) {
+        return { country: 'United States', region: 'Illinois' };
+      } else if (timezone.includes('America/Denver')) {
+        return { country: 'United States', region: 'Colorado' };
+      } else if (timezone.includes('America/Los_Angeles')) {
+        return { country: 'United States', region: 'California' };
+      } else if (timezone.includes('America/')) {
+        // Generic Americas timezone - try to determine if Canada or US
+        return timezone.includes('Canada') || timezone.includes('Toronto') || timezone.includes('Montreal') || timezone.includes('Vancouver') ? 
+          { country: 'Canada' } : { country: 'United States' };
+      }
+      
+      return {};
+    } catch (error) {
+      console.error('Error getting timezone:', error);
+      return {};
+    }
+  };
+
   const requestLocation = () => {
     console.log('🌍 requestLocation called');
     
@@ -104,7 +139,13 @@ export function useGeolocation(): UseGeolocationResult {
             const timezoneLocation = getLocationFromTimezone();
             if (timezoneLocation.country) {
               console.log('✅ Timezone fallback successful:', timezoneLocation);
-              setLocation(timezoneLocation);
+              const fallbackLocation: GeolocationData = {
+                latitude: 0,
+                longitude: 0,
+                accuracy: 0,
+                ...timezoneLocation
+              };
+              setLocation(fallbackLocation);
               setIsLoading(false);
               return;
             }
