@@ -41,7 +41,7 @@ Home Vision AI generates revenue through affiliate commissions when users make p
 - **Sponsored Content**: Monetization through sponsored assembly videos with purchase links.
 - **Advertisement Management**: Comprehensive sponsor dashboard for campaign management and analytics.
 - **Partnership Management**: Retailer partnership dashboard for manufacturer onboarding, application tracking, and document verification.
-- **Affiliate Revenue System**: Home Vision AI earns affiliate commissions when users make purchases through AI scanner recommendations. Includes automatic affiliate link generation, region-specific programs (US/Canada), and admin revenue tracking dashboard. Currently 13 demo programs (5 US + 8 Canadian retailers) with 2.5%-8% commission rates.
+- **Affiliate Revenue System**: Home Vision AI earns affiliate commissions when users make purchases through AI scanner recommendations. Includes automatic affiliate link generation, region-specific programs (US/Canada), and admin revenue tracking dashboard. Currently 13 affiliate programs (5 US + 8 Canadian retailers) with 2.5%-8% commission rates. **LIVE ACCOUNT: Amazon Canada Associates (hvaiapps-20) - 3.5% commission on real purchases.**
 - **Copyright Protection**: AI-powered content screening, DMCA compliance, and a three-strike enforcement policy.
 - **Dual Authentication**: Users can sign in with password, Google, or Replit accounts.
 - **Guest Mode**: Allows users to browse and use most app features without authentication.

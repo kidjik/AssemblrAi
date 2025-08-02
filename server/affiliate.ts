@@ -245,10 +245,10 @@ export async function initializeAffiliatePrograms(): Promise<void> {
         programName: 'Amazon Associates Canada',
         commissionRate: '3.50',
         baseUrl: 'https://www.amazon.ca',
-        affiliateId: 'homevisionai-ca-20',
+        affiliateId: 'hvaiapps-20',
         trackingParameter: 'tag',
         region: 'Canada',
-        notes: 'Amazon Associates Canada - 3.5% commission on furniture & home'
+        notes: 'REAL LIVE ACCOUNT: Amazon Associates Canada - 3.5% commission on furniture & home goods - hvaiapps-20'
       },
       {
         retailerName: 'canadian tire',
@@ -311,7 +311,7 @@ export async function initializeAffiliatePrograms(): Promise<void> {
       }
     }
     
-    console.log('DEMO affiliate programs initialized - Replace with real Home Vision AI affiliate IDs to generate revenue');
+    console.log('Affiliate programs initialized - Amazon Canada is LIVE with real associate ID hvaiapps-20. Other programs are demo placeholders.');
   } catch (error) {
     console.error('Error initializing affiliate programs:', error);
   }
