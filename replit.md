@@ -8,7 +8,7 @@ Preferred communication style: Simple, everyday language.
 Brand name: "Home Vision AI" with slogan "See It • Shop It • Own It" used throughout the application. The app is an innovative mobile platform that uses advanced AI scanning through phone cameras to identify household goods (furniture, appliances, fixtures), provide purchase links, and generate step-by-step video instructions for assembly or installation. Perfect for home decorating, renovations, and furniture assembly needs.
 
 ## Business Model
-Home Vision AI is a pure AI scanning tool focused on furniture identification and assembly video recommendations without revenue generation. The app helps users identify household items and find assembly instructions through advanced AI vision technology.
+Home Vision AI generates revenue through affiliate commissions, particularly through Amazon Canada partnership (affiliate ID: hvaiapps-20). The app uses advanced AI vision technology to identify household items and provide assembly instructions while earning commissions from purchase referrals.
 
 ## System Architecture
 
