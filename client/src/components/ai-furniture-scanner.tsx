@@ -524,17 +524,20 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                   ) : locationError ? (
                     <>
                       <MapPin className="h-4 w-4 text-orange-500" />
-                      <span className="text-xs text-orange-600 dark:text-orange-400">{locationError}</span>
+                      <span className="text-xs text-orange-600 dark:text-orange-400">
+                        {locationError.includes('denied') ? 'Location blocked' : locationError}
+                      </span>
                       <Button 
                         variant="ghost" 
                         size="sm" 
                         onClick={() => {
-                          console.log('Enable location button clicked');
+                          console.log('Try again location button clicked');
                           requestLocation();
                         }}
                         className="text-xs h-6 px-2 ml-1 text-blue-600 hover:text-blue-800"
+                        title="Allow location in browser settings for better local results"
                       >
-                        Enable
+                        Try Again
                       </Button>
                     </>
                   ) : (
@@ -563,6 +566,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                     <li>• <strong>Serial numbers</strong> - Often stamped or on manufacturer labels</li>
                     <li>• <strong>Brand logos</strong> - Check for any visible brand markings</li>
                     <li>• <strong>Clear lighting</strong> - Make sure tags and text are readable</li>
+                    {locationError && locationError.includes('denied') && (
+                      <li>• <strong>Enable location</strong> - Click the lock icon in your browser's address bar to allow location for local store results</li>
+                    )}
                   </ul>
                 </div>
               </div>

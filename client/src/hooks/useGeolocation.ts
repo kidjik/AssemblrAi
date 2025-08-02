@@ -93,17 +93,28 @@ export function useGeolocation(): UseGeolocationResult {
         }
       },
       (err) => {
+        console.log('❌ Geolocation error:', err.code, err.message);
+        
         let errorMessage = 'Unable to retrieve location';
         
         switch (err.code) {
           case err.PERMISSION_DENIED:
-            errorMessage = 'Location access denied by user';
+            console.log('🔒 Location permission denied - trying timezone fallback');
+            // Try timezone-based detection as fallback
+            const timezoneLocation = getLocationFromTimezone();
+            if (timezoneLocation.country) {
+              console.log('✅ Timezone fallback successful:', timezoneLocation);
+              setLocation(timezoneLocation);
+              setIsLoading(false);
+              return;
+            }
+            errorMessage = 'Location access denied';
             break;
           case err.POSITION_UNAVAILABLE:
-            errorMessage = 'Location information unavailable';
+            errorMessage = 'Location unavailable';
             break;
           case err.TIMEOUT:
-            errorMessage = 'Location request timeout';
+            errorMessage = 'Location timeout';
             break;
         }
         
