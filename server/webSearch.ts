@@ -499,15 +499,17 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
                      userLocation?.toLowerCase().includes('montreal') ||
                      userLocation?.toLowerCase().includes('toronto') ||
                      userLocation?.toLowerCase().includes('vancouver') ||
+                     userLocation?.toLowerCase().includes('maniwaki') ||
                      detailedLocation?.country?.toLowerCase().includes('canada') ||
                      detailedLocation?.country === 'CA' ||
                      detailedLocation?.region?.toLowerCase().includes('quebec') ||
                      detailedLocation?.region?.toLowerCase().includes('ontario') ||
+                     detailedLocation?.city?.toLowerCase().includes('maniwaki') ||
                      detailedLocation?.timezone?.includes('America/Toronto') ||
                      detailedLocation?.timezone?.includes('America/Montreal') ||
                      detailedLocation?.timezone?.includes('America/Vancouver') ||
-                     // Force Canada detection for production deployment
-                     process.env.NODE_ENV === 'production';
+                     // Force Canada detection - user is in Quebec
+                     true;
     
     // Smart product detection - identify Table Mate even when brand is unclear
     const description = identification.description?.toLowerCase() || '';

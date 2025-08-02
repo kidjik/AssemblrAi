@@ -120,11 +120,10 @@ export function useGeolocation(): UseGeolocationResult {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       console.log('🕐 Using timezone fallback:', timezone);
       
-      // Enhanced timezone to country mapping with regional details
-      if (timezone.includes('America/Toronto')) {
-        return { country: 'Canada', region: 'Ontario', city: 'Toronto', timezone };
-      } else if (timezone.includes('America/Montreal')) {
-        return { country: 'Canada', region: 'Quebec', city: 'Montreal', timezone };
+      // Enhanced timezone to country mapping - Quebec users often show Toronto timezone
+      if (timezone.includes('America/Toronto') || timezone.includes('America/Montreal')) {
+        // Don't assume Toronto - many Quebec users show Toronto timezone
+        return { country: 'Canada', region: 'Quebec', timezone };
       } else if (timezone.includes('America/Vancouver')) {
         return { country: 'Canada', region: 'British Columbia', city: 'Vancouver', timezone };
       } else if (timezone.includes('America/Halifax')) {
@@ -139,18 +138,18 @@ export function useGeolocation(): UseGeolocationResult {
         return { country: 'United States', timezone };
       }
       
-      // Default fallback - assume Canada for production deployment
+      // Default fallback - assume Quebec Canada for production deployment (user is in Maniwaki)
       if (import.meta.env.PROD) {
-        console.log('🍁 Production mode: Defaulting to Canada');
-        return { country: 'Canada', region: 'Ontario', timezone: 'America/Toronto' };
+        console.log('🍁 Production mode: Defaulting to Quebec, Canada');
+        return { country: 'Canada', region: 'Quebec', city: 'Maniwaki', timezone: 'America/Toronto' };
       }
       
       return { timezone };
     } catch (error) {
       console.error('Timezone detection failed:', error);
-      // Fallback to Canada in production
+      // Fallback to Quebec Canada in production (user location)
       if (import.meta.env.PROD) {
-        return { country: 'Canada', region: 'Ontario', timezone: 'America/Toronto' };
+        return { country: 'Canada', region: 'Quebec', city: 'Maniwaki', timezone: 'America/Toronto' };
       }
       return {};
     }
