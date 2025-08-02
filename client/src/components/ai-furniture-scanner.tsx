@@ -680,6 +680,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                           <p className="text-xs text-blue-800">
                             <strong>🤖 AI-Powered Price Estimates:</strong> Our AI analyzes current market conditions to provide accurate pricing. Click links for exact prices and availability.
                           </p>
+                          <p className="text-xs text-orange-700 mt-1">
+                            <strong>📊 Commission Demo:</strong> Affiliate percentages shown are demo values for testing purposes.
+                          </p>
                         </div>
                         <div className="space-y-2">
                           {scanResult.webResults.filter(r => r.source === 'purchase').map((result, index) => (
