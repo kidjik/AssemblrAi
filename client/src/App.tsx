@@ -14,7 +14,7 @@ import CopyrightPolicy from "@/pages/copyright-policy";
 import TermsOfService from "@/pages/terms-of-service";
 import PrivacyPolicy from "@/pages/privacy-policy";
 import AllCategories from "@/pages/all-categories";
-import AffiliateDashboardPage from "@/pages/affiliate-dashboard";
+
 import BottomNav from "@/components/bottom-nav";
 
 function Router() {
@@ -56,7 +56,7 @@ function Router() {
         <Route path="/all-categories">
           {() => <AllCategories onBack={() => window.history.back()} onCategorySelect={(cat) => window.location.href = `/categories?category=${cat}`} />}
         </Route>
-        <Route path="/affiliate-dashboard" component={AffiliateDashboardPage} />
+
         <Route component={NotFound} />
       </Switch>
       {isAuthenticated && <BottomNav />}
