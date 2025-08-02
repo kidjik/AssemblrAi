@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, QrCode, User, Bolt, Upload, TrendingUp, Building2, LogOut, Camera } from "lucide-react";
+import { Search, QrCode, User, Bolt, Upload, TrendingUp, Building2, LogOut, Camera, DollarSign } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import QRScanner from "@/components/qr-scanner";
 import VideoPlayer from "@/components/video-player";
@@ -278,6 +278,17 @@ export default function Home() {
                   title="Sponsor Dashboard"
                 >
                   <TrendingUp className="w-4 h-4" />
+                </Button>
+              )}
+              {user && user.role === 'admin' && (
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
+                  onClick={() => window.location.href = '/affiliate-dashboard'}
+                  title="Affiliate Revenue Dashboard"
+                >
+                  <DollarSign className="w-4 h-4" />
                 </Button>
               )}
               {user && (user.role === 'admin' || user.role === 'manufacturer') && (
