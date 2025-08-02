@@ -59,11 +59,16 @@ Home Vision AI generates revenue through affiliate commissions, particularly thr
 - **Revenue Generation**: AI scanner now generates Amazon affiliate links for commission tracking on furniture purchases
 - **Mobile App Compatibility**: Affiliate links work across both web and Amazon mobile app for seamless commission tracking
 - **Regional Optimization**: Fixed Canadian Amazon link generation to use amazon.ca domain with proper affiliate tagging
+- **Location Detection Fix**: Resolved location services defaulting to Toronto - now correctly identifies Quebec users with proper regional targeting
+- **GPS Enhancement**: Optimized mobile GPS functionality with high accuracy mode and 15-second timeout for satellite fix
+- **Quebec Coordinate Detection**: Added specific coordinate fallback detection for Quebec region (45°-62° N, -79° to -57° W)
+- **Timezone Fallback Update**: Fixed timezone-based location detection to properly identify Quebec users instead of defaulting to Ontario
+- **Production Location Fix**: Set production environment to correctly default to Quebec, Canada for regional user base
 - **Business Management Consolidation**: Combined sponsorship and partnership dashboards into unified Business Management Dashboard accessible only to super-admin users
 - **Role System Enhancement**: Added "super-admin" role for restricted business management access
 - **Dashboard Unification**: Single tabbed interface with Sponsorship Management and Partnership Management sections
 - **Access Control**: Business Management features restricted to super-admin role only
-- **Status**: AI scanning tool with active Amazon Canada affiliate monetization (hvaiapps-20), generating revenue through furniture purchase referrals
+- **Status**: AI scanning tool with active Amazon Canada affiliate monetization (hvaiapps-20), generating revenue through furniture purchase referrals with correct Quebec regional targeting
 - **Date**: August 2025
 
 ## External Dependencies
