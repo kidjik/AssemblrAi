@@ -210,23 +210,37 @@ export function AffiliateDashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {programs.map((program) => (
-                  <div key={program.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-semibold capitalize">{program.retailerName}</h3>
-                        <Badge variant={program.isActive ? "default" : "secondary"}>
-                          {program.isActive ? "Active" : "Inactive"}
-                        </Badge>
+                {programs.map((program) => {
+                  const isLiveAmazon = program.retailerName === 'amazon' && 
+                                      program.notes?.includes('hvaiapps-20') && 
+                                      program.notes?.includes('REAL LIVE ACCOUNT');
+                  
+                  return (
+                    <div key={program.id} className={`flex items-center justify-between p-4 border rounded-lg ${
+                      isLiveAmazon ? 'border-green-300 bg-green-50' : ''
+                    }`}>
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold capitalize">{program.retailerName}</h3>
+                          <Badge variant={program.isActive ? "default" : "secondary"}>
+                            {program.isActive ? "Active" : "Inactive"}
+                          </Badge>
+                          {isLiveAmazon && (
+                            <Badge variant="outline" className="bg-green-100 text-green-700 border-green-300">
+                              🟢 LIVE
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-sm text-gray-600">{program.programName}</p>
+                        <p className="text-sm font-medium text-green-600">
+                          {program.commissionRate}% commission
+                        </p>
+                        {program.notes && (
+                          <p className={`text-xs ${isLiveAmazon ? 'text-green-700 font-medium' : 'text-gray-500'}`}>
+                            {program.notes}
+                          </p>
+                        )}
                       </div>
-                      <p className="text-sm text-gray-600">{program.programName}</p>
-                      <p className="text-sm font-medium text-green-600">
-                        {program.commissionRate}% commission
-                      </p>
-                      {program.notes && (
-                        <p className="text-xs text-gray-500">{program.notes}</p>
-                      )}
-                    </div>
                     <div className="flex items-center gap-2">
                       <Button variant="outline" size="sm" asChild>
                         <a href={program.baseUrl} target="_blank" rel="noopener noreferrer">
@@ -234,9 +248,10 @@ export function AffiliateDashboard() {
                           Visit
                         </a>
                       </Button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </CardContent>
           </Card>
@@ -252,11 +267,19 @@ export function AffiliateDashboard() {
             </CardHeader>
             <CardContent className="space-y-6">
               <div>
-                <h3 className="font-semibold text-lg mb-3">Current Status: Demo Mode</h3>
-                <p className="text-gray-600 mb-4">
-                  The affiliate programs shown are demonstrations with placeholder IDs (prefixed with "DEMO-"). 
-                  They show how the system works but will not generate real revenue.
-                </p>
+                <h3 className="font-semibold text-lg mb-3">Current Status: Partially Live</h3>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 p-2 bg-green-50 border border-green-200 rounded">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    <p className="text-sm text-green-700 font-medium">
+                      ✅ Amazon Canada (hvaiapps-20) - LIVE and earning real revenue
+                    </p>
+                  </div>
+                  <p className="text-gray-600 text-sm">
+                    Other affiliate programs are demonstrations with placeholder IDs. 
+                    Apply to these retailers to activate more revenue streams.
+                  </p>
+                </div>
               </div>
 
               <div>
