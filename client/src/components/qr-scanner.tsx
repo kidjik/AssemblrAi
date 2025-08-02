@@ -15,6 +15,8 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
   const [isScanning, setIsScanning] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
+  const [isLoadingCamera, setIsLoadingCamera] = useState(false);
+  const [isVideoReady, setIsVideoReady] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const handleManualSearch = () => {
@@ -37,8 +39,10 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
 
   const startCamera = async () => {
     try {
+      setIsLoadingCamera(true);
+      setIsVideoReady(false);
       setCameraError(null);
-      console.log("Starting camera...");
+      console.log("QR Scanner: Starting camera...");
       
       // Check if getUserMedia is available
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -93,14 +97,33 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
               videoHeight: videoRef.current?.videoHeight,
               readyState: videoRef.current?.readyState
             });
+            setIsVideoReady(true);
+            setIsLoadingCamera(false);
           };
           
           videoRef.current.oncanplay = () => {
             console.log("QR Video can play");
+            setIsVideoReady(true);
+            setIsLoadingCamera(false);
+          };
+          
+          videoRef.current.onerror = (e) => {
+            console.error("QR Video error:", e);
+            setIsLoadingCamera(false);
+            setCameraError("Video stream error. Please try again.");
           };
           
           await videoRef.current.play();
-          console.log("Camera started successfully");
+          console.log("QR Camera started successfully");
+          
+          // Fallback timeout to prevent infinite loading
+          setTimeout(() => {
+            if (!isVideoReady) {
+              console.warn("QR Video timeout - forcing ready state");
+              setIsVideoReady(true);
+              setIsLoadingCamera(false);
+            }
+          }, 5000);
         } catch (error) {
           console.warn('QR Camera setup error:', error);
         }
@@ -133,6 +156,8 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
       }
       
       setCameraError(errorMessage);
+      setIsLoadingCamera(false);
+      setIsVideoReady(false);
     }
   };
 
@@ -147,12 +172,16 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
           }
         });
         setStream(null);
-        console.log("Camera stopped");
+        console.log("QR Camera stopped");
       }
       
       if (videoRef.current) {
         videoRef.current.srcObject = null;
       }
+      
+      setIsLoadingCamera(false);
+      setIsVideoReady(false);
+      setIsScanning(false);
     } catch (error) {
       console.warn('Error in stopCamera:', error);
     }
@@ -308,44 +337,74 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                 }}
               />
               
+              {/* Show loading overlay until video is ready */}
+              {!isVideoReady && (
+                <div className="absolute inset-0 bg-black bg-opacity-75 flex items-center justify-center">
+                  <div className="text-center text-white">
+                    <div className="animate-spin w-8 h-8 border-2 border-white border-t-transparent rounded-full mx-auto mb-4"></div>
+                    <p className="text-sm">Initializing camera...</p>
+                  </div>
+                </div>
+              )}
+              
               {/* Debug overlay - shows video dimensions */}
               <div className="absolute top-2 left-2 bg-black bg-opacity-60 text-white text-xs px-2 py-1 rounded">
-                {videoRef.current?.videoWidth && videoRef.current?.videoHeight 
+                {isVideoReady && videoRef.current?.videoWidth && videoRef.current?.videoHeight 
                   ? `${videoRef.current.videoWidth}x${videoRef.current.videoHeight}`
-                  : 'Loading...'
+                  : 'Connecting...'
                 }
               </div>
               
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-64 h-64 border-2 border-green-400 border-dashed rounded-lg flex items-center justify-center">
-                  <div className="text-center text-white">
-                    {isScanning ? (
-                      <div className="animate-pulse">
-                        <QrCode className="w-16 h-16 mx-auto mb-2" />
-                        <p className="text-sm">Scanning...</p>
+              {/* Only show scanning overlay when video is ready */}
+              {isVideoReady && (
+                <>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-64 h-64 border-2 border-green-400 border-dashed rounded-lg flex items-center justify-center">
+                      <div className="text-center text-white">
+                        {isScanning ? (
+                          <div className="animate-pulse">
+                            <QrCode className="w-16 h-16 mx-auto mb-2" />
+                            <p className="text-sm">Scanning...</p>
+                          </div>
+                        ) : (
+                          <div className="opacity-75">
+                            <QrCode className="w-12 h-12 mx-auto mb-2" />
+                            <p className="text-xs">Align QR code here</p>
+                          </div>
+                        )}
                       </div>
-                    ) : (
-                      <div className="opacity-75">
-                        <QrCode className="w-12 h-12 mx-auto mb-2" />
-                        <p className="text-xs">Align QR code here</p>
-                      </div>
-                    )}
+                    </div>
                   </div>
-                </div>
-              </div>
-              <div className="absolute bottom-4 left-4 right-4 text-center">
-                <div className="bg-black bg-opacity-50 text-white px-3 py-2 rounded-lg text-sm">
-                  {isScanning ? "🔍 Scanning for QR codes..." : "📷 Auto-scanning active"}
-                </div>
-              </div>
+                  <div className="absolute bottom-4 left-4 right-4 text-center">
+                    <div className="bg-black bg-opacity-50 text-white px-3 py-2 rounded-lg text-sm">
+                      {isScanning ? "🔍 Scanning for QR codes..." : "📷 Auto-scanning active"}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           ) : (
-            <div className="text-center text-white">
-              <div className="animate-spin w-8 h-8 border-2 border-white border-t-transparent rounded-full mx-auto mb-4"></div>
-              <p className="text-sm">Starting camera...</p>
-              <p className="text-xs mt-2 opacity-75">
-                {window.isSecureContext ? 'Secure connection detected' : 'Insecure connection - camera may not work'}
+            <div className="text-center text-white p-6">
+              <div className="animate-spin w-12 h-12 border-2 border-white border-t-transparent rounded-full mx-auto mb-4"></div>
+              <p className="text-base mb-2">Starting camera...</p>
+              <p className="text-xs opacity-75">
+                {window.isSecureContext ? 'Secure connection ✓' : 'Insecure connection - camera may not work'}
               </p>
+              {isLoadingCamera && (
+                <div className="mt-4">
+                  <Button
+                    onClick={() => {
+                      console.log("Force retry camera");
+                      stopCamera();
+                      setTimeout(() => startCamera(), 500);
+                    }}
+                    className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
+                    size="sm"
+                  >
+                    Retry Camera
+                  </Button>
+                </div>
+              )}
             </div>
           )}
           <div className="absolute top-4 left-4 right-4 text-center">
