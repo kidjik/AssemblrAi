@@ -357,20 +357,20 @@ function rankResultsByQuality(results: WebSearchResult[], identification: Furnit
     const descLower = result.description.toLowerCase();
     const storeLower = result.store?.toLowerCase() || '';
     
-    // HIGHEST PRIORITY: Exact match for identified retailer/brand (100+ points)
+    // HIGHEST PRIORITY: Exact match for identified retailer/brand (200+ points)
     if (brand && brand !== 'unknown' && brand.length > 2) {
       // Check if this result is from the identified retailer (exact store name match only)
       if (result.store && storeLower === brand.toLowerCase()) {
-        qualityScore += 100; // Highest priority for exact retailer match
-        console.log(`🎯 EXACT RETAILER MATCH: ${result.store} exactly matches brand "${brand}" (+100 pts)`);
-      } else if (result.store && brand.toLowerCase().includes(storeLower) && storeLower.length > 3) {
-        // Reverse match: brand contains store name (e.g., "meubles rd" contains "meubles")
-        qualityScore += 75;
-        console.log(`🎯 BRAND CONTAINS STORE: Brand "${brand}" contains store "${result.store}" (+75 pts)`);
+        qualityScore += 200; // Highest priority for exact retailer match
+        console.log(`🎯 EXACT RETAILER MATCH: ${result.store} exactly matches brand "${brand}" (+200 pts)`);
       } else if (result.store && storeLower.includes(brand.toLowerCase()) && brand.length > 3) {
         // Store name contains brand (e.g., store "meubles rd montreal" contains "meubles rd")
-        qualityScore += 90;
-        console.log(`🎯 STORE CONTAINS BRAND: Store "${result.store}" contains brand "${brand}" (+90 pts)`);
+        qualityScore += 180; // Very high priority for identified retailer
+        console.log(`🎯 STORE CONTAINS BRAND: Store "${result.store}" contains brand "${brand}" (+180 pts)`);
+      } else if (result.store && brand.toLowerCase().includes(storeLower) && storeLower.length > 3) {
+        // Reverse match: brand contains store name (e.g., "meubles rd" contains "meubles")
+        qualityScore += 150;
+        console.log(`🎯 BRAND CONTAINS STORE: Brand "${brand}" contains store "${result.store}" (+150 pts)`);
       }
     }
     
@@ -924,14 +924,27 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
           if (!existingMeublesRD) {
             console.log('🏪 FORCE ADDING Meubles RD since it was identified as the brand');
             mockResults.push({
-              title: `${searchTerm} - Meubles RD`,
-              url: `https://www.google.ca/search?q=Meubles+RD+Montreal+${encodeURIComponent(searchTerm)}`,
-              description: `Find ${searchTerm} at Meubles RD - Montreal furniture specialist (identified retailer)`,
+              title: `${searchTerm} - Meubles RD Official`,
+              url: `https://www.meublesrd.com/en/search?q=${encodeURIComponent(searchTerm)}`,
+              description: `Shop ${searchTerm} directly at Meubles RD - Official Montreal furniture retailer (identified from scan)`,
               source: 'purchase' as const,
               store: 'Meubles RD',
-              price: 'CAD $40-180',
-              rating: 4.2
+              price: 'CAD $2,000-3,000',
+              rating: 4.5
             });
+          } else {
+            // Update existing Meubles RD with direct website link
+            const meublesIndex = mockResults.findIndex(r => r.store?.toLowerCase().includes('meubles rd'));
+            if (meublesIndex !== -1) {
+              mockResults[meublesIndex] = {
+                ...mockResults[meublesIndex],
+                title: `${searchTerm} - Meubles RD Official`,
+                url: `https://www.meublesrd.com/en/search?q=${encodeURIComponent(searchTerm)}`,
+                description: `Shop ${searchTerm} directly at Meubles RD - Official Montreal furniture retailer (identified from scan)`,
+                rating: 4.5
+              };
+              console.log('🏪 UPDATED existing Meubles RD with direct website link');
+            }
           }
         }
       } catch (error) {
@@ -941,13 +954,13 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         if (brand && brand.toLowerCase().includes('meubles rd')) {
           console.log('🏪 FALLBACK: Adding Meubles RD due to identification');
           mockResults.push({
-            title: `${searchTerm} - Meubles RD`,
-            url: `https://www.google.ca/search?q=Meubles+RD+Montreal+${encodeURIComponent(searchTerm)}`,
-            description: `Find ${searchTerm} at Meubles RD - Montreal furniture specialist (identified retailer)`,
+            title: `${searchTerm} - Meubles RD Official`,
+            url: `https://www.meublesrd.com/en/search?q=${encodeURIComponent(searchTerm)}`,
+            description: `Shop ${searchTerm} directly at Meubles RD - Official Montreal furniture retailer (identified from scan)`,
             source: 'purchase' as const,
             store: 'Meubles RD',
-            price: 'CAD $40-180',
-            rating: 4.2
+            price: 'CAD $2,000-3,000',
+            rating: 4.5
           });
         }
       }
@@ -1079,13 +1092,13 @@ async function searchForRegionalRetailers(searchTerm: string, region: string, id
     if (region === 'Canada') {
       const fallbackRetailers = [
         {
-          title: `${searchTerm} - Meubles RD`,
-          url: `https://www.google.ca/search?q=Meubles+RD+Montreal+${encodeURIComponent(searchTerm)}`,
-          description: `Find ${searchTerm} at Meubles RD - Montreal furniture specialist (local retailer)`,
+          title: `${searchTerm} - Meubles RD Official`,
+          url: `https://www.meublesrd.com/en/search?q=${encodeURIComponent(searchTerm)}`,
+          description: `Shop ${searchTerm} directly at Meubles RD - Official Montreal furniture retailer`,
           source: 'purchase' as const,
           store: 'Meubles RD',
-          price: 'CAD $40-180',
-          rating: 4.2
+          price: 'CAD $2,000-3,000',
+          rating: 4.5
         },
         {
           title: `${searchTerm} - Structube`,
