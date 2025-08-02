@@ -37,7 +37,7 @@ Home Vision AI generates revenue through affiliate commissions when users make p
 - **Review System**: Star ratings, difficulty assessment, and defect reporting.
 - **Category Navigation**: Room-based product organization.
 - **Manufacturer Panel**: Content upload interface for manufacturers, supporting YouTube URLs.
-- **Retailer Integration**: Browse and import products from major retailers (IKEA, Wayfair, Home Depot, Canadian Tire, etc.). Includes smart product search and location-aware bestseller data.
+- **Retailer Integration**: Browse and import products from major retailers (IKEA, Wayfair, Home Depot, Canadian Tire, etc.) and regional retailers (Meubles RD Montreal). Includes smart product search and location-aware bestseller data.
 - **Sponsored Content**: Monetization through sponsored assembly videos with purchase links.
 - **Advertisement Management**: Comprehensive sponsor dashboard for campaign management and analytics.
 - **Partnership Management**: Retailer partnership dashboard for manufacturer onboarding, application tracking, and document verification.
@@ -46,6 +46,11 @@ Home Vision AI generates revenue through affiliate commissions when users make p
 - **Dual Authentication**: Users can sign in with password, Google, or Replit accounts.
 - **Guest Mode**: Allows users to browse and use most app features without authentication.
 - **Safety Features**: Critical safety disclaimers for dangerous DIY installations (electrical, plumbing, HVAC) with links to professional help.
+
+## Recent Testing Results
+- **AI Scanner Validation**: Successfully tested with Meubles RD (Montreal, QC) - AI correctly identified regional retailer and provided website link
+- **Retailer Coverage**: Confirmed working with both major chains and local Quebec retailers
+- **Date**: January 2025
 
 ## External Dependencies
 
