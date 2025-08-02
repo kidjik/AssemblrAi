@@ -589,7 +589,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       rawLocation: userLocation,
       processedLocation: userLocation?.toLowerCase(),
       isCanadaDetected: isCanada,
-      willShowCanadianStores: isCanada ? 'YES' : 'NO'
+      willShowCanadianStores: isCanada ? 'YES' : 'NO',
+      detailedLocationCheck: detailedLocation
     });
     
     console.log('Web search for:', searchTerm, '(original brand:', brand, 'original model:', model, ')');

@@ -53,7 +53,19 @@ export async function createAffiliateLink(
   sessionData?: { userAgent?: string; ipAddress?: string; sessionId?: string }
 ): Promise<string> {
   try {
-    // Find active affiliate program for this retailer
+    // For Amazon, always use hvaiapps-20 for Canadian domains
+    if (retailerName.toLowerCase().includes('amazon')) {
+      const url = new URL(originalUrl);
+      
+      // Use hvaiapps-20 for both amazon.ca and amazon.com
+      url.searchParams.set('tag', 'hvaiapps-20');
+      const affiliateUrl = url.toString();
+      
+      console.log(`Generated Amazon affiliate URL: ${affiliateUrl}`);
+      return affiliateUrl;
+    }
+    
+    // Find active affiliate program for other retailers
     const programs = await storage.getAllAffiliatePrograms();
     const program = programs.find(p => 
       (p.isActive === null || p.isActive === true) && 
