@@ -59,7 +59,11 @@ Home Vision AI is a pure AI scanning tool focused on furniture identification an
 - **Database Cleanup**: Dropped all affiliate-related tables (affiliate_programs, affiliate_clicks) and removed all affiliate code
 - **Code Simplification**: Removed affiliate imports, routes, components, dashboard, and tracking logic from entire codebase
 - **Focus Shift**: App now purely focuses on AI furniture scanning and identification without revenue generation
-- **Status**: Pure AI scanning tool without affiliate monetization
+- **Business Management Consolidation**: Combined sponsorship and partnership dashboards into unified Business Management Dashboard accessible only to super-admin users
+- **Role System Enhancement**: Added "super-admin" role for restricted business management access
+- **Dashboard Unification**: Single tabbed interface with Sponsorship Management and Partnership Management sections
+- **Access Control**: Business Management features restricted to super-admin role only
+- **Status**: Pure AI scanning tool without affiliate monetization, with consolidated admin interface
 - **Date**: August 2025
 
 ## External Dependencies
