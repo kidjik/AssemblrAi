@@ -376,15 +376,15 @@ function rankResultsByQuality(results: WebSearchResult[], identification: Furnit
     
     // FURNITURE STORE PRIORITY: Prioritize furniture specialists over hardware stores for furniture scans
     if (result.store) {
-      const furnitureStores = ['ikea', 'wayfair', 'ashley', 'rooms to go', 'west elm', 'crate & barrel', 'pottery barn', 'cb2', 'structube', 'leon\'s', 'the brick', 'meubles rd'];
-      const hardwareStores = ['home depot', 'lowe\'s', 'rona', 'canadian tire'];
+      const furnitureStores = ['ikea', 'wayfair', 'ashley', 'rooms to go', 'west elm', 'crate & barrel', 'pottery barn', 'cb2', 'structube', 'leon', 'brick', 'meubles rd'];
+      const hardwareStores = ['home depot', 'lowe', 'rona', 'canadian tire'];
       
       if (furnitureStores.some(store => storeLower.includes(store))) {
-        qualityScore += 100; // HIGH priority for furniture stores when scanning furniture
-        console.log(`🪑 FURNITURE STORE BOOST: ${result.store} (+100 pts for furniture specialist)`);
+        qualityScore += 500; // MASSIVE priority for furniture stores when scanning furniture
+        console.log(`🪑 FURNITURE STORE BOOST: ${result.store} (+500 pts for furniture specialist)`);
       } else if (hardwareStores.some(store => storeLower.includes(store))) {
-        qualityScore += 10; // Very low priority for hardware stores for furniture
-        console.log(`🔨 HARDWARE STORE: ${result.store} (+10 pts only - not furniture specialist)`);
+        qualityScore -= 200; // PENALTY for hardware stores selling furniture
+        console.log(`🔨 HARDWARE STORE PENALTY: ${result.store} (-200 pts - not furniture specialist)`);
       }
     }
 
@@ -968,7 +968,9 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
           const exists = mockResults.find(r => r.store?.toLowerCase().includes(store.store.toLowerCase()));
           if (!exists) {
             mockResults.push(store);
-            console.log(`🏪 ADDED Canadian furniture store: ${store.store}`);
+            console.log(`🏪 FORCE ADDED Canadian furniture store: ${store.store}`);
+          } else {
+            console.log(`🏪 Canadian furniture store already exists: ${store.store}`);
           }
         });
         
