@@ -48,9 +48,11 @@ Home Vision AI generates revenue through affiliate commissions when users make p
 - **Safety Features**: Critical safety disclaimers for dangerous DIY installations (electrical, plumbing, HVAC) with links to professional help.
 
 ## Recent Testing Results  
-- **AI Scanner Issue**: Meubles RD (Montreal, QC) was scanned but system did not provide retailer website link
-- **System Enhancement**: Added regional retailer search functionality using OpenAI to find local furniture stores
-- **New Feature**: AI now searches for regional retailers like Meubles RD, Structube, and other Quebec/Canadian furniture stores
+- **AI Scanner Fix**: Fixed ranking algorithm that was incorrectly matching all retailers to identified brands
+- **Regional Retailer Implementation**: Enhanced system to properly include Meubles RD and other local Quebec retailers in scan results
+- **Prioritization Logic**: When AI identifies specific retailer (like Meubles RD), that retailer now gets highest priority in results
+- **Fallback Retailers**: Added Meubles RD, Structube, Déco Découverte, and Tanguay as Canadian local options
+- **Status**: Ready for testing - system should now show Meubles RD link when scanning their advertisements
 - **Date**: January 2025
 
 ## External Dependencies

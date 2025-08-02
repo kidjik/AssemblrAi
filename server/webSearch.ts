@@ -359,21 +359,23 @@ function rankResultsByQuality(results: WebSearchResult[], identification: Furnit
     
     // HIGHEST PRIORITY: Exact match for identified retailer/brand (100+ points)
     if (brand && brand !== 'unknown' && brand.length > 2) {
-      // Check if this result is from the identified retailer
-      if (storeLower.includes(brand) || titleLower.includes(brand) || descLower.includes(brand)) {
+      // Check if this result is from the identified retailer (store name only, not search terms)
+      if (result.store && storeLower.includes(brand)) {
         qualityScore += 100; // Highest priority for identified retailer
-        console.log(`🎯 IDENTIFIED RETAILER MATCH: ${result.store} matches brand "${brand}" (+100 pts)`);
+        console.log(`🎯 IDENTIFIED RETAILER MATCH: ${result.store} store matches brand "${brand}" (+100 pts)`);
       }
       
-      // Special case for partial matches (e.g., "meubles rd" vs "meubles")
-      const brandWords = brand.split(' ');
-      const matchingWords = brandWords.filter(word => 
-        word.length > 2 && (storeLower.includes(word) || titleLower.includes(word))
-      );
-      if (matchingWords.length > 0) {
-        const partialBonus = (matchingWords.length / brandWords.length) * 80;
-        qualityScore += partialBonus;
-        console.log(`🎯 PARTIAL RETAILER MATCH: ${result.store} partial match "${brand}" (+${Math.round(partialBonus)} pts)`);
+      // Special case for partial store name matches (e.g., "meubles rd" vs "meubles")
+      if (result.store) {
+        const brandWords = brand.split(' ');
+        const matchingWords = brandWords.filter(word => 
+          word.length > 2 && storeLower.includes(word)
+        );
+        if (matchingWords.length > 0 && !storeLower.includes(brand)) {
+          const partialBonus = (matchingWords.length / brandWords.length) * 50;
+          qualityScore += partialBonus;
+          console.log(`🎯 PARTIAL RETAILER MATCH: ${result.store} partial store match "${brand}" (+${Math.round(partialBonus)} pts)`);
+        }
       }
     }
     
@@ -916,7 +918,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     // Add regional retailer search for Canadian users
     if (isCanada) {
       try {
-        const regionalRetailers = await searchForRegionalRetailers(searchTerm, 'Canada');
+        console.log(`Searching for regional retailers in Canada, identified brand: "${brand}"`);
+        const regionalRetailers = await searchForRegionalRetailers(searchTerm, 'Canada', brand);
         mockResults.push(...regionalRetailers);
         console.log(`Added ${regionalRetailers.length} regional Canadian retailers`);
       } catch (error) {
@@ -971,10 +974,13 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
 }
 
 // Enhanced function to search for regional retailers using AI
-async function searchForRegionalRetailers(searchTerm: string, region: string): Promise<WebSearchResult[]> {
+async function searchForRegionalRetailers(searchTerm: string, region: string, identifiedBrand?: string): Promise<WebSearchResult[]> {
   try {
     console.log(`Searching for regional retailers in ${region} for: ${searchTerm}`);
     
+    const identifiedRetailerInfo = identifiedBrand && identifiedBrand !== 'unknown' ? 
+      `\n\nIMPORTANT: The user scanned an advertisement from "${identifiedBrand}". Please prioritize this retailer in your results and provide their actual website if available.` : '';
+
     const prompt = `Find regional furniture retailers in ${region} that would likely sell "${searchTerm}". Focus on:
     
     1. Local furniture stores and chains specific to ${region}
@@ -983,11 +989,12 @@ async function searchForRegionalRetailers(searchTerm: string, region: string): P
     4. Specialty furniture stores that might carry "${searchTerm}"
     
     For ${region === 'Canada' ? 'Canadian' : region} retailers, include:
-    - Montreal-area furniture stores (like Meubles RD, Brick, Leon's regional stores)
+    - Montreal-area furniture stores (like Meubles RD, Structube, Brick, Leon's regional stores)
     - Toronto furniture retailers
     - Vancouver home furniture shops
     - Quebec furniture chains
     - Regional chains that serve multiple provinces
+    ${identifiedRetailerInfo}
     
     Return a JSON array with this exact format:
     [
@@ -1000,7 +1007,7 @@ async function searchForRegionalRetailers(searchTerm: string, region: string): P
       }
     ]
     
-    Include 3-5 relevant regional retailers.`;
+    Include 4-6 relevant regional retailers, prioritizing the identified brand if provided.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
@@ -1044,7 +1051,7 @@ async function searchForRegionalRetailers(searchTerm: string, region: string): P
     
     // Fallback to known Canadian retailers if AI search fails
     if (region === 'Canada') {
-      return [
+      const fallbackRetailers = [
         {
           title: `${searchTerm} - Meubles RD`,
           url: `https://www.google.ca/search?q=Meubles+RD+Montreal+${encodeURIComponent(searchTerm)}`,
@@ -1071,8 +1078,25 @@ async function searchForRegionalRetailers(searchTerm: string, region: string): P
           store: 'Déco Découverte',
           price: 'CAD $35-160',
           rating: 4.0
+        },
+        {
+          title: `${searchTerm} - Tanguay`,
+          url: `https://www.google.ca/search?q=Tanguay+Quebec+${encodeURIComponent(searchTerm)}`,
+          description: `Find ${searchTerm} at Tanguay - Quebec furniture and appliance retailer (local)`,
+          source: 'purchase' as const,
+          store: 'Tanguay',
+          price: 'CAD $40-170',
+          rating: 4.0
         }
       ];
+      
+      // If Meubles RD was identified, put it first
+      if (identifiedBrand && identifiedBrand.toLowerCase().includes('meubles rd')) {
+        console.log('Prioritizing Meubles RD in fallback results');
+        return fallbackRetailers; // Meubles RD is already first
+      }
+      
+      return fallbackRetailers;
     }
     return [];
   }
