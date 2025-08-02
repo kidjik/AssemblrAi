@@ -122,33 +122,33 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
       }
       
       if (retailer_lower === 'wayfair') {
-        const slug = productTitle.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-        return `https://www.wayfair.ca/furniture/pdp/${slug}-p12345.html`;
+        const searchTerm = productTitle.replace(/wayfair\s*/i, '').trim();
+        return `https://www.wayfair.ca/keyword.php?keyword=${encodeURIComponent(searchTerm)}`;
       }
       
       if (retailer_lower === 'west elm') {
-        const slug = productTitle.toLowerCase().replace(/west elm\s*/i, '').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-        return `https://www.westelm.ca/products/${slug}/`;
+        const searchTerm = productTitle.replace(/west elm\s*/i, '').trim();
+        return `https://www.westelm.ca/search/results.html?words=${encodeURIComponent(searchTerm)}`;
       }
       
       if (retailer_lower === 'cb2') {
-        const slug = productTitle.toLowerCase().replace(/cb2\s*/i, '').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-        return `https://www.cb2.com/${slug}/s123456`;
+        const searchTerm = productTitle.replace(/cb2\s*/i, '').trim();
+        return `https://www.cb2.com/search?query=${encodeURIComponent(searchTerm)}`;
       }
       
       if (retailer_lower === 'article') {
-        const slug = productTitle.toLowerCase().replace(/article\s*/i, '').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-        return `https://article.com/ca/product/${slug}`;
+        const searchTerm = productTitle.replace(/article\s*/i, '').trim();
+        return `https://article.com/ca/search?q=${encodeURIComponent(searchTerm)}`;
       }
       
       if (retailer_lower === 'home depot') {
-        const slug = productTitle.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-        return `https://www.homedepot.ca/product/${slug}/1234567890`;
+        const searchTerm = productTitle.replace(/home depot\s*/i, '').replace(/home decorators collection\s*/i, '').trim();
+        return `https://www.homedepot.ca/search?q=${encodeURIComponent(searchTerm)}`;
       }
       
       if (retailer_lower === 'costco') {
-        const slug = productTitle.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-        return `https://www.costco.ca/${slug}.product.123456.html`;
+        const searchTerm = productTitle.replace(/costco\s*/i, '').trim();
+        return `https://www.costco.ca/CatalogSearch?dept=All&keyword=${encodeURIComponent(searchTerm)}`;
       }
       
       // Fallback
