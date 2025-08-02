@@ -213,128 +213,119 @@ export default function Home() {
     <div className="pb-nav bg-app-surface-subtle min-h-screen">
       {/* Header */}
       <header className="bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-100 shadow-sm sticky top-0 z-40 border-b border-purple-200/60">
-        <div className="container-safe py-4">
-          <div className="relative flex items-center justify-between">
-            {/* Left Spacer for Balance */}
-            <div className="w-20"></div>
-            
-            {/* Centered Logo, Name, and Slogan */}
-            <div className="flex flex-col items-center text-center">
-              <div className="w-10 h-10 mx-auto mb-2">
+        <div className="container-safe py-2">
+          <div className="flex items-center justify-between">
+            {/* Compact Logo and Title */}
+            <div className="flex items-center space-x-2">
+              <div className="w-6 h-6">
                 <img src={homeVisionLogo} alt="Home Vision AI Logo" className="w-full h-full" />
               </div>
-              <h1 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2">
-                Home Vision AI
-              </h1>
-              <div>
-                <p className="text-sm font-bold text-gray-800 leading-tight">
-                  <span className="text-purple-600">See It</span>
-                  <span className="text-gray-400 mx-1">•</span>
-                  <span className="text-blue-600">Shop It</span>
-                  <span className="text-gray-400 mx-1">•</span>
-                  <span className="text-green-600">Own It</span>
-                </p>
+              <div className="flex items-center space-x-1">
+                <h1 className="text-sm font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+                  Home Vision AI
+                </h1>
+                <span className="hidden sm:flex text-xs text-gray-500 items-center space-x-1">
+                  <span className="text-purple-600">See</span>
+                  <span>•</span>
+                  <span className="text-blue-600">Shop</span>
+                  <span>•</span>
+                  <span className="text-green-600">Own</span>
+                </span>
               </div>
             </div>
             
-            {/* Action Buttons - Right Aligned */}
-            <div className="flex items-center space-x-0.5 w-20 justify-end">
+            {/* Compact Action Buttons */}
+            <div className="flex items-center space-x-1">
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1.5 min-w-0"
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
                 onClick={handleSearchToggle}
                 title="Search Products"
               >
-                <Search className="w-3.5 h-3.5" />
+                <Search className="w-4 h-4" />
               </Button>
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1.5 min-w-0"
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
                 onClick={() => {
                   console.log('AI Scanner button clicked');
                   setShowAIScanner(true);
                 }}
                 title="AI Product Scanner"
               >
-                <Bolt className="w-3.5 h-3.5" />
+                <Bolt className="w-4 h-4" />
               </Button>
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1.5 min-w-0"
+                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
                 onClick={() => {
                   setManufacturerInitialTab("upload");
                   setShowManufacturerPanel(true);
                 }}
                 title="User Portal"
               >
-                <User className="w-3.5 h-3.5" />
+                <User className="w-4 h-4" />
               </Button>
               {user && (user.role === 'admin' || user.role === 'sponsor') && (
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1.5 min-w-0"
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
                   onClick={() => setShowSponsorDashboard(true)}
                   title="Sponsor Dashboard"
                 >
-                  <TrendingUp className="w-3.5 h-3.5" />
+                  <TrendingUp className="w-4 h-4" />
                 </Button>
               )}
               {user && (user.role === 'admin' || user.role === 'manufacturer') && (
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1.5 min-w-0"
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
                   onClick={() => setShowPartnershipDashboard(true)}
                   title="Partnership Dashboard"
                 >
-                  <Building2 className="w-3.5 h-3.5" />
+                  <Building2 className="w-4 h-4" />
                 </Button>
               )}
               {user && (
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1.5 min-w-0"
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
                   onClick={handleLogout}
                   title="Sign Out"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-4 h-4" />
                 </Button>
               )}
             </div>
           </div>
           {/* Search Bar */}
           {showSearch && (
-            <div className="mt-3 flex space-x-2">
+            <div className="mt-2 flex space-x-2">
               <Input
                 type="text"
                 placeholder="Search products..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyPress={(e) => e.key === "Enter" && handleSearchSubmit()}
-                className="flex-1 text-sm h-9 focus:ring-app-primary focus:border-app-primary"
+                className="flex-1 text-sm h-8 focus:ring-app-primary focus:border-app-primary"
                 autoFocus
               />
               <Button
                 onClick={handleSearchSubmit}
                 size="sm"
                 disabled={!searchQuery.trim()}
-                className="bg-app-primary text-white hover:bg-blue-600 px-3 h-9"
+                className="bg-app-primary text-white hover:bg-blue-600 px-2 h-8"
               >
-                <Search className="w-4 h-4" />
+                <Search className="w-3 h-3" />
               </Button>
             </div>
           )}
-          
-          <div className="text-center">
-            <p className="text-app-primary text-base font-bold tracking-wide bg-gradient-to-r from-app-primary to-blue-600 bg-clip-text text-transparent">
-              Home Product Discovery & Assembly
-            </p>
-          </div>
         </div>
       </header>
 
