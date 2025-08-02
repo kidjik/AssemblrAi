@@ -63,7 +63,7 @@ export default function TermsOfService() {
                 <h2 className="text-2xl font-semibold mb-4">4. Revenue Model & Affiliate Relationships</h2>
                 <h3 className="text-xl font-medium mb-2">4.1 Affiliate Marketing</h3>
                 <p>
-                  We participate in affiliate marketing programs with various retailers including IKEA, Amazon, Wayfair, Home Depot, and others. 
+                  We may participate in affiliate marketing programs with various retailers including IKEA, Amazon, Wayfair, Home Depot, and others. 
                   When you purchase products through our recommendations, we may receive a commission at no additional cost to you.
                 </p>
                 
