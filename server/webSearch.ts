@@ -336,31 +336,63 @@ function getDemoTrendingData(): TrendingProduct[] {
   ];
 }
 
-// Quality-based ranking function to prioritize best search results
+// Enhanced ranking function to prioritize identified retailers and regional stores
 function rankResultsByQuality(results: WebSearchResult[], identification: FurnitureIdentification, userLocation?: string): WebSearchResult[] {
   const searchTerm = identification.name.toLowerCase();
   const brand = identification.brand?.toLowerCase() || '';
   const model = identification.model?.toLowerCase() || '';
+  const isCanada = userLocation?.toLowerCase().includes('canada');
+  
+  console.log('🔍 Ranking analysis:', {
+    identifiedBrand: brand,
+    userLocation,
+    isCanada,
+    totalResults: results.length
+  });
   
   // Calculate quality score for each result
   const scoredResults = results.map(result => {
     let qualityScore = 0;
-    
-    // Base score from store rating (0-50 points)
-    if (result.rating) {
-      qualityScore += result.rating * 10; // 4.5 rating = 45 points
-    }
-    
-    // Search relevance scoring (0-40 points)
     const titleLower = result.title.toLowerCase();
     const descLower = result.description.toLowerCase();
+    const storeLower = result.store?.toLowerCase() || '';
     
-    // Exact brand match gets high priority
-    if (brand && brand !== 'unknown' && titleLower.includes(brand)) {
-      qualityScore += 20;
+    // HIGHEST PRIORITY: Exact match for identified retailer/brand (100+ points)
+    if (brand && brand !== 'unknown' && brand.length > 2) {
+      // Check if this result is from the identified retailer
+      if (storeLower.includes(brand) || titleLower.includes(brand) || descLower.includes(brand)) {
+        qualityScore += 100; // Highest priority for identified retailer
+        console.log(`🎯 IDENTIFIED RETAILER MATCH: ${result.store} matches brand "${brand}" (+100 pts)`);
+      }
+      
+      // Special case for partial matches (e.g., "meubles rd" vs "meubles")
+      const brandWords = brand.split(' ');
+      const matchingWords = brandWords.filter(word => 
+        word.length > 2 && (storeLower.includes(word) || titleLower.includes(word))
+      );
+      if (matchingWords.length > 0) {
+        const partialBonus = (matchingWords.length / brandWords.length) * 80;
+        qualityScore += partialBonus;
+        console.log(`🎯 PARTIAL RETAILER MATCH: ${result.store} partial match "${brand}" (+${Math.round(partialBonus)} pts)`);
+      }
     }
     
-    // Exact model match gets high priority  
+    // HIGH PRIORITY: Regional/local retailers for location-based scanning (50+ points)
+    if (isCanada && result.store) {
+      const regionalStores = ['meubles rd', 'structube', 'leon\'s', 'the brick', 'canadian tire', 'rona'];
+      if (regionalStores.some(store => storeLower.includes(store))) {
+        qualityScore += 50;
+        console.log(`🏪 REGIONAL RETAILER BOOST: ${result.store} (+50 pts for Canadian user)`);
+      }
+    }
+    
+    // Base score from store rating (0-30 points)
+    if (result.rating) {
+      qualityScore += result.rating * 6; // 4.5 rating = 27 points
+    }
+    
+    // Search relevance scoring (0-25 points)
+    // Exact model match
     if (model && model !== 'unknown' && titleLower.includes(model)) {
       qualityScore += 15;
     }
@@ -370,7 +402,7 @@ function rankResultsByQuality(results: WebSearchResult[], identification: Furnit
     const matchedWords = productWords.filter(word => 
       word.length > 2 && (titleLower.includes(word) || descLower.includes(word))
     );
-    qualityScore += (matchedWords.length / productWords.length) * 15;
+    qualityScore += (matchedWords.length / productWords.length) * 10;
     
     // AI price confidence bonus (0-10 points)
     if (result.priceConfidence) {
@@ -383,30 +415,24 @@ function rankResultsByQuality(results: WebSearchResult[], identification: Furnit
         qualityScore += 15; // Official manufacturer highest
         break;
       case 'purchase':
-        qualityScore += 10; // Purchase options high
+        qualityScore += 12; // Purchase options high
         break;
       case 'youtube':
-        qualityScore += 12; // Assembly videos high
+        qualityScore += 10; // Assembly videos
         break;
       case 'review':
-        qualityScore += 8; // Reviews good
+        qualityScore += 8; // Reviews
         break;
       default:
         qualityScore += 5;
     }
     
-    // Special quality indicators
+    // Special quality indicators (0-15 points total)
     if (descLower.includes('official')) qualityScore += 5;
     if (descLower.includes('warranty')) qualityScore += 3;
     if (descLower.includes('free shipping')) qualityScore += 2;
     if (descLower.includes('installation')) qualityScore += 3;
-    if (descLower.includes('professional')) qualityScore += 3;
-    
-    // Regional preference (small bonus, not priority)
-    const isCanada = userLocation?.toLowerCase().includes('canada');
-    if (isCanada && result.store && ['Canadian Tire', 'RONA', 'Leon\'s', 'The Brick'].includes(result.store)) {
-      qualityScore += 2; // Small regional bonus
-    }
+    if (descLower.includes('professional')) qualityScore += 2;
     
     return {
       ...result,
@@ -417,7 +443,18 @@ function rankResultsByQuality(results: WebSearchResult[], identification: Furnit
   // Sort by quality score (highest first)
   const rankedResults = scoredResults.sort((a, b) => b.qualityScore - a.qualityScore);
   
-  console.log('🏆 Quality ranking applied:', rankedResults.slice(0, 5).map(r => `${r.store}: ${r.qualityScore} pts`));
+  console.log('🏆 Final ranking (top 8):', rankedResults.slice(0, 8).map(r => `${r.store}: ${r.qualityScore} pts`));
+  
+  // Log specifically if identified retailer is at top
+  if (brand && brand !== 'unknown' && rankedResults.length > 0) {
+    const topResult = rankedResults[0];
+    const topStoreLower = topResult.store?.toLowerCase() || '';
+    if (topStoreLower.includes(brand) || topResult.title.toLowerCase().includes(brand)) {
+      console.log(`✅ SUCCESS: Identified retailer "${brand}" is ranked #1 (${topResult.store})`);
+    } else {
+      console.log(`⚠️  WARNING: Identified retailer "${brand}" not at top. Top result: ${topResult.store}`);
+    }
+  }
   
   // Remove the qualityScore property before returning
   return rankedResults.map(({ qualityScore, ...result }) => result);
@@ -1011,20 +1048,29 @@ async function searchForRegionalRetailers(searchTerm: string, region: string): P
         {
           title: `${searchTerm} - Meubles RD`,
           url: `https://www.google.ca/search?q=Meubles+RD+Montreal+${encodeURIComponent(searchTerm)}`,
-          description: `Find ${searchTerm} at Meubles RD - Montreal furniture specialist`,
+          description: `Find ${searchTerm} at Meubles RD - Montreal furniture specialist (local retailer)`,
           source: 'purchase' as const,
           store: 'Meubles RD',
           price: 'CAD $40-180',
-          rating: 4.0
+          rating: 4.2
         },
         {
           title: `${searchTerm} - Structube`,
           url: `https://www.structube.com/en/search?q=${encodeURIComponent(searchTerm)}`,
-          description: `Modern ${searchTerm} at Structube - Canadian furniture design`,
+          description: `Modern ${searchTerm} at Structube - Canadian furniture design (local retailer)`,
           source: 'purchase' as const,
           store: 'Structube',
           price: 'CAD $50-200',
           rating: 4.1
+        },
+        {
+          title: `${searchTerm} - Déco Découverte`,
+          url: `https://www.google.ca/search?q=Déco+Découverte+${encodeURIComponent(searchTerm)}`,
+          description: `Find ${searchTerm} at Déco Découverte - Quebec furniture and decor (local retailer)`,
+          source: 'purchase' as const,
+          store: 'Déco Découverte',
+          price: 'CAD $35-160',
+          rating: 4.0
         }
       ];
     }
