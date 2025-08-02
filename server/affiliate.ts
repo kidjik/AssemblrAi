@@ -77,7 +77,13 @@ export async function createAffiliateLink(
         estimatedCommission: estimatedCommission.toFixed(2)
       });
       
-      console.log(`🎯 Fallback affiliate link for ${retailerName}: DEMO ${Number(fallbackProgram.commissionRate)}% commission (~$${estimatedCommission.toFixed(2)})`);
+      // Only log commission info for real (non-demo) programs
+      const isDemo = fallbackProgram.affiliateId.startsWith('DEMO-') || fallbackProgram.notes?.includes('DEMO');
+      if (!isDemo) {
+        console.log(`🎯 Fallback affiliate link for ${retailerName}: ${Number(fallbackProgram.commissionRate)}% commission (~$${estimatedCommission.toFixed(2)})`);
+      } else {
+        console.log(`🎯 Fallback affiliate link for ${retailerName}: Demo mode - commission tracking disabled`);
+      }
       
       return {
         url: affiliateUrl,
@@ -107,7 +113,13 @@ export async function createAffiliateLink(
       estimatedCommission: estimatedCommission.toFixed(2)
     });
     
-    console.log(`🎯 ${region} affiliate link for ${retailerName}: DEMO ${Number(program.commissionRate)}% commission (~$${estimatedCommission.toFixed(2)})`);
+    // Only log commission info for real (non-demo) programs
+    const isDemo = program.affiliateId.startsWith('DEMO-') || program.notes?.includes('DEMO');
+    if (!isDemo) {
+      console.log(`🎯 ${region} affiliate link for ${retailerName}: ${Number(program.commissionRate)}% commission (~$${estimatedCommission.toFixed(2)})`);
+    } else {
+      console.log(`🎯 ${region} affiliate link for ${retailerName}: Demo mode - commission tracking disabled`);
+    }
     
     return {
       url: affiliateUrl,

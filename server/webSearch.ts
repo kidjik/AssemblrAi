@@ -591,9 +591,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
               retailerName: result.store.toLowerCase(),
               isAffiliate: affiliateLink.isAffiliate,
               commissionRate: affiliateLink.commissionRate,
-              description: affiliateLink.isAffiliate 
-                ? `${result.description} 💰 DEMO: ${affiliateLink.commissionRate}% commission`
-                : result.description
+              description: result.description
             };
           } catch (error) {
             console.error(`Error applying affiliate link for ${result.store}:`, error);
