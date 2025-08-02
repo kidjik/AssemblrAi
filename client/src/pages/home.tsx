@@ -24,6 +24,9 @@ import { Product } from "@shared/schema";
 
 export default function Home() {
   const { user } = useAuth();
+  
+  // Debug logging for user role
+  console.log('Home component - user:', user, 'role:', user?.role);
   const [showQRScanner, setShowQRScanner] = useState(false);
   const [showVideoPlayer, setShowVideoPlayer] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
