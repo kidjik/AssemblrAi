@@ -14,8 +14,7 @@ import AllCategories from "./all-categories";
 import TrendingFurniture from "@/components/trending-furniture";
 import homeVisionLogo from "@/assets/home-vision-logo.svg";
 
-import { SponsorDashboard } from "@/components/sponsor-dashboard";
-import { PartnershipDashboard } from "@/components/partnership-dashboard-simple";
+import { BusinessManagementDashboard } from "@/components/business-management-dashboard";
 import CopyrightNotice from "@/components/copyright-notice";
 import { AIProductScanner } from "@/components/ai-furniture-scanner";
 import { Input } from "@/components/ui/input";
@@ -30,8 +29,7 @@ export default function Home() {
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [showManufacturerPanel, setShowManufacturerPanel] = useState(false);
   const [manufacturerInitialTab, setManufacturerInitialTab] = useState<"upload" | "browse">("upload");
-  const [showSponsorDashboard, setShowSponsorDashboard] = useState(false);
-  const [showPartnershipDashboard, setShowPartnershipDashboard] = useState(false);
+  const [showBusinessManagement, setShowBusinessManagement] = useState(false);
   const [showAIScanner, setShowAIScanner] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -269,25 +267,13 @@ export default function Home() {
               >
                 <User className="w-4 h-4" />
               </Button>
-              {user && (user.role === 'admin' || user.role === 'sponsor') && (
+              {user && user.role === 'super-admin' && (
                 <Button 
                   variant="ghost" 
                   size="sm" 
                   className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
-                  onClick={() => setShowSponsorDashboard(true)}
-                  title="Sponsor Dashboard"
-                >
-                  <TrendingUp className="w-4 h-4" />
-                </Button>
-              )}
-
-              {user && (user.role === 'admin' || user.role === 'manufacturer') && (
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
-                  onClick={() => setShowPartnershipDashboard(true)}
-                  title="Partnership Dashboard"
+                  onClick={() => setShowBusinessManagement(true)}
+                  title="Business Management"
                 >
                   <Building2 className="w-4 h-4" />
                 </Button>
@@ -443,14 +429,9 @@ export default function Home() {
         />
       )}
 
-      <SponsorDashboard 
-        isOpen={showSponsorDashboard} 
-        onClose={() => setShowSponsorDashboard(false)} 
-      />
-      
-      <PartnershipDashboard 
-        isOpen={showPartnershipDashboard} 
-        onClose={() => setShowPartnershipDashboard(false)} 
+      <BusinessManagementDashboard 
+        isOpen={showBusinessManagement} 
+        onClose={() => setShowBusinessManagement(false)} 
       />
 
       <AIProductScanner
@@ -469,7 +450,7 @@ export default function Home() {
             <Link href="/copyright-policy" className="hover:text-blue-600 hover:underline">Copyright Policy</Link>
           </div>
           <p className="text-gray-400">
-            Home Vision AI is free to use • We earn revenue through affiliate commissions and sponsorships
+            Home Vision AI is free to use • AI-powered furniture scanning and assembly videos
           </p>
         </div>
       </footer>
