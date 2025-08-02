@@ -43,7 +43,7 @@ interface TrendingProduct {
   lastUpdated: Date;
 }
 
-// Cache for daily trending products
+// Cache for daily trending products - clear to force Canadian update
 let trendingCache: { 
   products: TrendingProduct[], 
   lastUpdate: Date | null 
@@ -73,30 +73,63 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
     // Use OpenAI to get current trending furniture from this retailer
     const getRetailerDomain = (retailer: string) => {
       switch (retailer.toLowerCase()) {
-        case 'ikea': return 'https://www.ikea.com/us/en/';
-        case 'wayfair': return 'https://www.wayfair.com/';
-        case 'west elm': return 'https://www.westelm.com/';
+        case 'ikea': return 'https://www.ikea.com/ca/en/';
+        case 'wayfair': return 'https://www.wayfair.ca/';
+        case 'west elm': return 'https://www.westelm.ca/';
         case 'cb2': return 'https://www.cb2.com/';
-        case 'article': return 'https://article.com/';
-        case 'home depot': return 'https://www.homedepot.com/';
-        case 'costco': return 'https://www.costco.com/';
-        default: return 'https://www.google.com/search?q=';
+        case 'article': return 'https://article.com/ca/';
+        case 'home depot': return 'https://www.homedepot.ca/';
+        case 'costco': return 'https://www.costco.ca/';
+        default: return 'https://www.google.ca/search?q=';
       }
     };
     
+    const getProductThumbnail = (productTitle: string) => {
+      const title = productTitle.toLowerCase();
+      if (title.includes('kivik')) {
+        return 'https://www.ikea.com/ca/en/images/products/kivik-sofa-hillared-dark-blue__0602009_pe680224_s5.jpg';
+      } else if (title.includes('sofa') || title.includes('couch')) {
+        return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60';
+      } else if (title.includes('chair') || title.includes('seat')) {
+        return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60';
+      } else if (title.includes('table') || title.includes('desk')) {
+        return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60';
+      } else if (title.includes('bed') || title.includes('mattress')) {
+        return 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60';
+      } else if (title.includes('storage') || title.includes('shelf')) {
+        return 'https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60';
+      }
+      return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60';
+    };
+
+    const getProductUrl = (productTitle: string, retailer: string) => {
+      const title = productTitle.toLowerCase();
+      const retailerDomain = getRetailerDomain(retailer);
+      
+      // Special handling for specific products
+      if (title.includes('kivik') && retailer.toLowerCase() === 'ikea') {
+        return 'https://www.ikea.com/ca/en/p/kivik-sofa-hillared-dark-blue-s29421394/';
+      }
+      
+      // Default to generic product search for the retailer
+      return `${retailerDomain}search/?q=${encodeURIComponent(productTitle)}`;
+    };
+
     const prompt = `Find the top 3 trending/bestselling furniture items from ${retailerName} in 2025. 
     Focus on popular items like sofas, chairs, tables, storage, and home decor.
-    For URLs, use ${getRetailerDomain(retailerName)} as the base domain with realistic product paths.
+    For URLs, use ${getRetailerDomain(retailerName)} as the base domain with realistic product paths that link directly to the product.
+    For IKEA, include popular items like KIVIK Sofa, HEMNES series, BILLY bookcase, etc.
+    For Canadian pricing, use CAD currency.
     Return ONLY a valid JSON object with this exact format:
     {
       "products": [
         {
           "title": "Product name (be specific, like 'IKEA KIVIK Sofa' or 'West Elm Harris Sofa')",
-          "price": "$XXX - $XXX" or "Starting at $XXX",
-          "url": "${getRetailerDomain(retailerName)}furniture/product-name-here",
+          "price": "CAD $XXX - $XXX" or "Starting at CAD $XXX",
+          "url": "${getRetailerDomain(retailerName)}p/product-name-specific-id/",
           "retailer": "${retailerName}",
           "rating": 4.5,
-          "thumbnail": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60",
+          "thumbnail": "SPECIFIC_PRODUCT_THUMBNAIL",
           "description": "Brief product description (2-3 sentences about style, features, or popularity)",
           "lastUpdated": "${new Date().toISOString()}"
         }
@@ -133,6 +166,13 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
       console.log(`Unexpected OpenAI response format for ${retailerName}:`, result);
       products = [];
     }
+    
+    // Apply specific thumbnails and URLs based on product names
+    products = products.map((product: any) => ({
+      ...product,
+      thumbnail: getProductThumbnail(product.title),
+      url: getProductUrl(product.title, retailerName)
+    }));
     
     console.log(`OpenAI found ${products ? products.length : 0} trending products for ${retailerName}`);
     return Array.isArray(products) ? products : [];

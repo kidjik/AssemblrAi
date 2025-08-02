@@ -95,7 +95,7 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
       )}
 
       <div className="grid gap-3">
-        {trendingProducts.slice(0, 12).map((product, index) => (
+        {trendingProducts.slice(0, 12).map((product: TrendingProduct, index: number) => (
           <Card key={`${product.retailer}-${index}`} className="hover:shadow-lg transition-shadow border-l-4 border-l-orange-500">
             <CardContent className="p-4">
               <div className="flex justify-between items-start mb-2">
