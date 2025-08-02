@@ -58,11 +58,10 @@ export function AffiliateDashboard() {
       if (programsRes.ok) {
         const programsData = await programsRes.json();
         // Filter to show only live programs (those with real affiliate IDs)
-        const livePrograms = programsData.filter((program: AffiliateProgram) => 
-          program.notes?.includes('hvaiapps-20') || 
-          program.notes?.includes('REAL LIVE ACCOUNT') ||
-          (!program.notes?.includes('DEMO') && !program.notes?.includes('demo'))
-        );
+        const livePrograms = programsData.filter((program: AffiliateProgram) => {
+          return program.notes?.includes('hvaiapps-20') || 
+                program.notes?.includes('REAL LIVE ACCOUNT');
+        });
         setPrograms(livePrograms);
       }
 
@@ -71,8 +70,7 @@ export function AffiliateDashboard() {
         // Filter stats to show only live programs
         const liveStats = statsData.filter((stat: AffiliateStats) => 
           stat.notes?.includes('hvaiapps-20') || 
-          stat.notes?.includes('REAL LIVE ACCOUNT') ||
-          (!stat.notes?.includes('DEMO') && !stat.notes?.includes('demo'))
+          stat.notes?.includes('REAL LIVE ACCOUNT')
         );
         setStats(liveStats);
       }
@@ -334,17 +332,21 @@ export function AffiliateDashboard() {
               </div>
 
               <div>
-                <h3 className="font-semibold text-lg mb-3">Step 2: Replace Demo Affiliate IDs</h3>
+                <h3 className="font-semibold text-lg mb-3">Step 2: Add More Affiliate Programs</h3>
                 <p className="text-gray-600 mb-2">
-                  Once approved, edit <code className="bg-gray-100 px-1 rounded">server/affiliate.ts</code> and replace:
+                  Once approved for additional retailers, add them to <code className="bg-gray-100 px-1 rounded">server/affiliate.ts</code>:
                 </p>
                 <div className="bg-gray-50 p-3 rounded border">
                   <pre className="text-sm">
-{`// BEFORE (Demo):
-affiliateId: 'DEMO-homevisionai-20',
-
-// AFTER (Real Home Vision AI account):
-affiliateId: 'homevisionai-approved-id-from-retailer',`}
+{`// Example: Adding IKEA Canada
+{
+  retailerName: 'ikea',
+  programName: 'IKEA Canada Associates',
+  commissionRate: '4.50',
+  affiliateId: 'your-approved-ikea-id',
+  region: 'Canada',
+  notes: 'REAL LIVE ACCOUNT: IKEA Canada - your-approved-ikea-id'
+}`}
                   </pre>
                 </div>
               </div>
