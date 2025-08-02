@@ -55,7 +55,9 @@ Home Vision AI generates revenue through affiliate commissions when users make p
 - **Fallback Retailers**: Added Meubles RD, Structube, Déco Découverte, and Tanguay as Canadian local options
 - **Furniture Store Prioritization**: Implemented massive +500 point boost for furniture specialists vs -200 penalty for hardware stores
 - **Geolocation Services**: Added precise location detection with reverse geocoding for enhanced regional retailer targeting
-- **Status**: Enhanced with location services - system now provides region-specific retailers based on user's exact location
+- **Database Cleanup**: Removed all demo affiliate programs from database - only live Amazon Canada account (hvaiapps-20) remains
+- **Dashboard Live Mode**: Fixed affiliate dashboard filtering to show only real revenue data from live accounts
+- **Status**: Production-ready with live Amazon Canada affiliate tracking and genuine revenue reporting
 - **Date**: August 2025
 
 ## External Dependencies
