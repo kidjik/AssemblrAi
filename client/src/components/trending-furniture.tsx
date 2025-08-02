@@ -3,140 +3,26 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TrendingUp, Star, ExternalLink, Flame, Eye, MapPin } from "lucide-react";
-import { useState, useEffect } from "react";
 
-interface BestSellerProduct {
-  id: number;
-  name: string;
-  brand: string;
-  category: string;
-  thumbnailUrl: string | null;
-  retailerUrl: string | null;
-  retailerName: string | null;
-  price: string | null;
-  currency: string;
-  salesRank: number | null;
-  monthlyViews: number;
-  assemblyDifficulty: string | null;
-  isBestSeller: boolean;
-  isTopRated: boolean;
+
+interface TrendingProduct {
+  title: string;
+  price: string;
+  url: string;
+  retailer: string;
+  rating: number;
+  thumbnail: string;
+  description: string;
+  lastUpdated: string;
 }
 
 interface TrendingFurnitureProps {
   onOpenProduct?: (productId: number) => void;
 }
 
-// Helper function to format price display with location
-const formatPrice = (price: string | null, currency: string, location: string) => {
-  if (!price) return "Price TBD";
-  const currencySymbol = location === 'CA' ? 'CAD' : 'USD';
-  return `${currencySymbol} $${price}`;
-};
 
-// Helper function to get retailer-specific search URL
-const getRetailerSearchUrl = (product: BestSellerProduct, location: string) => {
-  const brand = product.brand.toLowerCase();
-  
-  // Smart search query - exclude brand name when searching on brand's own website
-  const getSmartSearchQuery = (productName: string, brandName: string, isOwnSite: boolean) => {
-    if (isOwnSite) {
-      // Remove brand name from search when on brand's own site
-      return productName.replace(new RegExp(brandName, 'gi'), '').trim();
-    }
-    return `${brandName} ${productName}`;
-  };
-  
-  // Enhanced product-specific search URLs with smart query logic
-  if (brand.includes('ikea')) {
-    const domain = location === 'CA' ? 'ikea.com/ca/en' : 'ikea.com/us/en';
-    const smartQuery = getSmartSearchQuery(product.name, product.brand, true);
-    const encodedQuery = encodeURIComponent(smartQuery);
-    return `https://www.${domain}/search/?q=${encodedQuery}`;
-  }
-  
-  if (brand.includes('wayfair') || brand.includes('mercury row')) {
-    const domain = location === 'CA' ? 'wayfair.ca' : 'wayfair.com';
-    const isWayfairBrand = brand.includes('wayfair');
-    const smartQuery = getSmartSearchQuery(product.name, product.brand, isWayfairBrand);
-    const encodedQuery = encodeURIComponent(smartQuery);
-    return `https://www.${domain}/keyword.php?keyword=${encodedQuery}`;
-  }
-  
-  if (brand.includes('west elm') || brand.includes('cb2')) {
-    const domain = location === 'CA' ? 'westelm.ca' : 'westelm.com';
-    const isWestElmBrand = brand.includes('west elm');
-    const smartQuery = getSmartSearchQuery(product.name, product.brand, isWestElmBrand);
-    const encodedQuery = encodeURIComponent(smartQuery);
-    return `https://www.${domain}/search/results.html?words=${encodedQuery}`;
-  }
-  
-  if (brand.includes('article')) {
-    const smartQuery = getSmartSearchQuery(product.name, product.brand, true);
-    const encodedQuery = encodeURIComponent(smartQuery);
-    return `https://www.article.com/search?q=${encodedQuery}`;
-  }
-  
-  // Enhanced generic search with full product terms for other sites
-  const fullSearchQuery = `${product.brand} ${product.name}`;
-  const specificSearch = location === 'CA' ? 
-    `https://www.google.ca/search?q="${fullSearchQuery}"+buy+canada+furniture` :
-    `https://www.google.com/search?q="${fullSearchQuery}"+buy+furniture+store`;
-  
-  return specificSearch;
-};
-
-// Helper function to get difficulty badge color and descriptive text
-const getDifficultyColor = (difficulty: string | null) => {
-  switch (difficulty?.toLowerCase()) {
-    case 'easy': return "bg-green-100 text-green-800";
-    case 'medium': return "bg-yellow-100 text-yellow-800";
-    case 'hard': return "bg-red-100 text-red-800";
-    default: return "bg-gray-100 text-gray-800";
-  }
-};
-
-// Helper function to get difficulty description
-const getDifficultyDescription = (difficulty: string | null) => {
-  switch (difficulty?.toLowerCase()) {
-    case 'easy': return "Easy Assembly (30-60 min)";
-    case 'medium': return "Medium Assembly (1-3 hours)";
-    case 'hard': return "Hard Assembly (3+ hours)";
-    default: return difficulty || "Assembly Info N/A";
-  }
-};
-
-// Helper function to format views
-const formatViews = (views: number) => {
-  if (views >= 10000) return `${Math.round(views / 1000)}k views`;
-  return `${views.toLocaleString()} views`;
-};
-
-// Helper function to detect user location
-const detectUserLocation = () => {
-  try {
-    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const language = navigator.language || 'en-US';
-    
-    // Check for Canadian indicators
-    if (timezone.includes('Toronto') || timezone.includes('Vancouver') || 
-        timezone.includes('Montreal') || timezone.includes('Edmonton') ||
-        language.includes('CA') || language.includes('ca')) {
-      return 'CA';
-    }
-    
-    // Default to US
-    return 'US';
-  } catch (error) {
-    return 'US'; // Fallback to US
-  }
-};
 
 export default function TrendingFurniture({ onOpenProduct }: TrendingFurnitureProps) {
-  const [userLocation, setUserLocation] = useState<string>('US');
-  
-  useEffect(() => {
-    setUserLocation(detectUserLocation());
-  }, []);
 
   const { data: trendingData, isLoading, error } = useQuery({
     queryKey: ["/api/trending-furniture"],
