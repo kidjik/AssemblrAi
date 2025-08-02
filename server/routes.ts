@@ -10,6 +10,8 @@ import {
   insertReviewSchema, 
   insertSponsorSchema, 
   insertAdvertisementSchema,
+  insertAffiliateProgramSchema,
+  insertAffiliateClickSchema,
   registerSchema,
   loginSchema,
   type RegisterData,
@@ -1119,6 +1121,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Failed to get top rated products",
         error: error instanceof Error ? error.message : 'Unknown error'
       });
+    }
+  });
+
+  // Affiliate program routes
+  app.get("/api/affiliate-programs", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+    try {
+      const programs = await storage.getAllAffiliatePrograms();
+      res.json(programs);
+    } catch (error) {
+      console.error("Error fetching affiliate programs:", error);
+      res.status(500).json({ message: "Failed to fetch affiliate programs" });
+    }
+  });
+
+  app.post("/api/affiliate-programs", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+    try {
+      const validatedData = insertAffiliateProgramSchema.parse(req.body);
+      const program = await storage.createAffiliateProgram(validatedData);
+      res.status(201).json(program);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid affiliate program data", errors: error.errors });
+      }
+      console.error("Error creating affiliate program:", error);
+      res.status(500).json({ message: "Failed to create affiliate program" });
+    }
+  });
+
+  app.patch("/api/affiliate-programs/:id", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid affiliate program ID" });
+      }
+      
+      const program = await storage.updateAffiliateProgram(id, req.body);
+      if (!program) {
+        return res.status(404).json({ message: "Affiliate program not found" });
+      }
+      
+      res.json(program);
+    } catch (error) {
+      console.error("Error updating affiliate program:", error);
+      res.status(500).json({ message: "Failed to update affiliate program" });
+    }
+  });
+
+  app.get("/api/affiliate-clicks", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+    try {
+      const clicks = await storage.getAllAffiliateClicks();
+      res.json(clicks);
+    } catch (error) {
+      console.error("Error fetching affiliate clicks:", error);
+      res.status(500).json({ message: "Failed to fetch affiliate clicks" });
+    }
+  });
+
+  app.post("/api/affiliate-clicks", async (req, res) => {
+    try {
+      const validatedData = insertAffiliateClickSchema.parse(req.body);
+      const click = await storage.createAffiliateClick(validatedData);
+      res.status(201).json(click);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid affiliate click data", errors: error.errors });
+      }
+      console.error("Error creating affiliate click:", error);
+      res.status(500).json({ message: "Failed to create affiliate click" });
     }
   });
 

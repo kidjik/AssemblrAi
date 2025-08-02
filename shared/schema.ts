@@ -187,6 +187,31 @@ export const ROOM_CATEGORIES = [
 
 export type RoomCategory = typeof ROOM_CATEGORIES[number];
 
+// Affiliate Programs table
+export const affiliatePrograms = pgTable("affiliate_programs", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(), // Amazon Canada, IKEA, etc.
+  affiliateId: text("affiliate_id").notNull(), // hvaiapps-20
+  baseUrl: text("base_url").notNull(), // https://www.amazon.ca/dp/
+  trackingParam: text("tracking_param").default("tag"), // Parameter name for affiliate ID
+  commissionRate: decimal("commission_rate", { precision: 5, scale: 2 }), // 3.5% = 3.50
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Affiliate Clicks tracking table
+export const affiliateClicks = pgTable("affiliate_clicks", {
+  id: serial("id").primaryKey(),
+  affiliateProgramId: integer("affiliate_program_id").references(() => affiliatePrograms.id).notNull(),
+  productId: integer("product_id").references(() => products.id),
+  userId: varchar("user_id").references(() => users.id),
+  clickedUrl: text("clicked_url").notNull(),
+  ipAddress: varchar("ip_address", { length: 45 }), // IPv6 support
+  userAgent: text("user_agent"),
+  referrerUrl: text("referrer_url"),
+  clickedAt: timestamp("clicked_at").defaultNow(),
+});
+
 // Manufacturer Partnership tables
 export const manufacturerPartners = pgTable("manufacturer_partners", {
   id: serial("id").primaryKey(),
@@ -273,6 +298,23 @@ export type PartnershipApplication = typeof partnershipApplications.$inferSelect
 export type InsertPartnershipDocument = z.infer<typeof insertPartnershipDocumentSchema>;
 export type PartnershipDocument = typeof partnershipDocuments.$inferSelect;
 
+// Affiliate schemas
+export const insertAffiliateProgramSchema = createInsertSchema(affiliatePrograms).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAffiliateClickSchema = createInsertSchema(affiliateClicks).omit({
+  id: true,
+  clickedAt: true,
+});
+
+export type InsertAffiliateProgram = z.infer<typeof insertAffiliateProgramSchema>;
+export type AffiliateProgram = typeof affiliatePrograms.$inferSelect;
+
+export type InsertAffiliateClick = z.infer<typeof insertAffiliateClickSchema>;
+export type AffiliateClick = typeof affiliateClicks.$inferSelect;
+
 
 
 // Relations
@@ -317,6 +359,26 @@ export const advertisementsRelations = relations(advertisements, ({ one }) => ({
   product: one(products, {
     fields: [advertisements.productId],
     references: [products.id],
+  }),
+}));
+
+// Affiliate relations
+export const affiliateProgramsRelations = relations(affiliatePrograms, ({ many }) => ({
+  clicks: many(affiliateClicks),
+}));
+
+export const affiliateClicksRelations = relations(affiliateClicks, ({ one }) => ({
+  affiliateProgram: one(affiliatePrograms, {
+    fields: [affiliateClicks.affiliateProgramId],
+    references: [affiliatePrograms.id],
+  }),
+  product: one(products, {
+    fields: [affiliateClicks.productId],
+    references: [products.id],
+  }),
+  user: one(users, {
+    fields: [affiliateClicks.userId],
+    references: [users.id],
   }),
 }));
 
