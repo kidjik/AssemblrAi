@@ -77,7 +77,7 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
             height: { ideal: 480, min: 240 }
           }
         });
-      } catch (envError) {
+      } catch (envError: any) {
         console.log("QR Scanner: Back camera failed:", envError.name, envError.message);
         try {
           // Fallback to front camera (user)
@@ -89,7 +89,7 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
             }
           });
           console.log("QR Scanner: Front camera success");
-        } catch (userError) {
+        } catch (userError: any) {
           console.log("QR Scanner: Front camera failed:", userError.name, userError.message);
           // Final fallback - any available camera
           mediaStream = await navigator.mediaDevices.getUserMedia({
