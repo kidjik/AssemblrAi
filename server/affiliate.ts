@@ -77,7 +77,7 @@ export async function createAffiliateLink(
         estimatedCommission: estimatedCommission.toFixed(2)
       });
       
-      console.log(`🎯 Fallback affiliate link for ${retailerName}: ${Number(fallbackProgram.commissionRate)}% commission (~$${estimatedCommission.toFixed(2)})`);
+      console.log(`🎯 Fallback affiliate link for ${retailerName}: DEMO ${Number(fallbackProgram.commissionRate)}% commission (~$${estimatedCommission.toFixed(2)})`);
       
       return {
         url: affiliateUrl,
@@ -107,7 +107,7 @@ export async function createAffiliateLink(
       estimatedCommission: estimatedCommission.toFixed(2)
     });
     
-    console.log(`🎯 ${region} affiliate link for ${retailerName}: ${Number(program.commissionRate)}% commission (~$${estimatedCommission.toFixed(2)})`);
+    console.log(`🎯 ${region} affiliate link for ${retailerName}: DEMO ${Number(program.commissionRate)}% commission (~$${estimatedCommission.toFixed(2)})`);
     
     return {
       url: affiliateUrl,

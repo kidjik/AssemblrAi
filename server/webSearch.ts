@@ -592,7 +592,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
               isAffiliate: affiliateLink.isAffiliate,
               commissionRate: affiliateLink.commissionRate,
               description: affiliateLink.isAffiliate 
-                ? `${result.description} 💰 ${affiliateLink.commissionRate}% commission`
+                ? `${result.description} 💰 DEMO: ${affiliateLink.commissionRate}% commission`
                 : result.description
             };
           } catch (error) {
