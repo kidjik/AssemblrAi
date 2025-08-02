@@ -374,6 +374,20 @@ function rankResultsByQuality(results: WebSearchResult[], identification: Furnit
       }
     }
     
+    // FURNITURE STORE PRIORITY: Prioritize furniture specialists over hardware stores for furniture scans
+    if (result.store) {
+      const furnitureStores = ['ikea', 'wayfair', 'ashley', 'rooms to go', 'west elm', 'crate & barrel', 'pottery barn', 'cb2', 'structube', 'leon\'s', 'the brick', 'meubles rd'];
+      const hardwareStores = ['home depot', 'lowe\'s', 'rona', 'canadian tire'];
+      
+      if (furnitureStores.some(store => storeLower.includes(store))) {
+        qualityScore += 100; // HIGH priority for furniture stores when scanning furniture
+        console.log(`🪑 FURNITURE STORE BOOST: ${result.store} (+100 pts for furniture specialist)`);
+      } else if (hardwareStores.some(store => storeLower.includes(store))) {
+        qualityScore += 10; // Very low priority for hardware stores for furniture
+        console.log(`🔨 HARDWARE STORE: ${result.store} (+10 pts only - not furniture specialist)`);
+      }
+    }
+
     // HIGH PRIORITY: Regional/local retailers for location-based scanning (50+ points)
     if (isCanada && result.store) {
       const regionalStores = ['meubles rd', 'structube', 'leon\'s', 'the brick', 'canadian tire', 'rona'];
@@ -917,6 +931,46 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         const regionalRetailers = await searchForRegionalRetailers(searchTerm, 'Canada', brand);
         mockResults.push(...regionalRetailers);
         console.log(`Added ${regionalRetailers.length} regional Canadian retailers`);
+        
+        // ALWAYS add key Canadian furniture retailers for furniture scans
+        const keyCanadianFurnitureStores = [
+          {
+            title: `${searchTerm} - Meubles RD Montreal`,
+            url: `https://www.meublesrd.com/en/search?q=${encodeURIComponent(searchTerm)}`,
+            description: `Shop ${searchTerm} at Meubles RD - Montreal's premier furniture retailer`,
+            source: 'purchase' as const,
+            store: 'Meubles RD',
+            price: 'CAD $800-2,500',
+            rating: 4.5
+          },
+          {
+            title: `${searchTerm} - Structube Canada`,
+            url: `https://www.structube.com/en/search?q=${encodeURIComponent(searchTerm)}`,
+            description: `Modern ${searchTerm} at Structube - Canadian furniture design`,
+            source: 'purchase' as const,
+            store: 'Structube',
+            price: 'CAD $600-2,000',
+            rating: 4.2
+          },
+          {
+            title: `${searchTerm} - Leon's Furniture`,
+            url: `https://www.leons.ca/search?q=${encodeURIComponent(searchTerm)}`,
+            description: `Find ${searchTerm} at Leon's - Canada's furniture authority`,
+            source: 'purchase' as const,
+            store: 'Leon\'s',
+            price: 'CAD $700-2,200',
+            rating: 4.3
+          }
+        ];
+        
+        // Only add if not already present
+        keyCanadianFurnitureStores.forEach(store => {
+          const exists = mockResults.find(r => r.store?.toLowerCase().includes(store.store.toLowerCase()));
+          if (!exists) {
+            mockResults.push(store);
+            console.log(`🏪 ADDED Canadian furniture store: ${store.store}`);
+          }
+        });
         
         // ALWAYS ensure Meubles RD is included when identified as the brand
         if (brand && brand.toLowerCase().includes('meubles rd')) {
