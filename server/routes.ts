@@ -563,7 +563,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         products: trendingProducts,
         lastUpdated: trendingProducts.length > 0 ? trendingProducts[0].lastUpdated : new Date(),
-        source: 'Monthly internet search update (non-sponsored)',
+        source: trendingProducts.length > 0 ? 'Monthly internet search update (non-sponsored)' : 'Demo data (OpenAI quota exceeded)',
         retailerCount: [...new Set(trendingProducts.map(p => p.retailer))].length,
         totalProducts: trendingProducts.length,
         updateFrequency: 'Monthly'
@@ -571,6 +571,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching trending furniture:", error);
       res.status(500).json({ message: "Failed to fetch trending furniture" });
+    }
+  });
+
+  // Test OpenAI API connection for troubleshooting
+  app.get("/api/test-openai", async (req, res) => {
+    try {
+      const openai = new (await import('openai')).default({
+        apiKey: process.env.OPENAI_API_KEY,
+      });
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [{ role: "user", content: "Test API connection. Respond with just 'OK'." }],
+        max_tokens: 10
+      });
+
+      res.json({
+        status: 'success',
+        response: response.choices[0].message.content,
+        usage: response.usage
+      });
+    } catch (error: any) {
+      console.error('OpenAI test error:', error);
+      res.json({
+        status: 'error',
+        error: error.message,
+        code: error.code,
+        type: error.type
+      });
     }
   });
 
