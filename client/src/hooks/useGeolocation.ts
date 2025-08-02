@@ -8,6 +8,7 @@ export interface GeolocationData {
   region?: string;
   country?: string;
   postalCode?: string;
+  timezone?: string;
 }
 
 export interface UseGeolocationResult {
@@ -49,37 +50,66 @@ export function useGeolocation(): UseGeolocationResult {
     }
   };
 
-  const getLocationFromTimezone = (): Partial<GeolocationData> => {
+  const getLocationFromIPGeolocation = async (): Promise<Partial<GeolocationData>> => {
     try {
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      console.log('User timezone:', timezone);
+      console.log('📍 Attempting IP-based location detection...');
       
-      // Map common timezones to countries/regions
-      if (timezone.includes('America/Toronto') || timezone.includes('America/Montreal')) {
-        return { country: 'Canada', region: 'Ontario', city: timezone.includes('Toronto') ? 'Toronto' : 'Montreal' };
-      } else if (timezone.includes('America/Vancouver')) {
-        return { country: 'Canada', region: 'British Columbia', city: 'Vancouver' };
-      } else if (timezone.includes('America/Winnipeg')) {
-        return { country: 'Canada', region: 'Manitoba', city: 'Winnipeg' };
-      } else if (timezone.includes('America/Halifax')) {
-        return { country: 'Canada', region: 'Nova Scotia', city: 'Halifax' };
-      } else if (timezone.includes('America/New_York')) {
-        return { country: 'United States', region: 'New York' };
-      } else if (timezone.includes('America/Chicago')) {
-        return { country: 'United States', region: 'Illinois' };
-      } else if (timezone.includes('America/Denver')) {
-        return { country: 'United States', region: 'Colorado' };
-      } else if (timezone.includes('America/Los_Angeles')) {
-        return { country: 'United States', region: 'California' };
-      } else if (timezone.includes('America/')) {
-        // Generic Americas timezone - try to determine if Canada or US
-        return timezone.includes('Canada') || timezone.includes('Toronto') || timezone.includes('Montreal') || timezone.includes('Vancouver') ? 
-          { country: 'Canada' } : { country: 'United States' };
+      // Use a free IP geolocation service that provides zip codes and area codes
+      const response = await fetch('https://ipapi.co/json/', {
+        headers: {
+          'User-Agent': 'Home Vision AI Location Service'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error('IP geolocation request failed');
       }
       
-      return {};
+      const data = await response.json();
+      
+      if (data.error) {
+        console.warn('IP geolocation error:', data.reason);
+        return getFallbackFromTimezone();
+      }
+      
+      console.log('✅ IP geolocation successful:', {
+        city: data.city,
+        region: data.region,
+        country: data.country_name,
+        postal: data.postal,
+        timezone: data.timezone
+      });
+      
+      return {
+        city: data.city,
+        region: data.region,
+        country: data.country_name,
+        postalCode: data.postal,
+        timezone: data.timezone,
+        latitude: data.latitude,
+        longitude: data.longitude
+      };
     } catch (error) {
-      console.error('Error getting timezone:', error);
+      console.error('IP geolocation failed, using timezone fallback:', error);
+      return getFallbackFromTimezone();
+    }
+  };
+
+  const getFallbackFromTimezone = (): Partial<GeolocationData> => {
+    try {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      console.log('🕐 Using timezone fallback:', timezone);
+      
+      // Basic timezone to country mapping (minimal fallback)
+      if (timezone.includes('America/Toronto') || timezone.includes('America/Montreal') || timezone.includes('America/Vancouver')) {
+        return { country: 'Canada', timezone };
+      } else if (timezone.includes('America/')) {
+        return { country: 'United States', timezone };
+      }
+      
+      return { timezone };
+    } catch (error) {
+      console.error('Timezone detection failed:', error);
       return {};
     }
   };
@@ -134,22 +164,30 @@ export function useGeolocation(): UseGeolocationResult {
         
         switch (err.code) {
           case err.PERMISSION_DENIED:
-            console.log('🔒 Location permission denied - trying timezone fallback');
-            // Try timezone-based detection as fallback
-            const timezoneLocation = getLocationFromTimezone();
-            if (timezoneLocation.country) {
-              console.log('✅ Timezone fallback successful:', timezoneLocation);
-              const fallbackLocation: GeolocationData = {
-                latitude: 0,
-                longitude: 0,
-                accuracy: 0,
-                ...timezoneLocation
-              };
-              setLocation(fallbackLocation);
+            console.log('🔒 Location permission denied - trying IP geolocation');
+            // Try IP-based location detection for accurate area/zip codes
+            getLocationFromIPGeolocation().then(ipLocation => {
+              if (ipLocation.country) {
+                console.log('✅ IP geolocation successful:', ipLocation);
+                const fallbackLocation: GeolocationData = {
+                  latitude: ipLocation.latitude || 0,
+                  longitude: ipLocation.longitude || 0,
+                  accuracy: 0,
+                  ...ipLocation
+                };
+                setLocation(fallbackLocation);
+                setIsLoading(false);
+              } else {
+                setError('Location access denied');
+                setIsLoading(false);
+                setHasPermission(false);
+              }
+            }).catch(() => {
+              setError('Location access denied');
               setIsLoading(false);
-              return;
-            }
-            errorMessage = 'Location access denied';
+              setHasPermission(false);
+            });
+            return;
             break;
           case err.POSITION_UNAVAILABLE:
             errorMessage = 'Location unavailable';

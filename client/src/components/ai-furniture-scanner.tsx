@@ -507,7 +507,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                     <>
                       <MapPin className="h-4 w-4 text-green-600" />
                       <span className="text-xs text-green-700 dark:text-green-400">
-                        📍 {location.city ? `${location.city}, ` : ''}{location.region || location.country || 'Location detected'}
+                        📍 {location.city ? `${location.city}, ` : ''}{location.region ? `${location.region} ` : ''}{location.postalCode ? `${location.postalCode}` : location.country || 'Location detected'}
                       </span>
                       <Button 
                         variant="ghost" 

@@ -967,13 +967,18 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
           }
         ];
         
-        // Add region-specific retailers based on detailed location
+        // Add region-specific retailers based on detailed location (zip codes and cities)
         if (detailedLocation) {
-          const { city, region } = detailedLocation;
-          console.log(`🌍 Enhanced regional targeting: ${city}, ${region}`);
+          const { city, region, postalCode } = detailedLocation;
+          console.log(`🌍 Enhanced regional targeting: ${city}, ${region} ${postalCode}`);
           
-          // Quebec-specific retailers
-          if (region?.toLowerCase().includes('quebec') || city?.toLowerCase().includes('montreal') || city?.toLowerCase().includes('quebec')) {
+          // Quebec-specific retailers (postal codes starting with H, J, G)
+          const isQuebec = region?.toLowerCase().includes('quebec') || 
+                          city?.toLowerCase().includes('montreal') || 
+                          city?.toLowerCase().includes('quebec') ||
+                          postalCode?.match(/^[HJG]/i);
+          
+          if (isQuebec) {
             keyCanadianFurnitureStores.unshift({
               title: `${searchTerm} - Meubles RD Montreal (Local)`,
               url: `https://www.meublesrd.com/en/search?q=${encodeURIComponent(searchTerm)}`,
@@ -995,8 +1000,13 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
             });
           }
           
-          // Ontario-specific retailers
-          if (region?.toLowerCase().includes('ontario') || city?.toLowerCase().includes('toronto') || city?.toLowerCase().includes('ottawa')) {
+          // Ontario-specific retailers (postal codes starting with K, L, M, N, P)
+          const isOntario = region?.toLowerCase().includes('ontario') || 
+                           city?.toLowerCase().includes('toronto') || 
+                           city?.toLowerCase().includes('ottawa') ||
+                           postalCode?.match(/^[KLMNP]/i);
+          
+          if (isOntario) {
             keyCanadianFurnitureStores.push({
               title: `${searchTerm} - The Brick Ontario`,
               url: `https://www.thebrick.com/search?q=${encodeURIComponent(searchTerm)}`,
@@ -1008,8 +1018,13 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
             });
           }
           
-          // BC-specific retailers  
-          if (region?.toLowerCase().includes('british columbia') || city?.toLowerCase().includes('vancouver') || city?.toLowerCase().includes('victoria')) {
+          // BC-specific retailers (postal codes starting with V)
+          const isBC = region?.toLowerCase().includes('british columbia') || 
+                      city?.toLowerCase().includes('vancouver') || 
+                      city?.toLowerCase().includes('victoria') ||
+                      postalCode?.match(/^V/i);
+          
+          if (isBC) {
             keyCanadianFurnitureStores.push({
               title: `${searchTerm} - Urban Barn BC`,
               url: `https://www.urbanbarn.com/search?q=${encodeURIComponent(searchTerm)}`,
@@ -1019,6 +1034,64 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
               price: 'CAD $750-2,400',
               rating: 4.1
             });
+          }
+          
+          // US regional retailers based on zip codes and states
+          if (detailedLocation.country?.toLowerCase().includes('united states')) {
+            const zipCode = detailedLocation.postalCode;
+            const state = detailedLocation.region;
+            
+            // California (zip codes 90000-96000)
+            if (state?.toLowerCase().includes('california') || (zipCode && zipCode.match(/^9[0-6]/))) {
+              keyCanadianFurnitureStores.push({
+                title: `${searchTerm} - West Elm California`,
+                url: `https://www.westelm.com/search/results.html?words=${encodeURIComponent(searchTerm)}`,
+                description: `Modern ${searchTerm} designs at West Elm California with local delivery`,
+                source: 'purchase' as const,
+                store: 'West Elm',
+                price: '$450-2,800',
+                rating: 4.3
+              });
+            }
+            
+            // New York (zip codes 10000-14999)
+            if (state?.toLowerCase().includes('new york') || (zipCode && zipCode.match(/^1[0-4]/))) {
+              keyCanadianFurnitureStores.push({
+                title: `${searchTerm} - ABC Carpet & Home NYC`,
+                url: `https://www.abchome.com/search?q=${encodeURIComponent(searchTerm)}`,
+                description: `Designer ${searchTerm} at ABC Carpet & Home - New York's premier furniture destination`,
+                source: 'purchase' as const,
+                store: 'ABC Carpet & Home',
+                price: '$500-3,200',
+                rating: 4.4
+              });
+            }
+            
+            // Texas (zip codes 75000-79999, 77000-77999)
+            if (state?.toLowerCase().includes('texas') || (zipCode && zipCode.match(/^7[5-79]/))) {
+              keyCanadianFurnitureStores.push({
+                title: `${searchTerm} - Star Furniture Texas`,
+                url: `https://www.starfurniture.com/search?q=${encodeURIComponent(searchTerm)}`,
+                description: `Quality ${searchTerm} at Star Furniture - Texas's trusted furniture retailer`,
+                source: 'purchase' as const,
+                store: 'Star Furniture',
+                price: '$380-2,400',
+                rating: 4.2
+              });
+            }
+            
+            // Florida (zip codes 32000-34999)
+            if (state?.toLowerCase().includes('florida') || (zipCode && zipCode.match(/^3[2-4]/))) {
+              keyCanadianFurnitureStores.push({
+                title: `${searchTerm} - Rooms To Go Florida`,
+                url: `https://www.roomstogo.com/search?q=${encodeURIComponent(searchTerm)}`,
+                description: `Find ${searchTerm} at Rooms To Go Florida with same-day delivery`,
+                source: 'purchase' as const,
+                store: 'Rooms To Go',
+                price: '$350-2,200',
+                rating: 4.0
+              });
+            }
           }
         }
         
