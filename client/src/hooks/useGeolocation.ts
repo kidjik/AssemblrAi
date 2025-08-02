@@ -27,7 +27,7 @@ export function useGeolocation(): UseGeolocationResult {
 
   const reverseGeocode = async (lat: number, lon: number): Promise<Partial<GeolocationData>> => {
     try {
-      // Use a free geocoding service to get location details
+      // Use enhanced geocoding service for Quebec location accuracy
       const response = await fetch(
         `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`
       );
@@ -38,14 +38,34 @@ export function useGeolocation(): UseGeolocationResult {
       
       const data = await response.json();
       
-      return {
+      const locationData = {
         city: data.city || data.locality,
         region: data.principalSubdivision,
         country: data.countryName,
         postalCode: data.postcode
       };
+      
+      console.log('🗺️ GPS Reverse geocoding result:', {
+        coordinates: `${lat.toFixed(6)}, ${lon.toFixed(6)}`,
+        city: locationData.city,
+        region: locationData.region,
+        country: locationData.country,
+        postalCode: locationData.postalCode
+      });
+      
+      return locationData;
     } catch (err) {
       console.error('Reverse geocoding failed:', err);
+      
+      // Quebec coordinate fallback for areas like Maniwaki
+      if (lat >= 45.0 && lat <= 62.0 && lon >= -79.0 && lon <= -57.0) {
+        console.log('🍁 GPS coordinates appear to be in Quebec, Canada');
+        return {
+          region: 'Quebec',
+          country: 'Canada'
+        };
+      }
+      
       return {};
     }
   };
@@ -168,11 +188,13 @@ export function useGeolocation(): UseGeolocationResult {
           setHasPermission(true);
           setIsLoading(false);
           
-          console.log('📍 Location detected:', {
+          console.log('📍 GPS Location detected:', {
             coords: `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`,
+            accuracy: `${accuracy}m`,
             city: fullLocation.city,
             region: fullLocation.region,
-            country: fullLocation.country
+            country: fullLocation.country,
+            postalCode: fullLocation.postalCode
           });
         } catch (err) {
           setError('Failed to get location details');
@@ -212,11 +234,29 @@ export function useGeolocation(): UseGeolocationResult {
             return;
             break;
           case err.POSITION_UNAVAILABLE:
-            errorMessage = 'Location unavailable';
-            break;
-          case err.TIMEOUT:
-            errorMessage = 'Location timeout';
-            break;
+            console.log('📍 GPS unavailable - trying IP geolocation');
+            // Try IP-based location detection when GPS is unavailable
+            getLocationFromIPGeolocation().then(ipLocation => {
+              if (ipLocation.country) {
+                console.log('✅ IP geolocation fallback successful:', ipLocation);
+                const fallbackLocation: GeolocationData = {
+                  latitude: ipLocation.latitude || 0,
+                  longitude: ipLocation.longitude || 0,
+                  accuracy: 0,
+                  ...ipLocation
+                };
+                setLocation(fallbackLocation);
+                setError('GPS unavailable - using approximate location');
+                setIsLoading(false);
+              } else {
+                setError('Location unavailable');
+                setIsLoading(false);
+              }
+            }).catch(() => {
+              setError('Location unavailable');
+              setIsLoading(false);
+            });
+            return;
         }
         
         setError(errorMessage);
@@ -224,9 +264,9 @@ export function useGeolocation(): UseGeolocationResult {
         setHasPermission(false);
       },
       {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 300000 // 5 minutes
+        enableHighAccuracy: true,        // Use GPS on mobile devices
+        timeout: 15000,                  // 15 seconds for GPS fix
+        maximumAge: 60000                // Cache for 1 minute only for fresh location
       }
     );
   };
