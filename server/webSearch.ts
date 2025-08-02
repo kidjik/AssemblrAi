@@ -71,19 +71,33 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
     console.log(`Using OpenAI to find trending products for ${retailerName}...`);
     
     // Use OpenAI to get current trending furniture from this retailer
+    const getRetailerDomain = (retailer: string) => {
+      switch (retailer.toLowerCase()) {
+        case 'ikea': return 'https://www.ikea.com/us/en/';
+        case 'wayfair': return 'https://www.wayfair.com/';
+        case 'west elm': return 'https://www.westelm.com/';
+        case 'cb2': return 'https://www.cb2.com/';
+        case 'article': return 'https://article.com/';
+        case 'home depot': return 'https://www.homedepot.com/';
+        case 'costco': return 'https://www.costco.com/';
+        default: return 'https://www.google.com/search?q=';
+      }
+    };
+    
     const prompt = `Find the top 3 trending/bestselling furniture items from ${retailerName} in 2025. 
     Focus on popular items like sofas, chairs, tables, storage, and home decor.
+    For URLs, use ${getRetailerDomain(retailerName)} as the base domain with realistic product paths.
     Return ONLY a valid JSON object with this exact format:
     {
       "products": [
         {
-          "title": "Product name",
+          "title": "Product name (be specific, like 'IKEA KIVIK Sofa' or 'West Elm Harris Sofa')",
           "price": "$XXX - $XXX" or "Starting at $XXX",
-          "url": "https://${retailerName.toLowerCase().replace(' ', '')}.com/product-page",
+          "url": "${getRetailerDomain(retailerName)}furniture/product-name-here",
           "retailer": "${retailerName}",
           "rating": 4.5,
-          "thumbnail": "https://example.com/placeholder-image.jpg",
-          "description": "Brief product description",
+          "thumbnail": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60",
+          "description": "Brief product description (2-3 sentences about style, features, or popularity)",
           "lastUpdated": "${new Date().toISOString()}"
         }
       ]
