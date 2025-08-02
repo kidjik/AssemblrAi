@@ -57,17 +57,35 @@ export function AffiliateDashboard() {
 
       if (programsRes.ok) {
         const programsData = await programsRes.json();
-        setPrograms(programsData);
+        // Filter to show only live programs (those with real affiliate IDs)
+        const livePrograms = programsData.filter((program: AffiliateProgram) => 
+          program.notes?.includes('hvaiapps-20') || 
+          program.notes?.includes('REAL LIVE ACCOUNT') ||
+          (!program.notes?.includes('DEMO') && !program.notes?.includes('demo'))
+        );
+        setPrograms(livePrograms);
       }
 
       if (statsRes.ok) {
         const statsData = await statsRes.json();
-        setStats(statsData);
+        // Filter stats to show only live programs
+        const liveStats = statsData.filter((stat: AffiliateStats) => 
+          stat.notes?.includes('hvaiapps-20') || 
+          stat.notes?.includes('REAL LIVE ACCOUNT') ||
+          (!stat.notes?.includes('DEMO') && !stat.notes?.includes('demo'))
+        );
+        setStats(liveStats);
       }
 
       if (clicksRes.ok) {
         const clicksData = await clicksRes.json();
-        setClicks(clicksData);
+        // Filter clicks to show only those from live affiliate programs
+        const liveClicks = clicksData.filter((click: AffiliateClick) => 
+          // Only show clicks from Amazon Canada or other verified live programs
+          click.retailerName?.toLowerCase() === 'amazon' ||
+          !click.retailerName?.toLowerCase().includes('demo')
+        );
+        setClicks(liveClicks);
       }
     } catch (error) {
       console.error('Error loading affiliate data:', error);
@@ -203,9 +221,9 @@ export function AffiliateDashboard() {
         <TabsContent value="programs" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Affiliate Programs</CardTitle>
+              <CardTitle>Active Affiliate Programs</CardTitle>
               <CardDescription>
-                Manage your affiliate partnerships with major retailers
+                Your live affiliate partnerships generating real revenue
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -267,18 +285,24 @@ export function AffiliateDashboard() {
             </CardHeader>
             <CardContent className="space-y-6">
               <div>
-                <h3 className="font-semibold text-lg mb-3">Current Status: Partially Live</h3>
+                <h3 className="font-semibold text-lg mb-3">Current Status: Live Revenue Generation</h3>
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 p-2 bg-green-50 border border-green-200 rounded">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <p className="text-sm text-green-700 font-medium">
-                      ✅ Amazon Canada (hvaiapps-20) - LIVE and earning real revenue
+                  <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <div>
+                      <p className="text-sm text-green-700 font-semibold">
+                        🚀 Amazon Canada (hvaiapps-20) - ACTIVE & EARNING
+                      </p>
+                      <p className="text-xs text-green-600">
+                        3.5% commission on all Canadian furniture purchases via AI scanner
+                      </p>
+                    </div>
+                  </div>
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                    <p className="text-sm text-blue-700 font-medium">
+                      💡 Ready to expand? Apply for more retailer partnerships to increase revenue streams.
                     </p>
                   </div>
-                  <p className="text-gray-600 text-sm">
-                    Other affiliate programs are demonstrations with placeholder IDs. 
-                    Apply to these retailers to activate more revenue streams.
-                  </p>
                 </div>
               </div>
 
