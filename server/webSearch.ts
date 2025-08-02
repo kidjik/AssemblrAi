@@ -109,15 +109,16 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
       // Generate specific product URLs for each retailer
       if (retailer_lower === 'ikea') {
         if (title.includes('kivik')) {
-          return 'https://www.ikea.com/ca/en/p/kivik-sofa-hillared-dark-blue-s29421394/';
+          return 'https://www.ikea.com/ca/en/search/products/?q=kivik+sofa';
         } else if (title.includes('hemnes')) {
-          return 'https://www.ikea.com/ca/en/p/hemnes-daybed-frame-with-3-drawers-white-s99222440/';
+          return 'https://www.ikea.com/ca/en/search/products/?q=hemnes';
         } else if (title.includes('billy')) {
-          return 'https://www.ikea.com/ca/en/p/billy-bookcase-white-s69084826/';
+          return 'https://www.ikea.com/ca/en/search/products/?q=billy+bookcase';
         } else if (title.includes('malm')) {
-          return 'https://www.ikea.com/ca/en/p/malm-bed-frame-high-white-s19224562/';
+          return 'https://www.ikea.com/ca/en/search/products/?q=malm+bed';
         }
-        return 'https://www.ikea.com/ca/en/search/?q=' + encodeURIComponent(productTitle);
+        const searchTerm = productTitle.replace(/ikea\s*/i, '').trim();
+        return 'https://www.ikea.com/ca/en/search/products/?q=' + encodeURIComponent(searchTerm);
       }
       
       if (retailer_lower === 'wayfair') {
