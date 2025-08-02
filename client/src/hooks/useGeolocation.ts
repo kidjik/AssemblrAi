@@ -100,16 +100,38 @@ export function useGeolocation(): UseGeolocationResult {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       console.log('🕐 Using timezone fallback:', timezone);
       
-      // Basic timezone to country mapping (minimal fallback)
-      if (timezone.includes('America/Toronto') || timezone.includes('America/Montreal') || timezone.includes('America/Vancouver')) {
-        return { country: 'Canada', timezone };
+      // Enhanced timezone to country mapping with regional details
+      if (timezone.includes('America/Toronto')) {
+        return { country: 'Canada', region: 'Ontario', city: 'Toronto', timezone };
+      } else if (timezone.includes('America/Montreal')) {
+        return { country: 'Canada', region: 'Quebec', city: 'Montreal', timezone };
+      } else if (timezone.includes('America/Vancouver')) {
+        return { country: 'Canada', region: 'British Columbia', city: 'Vancouver', timezone };
+      } else if (timezone.includes('America/Halifax')) {
+        return { country: 'Canada', region: 'Nova Scotia', city: 'Halifax', timezone };
+      } else if (timezone.includes('America/Winnipeg')) {
+        return { country: 'Canada', region: 'Manitoba', city: 'Winnipeg', timezone };
+      } else if (timezone.includes('America/Edmonton')) {
+        return { country: 'Canada', region: 'Alberta', city: 'Edmonton', timezone };
+      } else if (timezone.includes('America/Regina')) {
+        return { country: 'Canada', region: 'Saskatchewan', city: 'Regina', timezone };
       } else if (timezone.includes('America/')) {
         return { country: 'United States', timezone };
+      }
+      
+      // Default fallback - assume Canada for production deployment
+      if (import.meta.env.PROD) {
+        console.log('🍁 Production mode: Defaulting to Canada');
+        return { country: 'Canada', region: 'Ontario', timezone: 'America/Toronto' };
       }
       
       return { timezone };
     } catch (error) {
       console.error('Timezone detection failed:', error);
+      // Fallback to Canada in production
+      if (import.meta.env.PROD) {
+        return { country: 'Canada', region: 'Ontario', timezone: 'America/Toronto' };
+      }
       return {};
     }
   };

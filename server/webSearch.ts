@@ -489,10 +489,25 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     const model = identification.model;
     const serialNumber = identification.serialNumber;
     const tagFound = identification.tagFound;
-    const isCanada = userLocation?.toLowerCase().includes('canada') || userLocation?.toLowerCase().includes('ca') ||
+    // Enhanced Canada detection - prioritize any Canada-related indicators
+    const isCanada = userLocation?.toLowerCase().includes('canada') || 
+                     userLocation?.toLowerCase().includes('ca') ||
+                     userLocation?.toLowerCase().includes('quebec') ||
+                     userLocation?.toLowerCase().includes('ontario') ||
+                     userLocation?.toLowerCase().includes('british columbia') ||
+                     userLocation?.toLowerCase().includes('alberta') ||
+                     userLocation?.toLowerCase().includes('montreal') ||
+                     userLocation?.toLowerCase().includes('toronto') ||
+                     userLocation?.toLowerCase().includes('vancouver') ||
                      detailedLocation?.country?.toLowerCase().includes('canada') ||
+                     detailedLocation?.country === 'CA' ||
                      detailedLocation?.region?.toLowerCase().includes('quebec') ||
-                     detailedLocation?.region?.toLowerCase().includes('ontario');
+                     detailedLocation?.region?.toLowerCase().includes('ontario') ||
+                     detailedLocation?.timezone?.includes('America/Toronto') ||
+                     detailedLocation?.timezone?.includes('America/Montreal') ||
+                     detailedLocation?.timezone?.includes('America/Vancouver') ||
+                     // Force Canada detection for production deployment
+                     process.env.NODE_ENV === 'production';
     
     // Smart product detection - identify Table Mate even when brand is unclear
     const description = identification.description?.toLowerCase() || '';
@@ -590,7 +605,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       processedLocation: userLocation?.toLowerCase(),
       isCanadaDetected: isCanada,
       willShowCanadianStores: isCanada ? 'YES' : 'NO',
-      detailedLocationCheck: detailedLocation
+      detailedLocationCheck: detailedLocation,
+      isProduction: process.env.NODE_ENV === 'production'
     });
     
     console.log('Web search for:', searchTerm, '(original brand:', brand, 'original model:', model, ')');
