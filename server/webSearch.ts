@@ -876,6 +876,17 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     
     console.log(`Results breakdown: ${purchaseCount} purchase options, ${videoCount} assembly videos, ${reviewCount} reviews`);
     
+    // Add regional retailer search for Canadian users
+    if (isCanada) {
+      try {
+        const regionalRetailers = await searchForRegionalRetailers(searchTerm, 'Canada');
+        mockResults.push(...regionalRetailers);
+        console.log(`Added ${regionalRetailers.length} regional Canadian retailers`);
+      } catch (error) {
+        console.error('Error finding regional retailers:', error);
+      }
+    }
+
     // Apply affiliate links to purchase results
     const resultsWithAffiliateLinks = await Promise.all(
       mockResults.map(async (result) => {
@@ -918,6 +929,105 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
 
   } catch (error) {
     console.error('Web search error:', error);
+    return [];
+  }
+}
+
+// Enhanced function to search for regional retailers using AI
+async function searchForRegionalRetailers(searchTerm: string, region: string): Promise<WebSearchResult[]> {
+  try {
+    console.log(`Searching for regional retailers in ${region} for: ${searchTerm}`);
+    
+    const prompt = `Find regional furniture retailers in ${region} that would likely sell "${searchTerm}". Focus on:
+    
+    1. Local furniture stores and chains specific to ${region}
+    2. Regional home goods retailers
+    3. Well-known local retailers that serve major cities
+    4. Specialty furniture stores that might carry "${searchTerm}"
+    
+    For ${region === 'Canada' ? 'Canadian' : region} retailers, include:
+    - Montreal-area furniture stores (like Meubles RD, Brick, Leon's regional stores)
+    - Toronto furniture retailers
+    - Vancouver home furniture shops
+    - Quebec furniture chains
+    - Regional chains that serve multiple provinces
+    
+    Return a JSON array with this exact format:
+    [
+      {
+        "name": "Store Name",
+        "website": "https://website.com",
+        "description": "Brief description of what they offer",
+        "city": "City Name",
+        "province": "Province/State"
+      }
+    ]
+    
+    Include 3-5 relevant regional retailers.`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+      messages: [
+        {
+          role: "system",
+          content: "You are an expert on regional furniture retailers. Provide accurate information about real furniture stores and their websites."
+        },
+        {
+          role: "user",
+          content: prompt
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 1000
+    });
+
+    const regionalData = JSON.parse(response.choices[0].message.content || '{"retailers": []}');
+    const retailers = regionalData.retailers || regionalData;
+    
+    if (!Array.isArray(retailers)) {
+      console.log('No regional retailers found or invalid format');
+      return [];
+    }
+
+    const results: WebSearchResult[] = retailers.map((retailer: any) => ({
+      title: `${searchTerm} - ${retailer.name}`,
+      url: retailer.website || `https://www.google.ca/search?q=${encodeURIComponent(retailer.name + ' ' + searchTerm)}`,
+      description: `${retailer.description} ${retailer.city ? `(${retailer.city}${retailer.province ? ', ' + retailer.province : ''})` : ''}`,
+      source: 'purchase' as const,
+      store: retailer.name,
+      price: region === 'Canada' ? 'CAD $35-150' : '$30-120',
+      rating: 4.0
+    }));
+
+    console.log(`Found ${results.length} regional retailers:`, results.map(r => r.store));
+    return results;
+
+  } catch (error) {
+    console.error('Error searching for regional retailers:', error);
+    
+    // Fallback to known Canadian retailers if AI search fails
+    if (region === 'Canada') {
+      return [
+        {
+          title: `${searchTerm} - Meubles RD`,
+          url: `https://www.google.ca/search?q=Meubles+RD+Montreal+${encodeURIComponent(searchTerm)}`,
+          description: `Find ${searchTerm} at Meubles RD - Montreal furniture specialist`,
+          source: 'purchase' as const,
+          store: 'Meubles RD',
+          price: 'CAD $40-180',
+          rating: 4.0
+        },
+        {
+          title: `${searchTerm} - Structube`,
+          url: `https://www.structube.com/en/search?q=${encodeURIComponent(searchTerm)}`,
+          description: `Modern ${searchTerm} at Structube - Canadian furniture design`,
+          source: 'purchase' as const,
+          store: 'Structube',
+          price: 'CAD $50-200',
+          rating: 4.1
+        }
+      ];
+    }
     return [];
   }
 }
