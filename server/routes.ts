@@ -19,7 +19,7 @@ import { z } from "zod";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { generateToken, hashPassword, verifyPassword, verifyToken, type AuthenticatedRequest, authorize, USER_ROLES } from "./auth";
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
-import { searchWebForAssemblyVideos } from "./webSearch.js";
+import { searchWebForAssemblyVideos, searchTrendingFurniture } from "./webSearch.js";
 
 // Configure multer for video uploads
 const uploadDir = 'uploads/videos';
@@ -551,6 +551,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching sponsored products:", error);
       res.status(500).json({ message: "Failed to fetch sponsored products" });
+    }
+  });
+
+  // What's Hot - Trending furniture route (monthly updates from internet searches)
+  app.get("/api/trending-furniture", async (req, res) => {
+    try {
+      console.log('Fetching trending furniture from internet searches...');
+      const trendingProducts = await searchTrendingFurniture();
+      
+      res.json({
+        products: trendingProducts,
+        lastUpdated: trendingProducts.length > 0 ? trendingProducts[0].lastUpdated : new Date(),
+        source: 'Monthly internet search update (non-sponsored)',
+        retailerCount: [...new Set(trendingProducts.map(p => p.retailer))].length,
+        totalProducts: trendingProducts.length,
+        updateFrequency: 'Monthly'
+      });
+    } catch (error) {
+      console.error("Error fetching trending furniture:", error);
+      res.status(500).json({ message: "Failed to fetch trending furniture" });
     }
   });
 
