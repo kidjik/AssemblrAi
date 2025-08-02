@@ -86,20 +86,36 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
     
     const getProductThumbnail = (productTitle: string) => {
       const title = productTitle.toLowerCase();
+      
+      // Specific product thumbnails
       if (title.includes('kivik')) {
-        return 'https://www.ikea.com/ca/en/images/products/kivik-sofa-hillared-dark-blue__0602009_pe680224_s5.jpg';
-      } else if (title.includes('sofa') || title.includes('couch')) {
-        return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60';
-      } else if (title.includes('chair') || title.includes('seat')) {
-        return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60';
-      } else if (title.includes('table') || title.includes('desk')) {
-        return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60';
+        return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+      } else if (title.includes('billy') || title.includes('bookcase')) {
+        return 'https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+      } else if (title.includes('hemnes') || title.includes('daybed')) {
+        return 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+      } else if (title.includes('malm') || title.includes('bed frame')) {
+        return 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+        
+      // Category-based thumbnails
+      } else if (title.includes('sofa') || title.includes('couch') || title.includes('sectional')) {
+        return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+      } else if (title.includes('chair') || title.includes('seat') || title.includes('armchair')) {
+        return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+      } else if (title.includes('table') || title.includes('desk') || title.includes('dining')) {
+        return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
       } else if (title.includes('bed') || title.includes('mattress')) {
-        return 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60';
-      } else if (title.includes('storage') || title.includes('shelf')) {
-        return 'https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60';
+        return 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+      } else if (title.includes('storage') || title.includes('shelf') || title.includes('cabinet') || title.includes('bench')) {
+        return 'https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+      } else if (title.includes('tv stand') || title.includes('entertainment')) {
+        return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+      } else if (title.includes('patio') || title.includes('outdoor') || title.includes('wicker')) {
+        return 'https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
       }
-      return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60';
+      
+      // Default fallback
+      return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
     };
 
     const getProductUrl = (productTitle: string, retailer: string) => {
