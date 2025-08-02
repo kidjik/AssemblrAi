@@ -138,25 +138,28 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
     setUserLocation(detectUserLocation());
   }, []);
 
-  const { data: bestsellerProducts = [], isLoading, error } = useQuery<BestSellerProduct[]>({
-    queryKey: ["/api/manufacturer-hot-products", userLocation],
+  const { data: trendingData, isLoading, error } = useQuery({
+    queryKey: ["/api/trending-furniture"],
     queryFn: async () => {
-      const response = await fetch(`/api/manufacturer-hot-products?location=${userLocation}`);
+      const response = await fetch(`/api/trending-furniture`);
       if (!response.ok) {
-        throw new Error("Failed to fetch manufacturer bestsellers");
+        throw new Error("Failed to fetch trending furniture");
       }
       return response.json();
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes cache
-    gcTime: 10 * 60 * 1000, // 10 minutes garbage collection
+    staleTime: 30 * 60 * 1000, // 30 minutes cache for monthly data
+    gcTime: 60 * 60 * 1000, // 1 hour garbage collection
   });
+
+  const trendingProducts = trendingData?.products || [];
 
   if (isLoading) {
     return (
       <div className="space-y-4">
         <div className="flex items-center gap-2 mb-4">
           <Flame className="w-5 h-5 text-orange-500" />
-          <h2 className="text-lg font-semibold text-gray-800">Manufacturer Bestsellers</h2>
+          <h2 className="text-lg font-semibold text-gray-800">What's Hot - Trending Furniture</h2>
+          <Badge className="bg-blue-100 text-blue-800 text-xs">Monthly Updates</Badge>
         </div>
         <div className="grid gap-4">
           {[1, 2, 3].map((i) => (
@@ -177,10 +180,12 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
       <div className="space-y-4">
         <div className="flex items-center gap-2 mb-4">
           <Flame className="w-5 h-5 text-orange-500" />
-          <h2 className="text-lg font-semibold text-gray-800">Manufacturer Bestsellers</h2>
+          <h2 className="text-lg font-semibold text-gray-800">What's Hot - Trending Furniture</h2>
+          <Badge className="bg-red-100 text-red-800 text-xs">Error</Badge>
         </div>
         <div className="text-center py-8 text-gray-500">
-          <p>Unable to load bestseller data</p>
+          <p>Unable to load trending furniture data</p>
+          <p className="text-xs mt-1">Add OpenAI API key to enable internet searches</p>
         </div>
       </div>
     );
@@ -190,41 +195,46 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-4">
         <Flame className="w-5 h-5 text-orange-500" />
-        <h2 className="text-lg font-semibold text-gray-800">Manufacturer Bestsellers</h2>
+        <h2 className="text-lg font-semibold text-gray-800">What's Hot - Trending Furniture</h2>
         <Badge variant="secondary" className="text-xs">
-          Real Data
+          {trendingData?.source || 'Internet Search'}
         </Badge>
       </div>
 
+      {trendingData?.lastUpdated && (
+        <div className="text-xs text-gray-500 mb-3">
+          Last updated: {new Date(trendingData.lastUpdated).toLocaleDateString()} • 
+          {trendingData.totalProducts} products from {trendingData.retailerCount} retailers
+        </div>
+      )}
+
       <div className="grid gap-3">
-        {bestsellerProducts.slice(0, 6).map((product) => (
-          <Card key={product.id} className="hover:shadow-lg transition-shadow border-l-4 border-l-orange-500">
+        {trendingProducts.slice(0, 12).map((product, index) => (
+          <Card key={`${product.retailer}-${index}`} className="hover:shadow-lg transition-shadow border-l-4 border-l-orange-500">
             <CardContent className="p-4">
               <div className="flex justify-between items-start mb-2">
                 <div className="flex-1">
-                  <h3 className="font-semibold text-sm mb-1 line-clamp-2">{product.name}</h3>
-                  <p className="text-xs text-gray-600">{product.brand}</p>
+                  <h3 className="font-semibold text-sm mb-1 line-clamp-2">{product.title}</h3>
+                  <p className="text-xs text-gray-600">{product.retailer}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  {product.isBestSeller && (
-                    <Badge className="bg-red-100 text-red-800 text-xs">
-                      Bestseller
-                    </Badge>
-                  )}
-                  {product.isTopRated && (
+                  <Badge className="bg-orange-100 text-orange-800 text-xs">
+                    Trending
+                  </Badge>
+                  {product.rating && product.rating >= 4.0 && (
                     <Badge className="bg-yellow-100 text-yellow-800 text-xs">
                       <Star className="w-3 h-3 mr-1" />
-                      Top Rated
+                      {product.rating.toFixed(1)}
                     </Badge>
                   )}
                 </div>
               </div>
 
-              {product.thumbnailUrl && (
+              {product.thumbnail && (
                 <div className="mb-3">
                   <img
-                    src={product.thumbnailUrl}
-                    alt={product.name}
+                    src={product.thumbnail}
+                    alt={product.title}
                     className="w-full h-20 object-cover rounded-lg shadow-sm"
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
@@ -237,36 +247,19 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
               <div className="flex justify-between items-center mb-3">
                 <div className="text-sm">
                   <span className="font-medium text-green-700">
-                    {formatPrice(product.price, product.currency, userLocation)}
+                    {product.price}
                   </span>
                 </div>
                 <div className="flex items-center gap-1 text-xs text-gray-500">
-                  <Eye className="w-3 h-3" />
-                  {formatViews(product.monthlyViews)}
-                  <MapPin className="w-3 h-3 ml-1" />
-                  {userLocation}
+                  <TrendingUp className="w-3 h-3" />
+                  {product.retailer}
                 </div>
               </div>
 
-              <div className="flex justify-between items-center mb-3">
-                <div className="flex gap-1">
-                  <Badge variant="outline" className="text-xs">
-                    {product.category.replace('-', ' ')}
-                  </Badge>
-                  {product.assemblyDifficulty && (
-                    <Badge 
-                      className={`text-xs ${getDifficultyColor(product.assemblyDifficulty)}`}
-                      title={`Assembly difficulty based on user reviews`}
-                    >
-                      {getDifficultyDescription(product.assemblyDifficulty)}
-                    </Badge>
-                  )}
-                </div>
-                {product.salesRank && (
-                  <div className="text-xs text-gray-500">
-                    Rank #{product.salesRank}
-                  </div>
-                )}
+              <div className="mb-3">
+                <p className="text-xs text-gray-600 line-clamp-2">
+                  {product.description}
+                </p>
               </div>
 
               <div className="flex gap-2">
@@ -274,41 +267,24 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
                   size="sm" 
                   className="flex-1 bg-orange-600 hover:bg-orange-700 text-xs"
                   onClick={() => {
-                    const searchUrl = getRetailerSearchUrl(product, userLocation);
-                    window.open(searchUrl, '_blank');
+                    window.open(product.url, '_blank');
                   }}
                 >
                   <ExternalLink className="w-3 h-3 mr-1" />
-                  {product.retailerName ? `View on ${product.retailerName}` : `Find ${product.brand}`}
+                  View on {product.retailer}
                 </Button>
-                
-                {onOpenProduct && (
-                  <Button 
-                    variant="outline"
-                    size="sm" 
-                    className="flex-1 text-xs"
-                    onClick={() => onOpenProduct(product.id)}
-                  >
-                    Assembly Video
-                  </Button>
-                )}
               </div>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      {bestsellerProducts.length === 0 && (
+      {trendingProducts.length === 0 && !isLoading && (
         <div className="text-center py-8 text-gray-500">
-          <p>No bestseller data available</p>
+          <p>No trending furniture data available</p>
+          <p className="text-xs mt-1">Add OpenAI API key to fetch real trending data</p>
         </div>
       )}
-
-      <div className="text-center pt-4 border-t">
-        <p className="text-xs text-gray-500">
-          Bestseller data from verified manufacturer partners • Updated daily
-        </p>
-      </div>
     </div>
   );
 }

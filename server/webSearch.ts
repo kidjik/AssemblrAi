@@ -30,6 +30,109 @@ interface FurnitureIdentification {
 import { estimateFurniturePrice } from './ai.js';
 import { createAffiliateLink } from './affiliate.js';
 
+// Daily cache for What's Hot trending furniture
+interface TrendingProduct {
+  title: string;
+  price: string;
+  url: string;
+  retailer: string;
+  rating?: number;
+  thumbnail?: string;
+  description: string;
+  lastUpdated: Date;
+}
+
+// Cache for daily trending products
+let trendingCache: { 
+  products: TrendingProduct[], 
+  lastUpdate: Date | null 
+} = { products: [], lastUpdate: null };
+
+// Major furniture retailers for What's Hot searches
+const MAJOR_FURNITURE_RETAILERS = [
+  { name: 'IKEA', searchQuery: 'site:ikea.com best selling furniture 2025' },
+  { name: 'Wayfair', searchQuery: 'site:wayfair.com bestseller furniture trending' },
+  { name: 'West Elm', searchQuery: 'site:westelm.com popular furniture best sellers' },
+  { name: 'CB2', searchQuery: 'site:cb2.com trending furniture top rated' },
+  { name: 'Article', searchQuery: 'site:article.com best selling modern furniture' },
+  { name: 'Home Depot', searchQuery: 'site:homedepot.com best selling furniture' },
+  { name: 'Costco', searchQuery: 'site:costco.com furniture bestsellers' }
+];
+
+// Search for daily trending furniture from major retailers
+export async function searchTrendingFurniture(): Promise<TrendingProduct[]> {
+  // Check if cache is still valid (less than 30 days old for monthly updates)
+  const now = new Date();
+  const monthlyUpdateInterval = 30 * 24 * 60 * 60 * 1000; // 30 days in milliseconds
+  if (trendingCache.lastUpdate && 
+      (now.getTime() - trendingCache.lastUpdate.getTime()) < monthlyUpdateInterval &&
+      trendingCache.products.length > 0) {
+    console.log('Returning cached trending furniture data (monthly update cycle)');
+    return trendingCache.products;
+  }
+
+  console.log('Fetching fresh trending furniture data from internet (monthly update)...');
+  const allProducts: TrendingProduct[] = [];
+
+  try {
+    // Search each major retailer for their best-selling furniture
+    for (const retailer of MAJOR_FURNITURE_RETAILERS) {
+      try {
+        console.log(`Searching ${retailer.name} for trending furniture...`);
+        
+        // Use web search to find trending products
+        const searchResults = await performProductSearch(
+          `${retailer.searchQuery} trending furniture best sellers 2025`,
+          { category: 'furniture', productType: 'furniture' } as FurnitureIdentification,
+          null, // sessionId
+          3 // maxResults - Top 3 products per retailer
+        );
+
+        // Process results for this retailer
+        const retailerProducts = searchResults
+          .filter((result: WebSearchResult) => result.store && result.store.toLowerCase().includes(retailer.name.toLowerCase()))
+          .slice(0, 3) // Top 3 per retailer
+          .map((result: WebSearchResult) => ({
+            title: result.title,
+            price: result.price || result.estimatedPrice || 'Price varies',
+            url: result.url,
+            retailer: retailer.name,
+            rating: result.rating,
+            thumbnail: result.thumbnail,
+            description: result.description,
+            lastUpdated: now
+          }));
+
+        allProducts.push(...retailerProducts);
+        console.log(`Found ${retailerProducts.length} trending products from ${retailer.name}`);
+
+        // Add small delay between retailer searches to be respectful
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+      } catch (retailerError) {
+        console.error(`Error searching ${retailer.name}:`, retailerError);
+        // Continue with other retailers even if one fails
+      }
+    }
+
+    // Update cache with fresh data
+    trendingCache.products = allProducts;
+    trendingCache.lastUpdate = now;
+    
+    console.log(`Successfully cached ${allProducts.length} trending furniture products`);
+    return allProducts;
+
+  } catch (error) {
+    console.error('Error fetching trending furniture:', error);
+    // Return cached data if available, even if stale
+    if (trendingCache.products.length > 0) {
+      console.log('Returning stale cached data due to search error');
+      return trendingCache.products;
+    }
+    return [];
+  }
+}
+
 // Quality-based ranking function to prioritize best search results
 function rankResultsByQuality(results: WebSearchResult[], identification: FurnitureIdentification, userLocation?: string): WebSearchResult[] {
   const searchTerm = identification.name.toLowerCase();
