@@ -185,7 +185,7 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
         </div>
         <div className="text-center py-8 text-gray-500">
           <p>Unable to load trending furniture data</p>
-          <p className="text-xs mt-1">Add OpenAI API key to enable internet searches</p>
+          <p className="text-xs mt-1">OpenAI API quota exceeded - Add credits to enable real trending data</p>
         </div>
       </div>
     );
@@ -282,7 +282,8 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
       {trendingProducts.length === 0 && !isLoading && (
         <div className="text-center py-8 text-gray-500">
           <p>No trending furniture data available</p>
-          <p className="text-xs mt-1">Add OpenAI API key to fetch real trending data</p>
+          <p className="text-xs mt-1">OpenAI API quota exceeded - Add credits to your account</p>
+          <p className="text-xs mt-1">Visit platform.openai.com to add billing credits</p>
         </div>
       )}
     </div>
