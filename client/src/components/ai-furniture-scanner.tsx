@@ -509,16 +509,30 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                       <span className="text-xs text-green-700 dark:text-green-400">
                         📍 {location.city ? `${location.city}, ` : ''}{location.region || location.country || 'Location detected'}
                       </span>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => {
+                          console.log('Refresh location button clicked');
+                          requestLocation();
+                        }}
+                        className="text-xs h-6 px-2 ml-1 text-blue-600 hover:text-blue-800"
+                      >
+                        Refresh
+                      </Button>
                     </>
                   ) : locationError ? (
                     <>
                       <MapPin className="h-4 w-4 text-orange-500" />
-                      <span className="text-xs text-orange-600 dark:text-orange-400">Location unavailable</span>
+                      <span className="text-xs text-orange-600 dark:text-orange-400">{locationError}</span>
                       <Button 
                         variant="ghost" 
                         size="sm" 
-                        onClick={requestLocation}
-                        className="text-xs h-6 px-2 ml-1"
+                        onClick={() => {
+                          console.log('Enable location button clicked');
+                          requestLocation();
+                        }}
+                        className="text-xs h-6 px-2 ml-1 text-blue-600 hover:text-blue-800"
                       >
                         Enable
                       </Button>
@@ -526,7 +540,18 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                   ) : (
                     <>
                       <MapPin className="h-4 w-4 text-gray-400" />
-                      <span className="text-xs text-muted-foreground">Getting location...</span>
+                      <span className="text-xs text-muted-foreground">Location detection available</span>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => {
+                          console.log('Get location button clicked');
+                          requestLocation();
+                        }}
+                        className="text-xs h-6 px-2 ml-1 text-blue-600 hover:text-blue-800"
+                      >
+                        Detect
+                      </Button>
                     </>
                   )}
                 </div>

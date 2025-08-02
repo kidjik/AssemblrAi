@@ -50,11 +50,15 @@ export function useGeolocation(): UseGeolocationResult {
   };
 
   const requestLocation = () => {
+    console.log('🌍 requestLocation called');
+    
     if (!navigator.geolocation) {
+      console.log('❌ Geolocation not supported');
       setError('Geolocation is not supported by this browser');
       return;
     }
 
+    console.log('🔄 Starting geolocation request...');
     setIsLoading(true);
     setError(null);
 
