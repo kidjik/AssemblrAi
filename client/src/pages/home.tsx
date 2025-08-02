@@ -14,7 +14,7 @@ import AllCategories from "./all-categories";
 import TrendingFurniture from "@/components/trending-furniture";
 import homeVisionLogo from "@/assets/home-vision-logo.svg";
 
-import { BusinessManagementDashboard } from "@/components/business-management-dashboard";
+import { BusinessManagementDashboard } from "../components/business-management-dashboard";
 import CopyrightNotice from "@/components/copyright-notice";
 import { AIProductScanner } from "@/components/ai-furniture-scanner";
 import { Input } from "@/components/ui/input";
@@ -272,7 +272,10 @@ export default function Home() {
                   variant="ghost" 
                   size="sm" 
                   className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
-                  onClick={() => setShowBusinessManagement(true)}
+                  onClick={() => {
+                    console.log('Business Management button clicked, user role:', user.role);
+                    setShowBusinessManagement(true);
+                  }}
                   title="Business Management"
                 >
                   <Building2 className="w-4 h-4" />
