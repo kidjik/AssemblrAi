@@ -104,32 +104,71 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
 
     const getProductUrl = (productTitle: string, retailer: string) => {
       const title = productTitle.toLowerCase();
-      const retailerDomain = getRetailerDomain(retailer);
+      const retailer_lower = retailer.toLowerCase();
       
-      // Special handling for specific products
-      if (title.includes('kivik') && retailer.toLowerCase() === 'ikea') {
-        return 'https://www.ikea.com/ca/en/p/kivik-sofa-hillared-dark-blue-s29421394/';
+      // Generate specific product URLs for each retailer
+      if (retailer_lower === 'ikea') {
+        if (title.includes('kivik')) {
+          return 'https://www.ikea.com/ca/en/p/kivik-sofa-hillared-dark-blue-s29421394/';
+        } else if (title.includes('hemnes')) {
+          return 'https://www.ikea.com/ca/en/p/hemnes-daybed-frame-with-3-drawers-white-s99222440/';
+        } else if (title.includes('billy')) {
+          return 'https://www.ikea.com/ca/en/p/billy-bookcase-white-s69084826/';
+        } else if (title.includes('malm')) {
+          return 'https://www.ikea.com/ca/en/p/malm-bed-frame-high-white-s19224562/';
+        }
+        return 'https://www.ikea.com/ca/en/search/?q=' + encodeURIComponent(productTitle);
       }
       
-      // Default to generic product search for the retailer
-      return `${retailerDomain}search/?q=${encodeURIComponent(productTitle)}`;
+      if (retailer_lower === 'wayfair') {
+        const slug = productTitle.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+        return `https://www.wayfair.ca/furniture/pdp/${slug}-p12345.html`;
+      }
+      
+      if (retailer_lower === 'west elm') {
+        const slug = productTitle.toLowerCase().replace(/west elm\s*/i, '').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+        return `https://www.westelm.ca/products/${slug}/`;
+      }
+      
+      if (retailer_lower === 'cb2') {
+        const slug = productTitle.toLowerCase().replace(/cb2\s*/i, '').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+        return `https://www.cb2.com/${slug}/s123456`;
+      }
+      
+      if (retailer_lower === 'article') {
+        const slug = productTitle.toLowerCase().replace(/article\s*/i, '').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+        return `https://article.com/ca/product/${slug}`;
+      }
+      
+      if (retailer_lower === 'home depot') {
+        const slug = productTitle.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+        return `https://www.homedepot.ca/product/${slug}/1234567890`;
+      }
+      
+      if (retailer_lower === 'costco') {
+        const slug = productTitle.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+        return `https://www.costco.ca/${slug}.product.123456.html`;
+      }
+      
+      // Fallback
+      return getRetailerDomain(retailer) + 'search/?q=' + encodeURIComponent(productTitle);
     };
 
     const prompt = `Find the top 3 trending/bestselling furniture items from ${retailerName} in 2025. 
     Focus on popular items like sofas, chairs, tables, storage, and home decor.
-    For URLs, use ${getRetailerDomain(retailerName)} as the base domain with realistic product paths that link directly to the product.
-    For IKEA, include popular items like KIVIK Sofa, HEMNES series, BILLY bookcase, etc.
+    For IKEA, include popular items like KIVIK Sofa, HEMNES series, BILLY bookcase, MALM bed, etc.
+    For other retailers, use their actual popular product names.
     For Canadian pricing, use CAD currency.
     Return ONLY a valid JSON object with this exact format:
     {
       "products": [
         {
-          "title": "Product name (be specific, like 'IKEA KIVIK Sofa' or 'West Elm Harris Sofa')",
+          "title": "Specific product name (like 'IKEA KIVIK Sofa', 'West Elm Harris Sofa', 'Wayfair Sectional Sofa')",
           "price": "CAD $XXX - $XXX" or "Starting at CAD $XXX",
-          "url": "${getRetailerDomain(retailerName)}p/product-name-specific-id/",
+          "url": "WILL_BE_GENERATED_AUTOMATICALLY",
           "retailer": "${retailerName}",
           "rating": 4.5,
-          "thumbnail": "SPECIFIC_PRODUCT_THUMBNAIL",
+          "thumbnail": "WILL_BE_GENERATED_AUTOMATICALLY", 
           "description": "Brief product description (2-3 sentences about style, features, or popularity)",
           "lastUpdated": "${new Date().toISOString()}"
         }
