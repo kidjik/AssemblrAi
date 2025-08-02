@@ -8,7 +8,7 @@ Preferred communication style: Simple, everyday language.
 Brand name: "Home Vision AI" with slogan "See It • Shop It • Own It" used throughout the application. The app is an innovative mobile platform that uses advanced AI scanning through phone cameras to identify household goods (furniture, appliances, fixtures), provide purchase links, and generate step-by-step video instructions for assembly or installation. Perfect for home decorating, renovations, and furniture assembly needs.
 
 ## Business Model
-Home Vision AI generates revenue through affiliate commissions when users make purchases via AI scanner recommendations. All affiliate revenue goes to Home Vision AI (not individual users). The affiliate system operates transparently in the background - users simply get helpful purchase links, while the business earns commissions.
+Home Vision AI is a pure AI scanning tool focused on furniture identification and assembly video recommendations without revenue generation. The app helps users identify household items and find assembly instructions through advanced AI vision technology.
 
 ## System Architecture
 
@@ -41,7 +41,7 @@ Home Vision AI generates revenue through affiliate commissions when users make p
 - **Sponsored Content**: Monetization through sponsored assembly videos with purchase links.
 - **Advertisement Management**: Comprehensive sponsor dashboard for campaign management and analytics.
 - **Partnership Management**: Retailer partnership dashboard for manufacturer onboarding, application tracking, and document verification.
-- **Affiliate Revenue System**: Home Vision AI earns affiliate commissions when users make purchases through AI scanner recommendations. Includes automatic affiliate link generation, region-specific programs (US/Canada), and admin revenue tracking dashboard. Currently 13 affiliate programs (5 US + 8 Canadian retailers) with 2.5%-8% commission rates. **LIVE ACCOUNT: Amazon Canada Associates (hvaiapps-20) - 3.5% commission on real purchases.**
+
 - **Copyright Protection**: AI-powered content screening, DMCA compliance, and a three-strike enforcement policy.
 - **Dual Authentication**: Users can sign in with password, Google, or Replit accounts.
 - **Guest Mode**: Allows users to browse and use most app features without authentication.
@@ -55,9 +55,11 @@ Home Vision AI generates revenue through affiliate commissions when users make p
 - **Fallback Retailers**: Added Meubles RD, Structube, Déco Découverte, and Tanguay as Canadian local options
 - **Furniture Store Prioritization**: Implemented massive +500 point boost for furniture specialists vs -200 penalty for hardware stores
 - **Geolocation Services**: Added precise location detection with reverse geocoding for enhanced regional retailer targeting
-- **Database Cleanup**: Removed all demo affiliate programs from database - only live Amazon Canada account (hvaiapps-20) remains
-- **Dashboard Live Mode**: Fixed affiliate dashboard filtering to show only real revenue data from live accounts
-- **Status**: Production-ready with live Amazon Canada affiliate tracking and genuine revenue reporting
+- **Major Architecture Change**: Completely removed affiliate program system from application
+- **Database Cleanup**: Dropped all affiliate-related tables (affiliate_programs, affiliate_clicks) and removed all affiliate code
+- **Code Simplification**: Removed affiliate imports, routes, components, dashboard, and tracking logic from entire codebase
+- **Focus Shift**: App now purely focuses on AI furniture scanning and identification without revenue generation
+- **Status**: Pure AI scanning tool without affiliate monetization
 - **Date**: August 2025
 
 ## External Dependencies

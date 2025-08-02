@@ -9,9 +9,7 @@ interface WebSearchResult {
   store?: string;
   estimatedPrice?: string;
   priceConfidence?: number;
-  retailerName?: string; // For affiliate tracking
-  isAffiliate?: boolean; // Whether this link has affiliate tracking
-  commissionRate?: number; // Commission percentage for affiliate links
+
 }
 
 interface FurnitureIdentification {
@@ -28,7 +26,7 @@ interface FurnitureIdentification {
 }
 
 import { estimateFurniturePrice } from './ai.js';
-import { createAffiliateLink } from './affiliate.js';
+
 import OpenAI from 'openai';
 
 // Daily cache for What's Hot trending furniture
@@ -1154,43 +1152,12 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       }
     }
 
-    // Apply affiliate links to purchase results
-    const resultsWithAffiliateLinks = await Promise.all(
-      mockResults.map(async (result) => {
-        if (result.source === 'purchase' && result.store) {
-          try {
-            const affiliateLink = await createAffiliateLink(
-              result.url,
-              result.store.toLowerCase(),
-              searchTerm,
-              sessionData?.userAgent,
-              sessionData?.ipAddress,
-              sessionData?.sessionId,
-              userLocation
-            );
-            
-            return {
-              ...result,
-              url: affiliateLink.url,
-              retailerName: result.store.toLowerCase(),
-              isAffiliate: affiliateLink.isAffiliate,
-              commissionRate: affiliateLink.commissionRate,
-              description: result.description
-            };
-          } catch (error) {
-            console.error(`Error applying affiliate link for ${result.store}:`, error);
-            return result; // Return original result if affiliate link fails
-          }
-        }
-        return result;
-      })
-    );
+    const resultsWithAffiliateLinks = mockResults;
 
     // Quality-based ranking instead of retailer preference
     const rankedResults = rankResultsByQuality(resultsWithAffiliateLinks, identification, userLocation);
     
-    const affiliateCount = rankedResults.filter(r => r.isAffiliate).length;
-    console.log(`✅ Results ranked by quality with ${affiliateCount} affiliate links for commission earning`);
+    console.log(`✅ Results ranked by quality`);
     
     return rankedResults;
 

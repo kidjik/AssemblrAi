@@ -275,73 +275,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Affiliate Program API Routes
-  
-  // Get all affiliate programs (public endpoint for transparency)
-  app.get('/api/affiliate-programs', async (req, res) => {
-    try {
-      const programs = await storage.getAllAffiliatePrograms();
-      res.json(programs);
-    } catch (error) {
-      console.error('Error fetching affiliate programs:', error);
-      res.status(500).json({ error: 'Failed to fetch affiliate programs' });
-    }
-  });
 
-  // Get affiliate statistics (accessible to logged in users)
-  app.get('/api/affiliate-stats', async (req, res) => {
-    try {
-      const days = parseInt(req.query.days as string) || 30;
-      const programs = await storage.getActiveAffiliatePrograms();
-      
-      const stats = await Promise.all(
-        programs.map(async (program) => {
-          const clickStats = await storage.getClickStats(program.id, days);
-          return {
-            ...program,
-            ...clickStats
-          };
-        })
-      );
-
-      res.json(stats);
-    } catch (error) {
-      console.error('Error fetching affiliate stats:', error);
-      res.status(500).json({ error: 'Failed to fetch affiliate statistics' });
-    }
-  });
-
-  // Get recent affiliate clicks (accessible to logged in users)
-  app.get('/api/affiliate-clicks', async (req, res) => {
-    try {
-      const programId = req.query.programId ? parseInt(req.query.programId as string) : undefined;
-      const limit = parseInt(req.query.limit as string) || 100;
-      
-      const clicks = await storage.getAffiliateClicks(programId, limit);
-      res.json(clicks);
-    } catch (error) {
-      console.error('Error fetching affiliate clicks:', error);
-      res.status(500).json({ error: 'Failed to fetch affiliate clicks' });
-    }
-  });
-
-  // Update affiliate program (admin only)
-  app.patch('/api/affiliate-programs/:id', isAuthenticated, authorize(['admin']), async (req: AuthenticatedRequest, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const updates = req.body;
-      
-      const program = await storage.updateAffiliateProgram(id, updates);
-      if (!program) {
-        return res.status(404).json({ error: 'Affiliate program not found' });
-      }
-      
-      res.json(program);
-    } catch (error) {
-      console.error('Error updating affiliate program:', error);
-      res.status(500).json({ error: 'Failed to update affiliate program' });
-    }
-  });
 
   // Video serving endpoint with range support for better buffering
   app.get("/api/videos/:filename", (req, res) => {
