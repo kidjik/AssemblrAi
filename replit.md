@@ -55,15 +55,15 @@ Home Vision AI generates revenue through affiliate commissions, particularly thr
 - **Fallback Retailers**: Added Meubles RD, Structube, Déco Découverte, and Tanguay as Canadian local options
 - **Furniture Store Prioritization**: Implemented massive +500 point boost for furniture specialists vs -200 penalty for hardware stores
 - **Geolocation Services**: Added precise location detection with reverse geocoding for enhanced regional retailer targeting
-- **Major Architecture Change**: Completely removed affiliate program system from application
-- **Database Cleanup**: Dropped all affiliate-related tables (affiliate_programs, affiliate_clicks) and removed all affiliate code
-- **Code Simplification**: Removed affiliate imports, routes, components, dashboard, and tracking logic from entire codebase
-- **Focus Shift**: App now purely focuses on AI furniture scanning and identification without revenue generation
+- **Amazon Canada Affiliate Integration**: Successfully implemented affiliate link generation with hvaiapps-20 affiliate ID
+- **Revenue Generation**: AI scanner now generates Amazon affiliate links for commission tracking on furniture purchases
+- **Mobile App Compatibility**: Affiliate links work across both web and Amazon mobile app for seamless commission tracking
+- **Regional Optimization**: Fixed Canadian Amazon link generation to use amazon.ca domain with proper affiliate tagging
 - **Business Management Consolidation**: Combined sponsorship and partnership dashboards into unified Business Management Dashboard accessible only to super-admin users
 - **Role System Enhancement**: Added "super-admin" role for restricted business management access
 - **Dashboard Unification**: Single tabbed interface with Sponsorship Management and Partnership Management sections
 - **Access Control**: Business Management features restricted to super-admin role only
-- **Status**: Pure AI scanning tool without affiliate monetization, with consolidated admin interface
+- **Status**: AI scanning tool with active Amazon Canada affiliate monetization (hvaiapps-20), generating revenue through furniture purchase referrals
 - **Date**: August 2025
 
 ## External Dependencies
