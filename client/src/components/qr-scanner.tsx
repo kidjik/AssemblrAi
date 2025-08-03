@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { X, QrCode, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Product } from "@shared/schema";
 import jsQR from "jsqr";
 
@@ -298,6 +298,9 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
       <DialogContent className="max-w-md mx-auto p-0 overflow-hidden">
         <DialogHeader className="p-4 border-b">
           <DialogTitle className="text-app-dark">Scan QR Code</DialogTitle>
+          <DialogDescription className="text-sm text-muted-foreground">
+            Point your camera at a QR code to scan it automatically
+          </DialogDescription>
         </DialogHeader>
 
         {/* Camera Feed Area */}

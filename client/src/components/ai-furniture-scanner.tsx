@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { useGeolocation, type GeolocationData } from '../hooks/useGeolocation';
@@ -486,6 +486,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
             <Search className="w-5 h-5" />
             AI Product Scanner
           </DialogTitle>
+          <DialogDescription className="text-sm text-muted-foreground">
+            Take a photo of furniture, appliances, home products, or QR codes to find assembly videos and purchase options
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 p-1">
