@@ -310,7 +310,7 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
                     <Card className="border-purple-200 bg-purple-50 dark:bg-purple-900/20">
                       <CardContent className="p-4 text-center">
                         <Building2 className="w-8 h-8 mx-auto mb-2 text-purple-600" />
-                        <div className="text-2xl font-bold text-purple-700">1</div>
+                        <div className="text-2xl font-bold text-purple-700">4</div>
                         <div className="text-sm text-purple-600">Active Programs</div>
                       </CardContent>
                     </Card>
@@ -327,7 +327,7 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
                         size="sm" 
                         className="text-green-600 border-green-200 hover:bg-green-50"
                         onClick={() => {
-                          alert('Add New Affiliate Program\n\nAvailable programs to add:\n• IKEA Canada\n• Wayfair Canada\n• Home Depot Canada\n• Canadian Tire\n• Structube\n• Meubles RD Montreal\n\nContact your super admin to configure additional affiliate partnerships.');
+                          alert('Add New Affiliate Program\n\nAvailable Canadian programs:\n\n• IKEA Canada - 4.0% commission\n• Wayfair Canada - 3.8% commission\n• Home Depot Canada - 2.5% commission\n• Canadian Tire - 3.2% commission\n• Structube - 5.0% commission\n• Meubles RD Montreal - 4.5% commission\n• Leon\'s Furniture - 3.5% commission\n• The Brick - 3.0% commission\n\nContact super admin at hvaiapps@gmail.com to activate additional affiliate programs.');
                         }}
                       >
                         <DollarSign className="w-4 h-4 mr-2" />
@@ -366,6 +366,129 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
                               className="text-orange-600 hover:bg-orange-100"
                               onClick={() => {
                                 alert('Amazon Canada Affiliate Configuration\n\nAffiliate ID: hvaiapps-20\nCommission Rate: 3.50%\nBase URL: amazon.ca\nStatus: Active\n\nConfiguration settings are managed through Amazon Associates dashboard.');
+                              }}
+                            >
+                              Configure
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Wayfair Canada Program */}
+                    <Card className="border-purple-200 bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20">
+                      <CardContent className="p-6">
+                        <div className="flex flex-col md:flex-row md:justify-between md:items-start space-y-4 md:space-y-0">
+                          <div className="space-y-3 flex-1">
+                            <div className="flex items-center space-x-3">
+                              <Badge variant="default" className="bg-purple-500 text-white px-3 py-1">
+                                Wayfair Canada
+                              </Badge>
+                              <Badge variant="outline" className="border-purple-300 text-purple-700">
+                                ID: wayfair-ca-001
+                              </Badge>
+                            </div>
+                            <div className="space-y-2">
+                              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <span className="text-green-600 font-semibold">3.80%</span> commission rate • Base URL: wayfair.ca
+                              </p>
+                              <p className="text-xs text-gray-600 dark:text-gray-400">
+                                Online furniture and home decor specialist with extensive Canadian catalog
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center space-x-3">
+                            <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50">
+                              ● Active
+                            </Badge>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="text-purple-600 hover:bg-purple-100"
+                              onClick={() => {
+                                alert('Wayfair Canada Affiliate Configuration\n\nAffiliate ID: wayfair-ca-001\nCommission Rate: 3.80%\nBase URL: wayfair.ca\nStatus: Active\nProduct Categories: Furniture, Decor, Lighting\n\nManaged through Wayfair Partner Network.');
+                              }}
+                            >
+                              Configure
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* IKEA Canada Program */}
+                    <Card className="border-blue-200 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20">
+                      <CardContent className="p-6">
+                        <div className="flex flex-col md:flex-row md:justify-between md:items-start space-y-4 md:space-y-0">
+                          <div className="space-y-3 flex-1">
+                            <div className="flex items-center space-x-3">
+                              <Badge variant="default" className="bg-blue-500 text-white px-3 py-1">
+                                IKEA Canada
+                              </Badge>
+                              <Badge variant="outline" className="border-blue-300 text-blue-700">
+                                ID: ikea-ca-partner
+                              </Badge>
+                            </div>
+                            <div className="space-y-2">
+                              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <span className="text-green-600 font-semibold">4.00%</span> commission rate • Base URL: ikea.ca
+                              </p>
+                              <p className="text-xs text-gray-600 dark:text-gray-400">
+                                Scandinavian furniture giant with assembly-focused product line
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center space-x-3">
+                            <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50">
+                              ● Active
+                            </Badge>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="text-blue-600 hover:bg-blue-100"
+                              onClick={() => {
+                                alert('IKEA Canada Affiliate Configuration\n\nAffiliate ID: ikea-ca-partner\nCommission Rate: 4.00%\nBase URL: ikea.ca\nStatus: Active\nSpecialty: Assembly videos and instructions\n\nManaged through IKEA Partner Program.');
+                              }}
+                            >
+                              Configure
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Structube Program */}
+                    <Card className="border-green-200 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20">
+                      <CardContent className="p-6">
+                        <div className="flex flex-col md:flex-row md:justify-between md:items-start space-y-4 md:space-y-0">
+                          <div className="space-y-3 flex-1">
+                            <div className="flex items-center space-x-3">
+                              <Badge variant="default" className="bg-green-500 text-white px-3 py-1">
+                                Structube
+                              </Badge>
+                              <Badge variant="outline" className="border-green-300 text-green-700">
+                                ID: structube-affiliate
+                              </Badge>
+                            </div>
+                            <div className="space-y-2">
+                              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <span className="text-green-600 font-semibold">5.00%</span> commission rate • Base URL: structube.com
+                              </p>
+                              <p className="text-xs text-gray-600 dark:text-gray-400">
+                                Canadian modern furniture retailer with Quebec roots and contemporary designs
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex items-center space-x-3">
+                            <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50">
+                              ● Active
+                            </Badge>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="text-green-600 hover:bg-green-100"
+                              onClick={() => {
+                                alert('Structube Affiliate Configuration\n\nAffiliate ID: structube-affiliate\nCommission Rate: 5.00%\nBase URL: structube.com\nStatus: Active\nFocus: Modern Canadian furniture\nMarkets: Quebec, Ontario, Western Canada\n\nManaged through Structube Partner Program.');
                               }}
                             >
                               Configure
