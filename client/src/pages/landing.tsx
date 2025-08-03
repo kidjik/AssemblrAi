@@ -45,7 +45,7 @@ export default function Landing() {
               <span className="text-gray-400 mx-1">•</span>
               <span className="text-blue-600">Shop It</span>
               <span className="text-gray-400 mx-1">•</span>
-              <span className="text-green-600">own it</span>
+              <span className="text-green-600">Own It</span>
             </p>
             <p className="text-sm text-gray-600 font-medium mt-1">
               with Home Vision AI
