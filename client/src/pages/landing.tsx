@@ -41,9 +41,9 @@ export default function Landing() {
           </h1>
           <div className="mb-4">
             <p className="text-lg font-bold text-gray-800 leading-tight">
-              <span className="text-purple-600">see it</span>
+              <span className="text-purple-600">See It</span>
               <span className="text-gray-400 mx-1">•</span>
-              <span className="text-blue-600">shop it</span>
+              <span className="text-blue-600">Shop It</span>
               <span className="text-gray-400 mx-1">•</span>
               <span className="text-green-600">own it</span>
             </p>
