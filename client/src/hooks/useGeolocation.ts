@@ -62,7 +62,10 @@ export function useGeolocation(): UseGeolocationResult {
       
       return locationData;
     } catch (err) {
-      console.error('Reverse geocoding failed:', err);
+      // Silently handle reverse geocoding errors to prevent unhandled promise rejections
+      if (process.env.NODE_ENV === 'development') {
+        console.warn('Reverse geocoding failed (handled):', err instanceof Error ? err.message : 'Unknown error');
+      }
       
       // Quebec coordinate fallback optimization
       if (lat >= 45.0 && lat <= 62.0 && lon >= -79.0 && lon <= -57.0) {
