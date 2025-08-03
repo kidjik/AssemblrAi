@@ -219,7 +219,14 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
                             <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50">
                               ● Active
                             </Badge>
-                            <Button variant="ghost" size="sm" className="text-orange-600 hover:bg-orange-100">
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="text-orange-600 hover:bg-orange-100"
+                              onClick={() => {
+                                alert('Amazon Canada Affiliate Configuration\n\nAffiliate ID: hvaiapps-20\nCommission Rate: 3.50%\nBase URL: amazon.ca\nStatus: Active\n\nConfiguration settings are managed through Amazon Associates dashboard.');
+                              }}
+                            >
                               Configure
                             </Button>
                           </div>
