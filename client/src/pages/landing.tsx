@@ -236,23 +236,7 @@ export default function Landing() {
           </CardContent>
         </Card>
 
-        {/* Bottom Feature Highlights */}
-        <div className="mt-6 text-center">
-          <div className="flex items-center justify-center space-x-4 text-xs text-gray-600">
-            <div className="flex items-center space-x-1">
-              <Star className="w-3 h-3 text-yellow-500" />
-              <span>4.8/5</span>
-            </div>
-            <div className="flex items-center space-x-1">
-              <Users className="w-3 h-3 text-blue-500" />
-              <span>1000+ Videos</span>
-            </div>
-            <div className="flex items-center space-x-1">
-              <Zap className="w-3 h-3 text-purple-500" />
-              <span>AI Powered</span>
-            </div>
-          </div>
-        </div>
+
 
         {/* Legal Footer */}
         <div className="mt-8 text-center text-xs text-gray-500 space-y-2 border-t border-gray-100 pt-4">
