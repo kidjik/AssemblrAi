@@ -226,7 +226,7 @@ export default function Home() {
                   Home Vision AI
                 </h1>
                 <span className="hidden sm:flex text-xs text-gray-500 items-center space-x-1">
-                  <span className="text-purple-600">See</span>
+                  <span className="text-purple-600">See It</span>
                   <span>•</span>
                   <span className="text-blue-600">Shop</span>
                   <span>•</span>
