@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { X, Star, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -113,7 +113,9 @@ export default function ReviewForm({ isOpen, onClose, product }: ReviewFormProps
       <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto">
         <DialogHeader className="border-b pb-4">
           <DialogTitle className="text-app-dark">Leave a Review</DialogTitle>
-          <p className="text-sm text-app-medium mt-1">{product.name}</p>
+          <DialogDescription className="text-sm text-app-medium mt-1">
+            Share your assembly experience for {product.name}
+          </DialogDescription>
         </DialogHeader>
 
         {!isAuthenticated ? (
