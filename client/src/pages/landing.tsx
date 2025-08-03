@@ -218,9 +218,9 @@ export default function Landing() {
                 <div>
                   <p className="font-medium text-gray-700 mb-1">Guest:</p>
                   <ul className="text-gray-600 space-y-0.5">
-                    <li>• Browse videos</li>
-                    <li>• Use scanners</li>
-                    <li>• View reviews</li>
+                    <li>• Browse Videos</li>
+                    <li>• Use Scanners</li>
+                    <li>• View Reviews</li>
                   </ul>
                 </div>
                 <div>
