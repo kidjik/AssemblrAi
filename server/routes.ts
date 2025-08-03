@@ -23,6 +23,7 @@ import { generateToken, hashPassword, verifyPassword, verifyToken, type Authenti
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos, searchTrendingFurniture } from "./webSearch.js";
 import { initializeAffiliatePrograms } from "./affiliate.js";
+import { performanceMonitor, getMemoryUsage } from "./performance.js";
 
 // Configure multer for video uploads
 const uploadDir = 'uploads/videos';

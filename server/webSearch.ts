@@ -27,6 +27,8 @@ interface FurnitureIdentification {
 
 import { estimateFurniturePrice } from './ai.js';
 import { createAffiliateLink } from './affiliate.js';
+import { cache } from './cache.js';
+import { CACHE_DURATIONS, FURNITURE_STORES, SCORING_WEIGHTS } from '../shared/constants.js';
 
 import OpenAI from 'openai';
 
@@ -42,11 +44,7 @@ interface TrendingProduct {
   lastUpdated: Date;
 }
 
-// Cache for daily trending products - clear to force Canadian update
-let trendingCache: { 
-  products: TrendingProduct[], 
-  lastUpdate: Date | null 
-} = { products: [], lastUpdate: null };
+// Remove old cache - now using centralized cache system
 
 // Major furniture retailers for What's Hot searches
 const MAJOR_FURNITURE_RETAILERS = [
