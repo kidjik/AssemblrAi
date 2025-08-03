@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { TrendingUp, DollarSign, Building2, Users, FileText, Calendar, Eye } from 'lucide-react';
 
 interface BusinessManagementDashboardProps {
@@ -26,6 +26,9 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
               Super Admin Only
             </Badge>
           </DialogTitle>
+          <DialogDescription>
+            Comprehensive business management interface for super administrators to manage sponsorships, partnerships, and affiliate programs
+          </DialogDescription>
         </DialogHeader>
 
         <div className="px-6 pb-6">

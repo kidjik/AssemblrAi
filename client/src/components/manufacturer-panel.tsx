@@ -7,7 +7,7 @@ import YouTubeValidator from "./youtube-validator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -192,6 +192,9 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
       <DialogContent className="w-[95vw] max-w-sm mx-auto max-h-[85vh] overflow-y-auto p-4">
         <DialogHeader className="bg-app-primary text-white p-2 -m-4 mb-3 rounded-t-lg">
           <DialogTitle className="text-base">User Portal</DialogTitle>
+          <DialogDescription className="text-white/80 text-sm">
+            Share assembly videos and explore products from our retail partners
+          </DialogDescription>
         </DialogHeader>
 
         {/* Tab Navigation */}
@@ -477,7 +480,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
 
           {/* Browse Retailers Tab */}
           {activeTab === "browse" && (
-            <RetailerBrowser onProductImport={handleProductImport} />
+            <RetailerBrowser />
           )}
         </div>
       </DialogContent>
