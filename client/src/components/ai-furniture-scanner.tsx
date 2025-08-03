@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -53,7 +53,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   // Add geolocation hook
   const { location, error: locationError, isLoading: locationLoading, requestLocation, hasPermission } = useGeolocation();
 
-  // Request location when scanner opens
+  // Request location when scanner opens - optimized
   useEffect(() => {
     if (isOpen && !location && !locationError) {
       requestLocation();
@@ -62,7 +62,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
 
   console.log('AIProductScanner render - isOpen:', isOpen, 'scanResult:', !!scanResult, 'isScanning:', isScanning);
 
-  const compressImage = (file: File): Promise<File> => {
+  const compressImage = useCallback((file: File): Promise<File> => {
     return new Promise((resolve, reject) => {
       try {
         const canvas = document.createElement('canvas');
@@ -129,9 +129,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         reject(error);
       }
     });
-  };
+  }, []);
 
-  const convertToBase64 = (file: File): Promise<string> => {
+  const convertToBase64 = useCallback((file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       console.log('Converting file to base64...', file.name, file.size, file.type);
       try {
@@ -168,7 +168,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         reject(err);
       }
     });
-  };
+  }, []);
 
   const handleImageCapture = async (file: File) => {
     if (!file) return;

@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 
 export interface GeolocationData {
   latitude: number;
   longitude: number;
   accuracy: number;
+  altitude?: number | null;
+  heading?: number | null;
+  speed?: number | null;
   city?: string;
   region?: string;
   country?: string;
@@ -25,15 +28,20 @@ export function useGeolocation(): UseGeolocationResult {
   const [isLoading, setIsLoading] = useState(false);
   const [hasPermission, setHasPermission] = useState(false);
 
-  const reverseGeocode = async (lat: number, lon: number): Promise<Partial<GeolocationData>> => {
+  const reverseGeocode = useCallback(async (lat: number, lon: number): Promise<Partial<GeolocationData>> => {
     try {
-      // Use enhanced geocoding service for Quebec location accuracy
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout
+      
       const response = await fetch(
-        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,
+        { signal: controller.signal }
       );
       
+      clearTimeout(timeoutId);
+      
       if (!response.ok) {
-        throw new Error('Geocoding failed');
+        throw new Error(`Geocoding failed: ${response.status}`);
       }
       
       const data = await response.json();
@@ -45,60 +53,47 @@ export function useGeolocation(): UseGeolocationResult {
         postalCode: data.postcode
       };
       
-      console.log('🗺️ GPS Reverse geocoding result:', {
-        coordinates: `${lat.toFixed(6)}, ${lon.toFixed(6)}`,
-        city: locationData.city,
-        region: locationData.region,
-        country: locationData.country,
-        postalCode: locationData.postalCode
-      });
+      if (process.env.NODE_ENV === 'development') {
+        console.log('🗺️ GPS Reverse geocoding result:', {
+          coordinates: `${lat.toFixed(6)}, ${lon.toFixed(6)}`,
+          ...locationData
+        });
+      }
       
       return locationData;
     } catch (err) {
       console.error('Reverse geocoding failed:', err);
       
-      // Quebec coordinate fallback for areas like Maniwaki
+      // Quebec coordinate fallback optimization
       if (lat >= 45.0 && lat <= 62.0 && lon >= -79.0 && lon <= -57.0) {
-        console.log('🍁 GPS coordinates appear to be in Quebec, Canada');
-        return {
-          region: 'Quebec',
-          country: 'Canada'
-        };
+        return { region: 'Quebec', country: 'Canada' };
       }
       
       return {};
     }
-  };
+  }, []);
 
-  const getLocationFromIPGeolocation = async (): Promise<Partial<GeolocationData>> => {
+  const getLocationFromIPGeolocation = useCallback(async (): Promise<Partial<GeolocationData>> => {
     try {
-      console.log('📍 Attempting IP-based location detection...');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3000);
       
-      // Use a free IP geolocation service that provides zip codes and area codes
       const response = await fetch('https://ipapi.co/json/', {
-        headers: {
-          'User-Agent': 'Home Vision AI Location Service'
-        }
+        headers: { 'User-Agent': 'Home Vision AI Location Service' },
+        signal: controller.signal
       });
       
+      clearTimeout(timeoutId);
+      
       if (!response.ok) {
-        throw new Error('IP geolocation request failed');
+        throw new Error(`IP geolocation failed: ${response.status}`);
       }
       
       const data = await response.json();
       
       if (data.error) {
-        console.warn('IP geolocation error:', data.reason);
         return getFallbackFromTimezone();
       }
-      
-      console.log('✅ IP geolocation successful:', {
-        city: data.city,
-        region: data.region,
-        country: data.country_name,
-        postal: data.postal,
-        timezone: data.timezone
-      });
       
       return {
         city: data.city,
@@ -110,12 +105,11 @@ export function useGeolocation(): UseGeolocationResult {
         longitude: data.longitude
       };
     } catch (error) {
-      console.error('IP geolocation failed, using timezone fallback:', error);
       return getFallbackFromTimezone();
     }
-  };
+  }, []);
 
-  const getFallbackFromTimezone = (): Partial<GeolocationData> => {
+  const getFallbackFromTimezone = useCallback((): Partial<GeolocationData> => {
     try {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       console.log('🕐 Using timezone fallback:', timezone);
@@ -153,9 +147,9 @@ export function useGeolocation(): UseGeolocationResult {
       }
       return {};
     }
-  };
+  }, []);
 
-  const requestLocation = () => {
+  const requestLocation = useCallback(() => {
     console.log('🌍 requestLocation called');
     
     if (!navigator.geolocation) {
@@ -268,7 +262,7 @@ export function useGeolocation(): UseGeolocationResult {
         maximumAge: 60000                // Cache for 1 minute only for fresh location
       }
     );
-  };
+  }, [reverseGeocode, getLocationFromIPGeolocation]);
 
   // Check permission status on mount
   useEffect(() => {
