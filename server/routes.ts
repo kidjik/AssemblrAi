@@ -502,20 +502,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // What's Hot - Trending furniture route (monthly updates from internet searches)
   app.get("/api/trending-furniture", async (req, res) => {
     try {
-      console.log('Fetching trending furniture from internet searches...');
+      console.log('📊 Trending furniture request received - using cached fallback data to prevent OpenAI quota usage');
       const trendingProducts = await searchTrendingFurniture();
       
       res.json({
         products: trendingProducts,
         lastUpdated: trendingProducts.length > 0 ? trendingProducts[0].lastUpdated : new Date(),
-        source: trendingProducts.length > 0 ? 'Monthly internet search update (non-sponsored)' : 'Demo data (OpenAI quota exceeded)',
+        source: 'Cached fallback data (OpenAI quota preserved)',
         retailerCount: [...new Set(trendingProducts.map(p => p.retailer))].length,
         totalProducts: trendingProducts.length,
-        updateFrequency: 'Monthly'
+        updateFrequency: 'Monthly cached data'
       });
     } catch (error) {
       console.error("Error fetching trending furniture:", error);
-      res.status(500).json({ message: "Failed to fetch trending furniture" });
+      // Return hardcoded fallback to prevent app crashes
+      res.json({
+        products: [
+          {
+            title: "IKEA KIVIK Sofa",
+            price: "CAD $649 - $999",
+            url: "https://www.ikea.com/ca/en/search/products/?q=kivik+sofa",
+            retailer: "IKEA",
+            rating: 4.3,
+            thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60",
+            description: "Popular modular sofa system with washable covers.",
+            lastUpdated: new Date()
+          }
+        ],
+        lastUpdated: new Date(),
+        source: 'Emergency fallback data',
+        retailerCount: 1,
+        totalProducts: 1,
+        updateFrequency: 'Emergency mode'
+      });
     }
   });
 

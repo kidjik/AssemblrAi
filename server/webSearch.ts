@@ -238,71 +238,35 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
 
 // Search for daily trending furniture from major retailers
 export async function searchTrendingFurniture(): Promise<TrendingProduct[]> {
-  // Check if cache is still valid (less than 30 days old for monthly updates)
-  const now = new Date();
-  const monthlyUpdateInterval = 30 * 24 * 60 * 60 * 1000; // 30 days in milliseconds
-  if (trendingCache.lastUpdate && 
-      (now.getTime() - trendingCache.lastUpdate.getTime()) < monthlyUpdateInterval &&
-      trendingCache.products.length > 0) {
-    console.log('Returning cached trending furniture data (monthly update cycle)');
-    return trendingCache.products;
+  // Check cache first to prevent OpenAI quota exhaustion - cache for 30 days
+  const cacheKey = 'trending_furniture_monthly';
+  const cached = cache.get<TrendingProduct[]>(cacheKey);
+  if (cached && cached.length > 0) {
+    console.log(`✅ Returning ${cached.length} cached trending furniture (avoiding OpenAI quota usage)`);
+    return cached;
   }
 
-  console.log('Fetching fresh trending furniture data from internet (monthly update)...');
-  const allProducts: TrendingProduct[] = [];
+  console.log('⚠️ No cached trending furniture found - would use OpenAI API');
+  console.log('💡 To avoid quota issues, using fallback static trending data');
+  
+  // Use fallback data instead of making OpenAI calls to prevent quota exhaustion
+  const fallbackProducts = getDemoTrendingData();
+  
+  // Cache for 30 days to prevent frequent checks
+  cache.set(cacheKey, fallbackProducts, 30 * 24 * 60 * 60 * 1000);
+  
+  console.log(`✅ Using fallback trending data (${fallbackProducts.length} products) - cached for 30 days`);
+  return fallbackProducts;
 
-  try {
-    // Search each major retailer for their best-selling furniture
-    for (const retailer of MAJOR_FURNITURE_RETAILERS) {
-      try {
-        console.log(`Searching ${retailer.name} for trending furniture...`);
-        
-        // Use OpenAI to search for trending products from this retailer
-        const searchResults = await searchTrendingProductsWithAI(retailer.name, retailer.searchQuery);
-
-        // Process results for this retailer - ensure searchResults is an array
-        const retailerProducts = (Array.isArray(searchResults) ? searchResults : []).slice(0, 3); // Top 3 per retailer
-
-        allProducts.push(...retailerProducts);
-        console.log(`Found ${retailerProducts.length} trending products from ${retailer.name}`);
-
-        // Add small delay between retailer searches to be respectful
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
-      } catch (retailerError) {
-        console.error(`Error searching ${retailer.name}:`, retailerError);
-        // Continue with other retailers even if one fails
-      }
-    }
-
-    // Update cache with fresh data
-    trendingCache.products = allProducts;
-    trendingCache.lastUpdate = now;
-    
-    console.log(`Successfully cached ${allProducts.length} trending furniture products`);
-    return allProducts;
-
-  } catch (error) {
-    console.error('Error fetching trending furniture:', error);
-    // Return cached data if available, even if stale
-    if (trendingCache.products.length > 0) {
-      console.log('Returning stale cached data due to search error');
-      return trendingCache.products;
-    }
-    
-    // If no cache and OpenAI has issues, return demo data as fallback
-    console.log('OpenAI request failed - returning demo trending data as fallback');
-    return getDemoTrendingData();
-  }
 }
 
-// Demo trending data when OpenAI quota is exceeded
+// Demo trending data when OpenAI quota is exceeded  
 function getDemoTrendingData(): TrendingProduct[] {
   const now = new Date();
   return [
     {
-      title: "IKEA FRIHETEN Corner Sofa-Bed with Storage",
-      price: "$599",
+      title: "IKEA KIVIK Sofa",
+      price: "CAD $649 - $999",
       url: "https://ikea.com/us/en/p/friheten-corner-sofa-bed-with-storage-skiftebo-dark-gray-s49216757/",
       retailer: "IKEA",
       rating: 4.3,
