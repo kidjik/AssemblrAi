@@ -228,7 +228,7 @@ export default function Home() {
                 <span className="hidden sm:flex text-xs text-gray-500 items-center space-x-1">
                   <span className="text-purple-600">See It</span>
                   <span>•</span>
-                  <span className="text-blue-600">Shop</span>
+                  <span className="text-blue-600">Shop It</span>
                   <span>•</span>
                   <span className="text-green-600">Own</span>
                 </span>
