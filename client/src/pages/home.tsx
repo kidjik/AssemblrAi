@@ -230,7 +230,7 @@ export default function Home() {
                   <span>•</span>
                   <span className="text-blue-600">Shop It</span>
                   <span>•</span>
-                  <span className="text-green-600">Own</span>
+                  <span className="text-green-600">Own It</span>
                 </span>
               </div>
             </div>
