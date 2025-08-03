@@ -258,7 +258,6 @@ export default function Landing() {
         <div className="mt-8 text-center text-xs text-gray-500 space-y-2 border-t border-gray-100 pt-4">
           <div className="flex justify-center space-x-4">
             <a href="/terms-of-service" className="hover:text-blue-600 hover:underline">Terms of Service</a>
-            <a href="/privacy-policy" className="hover:text-blue-600 hover:underline">Privacy Policy</a>
             <a href="/copyright-policy" className="hover:text-blue-600 hover:underline">Copyright Policy</a>
           </div>
           <p className="text-gray-400">
