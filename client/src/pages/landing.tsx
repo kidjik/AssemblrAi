@@ -228,7 +228,7 @@ export default function Landing() {
                   <ul className="text-gray-600 space-y-0.5">
                     <li>• Upload Videos</li>
                     <li>• Scan Lists</li>
-                    <li>• Track projects</li>
+                    <li>• Write Reviews</li>
                   </ul>
                 </div>
               </div>
