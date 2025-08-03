@@ -227,7 +227,7 @@ export default function Landing() {
                   <p className="font-medium text-gray-700 mb-1">Account:</p>
                   <ul className="text-gray-600 space-y-0.5">
                     <li>• Upload Videos</li>
-                    <li>• Save favorites</li>
+                    <li>• Scan Lists</li>
                     <li>• Track projects</li>
                   </ul>
                 </div>
