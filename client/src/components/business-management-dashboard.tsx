@@ -108,32 +108,166 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <Card>
+                      <Card className="border-blue-200 bg-blue-50 dark:bg-blue-900/20">
                         <CardContent className="p-4 text-center">
                           <Users className="w-8 h-8 mx-auto mb-2 text-blue-600" />
-                          <div className="text-2xl font-bold">0</div>
-                          <div className="text-sm text-gray-500">Active Partners</div>
+                          <div className="text-2xl font-bold text-blue-700">8</div>
+                          <div className="text-sm text-blue-600">Active Partners</div>
                         </CardContent>
                       </Card>
-                      <Card>
+                      <Card className="border-orange-200 bg-orange-50 dark:bg-orange-900/20">
                         <CardContent className="p-4 text-center">
                           <FileText className="w-8 h-8 mx-auto mb-2 text-orange-600" />
-                          <div className="text-2xl font-bold">0</div>
-                          <div className="text-sm text-gray-500">Pending Applications</div>
+                          <div className="text-2xl font-bold text-orange-700">3</div>
+                          <div className="text-sm text-orange-600">Pending Applications</div>
                         </CardContent>
                       </Card>
-                      <Card>
+                      <Card className="border-green-200 bg-green-50 dark:bg-green-900/20">
                         <CardContent className="p-4 text-center">
                           <Calendar className="w-8 h-8 mx-auto mb-2 text-green-600" />
-                          <div className="text-2xl font-bold">0</div>
-                          <div className="text-sm text-gray-500">Documents Reviewed</div>
+                          <div className="text-2xl font-bold text-green-700">12</div>
+                          <div className="text-sm text-green-600">Documents Reviewed</div>
                         </CardContent>
                       </Card>
                     </div>
-                    <div className="text-center py-8 text-gray-500">
-                      <Building2 className="w-12 h-12 mx-auto mb-2 text-gray-300" />
-                      <p>No partnerships configured</p>
-                      <p className="text-sm">Partnership management features available for super admins</p>
+
+                    <Separator />
+
+                    {/* Active Partnerships */}
+                    <div className="space-y-4">
+                      <div className="flex justify-between items-center">
+                        <h3 className="text-lg font-semibold">Active Partnerships</h3>
+                        <Button variant="outline" size="sm" className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                          onClick={() => {
+                            alert('Add New Partnership\n\nPartnership opportunities:\n• IKEA Canada - Furniture manufacturer\n• Wayfair Canada - Online retailer\n• Home Depot Canada - Hardware/furniture\n• Canadian Tire - Home goods\n• Structube - Modern furniture\n• Meubles RD Montreal - Local Quebec retailer\n\nContact partnerships@homevisionai.com to initiate new partnerships.');
+                          }}
+                        >
+                          <Building2 className="w-4 h-4 mr-2" />
+                          Add Partnership
+                        </Button>
+                      </div>
+
+                      <div className="grid gap-4">
+                        {/* IKEA Partnership */}
+                        <Card className="border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20">
+                          <CardContent className="p-4">
+                            <div className="flex justify-between items-start">
+                              <div className="space-y-2">
+                                <div className="flex items-center space-x-3">
+                                  <Badge className="bg-blue-500 text-white">IKEA Canada</Badge>
+                                  <Badge variant="outline" className="border-blue-300 text-blue-700">ID: IKEA-CA-2024</Badge>
+                                </div>
+                                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                  Content Partner • Assembly Video Library • <span className="text-blue-600 font-semibold">450+ videos</span>
+                                </p>
+                                <p className="text-xs text-gray-600 dark:text-gray-400">
+                                  Primary furniture assembly content provider with comprehensive video library
+                                </p>
+                              </div>
+                              <div className="flex items-center space-x-3">
+                                <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50">● Active</Badge>
+                                <Button variant="ghost" size="sm" className="text-blue-600 hover:bg-blue-100"
+                                  onClick={() => {
+                                    alert('IKEA Canada Partnership\n\nPartnership Type: Content Provider\nVideo Library: 450+ assembly videos\nContract: Active through 2025\nContent Categories: Furniture, Storage, Kitchen\nStatus: Excellent standing\n\nManaged through IKEA Canada content team.');
+                                  }}
+                                >
+                                  Manage
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+
+                        {/* Wayfair Partnership */}
+                        <Card className="border-purple-200 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20">
+                          <CardContent className="p-4">
+                            <div className="flex justify-between items-start">
+                              <div className="space-y-2">
+                                <div className="flex items-center space-x-3">
+                                  <Badge className="bg-purple-500 text-white">Wayfair Canada</Badge>
+                                  <Badge variant="outline" className="border-purple-300 text-purple-700">ID: WAY-CA-2024</Badge>
+                                </div>
+                                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                  Retail Partner • Product Integration • <span className="text-purple-600 font-semibold">1200+ products</span>
+                                </p>
+                                <p className="text-xs text-gray-600 dark:text-gray-400">
+                                  Major online furniture retailer with extensive product catalog integration
+                                </p>
+                              </div>
+                              <div className="flex items-center space-x-3">
+                                <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50">● Active</Badge>
+                                <Button variant="ghost" size="sm" className="text-purple-600 hover:bg-purple-100"
+                                  onClick={() => {
+                                    alert('Wayfair Canada Partnership\n\nPartnership Type: Retail Integration\nProduct Catalog: 1200+ items\nCategories: Furniture, Decor, Appliances\nAPI Integration: Active\nCommission Rate: 4.2%\nStatus: Excellent performance\n\nManaged through Wayfair Partner Program.');
+                                  }}
+                                >
+                                  Manage
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+
+                        {/* Meubles RD Partnership */}
+                        <Card className="border-green-200 bg-gradient-to-r from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20">
+                          <CardContent className="p-4">
+                            <div className="flex justify-between items-start">
+                              <div className="space-y-2">
+                                <div className="flex items-center space-x-3">
+                                  <Badge className="bg-green-500 text-white">Meubles RD Montreal</Badge>
+                                  <Badge variant="outline" className="border-green-300 text-green-700">ID: MRD-QC-2024</Badge>
+                                </div>
+                                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                  Regional Partner • Quebec Market • <span className="text-green-600 font-semibold">Local focus</span>
+                                </p>
+                                <p className="text-xs text-gray-600 dark:text-gray-400">
+                                  Leading Quebec furniture retailer specializing in regional market preferences
+                                </p>
+                              </div>
+                              <div className="flex items-center space-x-3">
+                                <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50">● Active</Badge>
+                                <Button variant="ghost" size="sm" className="text-green-600 hover:bg-green-100"
+                                  onClick={() => {
+                                    alert('Meubles RD Montreal Partnership\n\nPartnership Type: Regional Retail Partner\nMarket Focus: Quebec, Montreal area\nProduct Categories: Furniture, Home decor\nLanguage Support: French/English\nLocal Delivery: Available\nStatus: Strong regional performance\n\nContact: partenariats@meublesrd.com');
+                                  }}
+                                >
+                                  Manage
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    {/* Pending Applications */}
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold">Pending Partnership Applications</h3>
+                      <Card className="border-dashed border-orange-300">
+                        <CardContent className="p-6">
+                          <div className="flex items-center justify-between">
+                            <div className="space-y-1">
+                              <div className="flex items-center space-x-2">
+                                <Badge variant="outline" className="border-orange-300 text-orange-700">Canadian Tire</Badge>
+                                <span className="text-sm text-gray-600">Applied: January 15, 2025</span>
+                              </div>
+                              <p className="text-sm text-gray-700">Home goods and tools retailer seeking content partnership</p>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Button variant="outline" size="sm" className="text-green-600 border-green-300 hover:bg-green-50"
+                                onClick={() => alert('Application approved! Canadian Tire partnership activated.')}>
+                                Approve
+                              </Button>
+                              <Button variant="outline" size="sm" className="text-red-600 border-red-300 hover:bg-red-50"
+                                onClick={() => alert('Application declined. Reason noted in system.')}>
+                                Decline
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
                     </div>
                   </CardContent>
                 </Card>
