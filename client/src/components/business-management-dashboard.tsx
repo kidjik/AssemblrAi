@@ -188,7 +188,14 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
                       <h3 className="text-lg font-semibold">Active Affiliate Programs</h3>
-                      <Button variant="outline" size="sm" className="text-green-600 border-green-200 hover:bg-green-50">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="text-green-600 border-green-200 hover:bg-green-50"
+                        onClick={() => {
+                          alert('Add New Affiliate Program\n\nAvailable programs to add:\n• IKEA Canada\n• Wayfair Canada\n• Home Depot Canada\n• Canadian Tire\n• Structube\n• Meubles RD Montreal\n\nContact your super admin to configure additional affiliate partnerships.');
+                        }}
+                      >
                         <DollarSign className="w-4 h-4 mr-2" />
                         Add Program
                       </Button>
