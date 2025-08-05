@@ -153,8 +153,8 @@ export default function TermsOfService() {
                   For questions about these Terms of Service, please contact us at:
                 </p>
                 <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg mt-2">
-                  <p><strong>Email:</strong> legal@homevisionai.com</p>
-                  <p><strong>Business Address:</strong> Home Vision AI Legal Department</p>
+                  <p><strong>Email:</strong> legal@assemblrai.com</p>
+                  <p><strong>Business Address:</strong> AssemblrAI Legal Department</p>
                 </div>
               </section>
 

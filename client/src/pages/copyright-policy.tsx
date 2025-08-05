@@ -164,8 +164,8 @@ export default function CopyrightPolicy() {
                 Registered DMCA Agent
               </div>
               <p className="text-xs text-gray-600">
-                <strong>Primary:</strong> dmca@homevisionai.com<br />
-                <strong>Legal Department:</strong> legal@homevisionai.com<br />
+                <strong>Primary:</strong> dmca@assemblrai.com<br />
+                <strong>Legal Department:</strong> legal@assemblrai.com<br />
                 <strong>Emergency Response:</strong> Available 24/7<br />
                 <strong>Guaranteed Response:</strong> 6 hours maximum<br />
                 <strong>Status Updates:</strong> Real-time via automated notifications
