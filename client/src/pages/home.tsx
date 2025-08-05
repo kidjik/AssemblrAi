@@ -525,8 +525,7 @@ export default function Home() {
             </Link>
           </div>
           <p className="text-gray-400">
-            Home Vision AI is free to use • AI-powered furniture
-            scanning,shopping and assembly videos
+            AssemblrAI is free to use • AI-powered furniture scanning and assembly videos
           </p>
         </div>
       </footer>

@@ -30,7 +30,7 @@ export default function TermsOfService() {
                 <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
                   <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">Important Revenue Disclosure</h3>
                   <p className="text-blue-800 dark:text-blue-200">
-                    <strong>Home Vision AI is completely free to use.</strong> We generate revenue through:
+                    <strong>AssemblrAI is completely free to use.</strong> We generate revenue through:
                   </p>
                   <ul className="mt-2 text-blue-800 dark:text-blue-200 list-disc list-inside space-y-1">
                     <li><strong>Affiliate Commissions:</strong> When you purchase products through our AI scanner recommendations, we may earn a commission from retailers</li>
@@ -46,7 +46,7 @@ export default function TermsOfService() {
               <section>
                 <h2 className="text-2xl font-semibold mb-4">2. Acceptance of Terms</h2>
                 <p>
-                  By accessing and using Home Vision AI ("the Service"), you accept and agree to be bound by these Terms of Service. 
+                  By accessing and using AssemblrAI ("the Service"), you accept and agree to be bound by these Terms of Service. 
                   If you do not agree to these terms, please do not use our service.
                 </p>
               </section>
@@ -54,7 +54,7 @@ export default function TermsOfService() {
               <section>
                 <h2 className="text-2xl font-semibold mb-4">3. Service Description</h2>
                 <p>
-                  Home Vision AI provides AI-powered product identification, purchase links, assembly videos, and home improvement content. 
+                  AssemblrAI provides AI-powered product identification, purchase links, assembly videos, and home improvement content. 
                   Our service helps users identify household items through camera scanning and provides relevant product information and purchase options.
                 </p>
               </section>
