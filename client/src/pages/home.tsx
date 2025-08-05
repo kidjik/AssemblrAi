@@ -22,7 +22,7 @@ import CategoryProducts from "@/pages/category-products";
 import AllProducts from "./all-products";
 import AllCategories from "./all-categories";
 import TrendingFurniture from "@/components/trending-furniture";
-import homeVisionLogo from "@/assets/home-vision-logo.svg";
+// Logo removed - using text-only branding
 
 import { BusinessManagementDashboard } from "../components/business-management-dashboard";
 import CopyrightNotice from "@/components/copyright-notice";
@@ -259,23 +259,16 @@ export default function Home() {
           <div className="flex items-center justify-between">
             {/* Compact Logo and Title */}
             <div className="flex items-center space-x-2">
-              <div className="w-6 h-6">
-                <img
-                  src={homeVisionLogo}
-                  alt="Home Vision AI Logo"
-                  className="w-full h-full"
-                />
-              </div>
               <div className="flex items-center space-x-1">
                 <h1 className="text-sm font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-                  Home Vision AI
+                  AssemblrAI
                 </h1>
                 <span className="hidden sm:flex text-xs text-gray-500 items-center space-x-1">
-                  <span className="text-purple-600">See It</span>
+                  <span className="text-purple-600">Scan</span>
                   <span>•</span>
-                  <span className="text-blue-600">Shop It</span>
+                  <span className="text-blue-600">Shop</span>
                   <span>•</span>
-                  <span className="text-green-600">Own It</span>
+                  <span className="text-green-600">Build</span>
                 </span>
               </div>
             </div>
