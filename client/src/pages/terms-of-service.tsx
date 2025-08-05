@@ -105,7 +105,7 @@ export default function TermsOfService() {
               <section>
                 <h2 className="text-2xl font-semibold mb-4">7. Intellectual Property</h2>
                 <p>
-                  All content on Home Vision AI, including but not limited to text, graphics, logos, and software, is owned by us or our licensors. 
+                  All content on AssemblrAI, including but not limited to text, graphics, logos, and software, is owned by us or our licensors. 
                   User-generated content remains the property of the user but grants us a license to use it within the platform.
                 </p>
               </section>
@@ -121,7 +121,7 @@ export default function TermsOfService() {
               <section>
                 <h2 className="text-2xl font-semibold mb-4">9. Limitation of Liability</h2>
                 <p>
-                  Home Vision AI provides information and recommendations "as is" without warranties. We are not liable for:
+                  AssemblrAI provides information and recommendations "as is" without warranties. We are not liable for:
                 </p>
                 <ul className="list-disc list-inside space-y-1 mt-2">
                   <li>Product quality, availability, or pricing from third-party retailers</li>

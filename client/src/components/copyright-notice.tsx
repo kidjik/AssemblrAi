@@ -69,7 +69,7 @@ export default function CopyrightNotice({ context }: CopyrightNoticeProps) {
         <Shield className="h-3 w-3 text-green-600" />
         <span className="text-green-600 font-medium">AI-Enhanced Copyright Protection Active</span>
       </div>
-      <p>© 2025 Home Vision AI. All user content remains property of respective owners.</p>
+      <p>© 2025 AssemblrAI. All user content remains property of respective owners.</p>
       <p className="text-xs text-gray-400 mt-1">
         Enhanced DMCA Safe Harbor compliance • Real-time content screening • Three-strike enforcement policy
       </p>

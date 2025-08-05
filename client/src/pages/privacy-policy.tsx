@@ -206,7 +206,7 @@ export default function PrivacyPolicy() {
               <section>
                 <h2 className="text-2xl font-semibold mb-4">9. Children's Privacy</h2>
                 <p>
-                  Home Vision AI is not intended for users under 13 years of age. We do not knowingly collect personal 
+                  AssemblrAI is not intended for users under 13 years of age. We do not knowingly collect personal 
                   information from children under 13. If you believe a child has provided personal information, please contact us immediately.
                 </p>
               </section>
@@ -233,9 +233,9 @@ export default function PrivacyPolicy() {
                   For privacy-related questions or requests, contact us at:
                 </p>
                 <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg mt-2">
-                  <p><strong>Privacy Email:</strong> privacy@homevisionai.com</p>
+                  <p><strong>Privacy Email:</strong> privacy@assemblrai.com</p>
                   <p><strong>Data Protection Officer:</strong> Available for data subject requests</p>
-                  <p><strong>Mailing Address:</strong> Home Vision AI Privacy Team</p>
+                  <p><strong>Mailing Address:</strong> AssemblrAI Privacy Team</p>
                 </div>
               </section>
 
