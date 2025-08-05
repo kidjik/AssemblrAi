@@ -30,7 +30,7 @@ export default function PrivacyPolicy() {
                 <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200 dark:border-green-800">
                   <h3 className="font-semibold text-green-900 dark:text-green-100 mb-2">How We Keep Our Service Free</h3>
                   <p className="text-green-800 dark:text-green-200">
-                    <strong>Home Vision AI is free because we earn revenue through:</strong>
+                    <strong>AssemblrAI is free because we earn revenue through:</strong>
                   </p>
                   <ul className="mt-2 text-green-800 dark:text-green-200 list-disc list-inside space-y-1">
                     <li><strong>Affiliate Tracking:</strong> We track clicks and purchases through affiliate links to earn commissions</li>

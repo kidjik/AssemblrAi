@@ -31,7 +31,7 @@ export default function CopyrightPolicy() {
           </CardHeader>
           <CardContent className="space-y-4 text-sm">
             <p>
-              Home Vision AI maintains strict copyright compliance and protects intellectual property rights. 
+              AssemblrAI maintains strict copyright compliance and protects intellectual property rights. 
               Our platform facilitates educational content sharing for furniture and home product assembly instruction.
             </p>
             
@@ -189,7 +189,7 @@ export default function CopyrightPolicy() {
           </CardHeader>
           <CardContent className="text-sm space-y-3">
             <p>
-              Home Vision AI operates as an educational platform dedicated to home improvement instruction. 
+              AssemblrAI operates as an educational platform dedicated to home improvement instruction. 
               We support legitimate fair use under 17 U.S.C. § 107 for educational, instructional, 
               and transformative purposes within our specialized domain.
             </p>
@@ -217,7 +217,7 @@ export default function CopyrightPolicy() {
             </div>
             
             <div className="text-xs text-gray-500 bg-gray-50 p-3 rounded-lg border border-gray-200">
-              <strong>Legal Disclaimer:</strong> Home Vision AI operates as a technology platform under 
+              <strong>Legal Disclaimer:</strong> AssemblrAI operates as a technology platform under 
               Safe Harbor provisions. Users retain full legal responsibility for content compliance. 
               The platform maintains comprehensive audit trails, implements proactive content screening, 
               and cooperates fully with law enforcement and rights holders. This platform does not provide 
@@ -242,7 +242,7 @@ export default function CopyrightPolicy() {
           </CardHeader>
           <CardContent className="text-sm space-y-3">
             <p>
-              Home Vision AI maintains a strict three-strike policy for copyright violations, 
+              AssemblrAI maintains a strict three-strike policy for copyright violations, 
               with permanent account termination for repeat offenders as required by 17 U.S.C. § 512(i).
             </p>
             

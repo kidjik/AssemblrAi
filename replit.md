@@ -1,14 +1,14 @@
-# Home Vision AI - Assembly Video Tutorial Platform
+# AssemblrAI - Assembly Video Tutorial Platform
 
 ## Overview
-Home Vision AI is a full-stack web application designed to help users find and watch assembly videos for various products. It uses AI-powered product scanning, QR code scanning, and organizes video content by room categories. The platform includes user reviews, manufacturer content management, user authentication, a PostgreSQL database, mobile-responsive design, and reliable thumbnail display. The business vision is to provide an innovative mobile platform that uses AI scanning through phone cameras to identify household goods, provide purchase links, and generate step-by-step video instructions for assembly or installation, perfect for home decorating, renovations, and furniture assembly needs. It generates revenue through affiliate commissions and sponsored content.
+AssemblrAI is a full-stack web application designed to help users find and watch assembly videos for various products. It uses AI-powered product scanning, QR code scanning, and organizes video content by room categories. The platform includes user reviews, manufacturer content management, user authentication, a PostgreSQL database, mobile-responsive design, and reliable thumbnail display. The business vision is to provide an innovative mobile platform that uses AI scanning through phone cameras to identify household goods, provide purchase links, and generate step-by-step video instructions for assembly or installation, perfect for home decorating, renovations, and furniture assembly needs. It generates revenue through affiliate commissions and sponsored content.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
-Brand name: "Home Vision AI" with slogan "See It • Shop It • Own It" used throughout the application. The app is an innovative mobile platform that uses advanced AI scanning through phone cameras to identify household goods (furniture, appliances, fixtures), provide purchase links, and generate step-by-step video instructions for assembly or installation. Perfect for home decorating, renovations, and furniture assembly needs.
+Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the application. The app is an innovative mobile platform that uses advanced AI scanning through phone cameras to identify household goods (furniture, appliances, fixtures), provide purchase links, and generate step-by-step video instructions for assembly or installation. Perfect for home decorating, renovations, and furniture assembly needs.
 
 ## Business Model
-Home Vision AI generates revenue through affiliate commissions, particularly through Amazon Canada partnership (affiliate ID: hvaiapps-20). The app uses advanced AI vision technology to identify household items and provide assembly instructions while earning commissions from purchase referrals.
+AssemblrAI generates revenue through affiliate commissions, particularly through Amazon Canada partnership (affiliate ID: hvaiapps-20). The app uses advanced AI vision technology to identify household items and provide assembly instructions while earning commissions from purchase referrals.
 
 ## System Architecture
 

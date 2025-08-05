@@ -49,14 +49,15 @@ export default function LogoutSuccess() {
           
           <div className="text-center mt-6">
             <p className="text-xs text-app-medium mb-1">
-              Thanks for using IBuildIt
+              Thanks for using AssemblrAI
             </p>
             <p className="text-xs font-medium">
-              <span className="text-purple-600">scan</span>
-              <span className="text-gray-400 mx-1">•</span>
-              <span className="text-blue-600">buy</span>
-              <span className="text-gray-400 mx-1">•</span>
-              <span className="text-green-600">build</span>
+              <span className="text-purple-600">Scan</span>
+              <span className="text-gray-400 mx-1">.</span>
+              <span className="text-blue-600">Shop</span>
+              <span className="text-gray-400 mx-1">.</span>
+              <span className="text-green-600">Build</span>
+              <span className="text-gray-400 mx-1">.</span>
             </p>
           </div>
         </CardContent>

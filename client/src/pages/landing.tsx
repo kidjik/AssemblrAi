@@ -34,31 +34,32 @@ export default function Landing() {
         {/* Header */}
         <div className="text-center mb-6">
           <div className="w-12 h-12 mx-auto mb-3">
-            <img src={homeVisionLogo} alt="Home Vision AI Logo" className="w-full h-full" />
+            <img src={homeVisionLogo} alt="AssemblrAI Logo" className="w-full h-full" />
           </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-3">
-            Home Vision AI
+            AssemblrAI
           </h1>
           <div className="mb-4">
             <p className="text-lg font-bold text-gray-800 leading-tight">
-              <span className="text-purple-600">See It</span>
-              <span className="text-gray-400 mx-1">•</span>
-              <span className="text-blue-600">Shop It</span>
-              <span className="text-gray-400 mx-1">•</span>
-              <span className="text-green-600">Own It</span>
+              <span className="text-purple-600">Scan</span>
+              <span className="text-gray-400 mx-1">.</span>
+              <span className="text-blue-600">Shop</span>
+              <span className="text-gray-400 mx-1">.</span>
+              <span className="text-green-600">Build</span>
+              <span className="text-gray-400 mx-1">.</span>
             </p>
             <p className="text-sm text-gray-600 font-medium mt-1">
-              with Home Vision AI
+              with AssemblrAI
             </p>
           </div>
           
           {/* App Introduction */}
           <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 mb-4 text-left">
-            <h2 className="text-sm font-bold text-gray-800 mb-3 text-center">About Home Vision AI</h2>
+            <h2 className="text-sm font-bold text-gray-800 mb-3 text-center">About AssemblrAI</h2>
             <div className="text-xs text-gray-700 leading-relaxed mb-3">
-              <p className="mb-2">Home Vision AI is an innovative mobile app that uses advanced AI scanning through your phone's camera to identify household goods. Whether it's furniture, appliances, or fixtures, the app can recognize the item, provide links to where you can purchase it, and most importantly, provide step-by-step video instructions for assembly or installation.</p>
+              <p className="mb-2">AssemblrAI is an innovative mobile app that uses advanced AI scanning through your phone's camera to identify household goods. Whether it's furniture, appliances, or fixtures, the app can recognize the item, provide links to where you can purchase it, and most importantly, provide step-by-step video instructions for assembly or installation.</p>
               
-              <p>It's designed for anyone looking to simplify home decorating, renovations, or just needs a hand building new furniture, embodying the slogan: "See It. Shop It. Own It."</p>
+              <p>It's designed for anyone looking to simplify home decorating, renovations, or just needs a hand building new furniture, embodying the slogan: "Scan. Shop. Build."</p>
             </div>
             
             <h3 className="text-xs font-bold text-gray-800 mb-2">Perfect For:</h3>
@@ -246,7 +247,7 @@ export default function Landing() {
             <a href="/copyright-policy" className="hover:text-blue-600 hover:underline">Copyright Policy</a>
           </div>
           <p className="text-gray-400">
-            Home Vision AI is completely free • We earn revenue through affiliate commissions and sponsorship
+            AssemblrAI is completely free • We earn revenue through affiliate commissions and sponsorship
           </p>
         </div>
       </div>

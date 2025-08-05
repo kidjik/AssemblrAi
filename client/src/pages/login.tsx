@@ -26,19 +26,20 @@ export default function LoginPage() {
           <div className="flex items-center justify-center gap-2 mb-2">
             <Building2 className="w-6 h-6 text-blue-600" />
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-              IBuildIt
+              AssemblrAI
             </h1>
           </div>
           <div className="text-center">
             <p className="text-lg font-bold text-gray-800 leading-tight">
-              <span className="text-purple-600">scan it</span>
-              <span className="text-gray-400 mx-2">•</span>
-              <span className="text-blue-600">buy it</span>
-              <span className="text-gray-400 mx-2">•</span>
-              <span className="text-green-600">build it</span>
+              <span className="text-purple-600">Scan</span>
+              <span className="text-gray-400 mx-2">.</span>
+              <span className="text-blue-600">Shop</span>
+              <span className="text-gray-400 mx-2">.</span>
+              <span className="text-green-600">Build</span>
+              <span className="text-gray-400 mx-2">.</span>
             </p>
             <p className="text-sm text-gray-600 font-medium mt-1">
-              with IBuildIt
+              with AssemblrAI
             </p>
           </div>
         </div>
