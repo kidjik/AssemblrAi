@@ -261,7 +261,7 @@ export default function Home() {
             <div className="flex items-center space-x-2">
               <div className="flex items-center space-x-1">
                 <h1 className="text-sm font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-                  AssemblrAI
+                  AssemblrAi
                 </h1>
                 <span className="hidden sm:flex text-xs text-gray-500 items-center space-x-1">
                   <span className="text-purple-600">Scan</span>
