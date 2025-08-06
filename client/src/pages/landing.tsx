@@ -94,7 +94,7 @@ export default function Landing() {
                 <Camera className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-xs">1. See It</h4>
+                <h4 className="font-semibold text-xs">1. Scan </h4>
                 <p className="text-xs opacity-90">Take a photo of any furniture or home product</p>
               </div>
             </CardContent>
@@ -106,7 +106,7 @@ export default function Landing() {
                 <Smartphone className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-xs">2. Shop It</h4>
+                <h4 className="font-semibold text-xs">2. Shop </h4>
                 <p className="text-xs opacity-90">Get purchase links from major retailers</p>
               </div>
             </CardContent>
@@ -118,8 +118,8 @@ export default function Landing() {
                 <Play className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-xs">3. Own It</h4>
-                <p className="text-xs opacity-90">Skip confusing paper instructions - watch clear videos</p>
+                <h4 className="font-semibold text-xs">3. Build </h4>
+                <p className="text-xs opacity-90">Skip confusing paper instructions - watch assembly videos</p>
               </div>
             </CardContent>
           </Card>
