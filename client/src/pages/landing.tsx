@@ -37,7 +37,7 @@ export default function Landing() {
             <span className="text-white font-bold text-lg">A</span>
           </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-3">
-            AssemblrAI
+            AssemblrAi
           </h1>
           <div className="mb-4">
             <p className="text-lg font-bold text-gray-800 leading-tight">
@@ -49,15 +49,15 @@ export default function Landing() {
               <span className="text-gray-400 mx-1">.</span>
             </p>
             <p className="text-sm text-gray-600 font-medium mt-1">
-              with AssemblrAI
+              with AssemblrAi
             </p>
           </div>
           
           {/* App Introduction */}
           <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 mb-4 text-left">
-            <h2 className="text-sm font-bold text-gray-800 mb-3 text-center">About AssemblrAI</h2>
+            <h2 className="text-sm font-bold text-gray-800 mb-3 text-center">About AssemblrAi</h2>
             <div className="text-xs text-gray-700 leading-relaxed mb-3">
-              <p className="mb-2">AssemblrAI is an innovative mobile app that uses advanced AI scanning through your phone's camera to identify household goods. Whether it's furniture, appliances, or fixtures, the app can recognize the item, provide links to where you can purchase it, and most importantly, provide step-by-step video instructions for assembly or installation.</p>
+              <p className="mb-2">AssemblrAi is an innovative mobile app that uses advanced AI scanning through your phone's camera to identify household goods. Whether it's furniture, appliances, or fixtures, the app can recognize the item, provide links to where you can purchase it, and most importantly, provide step-by-step video instructions for assembly or installation.</p>
               
               <p>It's designed for anyone looking to simplify home decorating, renovations, or just needs a hand building new furniture, embodying the slogan: "Scan. Shop. Build."</p>
             </div>
@@ -247,7 +247,7 @@ export default function Landing() {
             <a href="/copyright-policy" className="hover:text-blue-600 hover:underline">Copyright Policy</a>
           </div>
           <p className="text-gray-400">
-            AssemblrAI is completely free • We earn revenue through affiliate commissions and sponsorship
+            AssemblrAi is completely free • We earn revenue through affiliate commissions and sponsorship
           </p>
         </div>
       </div>
