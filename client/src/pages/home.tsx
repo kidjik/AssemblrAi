@@ -23,6 +23,7 @@ import AllProducts from "./all-products";
 import AllCategories from "./all-categories";
 import TrendingFurniture from "@/components/trending-furniture";
 import assemblrLogoPath from "@/assets/assemblr-ai-logo.svg";
+import assemblyBackgroundPath from "@/assets/assembly-background.svg";
 
 import { BusinessManagementDashboard } from "../components/business-management-dashboard";
 import CopyrightNotice from "@/components/copyright-notice";
@@ -255,7 +256,16 @@ export default function Home() {
   }
 
   return (
-    <div className="pb-nav bg-app-surface-subtle min-h-screen">
+    <div className="pb-nav bg-app-surface-subtle min-h-screen relative">
+      {/* Subtle Assembly Background */}
+      <div 
+        className="absolute inset-0 opacity-2 bg-no-repeat bg-right-bottom bg-contain pointer-events-none"
+        style={{
+          backgroundImage: `url(${assemblyBackgroundPath})`,
+          backgroundSize: '60%',
+          backgroundPosition: 'right 20% bottom 10%'
+        }}
+      />
       {/* Header */}
       <header className="bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-100 shadow-sm sticky top-0 z-40 border-b border-purple-200/60">
         <div className="container-safe py-2">
