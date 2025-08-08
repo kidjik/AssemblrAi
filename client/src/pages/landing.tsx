@@ -7,6 +7,7 @@ import { RegisterForm } from "@/components/auth/register-form";
 import { LoginForm } from "@/components/auth/login-form";
 import { useLocation } from "wouter";
 import assemblrLogoPath from "@assets/generated_images/Purple_blue_gradient_AI_logo_8d7862ff.png";
+import workshopBgPath from "@assets/generated_images/Furniture_assembly_workshop_background_d94be455.png";
 
 
 export default function Landing() {
@@ -81,6 +82,19 @@ export default function Landing() {
                 <p><strong>DIY Enthusiasts:</strong> Skip confusing paper instructions with clear video tutorials</p>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Workshop Background Hero */}
+        <div className="relative mb-6 rounded-xl overflow-hidden">
+          <div 
+            className="absolute inset-0 bg-cover bg-center opacity-20"
+            style={{ backgroundImage: `url(${workshopBgPath})` }}
+          />
+          <div className="relative bg-gradient-to-r from-purple-600/90 to-blue-600/90 p-6 text-white text-center">
+            <Brain className="w-8 h-8 mx-auto mb-3" />
+            <h2 className="text-lg font-bold mb-2">AI-Powered Assembly Guide</h2>
+            <p className="text-sm opacity-90">Scan furniture, get instant purchase links, and watch step-by-step assembly videos</p>
           </div>
         </div>
 
