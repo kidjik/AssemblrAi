@@ -22,7 +22,7 @@ import CategoryProducts from "@/pages/category-products";
 import AllProducts from "./all-products";
 import AllCategories from "./all-categories";
 import TrendingFurniture from "@/components/trending-furniture";
-// Logo removed - using text-only branding
+import assemblrLogoPath from "@/assets/assemblr-ai-logo.svg";
 
 import { BusinessManagementDashboard } from "../components/business-management-dashboard";
 import CopyrightNotice from "@/components/copyright-notice";
@@ -262,7 +262,8 @@ export default function Home() {
           <div className="flex items-center justify-between">
             {/* Compact Logo and Title */}
             <div className="flex items-center space-x-2">
-              <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-2">
+                <img src={assemblrLogoPath} alt="AssemblrAi Logo" className="w-6 h-6" />
                 <h1 className="text-sm font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
                   AssemblrAi
                 </h1>

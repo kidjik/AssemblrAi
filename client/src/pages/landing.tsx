@@ -6,7 +6,7 @@ import { QrCode, Camera, Zap, Star, Users, Play, Smartphone, Brain, Mail, ArrowR
 import { RegisterForm } from "@/components/auth/register-form";
 import { LoginForm } from "@/components/auth/login-form";
 import { useLocation } from "wouter";
-// Logo removed - using text-only branding
+import assemblrLogoPath from "@/assets/assemblr-ai-logo.svg";
 
 
 export default function Landing() {
@@ -33,8 +33,8 @@ export default function Landing() {
       <div className="container mx-auto px-3 py-4 max-w-sm">
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="w-12 h-12 mx-auto mb-3 flex items-center justify-center bg-gradient-to-r from-purple-600 to-blue-600 rounded-xl">
-            <span className="text-white font-bold text-lg">A</span>
+          <div className="w-16 h-16 mx-auto mb-3 flex items-center justify-center">
+            <img src={assemblrLogoPath} alt="AssemblrAi Logo" className="w-full h-full" />
           </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-3">
             AssemblrAi
