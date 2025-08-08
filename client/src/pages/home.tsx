@@ -23,7 +23,6 @@ import AllProducts from "./all-products";
 import AllCategories from "./all-categories";
 import TrendingFurniture from "@/components/trending-furniture";
 import assemblrLogoPath from "@assets/generated_images/Purple_blue_gradient_AI_logo_8d7862ff.png";
-import workshopBgPath from "@assets/generated_images/Furniture_assembly_workshop_background_d94be455.png";
 
 import { BusinessManagementDashboard } from "../components/business-management-dashboard";
 import CopyrightNotice from "@/components/copyright-notice";
