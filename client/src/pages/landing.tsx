@@ -29,6 +29,9 @@ export default function Landing() {
     }, 100);
   };
 
+  // Debug logging
+  console.log('Workshop background path:', workshopBgPath);
+  
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 overflow-x-hidden">
       <div className="container mx-auto px-3 py-4 max-w-sm">
@@ -86,12 +89,15 @@ export default function Landing() {
         </div>
 
         {/* Workshop Background Hero */}
-        <div className="relative mb-6 rounded-xl overflow-hidden">
-          <div 
-            className="absolute inset-0 bg-cover bg-center opacity-20"
-            style={{ backgroundImage: `url(${workshopBgPath})` }}
+        <div className="relative mb-6 rounded-xl overflow-hidden min-h-[200px] border border-gray-200">
+          <img 
+            src={workshopBgPath} 
+            alt="Workshop Background" 
+            className="absolute inset-0 w-full h-full object-cover opacity-30"
+            onError={(e) => console.log('Image failed to load:', e)}
+            onLoad={() => console.log('Image loaded successfully')}
           />
-          <div className="relative bg-gradient-to-r from-purple-600/90 to-blue-600/90 p-6 text-white text-center">
+          <div className="relative bg-gradient-to-r from-purple-600/80 to-blue-600/80 p-6 text-white text-center z-10">
             <Brain className="w-8 h-8 mx-auto mb-3" />
             <h2 className="text-lg font-bold mb-2">AI-Powered Assembly Guide</h2>
             <p className="text-sm opacity-90">Scan furniture, get instant purchase links, and watch step-by-step assembly videos</p>
