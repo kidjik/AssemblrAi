@@ -22,7 +22,7 @@ import CategoryProducts from "@/pages/category-products";
 import AllProducts from "./all-products";
 import AllCategories from "./all-categories";
 import TrendingFurniture from "@/components/trending-furniture";
-import assemblrLogoPath from "@assets/generated_images/Clean_AI_house_typography_logo_38af3dfe.png";
+import assemblrLogoPath from "@assets/generated_images/A_eye_AI_house_logo_74993e98.png";
 
 import { BusinessManagementDashboard } from "../components/business-management-dashboard";
 import CopyrightNotice from "@/components/copyright-notice";
