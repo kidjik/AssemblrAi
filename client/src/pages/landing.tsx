@@ -241,6 +241,16 @@ export default function Landing() {
 
         {/* Legal Footer */}
         <div className="mt-8 text-center text-xs text-gray-500 space-y-2 border-t border-gray-100 pt-4">
+          {/* Beta Disclaimer */}
+          <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mb-3">
+            <p className="text-orange-800 font-medium text-xs">
+              🚧 AssemblrAi is currently in <strong>Beta Phase</strong>
+            </p>
+            <p className="text-orange-700 text-xs mt-1">
+              We're actively improving features and functionality. Thank you for your patience!
+            </p>
+          </div>
+          
           <div className="flex justify-center space-x-4">
             <a href="/terms-of-service" className="hover:text-blue-600 hover:underline">Terms of Service</a>
             <a href="/privacy-policy" className="hover:text-blue-600 hover:underline">Privacy Policy</a>
