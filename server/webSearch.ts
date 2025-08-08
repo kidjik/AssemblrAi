@@ -267,31 +267,241 @@ function getDemoTrendingData(): TrendingProduct[] {
     {
       title: "IKEA KIVIK Sofa",
       price: "CAD $649 - $999",
-      url: "https://ikea.com/us/en/p/friheten-corner-sofa-bed-with-storage-skiftebo-dark-gray-s49216757/",
+      url: "https://www.ikea.com/ca/en/search/products/?q=kivik+sofa",
       retailer: "IKEA",
       rating: 4.3,
-      thumbnail: "https://www.ikea.com/us/en/images/products/friheten-corner-sofa-bed-with-storage-skiftebo-dark-gray__0175610_pe328883_s5.jpg",
-      description: "3-seat corner sofa-bed with storage in dark gray. Perfect for small spaces.",
+      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60",
+      description: "3-seat corner sofa-bed with storage. Perfect for small spaces and entertaining.",
       lastUpdated: now
     },
     {
       title: "Wayfair Wade Logan Nolan Upholstered Dining Chair",
       price: "$89.99",
-      url: "https://wayfair.com/furniture/pdp/wade-logan-nolan-upholstered-dining-chair-w001234567.html",
+      url: "https://www.wayfair.ca/furniture/sb0/dining-chairs-c45974.html",
       retailer: "Wayfair",
       rating: 4.6,
-      thumbnail: "https://secure.img1-cg.wfcdn.com/im/12345678/resize-h800-w800%5Ecompr-r85/1234/123456789/nolan-upholstered-dining-chair.jpg",
+      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60",
       description: "Modern upholstered dining chair in neutral fabric, set of 2.",
       lastUpdated: now
     },
     {
       title: "West Elm Mid-Century Coffee Table",
       price: "$299 - $399",
-      url: "https://westelm.com/products/mid-century-coffee-table-h1234/",
+      url: "https://www.westelm.ca/products/mid-century-coffee-table/",
       retailer: "West Elm",
       rating: 4.4,
-      thumbnail: "https://assets.weimgs.com/weimgs/rk/images/wcm/products/202345/0123/mid-century-coffee-table-walnut-c.jpg",
+      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
       description: "Walnut wood coffee table with hairpin legs, mid-century modern design.",
+      lastUpdated: now
+    },
+    {
+      title: "CB2 Peekaboo Acrylic Coffee Table",
+      price: "$399",
+      url: "https://www.cb2.com/acrylic-coffee-tables",
+      retailer: "CB2",
+      rating: 4.5,
+      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
+      description: "Clear acrylic coffee table that creates the illusion of more space.",
+      lastUpdated: now
+    },
+    {
+      title: "Article Sven Charme Tan Sofa",
+      price: "$1,999",
+      url: "https://article.com/ca/product/1698/sven-charme-tan-sofa",
+      retailer: "Article",
+      rating: 4.7,
+      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60",
+      description: "Premium leather sofa with tufted cushions and mid-century design.",
+      lastUpdated: now
+    },
+    {
+      title: "IKEA HEMNES Daybed with 3 Drawers",
+      price: "CAD $399",
+      url: "https://www.ikea.com/ca/en/search/products/?q=hemnes+daybed",
+      retailer: "IKEA",
+      rating: 4.2,
+      thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60",
+      description: "White daybed that extends to a double bed, with storage drawers.",
+      lastUpdated: now
+    },
+    {
+      title: "Costco Northridge Home Logan Dining Set",
+      price: "$899",
+      url: "https://www.costco.ca/furniture",
+      retailer: "Costco",
+      rating: 4.4,
+      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
+      description: "7-piece dining set with extendable table and upholstered chairs.",
+      lastUpdated: now
+    },
+    {
+      title: "Home Depot StyleWell Barnstead TV Stand",
+      price: "$179",
+      url: "https://www.homedepot.ca/product/tv-stands",
+      retailer: "Home Depot",
+      rating: 4.1,
+      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
+      description: "Rustic wood TV stand with sliding barn doors and storage.",
+      lastUpdated: now
+    },
+    {
+      title: "Wayfair Mercury Row Neilsen Bookshelf",
+      price: "$159.99",
+      url: "https://www.wayfair.ca/furniture/sb0/bookcases-c46031.html",
+      retailer: "Wayfair",
+      rating: 4.3,
+      thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60",
+      description: "5-tier ladder bookshelf in weathered oak finish.",
+      lastUpdated: now
+    },
+    {
+      title: "West Elm Andes Sectional Sofa",
+      price: "$1,599 - $2,299",
+      url: "https://www.westelm.ca/products/andes-sectional-sofa/",
+      retailer: "West Elm",
+      rating: 4.6,
+      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60",
+      description: "Modular sectional with deep seats and performance fabric options.",
+      lastUpdated: now
+    },
+    {
+      title: "IKEA BILLY Bookcase",
+      price: "CAD $79 - $149",
+      url: "https://www.ikea.com/ca/en/search/products/?q=billy+bookcase",
+      retailer: "IKEA",
+      rating: 4.0,
+      thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60",
+      description: "Classic bookcase in various sizes and finishes. Adjustable shelves.",
+      lastUpdated: now
+    },
+    {
+      title: "Article Timber Charme Chocolate Dining Chair",
+      price: "$279",
+      url: "https://article.com/ca/product/dining-chairs",
+      retailer: "Article",
+      rating: 4.8,
+      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60",
+      description: "Full-grain leather dining chair with solid walnut frame.",
+      lastUpdated: now
+    },
+    {
+      title: "CB2 Smart Round Marble Coffee Table",
+      price: "$799",
+      url: "https://www.cb2.com/coffee-tables",
+      retailer: "CB2",
+      rating: 4.4,
+      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
+      description: "Carrara marble top with sleek black metal legs.",
+      lastUpdated: now
+    },
+    {
+      title: "Costco Sealy Response Essentials Mattress",
+      price: "$699 - $1,299",
+      url: "https://www.costco.ca/furniture",
+      retailer: "Costco",
+      rating: 4.2,
+      thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60",
+      description: "Queen size firm mattress with 10-year warranty.",
+      lastUpdated: now
+    },
+    {
+      title: "Home Depot Hampton Bay Madison Patio Set",
+      price: "$399",
+      url: "https://www.homedepot.ca/product/patio-furniture",
+      retailer: "Home Depot",
+      rating: 4.0,
+      thumbnail: "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&auto=format&fit=crop&q=60",
+      description: "5-piece wicker patio dining set with cushions.",
+      lastUpdated: now
+    },
+    {
+      title: "Wayfair Three Posts Montross Armchair",
+      price: "$349.99",
+      url: "https://www.wayfair.ca/furniture/sb0/accent-chairs-c1865503.html",
+      retailer: "Wayfair",
+      rating: 4.5,
+      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60",
+      description: "Tufted accent chair in navy velvet with gold legs.",
+      lastUpdated: now
+    },
+    {
+      title: "IKEA MALM Bed Frame",
+      price: "CAD $179 - $299",
+      url: "https://www.ikea.com/ca/en/search/products/?q=malm+bed+frame",
+      retailer: "IKEA",
+      rating: 4.1,
+      thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60",
+      description: "High bed frame with storage boxes, clean modern design.",
+      lastUpdated: now
+    },
+    {
+      title: "West Elm Penelope Dining Table",
+      price: "$799 - $1,199",
+      url: "https://www.westelm.ca/products/dining-tables/",
+      retailer: "West Elm",
+      rating: 4.3,
+      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
+      description: "Round pedestal dining table in mango wood finish.",
+      lastUpdated: now
+    },
+    {
+      title: "Article Burrard Forest Green Loveseat",
+      price: "$1,299",
+      url: "https://article.com/ca/product/loveseats",
+      retailer: "Article",
+      rating: 4.6,
+      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60",
+      description: "Compact loveseat in forest green velvet with button tufting.",
+      lastUpdated: now
+    },
+    {
+      title: "CB2 Flex Gravel Modular Shelf",
+      price: "$199 - $599",
+      url: "https://www.cb2.com/shelving",
+      retailer: "CB2",
+      rating: 4.2,
+      thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60",
+      description: "Modular shelving system in concrete-look finish.",
+      lastUpdated: now
+    },
+    {
+      title: "Costco Tresanti Adjustable Standing Desk",
+      price: "$449",
+      url: "https://www.costco.ca/furniture",
+      retailer: "Costco",
+      rating: 4.7,
+      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
+      description: "Electric height-adjustable desk with memory presets.",
+      lastUpdated: now
+    },
+    {
+      title: "Home Depot Glacier Bay Vanity with Mirror",
+      price: "$299",
+      url: "https://www.homedepot.ca/product/bathroom-vanities",
+      retailer: "Home Depot",
+      rating: 4.0,
+      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
+      description: "36-inch bathroom vanity with marble top and LED mirror.",
+      lastUpdated: now
+    },
+    {
+      title: "Wayfair Andover Mills Beachcrest Storage Bench",
+      price: "$129.99",
+      url: "https://www.wayfair.ca/furniture/sb0/storage-benches-c414965.html",
+      retailer: "Wayfair",
+      rating: 4.4,
+      thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60",
+      description: "Upholstered storage bench with hinged top in linen fabric.",
+      lastUpdated: now
+    },
+    {
+      title: "IKEA KALLAX Shelf Unit",
+      price: "CAD $49 - $199",
+      url: "https://www.ikea.com/ca/en/search/products/?q=kallax+shelf",
+      retailer: "IKEA",
+      rating: 4.5,
+      thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60",
+      description: "Square compartment shelving unit, perfect for storage and display.",
       lastUpdated: now
     }
   ];

@@ -245,7 +245,10 @@ export default function Home() {
         </header>
 
         <div className="container-safe py-6">
-          <TrendingFurniture />
+          <TrendingFurniture 
+            showPagination={true}
+            itemsPerPage={8}
+          />
         </div>
       </div>
     );

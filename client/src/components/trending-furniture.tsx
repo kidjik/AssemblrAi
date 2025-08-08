@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, Star, ExternalLink, Flame, Eye, MapPin } from "lucide-react";
-
+import { TrendingUp, Star, ExternalLink, Flame, Eye, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
 
 interface TrendingProduct {
   title: string;
@@ -18,11 +18,18 @@ interface TrendingProduct {
 
 interface TrendingFurnitureProps {
   onOpenProduct?: (productId: number) => void;
+  showPagination?: boolean;
+  itemsPerPage?: number;
 }
 
 
 
-export default function TrendingFurniture({ onOpenProduct }: TrendingFurnitureProps) {
+export default function TrendingFurniture({ 
+  onOpenProduct, 
+  showPagination = false, 
+  itemsPerPage = 12 
+}: TrendingFurnitureProps) {
+  const [currentPage, setCurrentPage] = useState(1);
 
   const { data: trendingData, isLoading, error } = useQuery({
     queryKey: ["/api/trending-furniture"],
@@ -38,6 +45,23 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
   });
 
   const trendingProducts = trendingData?.products || [];
+  
+  // Pagination logic
+  const totalProducts = trendingProducts.length;
+  const totalPages = Math.ceil(totalProducts / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const displayedProducts = showPagination 
+    ? trendingProducts.slice(startIndex, endIndex)
+    : trendingProducts.slice(0, itemsPerPage);
+
+  const handlePreviousPage = () => {
+    setCurrentPage(prev => Math.max(prev - 1, 1));
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage(prev => Math.min(prev + 1, totalPages));
+  };
 
   if (isLoading) {
     return (
@@ -95,7 +119,7 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
       )}
 
       <div className="grid gap-3">
-        {trendingProducts.slice(0, 12).map((product: TrendingProduct, index: number) => (
+        {displayedProducts.map((product: TrendingProduct, index: number) => (
           <Card key={`${product.retailer}-${index}`} className="hover:shadow-lg transition-shadow border-l-4 border-l-orange-500">
             <CardContent className="p-4">
               <div className="flex justify-between items-start mb-2">
@@ -178,6 +202,51 @@ export default function TrendingFurniture({ onOpenProduct }: TrendingFurniturePr
           </Card>
         ))}
       </div>
+
+      {/* Pagination Controls */}
+      {showPagination && totalPages > 1 && (
+        <div className="flex justify-center items-center space-x-4 mt-6 pt-4 border-t border-gray-200">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handlePreviousPage}
+            disabled={currentPage === 1}
+            className="flex items-center space-x-1"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            <span>Previous</span>
+          </Button>
+          
+          <div className="flex items-center space-x-2">
+            <span className="text-sm text-gray-600">
+              Page {currentPage} of {totalPages}
+            </span>
+            <Badge variant="secondary" className="text-xs">
+              {totalProducts} products
+            </Badge>
+          </div>
+          
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleNextPage}
+            disabled={currentPage === totalPages}
+            className="flex items-center space-x-1"
+          >
+            <span>Next</span>
+            <ChevronRight className="w-4 h-4" />
+          </Button>
+        </div>
+      )}
+
+      {/* Product count information */}
+      {showPagination && (
+        <div className="text-center mt-4">
+          <p className="text-xs text-gray-500">
+            Showing {startIndex + 1}-{Math.min(endIndex, totalProducts)} of {totalProducts} trending products
+          </p>
+        </div>
+      )}
 
       {trendingProducts.length === 0 && !isLoading && (
         <div className="text-center py-8 text-gray-500">
