@@ -7,7 +7,6 @@ import { RegisterForm } from "@/components/auth/register-form";
 import { LoginForm } from "@/components/auth/login-form";
 import { useLocation } from "wouter";
 import assemblrLogoPath from "@/assets/assemblr-ai-logo.svg";
-import assemblyBackgroundPath from "@/assets/assembly-background.svg";
 
 
 export default function Landing() {
@@ -30,17 +29,8 @@ export default function Landing() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 overflow-x-hidden relative">
-      {/* Background Assembly Image */}
-      <div 
-        className="absolute inset-0 opacity-5 bg-no-repeat bg-center bg-contain"
-        style={{
-          backgroundImage: `url(${assemblyBackgroundPath})`,
-          backgroundSize: '80%',
-          backgroundPosition: 'center 20%'
-        }}
-      />
-      <div className="container mx-auto px-3 py-4 max-w-sm relative z-10">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 overflow-x-hidden">
+      <div className="container mx-auto px-3 py-4 max-w-sm">
         {/* Header */}
         <div className="text-center mb-6">
           <div className="w-16 h-16 mx-auto mb-3 flex items-center justify-center">
