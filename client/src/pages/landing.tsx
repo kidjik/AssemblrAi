@@ -33,8 +33,8 @@ export default function Landing() {
       <div className="container mx-auto px-3 py-4 max-w-sm">
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="w-16 h-16 mx-auto mb-3 flex items-center justify-center">
-            <img src={assemblrLogoPath} alt="AssemblrAi Logo" className="w-full h-full" />
+          <div className="w-24 h-24 mx-auto mb-4 flex items-center justify-center">
+            <img src={assemblrLogoPath} alt="AssemblrAi Logo" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-3">
             AssemblrAi

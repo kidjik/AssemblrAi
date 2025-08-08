@@ -22,7 +22,7 @@ import CategoryProducts from "@/pages/category-products";
 import AllProducts from "./all-products";
 import AllCategories from "./all-categories";
 import TrendingFurniture from "@/components/trending-furniture";
-import assemblrLogoPath from "@assets/generated_images/Clear_AI_house_structure_logo_87b76fef.png";
+import assemblrLogoPath from "@assets/generated_images/Purple_blue_gradient_AI_logo_8d7862ff.png";
 
 import { BusinessManagementDashboard } from "../components/business-management-dashboard";
 import CopyrightNotice from "@/components/copyright-notice";
@@ -263,7 +263,7 @@ export default function Home() {
             {/* Compact Logo and Title */}
             <div className="flex items-center space-x-2">
               <div className="flex items-center space-x-2">
-                <img src={assemblrLogoPath} alt="AssemblrAi Logo" className="w-6 h-6" />
+                <img src={assemblrLogoPath} alt="AssemblrAi Logo" className="w-8 h-8 object-contain" />
                 <h1 className="text-sm font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
                   AssemblrAi
                 </h1>
