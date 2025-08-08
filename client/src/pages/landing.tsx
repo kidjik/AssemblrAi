@@ -6,7 +6,7 @@ import { QrCode, Camera, Zap, Star, Users, Play, Smartphone, Brain, Mail, ArrowR
 import { RegisterForm } from "@/components/auth/register-form";
 import { LoginForm } from "@/components/auth/login-form";
 import { useLocation } from "wouter";
-import assemblrLogoPath from "@/assets/assemblr-ai-logo.svg";
+import assemblrLogoPath from "@assets/generated_images/Clean_AI_house_typography_logo_38af3dfe.png";
 
 
 export default function Landing() {
