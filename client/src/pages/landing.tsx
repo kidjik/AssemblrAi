@@ -201,14 +201,7 @@ export default function Landing() {
               Sign In with Replit
             </Button>
             
-            <Button 
-              onClick={() => window.location.href = "/api/auth/google"}
-              variant="outline"
-              className="w-full border-red-200 hover:bg-red-50 text-red-700 py-2.5 text-sm"
-              size="sm"
-            >
-              Sign In with Google
-            </Button>
+
             
             <Button 
               onClick={() => {
