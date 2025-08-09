@@ -18,8 +18,43 @@ export function useAuth() {
   const [localToken, setLocalToken] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
-  // Check localStorage for password auth
+  // Check localStorage for password auth and handle OAuth redirect tokens
   useEffect(() => {
+    // Check URL params for OAuth redirect tokens first
+    const urlParams = new URLSearchParams(window.location.search);
+    const oauthToken = urlParams.get('token');
+    const provider = urlParams.get('provider');
+    const error = urlParams.get('error');
+
+    if (error) {
+      console.error('OAuth authentication error:', error);
+      return;
+    }
+
+    if (oauthToken && provider) {
+      // Store the token from OAuth redirect
+      localStorage.setItem('authToken', oauthToken);
+      setLocalToken(oauthToken);
+      
+      // Fetch user data with the OAuth token
+      fetch('/api/auth/local-user', {
+        headers: {
+          'Authorization': `Bearer ${oauthToken}`
+        }
+      })
+      .then(res => res.json())
+      .then(userData => {
+        localStorage.setItem('user', JSON.stringify(userData));
+        setLocalUser(userData);
+      })
+      .catch(console.error);
+
+      // Clean up URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+      return;
+    }
+
+    // Check for existing stored token and user data
     const token = localStorage.getItem("authToken");
     const userData = localStorage.getItem("user");
     
