@@ -111,14 +111,7 @@ export default function Profile() {
                   Sign In with Replit
                 </Button>
                 
-                <Button 
-                  onClick={() => window.location.href = "/api/auth/google"}
-                  variant="outline"
-                  className="w-full border-red-200 hover:bg-red-50 text-red-700"
-                  size="lg"
-                >
-                  Sign In with Google
-                </Button>
+
                 
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">

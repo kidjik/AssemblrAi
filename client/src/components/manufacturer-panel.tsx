@@ -248,12 +248,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                       >
                         Sign In with Replit
                       </Button>
-                      <Button 
-                        onClick={() => window.location.href = "/api/auth/google"}
-                        className="w-full bg-red-600 hover:bg-red-700 text-white"
-                      >
-                        Sign In with Google
-                      </Button>
+
                     </div>
                     <p className="text-xs text-gray-500 mt-3">
                       Browse as guest • Sign in to share content

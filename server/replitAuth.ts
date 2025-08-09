@@ -1,6 +1,6 @@
 import * as client from "openid-client";
 import { Strategy, type VerifyFunction } from "openid-client/passport";
-import { Strategy as GoogleStrategy } from "passport-google-oauth20";
+
 
 import passport from "passport";
 import session from "express-session";
@@ -95,34 +95,7 @@ export async function setupAuth(app: Express) {
     verified(undefined, user);
   };
 
-  // Google OAuth strategy
-  if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
-    passport.use(new GoogleStrategy({
-      clientID: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      callbackURL: "/api/auth/google/callback"
-    }, async (accessToken, refreshToken, profile, done) => {
-      try {
-        const user = {
-          claims: {
-            sub: `google_${profile.id}`,
-            email: profile.emails?.[0]?.value,
-            given_name: profile.name?.givenName,
-            family_name: profile.name?.familyName,
-            picture: profile.photos?.[0]?.value
-          },
-          access_token: accessToken,
-          refresh_token: refreshToken,
-          expires_at: Math.floor(Date.now() / 1000) + 3600, // 1 hour from now
-          provider: 'google'
-        };
-        await upsertUser(profile, 'google');
-        return done(null, user);
-      } catch (error) {
-        return done(error, undefined);
-      }
-    }));
-  }
+
 
   for (const domain of process.env
     .REPLIT_DOMAINS!.split(",")) {
@@ -155,17 +128,7 @@ export async function setupAuth(app: Express) {
     })(req, res, next);
   });
 
-  // Google Auth routes
-  app.get("/api/auth/google", 
-    passport.authenticate("google", { scope: ["profile", "email"] })
-  );
 
-  app.get("/api/auth/google/callback",
-    passport.authenticate("google", { failureRedirect: "/landing" }),
-    (req, res) => {
-      res.redirect("/");
-    }
-  );
 
   app.get("/api/logout", (req, res) => {
     const user = req.user as any;
