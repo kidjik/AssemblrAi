@@ -19,7 +19,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { generateToken, hashPassword, verifyPassword, verifyToken, type AuthenticatedRequest, authorize, USER_ROLES } from "./auth";
+import { generateToken, hashPassword, verifyPassword, verifyToken, type AuthenticatedRequest, authorize, USER_ROLES, authenticate } from "./auth";
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos, searchTrendingFurniture } from "./webSearch.js";
 import { initializeAffiliatePrograms } from "./affiliate.js";
@@ -1221,5 +1221,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  // User Management Admin Routes (Super Admin Only)
+  app.get("/api/admin/users", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.patch("/api/admin/users/:userId", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const updates = req.body;
+      
+      // Validate that we're not trying to demote the last super-admin
+      if (updates.role && updates.role !== 'super-admin') {
+        const allUsers = await storage.getAllUsers();
+        const superAdmins = allUsers.filter(u => u.role === 'super-admin' && u.id !== userId);
+        if (superAdmins.length === 0) {
+          return res.status(400).json({ 
+            message: "Cannot change role: At least one super-admin must remain" 
+          });
+        }
+      }
+      
+      const updatedUser = await storage.updateUser(userId, updates);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Failed to update user" });
+    }
+  });
+
+  app.delete("/api/admin/users/:userId", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const currentUser = req.user as any;
+      
+      // Prevent deleting own account
+      if (userId === currentUser.id) {
+        return res.status(400).json({ message: "Cannot delete your own account" });
+      }
+      
+      // Prevent deleting the last super-admin
+      const allUsers = await storage.getAllUsers();
+      const userToDelete = allUsers.find(u => u.id === userId);
+      if (userToDelete?.role === 'super-admin') {
+        const otherSuperAdmins = allUsers.filter(u => u.role === 'super-admin' && u.id !== userId);
+        if (otherSuperAdmins.length === 0) {
+          return res.status(400).json({ 
+            message: "Cannot delete: At least one super-admin must remain" 
+          });
+        }
+      }
+      
+      await storage.deleteUser(userId);
+      res.json({ message: "User deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
   return httpServer;
 }
