@@ -1,15 +1,17 @@
-# I BUILD IT - Assembly Video Tutorial Platform
+# AssemblrAi - AI-Powered Assembly Platform
 
-[![Made with Replit](https://replit.com/badge/github/replit/replit)](https://replit.com/@/i-build-it)
+[![Made with Replit](https://replit.com/badge/github/replit/replit)](https://replit.com/@/assemblrai)
 
-**HOME FURNITURE BUILDING MADE EASY**
+**Scan. Shop. Build.**
 
-A comprehensive digital platform for furniture assembly that leverages intelligent video content management and advanced retailer integration technologies. The application provides a seamless user experience for exploring, understanding, and assembling furniture through innovative video-based solutions.
+AssemblrAi is an innovative mobile platform that uses advanced AI scanning through phone cameras to identify household goods (furniture, appliances, fixtures), provide purchase links, and generate step-by-step video instructions for assembly or installation. Perfect for home decorating, renovations, and furniture assembly needs.
 
 ## 🏠 Features
 
 ### For Users
+- **AI Product Scanning**: Identify household items via camera with advanced vision technology
 - **QR Code Scanning**: Instant access to assembly videos by scanning product QR codes
+- **Purchase Links**: Direct links to Amazon Canada and major retailers with affiliate revenue
 - **Video Tutorials**: High-quality assembly instructions with YouTube integration
 - **Room-Based Browse**: Organized by kitchen, bedroom, living room, office categories
 - **User Reviews**: Rate difficulty, share tips, and report defects
@@ -65,6 +67,12 @@ Try the live application: [Your Custom Domain Here]
 3. Set up PostgreSQL database
 4. Configure environment variables
 5. Run development server: `npm run dev`
+
+## 📧 Contact
+
+For support, business inquiries, or partnership opportunities:
+- **Email**: hello@assemblrai.ca
+- **Business Development**: Partnership opportunities welcome
 
 ## 🤝 Contributing
 

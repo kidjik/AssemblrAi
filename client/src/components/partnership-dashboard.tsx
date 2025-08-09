@@ -322,7 +322,7 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
                 <p className="text-sm text-gray-500">Demo accounts available:</p>
                 <div className="grid grid-cols-1 gap-2 text-xs">
                   <div className="bg-gray-50 p-2 rounded">
-                    <strong>Admin:</strong> admin@example.com / admin123!
+                    <strong>Admin:</strong> admin@assemblrai.ca / admin123!
                   </div>
                   <div className="bg-gray-50 p-2 rounded">
                     <strong>Manufacturer:</strong> manufacturer@ikea.com / ikea123!

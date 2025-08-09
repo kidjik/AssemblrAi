@@ -48,10 +48,10 @@
 - **Status**: CREATED ✅
 - **Demo Accounts Available**:
   ```
-  Admin: admin@example.com / admin123!
+  Admin: admin@assemblrai.ca / admin123!
   Manufacturer: manufacturer@ikea.com / ikea123!
   Sponsor: sponsor@wayfair.com / wayfair123!
-  User: user@example.com / user123!
+  User: user@assemblrai.ca / user123!
   ```
 
 ## 🔧 Technical Implementation Details
