@@ -272,7 +272,7 @@ export default function Profile() {
                   <Mail className="w-5 h-5 text-app-primary mt-1 flex-shrink-0" />
                   <div>
                     <h4 className="font-medium text-app-dark text-sm">Email Support</h4>
-                    <p className="text-app-medium text-sm">support@furnitureassemblyguide.com</p>
+                    <p className="text-app-medium text-sm">hello@assemblrai.ca</p>
                     <p className="text-xs text-app-medium mt-1">Response within 24 hours</p>
                   </div>
                 </div>
