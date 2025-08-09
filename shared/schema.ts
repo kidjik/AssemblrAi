@@ -26,7 +26,7 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table supporting multiple authentication providers
+// User storage table supporting both Replit Auth and password authentication
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().notNull(),
   email: varchar("email").unique(),
@@ -34,9 +34,8 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
-  password: varchar("password"), // Hashed password for local accounts (null for OAuth)
-  authProvider: varchar("auth_provider").notNull().default("replit"), // "replit", "local", "google", "github", "facebook"
-  providerId: varchar("provider_id"), // OAuth provider's user ID
+  password: varchar("password"), // Hashed password for local accounts (null for Replit Auth)
+  authProvider: varchar("auth_provider").notNull().default("replit"), // "replit" or "local"
   role: text("role").notNull().default("user"), // user, manufacturer, sponsor, admin, super-admin
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),

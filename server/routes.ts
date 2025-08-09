@@ -19,7 +19,6 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { setupSocialAuth } from "./socialAuth";
 import { generateToken, hashPassword, verifyPassword, verifyToken, type AuthenticatedRequest, authorize, USER_ROLES } from "./auth";
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos, searchTrendingFurniture } from "./webSearch.js";
@@ -83,7 +82,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Auth middleware
   await setupAuth(app);
-  setupSocialAuth(app);
 
   // Password Authentication Routes
   app.post('/api/auth/register', async (req, res) => {

@@ -211,24 +211,6 @@ export default function Landing() {
             </Button>
             
             <Button 
-              onClick={() => window.location.href = "/api/auth/github"}
-              variant="outline"
-              className="w-full border-gray-200 hover:bg-gray-50 text-gray-700 py-2.5 text-sm"
-              size="sm"
-            >
-              Sign In with GitHub
-            </Button>
-            
-            <Button 
-              onClick={() => window.location.href = "/api/auth/facebook"}
-              variant="outline"
-              className="w-full border-blue-300 hover:bg-blue-50 text-blue-800 py-2.5 text-sm"
-              size="sm"
-            >
-              Sign In with Facebook
-            </Button>
-            
-            <Button 
               onClick={() => {
                 // For deployment, navigate to /home to trigger guest mode
                 window.location.href = '/home';
