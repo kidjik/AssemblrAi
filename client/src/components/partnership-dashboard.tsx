@@ -932,11 +932,11 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
             </form>
           </DialogContent>
         </Dialog>
-          </Tabs>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
+      </Tabs>
+    </div>
+  </DialogContent>
+</Dialog>
+);
 }
 
 export default PartnershipDashboard;

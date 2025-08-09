@@ -202,6 +202,15 @@ export default function Landing() {
             </Button>
             
             <Button 
+              onClick={() => window.location.href = "/api/auth/google"}
+              variant="outline"
+              className="w-full border-red-200 hover:bg-red-50 text-red-700 py-2.5 text-sm"
+              size="sm"
+            >
+              Sign In with Google
+            </Button>
+            
+            <Button 
               onClick={() => {
                 // For deployment, navigate to /home to trigger guest mode
                 window.location.href = '/home';
