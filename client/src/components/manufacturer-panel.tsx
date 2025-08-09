@@ -254,18 +254,6 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                       >
                         Sign In with Google
                       </Button>
-                      <Button 
-                        onClick={() => window.location.href = "/api/auth/github"}
-                        className="w-full bg-gray-700 hover:bg-gray-800 text-white"
-                      >
-                        Sign In with GitHub
-                      </Button>
-                      <Button 
-                        onClick={() => window.location.href = "/api/auth/facebook"}
-                        className="w-full bg-blue-700 hover:bg-blue-800 text-white"
-                      >
-                        Sign In with Facebook
-                      </Button>
                     </div>
                     <p className="text-xs text-gray-500 mt-3">
                       Browse as guest • Sign in to share content
