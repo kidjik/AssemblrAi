@@ -120,6 +120,24 @@ export default function Profile() {
                   Sign In with Google
                 </Button>
                 
+                <Button 
+                  onClick={() => window.location.href = "/api/auth/github"}
+                  variant="outline"
+                  className="w-full border-gray-200 hover:bg-gray-50 text-gray-700"
+                  size="lg"
+                >
+                  Sign In with GitHub
+                </Button>
+                
+                <Button 
+                  onClick={() => window.location.href = "/api/auth/facebook"}
+                  variant="outline"
+                  className="w-full border-blue-300 hover:bg-blue-50 text-blue-800"
+                  size="lg"
+                >
+                  Sign In with Facebook
+                </Button>
+                
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
                     <span className="w-full border-t border-gray-200" />
