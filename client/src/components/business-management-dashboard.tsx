@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { TrendingUp, DollarSign, Building2, Users, FileText, Calendar, Eye } from 'lucide-react';
+import { TrendingUp, DollarSign, Building2, Users, FileText, Calendar, Eye, UserCog } from 'lucide-react';
+import UserManagementDashboard from './user-management-dashboard';
+import { useAuth } from '@/hooks/useAuth';
 
 interface BusinessManagementDashboardProps {
   isOpen: boolean;
@@ -13,7 +15,9 @@ interface BusinessManagementDashboardProps {
 }
 
 export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagementDashboardProps) {
-  const [activeTab, setActiveTab] = useState<"sponsorship" | "partnerships" | "affiliates">("sponsorship");
+  const [activeTab, setActiveTab] = useState<"sponsorship" | "partnerships" | "affiliates" | "users">("sponsorship");
+  const [showUserManagement, setShowUserManagement] = useState(false);
+  const { user } = useAuth();
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -32,8 +36,8 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
         </DialogHeader>
 
         <div className="px-6 pb-6">
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "sponsorship" | "partnerships" | "affiliates")} className="w-full">
-            <TabsList className="grid w-full grid-cols-3 mb-6 bg-gray-100 p-1 rounded-lg">
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "sponsorship" | "partnerships" | "affiliates" | "users")} className="w-full">
+            <TabsList className="grid w-full grid-cols-4 mb-6 bg-gray-100 p-1 rounded-lg">
               <TabsTrigger value="sponsorship" className="flex items-center space-x-2 data-[state=active]:bg-white data-[state=active]:shadow-sm">
                 <TrendingUp className="w-4 h-4" />
                 <span className="hidden sm:inline">Sponsorship</span>
@@ -48,6 +52,11 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
                 <DollarSign className="w-4 h-4" />
                 <span className="hidden sm:inline">Affiliate Programs</span>
                 <span className="sm:hidden">Affiliates</span>
+              </TabsTrigger>
+              <TabsTrigger value="users" className="flex items-center space-x-2 data-[state=active]:bg-white data-[state=active]:shadow-sm">
+                <UserCog className="w-4 h-4" />
+                <span className="hidden sm:inline">User Management</span>
+                <span className="sm:hidden">Users</span>
               </TabsTrigger>
             </TabsList>
 
@@ -269,6 +278,29 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
                 </CardContent>
               </Card>
             </TabsContent>
+
+            <TabsContent value="users" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <UserCog className="w-5 h-5 text-blue-600" />
+                    <span>User Account Management</span>
+                  </CardTitle>
+                  <CardDescription>
+                    Manage user accounts, roles, and permissions across the platform
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button
+                    onClick={() => setShowUserManagement(true)}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                  >
+                    <UserCog className="w-4 h-4 mr-2" />
+                    Open User Management Dashboard
+                  </Button>
+                </CardContent>
+              </Card>
+            </TabsContent>
           </Tabs>
 
           <div className="flex justify-between items-center pt-6 mt-6 border-t">
@@ -284,6 +316,12 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
           </div>
         </div>
       </DialogContent>
+      
+      {/* User Management Dashboard Modal */}
+      <UserManagementDashboard 
+        isOpen={showUserManagement} 
+        onClose={() => setShowUserManagement(false)} 
+      />
     </Dialog>
   );
 }

@@ -139,6 +139,7 @@ export const USER_ROLES = {
   MANUFACTURER: 'manufacturer',
   SPONSOR: 'sponsor',
   ADMIN: 'admin',
+  SUPER_ADMIN: 'super-admin',
 } as const;
 
 // Role hierarchy for permission checking
