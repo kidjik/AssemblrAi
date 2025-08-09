@@ -305,10 +305,10 @@ export default function Home() {
                 size="sm"
                 className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
                 onClick={() => {
-                  setManufacturerInitialTab("upload");
-                  setShowManufacturerPanel(true);
+                  // Navigate to profile page for sign-in
+                  window.location.href = "/profile";
                 }}
-                title="User Portal"
+                title="Sign In / Profile"
               >
                 <User className="w-4 h-4" />
               </Button>
