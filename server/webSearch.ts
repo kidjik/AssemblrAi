@@ -129,7 +129,10 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
           return 'https://www.ikea.com/ca/en/search/products/?q=billy+bookcase';
         } else if (title.includes('malm')) {
           return 'https://www.ikea.com/ca/en/search/products/?q=malm+bed';
+        } else if (title.includes('lack')) {
+          return 'https://www.ikea.com/ca/en/search/products/?q=lack+coffee+table';
         }
+        // For IKEA website, remove the brand name since we're already on IKEA site
         const searchTerm = productTitle.replace(/ikea\s*/i, '').trim();
         return 'https://www.ikea.com/ca/en/search/products/?q=' + encodeURIComponent(searchTerm);
       }
@@ -876,14 +879,15 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     // Quality ranking will determine the best order based on relevance, ratings, and search quality
     const purchaseOptions: WebSearchResult[] = [];
     
-    // Amazon with affiliate link
-    const amazonBaseUrl = `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(searchTerm)}`;
+    // Amazon with affiliate link - use full brand + product name for Amazon
+    const amazonSearchTerm = `${brand && brand !== 'Unknown' ? brand + ' ' : ''}${model && model !== 'Unknown' ? model : identification.name}`;
+    const amazonBaseUrl = `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(amazonSearchTerm)}`;
     const amazonAffiliateUrl = await createAffiliateLink(amazonBaseUrl, 'Amazon', sessionData);
     
     purchaseOptions.push({
-      title: `${searchTerm} - Amazon`,
+      title: `${amazonSearchTerm} - Amazon`,
       url: amazonAffiliateUrl,
-      description: `${searchTerm} with fast Prime delivery`,
+      description: `${amazonSearchTerm} with fast Prime delivery`,
       source: 'purchase',
       price: getPrice('Amazon'),
       estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
@@ -907,24 +911,26 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       rating: 4.4
     });
     
-    // IKEA
+    // IKEA - use product name without brand for IKEA website search
+    const ikeaSearchTerm = isIKEA ? searchTerm.replace(/ikea\s*/i, '').trim() : searchTerm;
     purchaseOptions.push({
-      title: tagFound ? `${searchTerm} Model ${serialNumber || searchTerm} - IKEA Official` : `${searchTerm} - Buy Online at IKEA`,
+      title: tagFound ? `${searchTerm} Model ${serialNumber || searchTerm} - IKEA Official` : `${ikeaSearchTerm} - Buy Online at IKEA`,
       url: tagFound ? 
         `https://www.google.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(searchQuery)}` : 
-        `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(searchTerm)}`,
-      description: tagFound ? `Official IKEA search for exact model ${searchTerm}` : `Shop ${searchTerm} online at IKEA with delivery and pickup options`,
+        `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(ikeaSearchTerm)}`,
+      description: tagFound ? `Official IKEA search for exact model ${searchTerm}` : `Shop ${ikeaSearchTerm} online at IKEA with delivery and pickup options`,
       source: 'purchase',
       price: isCanada ? 'CAD $40-180' : '$30-150',
       store: tagFound ? 'Multiple Retailers' : 'IKEA',
       rating: 4.5
     });
     
-    // Wayfair
+    // Wayfair - use full brand + product name for better search results
+    const wayfairSearchTerm = `${brand && brand !== 'Unknown' ? brand + ' ' : ''}${model && model !== 'Unknown' ? model : identification.name}`;
     purchaseOptions.push({
-      title: `${searchTerm} - Wayfair`,
-      url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(searchTerm)}`,
-      description: `Find ${searchTerm} with free shipping on orders over ${isCanada ? 'CAD $50' : '$35'}`,
+      title: `${wayfairSearchTerm} - Wayfair`,
+      url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(wayfairSearchTerm)}`,
+      description: `Find ${wayfairSearchTerm} with free shipping on orders over ${isCanada ? 'CAD $50' : '$35'}`,
       source: 'purchase',
       price: isCanada ? 'CAD $45-200' : '$35-180',
       store: 'Wayfair',

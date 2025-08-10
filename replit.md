@@ -74,7 +74,8 @@ AssemblrAI generates revenue through affiliate commissions, particularly through
 - **Performance Optimization Complete**: Added React hooks optimization (useCallback, useMemo), server-side caching system, image compression, and performance monitoring
 - **What's Hot Pagination Enhancement**: Fixed trending furniture section by expanding from 3 to 24 products with full pagination functionality, Previous/Next controls, and 8 products per page for optimal mobile viewing
 - **Logo Design Implementation**: Created custom AI-powered logo featuring "AI" letters forming house structure within an eye symbol, with purple-blue gradient colors matching app theme. Integrated throughout application with larger sizing for better visibility.
-- **Status**: AI scanning tool with active Amazon Canada affiliate monetization (hvaiapps-20), generating revenue through furniture purchase referrals with correct Quebec regional targeting. OpenAI quota preserved through smart caching. What's Hot section fully functional with pagination. Professional logo design complete.
+- **AI Scanner Search Logic Enhancement**: Fixed retailer-specific search term generation to use optimal search queries for each retailer - IKEA website searches now use product names without brand (e.g., "Lack Coffee Table" instead of "IKEA Lack"), while other retailers use full brand + product names ("IKEA Lack Coffee Table") for better search accuracy
+- **Status**: AI scanning tool with active Amazon Canada affiliate monetization (hvaiapps-20), generating revenue through furniture purchase referrals with correct Quebec regional targeting. OpenAI quota preserved through smart caching. What's Hot section fully functional with pagination. Professional logo design complete. Retailer search logic optimized for maximum purchase conversion.
 - **Date**: August 2025
 
 ## External Dependencies
