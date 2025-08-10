@@ -27,10 +27,16 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
   // Start camera when component opens
   useEffect(() => {
     if (isOpen) {
+      // Reset states when opening
+      setIsLoadingCamera(false);
+      setIsVideoReady(false);
+      setCameraError(null);
+      setIsScanning(false);
+      
       // Small delay to ensure dialog is fully rendered
       const timer = setTimeout(() => {
         startCamera();
-      }, 100);
+      }, 300);
       return () => {
         clearTimeout(timer);
         stopCamera();
@@ -140,12 +146,20 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
           await videoRef.current.play();
           console.log("QR Camera started successfully");
           
+          // Immediate success feedback - sometimes metadata doesn't load properly
+          setTimeout(() => {
+            setIsVideoReady(true);
+            setIsLoadingCamera(false);
+          }, 500);
+          
           // Fallback timeout to prevent infinite loading
           const timeoutId = setTimeout(() => {
             console.warn("QR Video timeout - forcing ready state");
-            setIsVideoReady(true);
-            setIsLoadingCamera(false);
-          }, 3000);
+            if (!isVideoReady) {
+              setIsVideoReady(true);
+              setIsLoadingCamera(false);
+            }
+          }, 2000);
           
           // Clear timeout if video loads successfully
           videoRef.current.addEventListener('loadedmetadata', () => {
@@ -320,7 +334,7 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                 <Button
                   onClick={() => {
                     // Manual QR code input as fallback
-                    const qrCode = prompt("Enter QR code manually:");
+                    const qrCode = prompt("Enter QR code manually (try: IKEA-HEMNES-DB-001):");
                     if (qrCode?.trim()) {
                       console.log("Manual QR input:", qrCode);
                       // Simulate QR scan with manual input
@@ -330,12 +344,14 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                           if (product) {
                             onScanResult(product);
                           } else {
-                            // Demo fallback
+                            // Demo fallback - try to find any product for testing
                             fetch("/api/products")
                               .then(res => res.json())
                               .then(products => {
                                 if (products.length > 0) {
-                                  onScanResult(products[0]);
+                                  // Find the first product with a QR code or just use the first one
+                                  const productWithQr = products.find((p: Product) => p.qrCode) || products[0];
+                                  onScanResult(productWithQr);
                                 }
                               });
                           }
@@ -354,7 +370,8 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                 <p>• Click the camera icon 📷 in your browser's address bar</p>
                 <p>• Select "Allow" for camera access</p>
                 <p>• Refresh the page if needed</p>
-                <p>• Try refreshing the page after allowing camera</p>
+                <p>• Try the "Enter QR Code Manually" option for testing</p>
+                <p>• Sample QR codes: IKEA-HEMNES-DB-001, IKEA-LACK-COFFEE-TABLE-1753565832445</p>
                 <p><strong>Current:</strong> {window.isSecureContext ? 'HTTPS ✓' : 'HTTP ✗'}</p>
               </div>
             </div>
