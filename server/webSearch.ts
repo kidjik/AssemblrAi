@@ -756,8 +756,28 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
                !brand.toLowerCase().includes('generic') &&
                !model.toLowerCase().includes('unknown') &&
                !model.toLowerCase().includes('cannot determine')) {
-      // Use brand + model when both are known and specific (but not for complex home fixtures)
-      searchTerm = brand !== model ? `${brand} ${model}` : brand;
+      // Use brand + model + product type for furniture when both are known and specific
+      const productType = identification.name.toLowerCase().includes('coffee table') ? 'coffee table' :
+                         identification.name.toLowerCase().includes('side table') ? 'side table' :
+                         identification.name.toLowerCase().includes('dining table') ? 'dining table' :
+                         identification.name.toLowerCase().includes('end table') ? 'end table' :
+                         identification.name.toLowerCase().includes('desk') ? 'desk' :
+                         identification.name.toLowerCase().includes('bookcase') ? 'bookcase' :
+                         identification.name.toLowerCase().includes('bookshelf') ? 'bookshelf' :
+                         identification.name.toLowerCase().includes('shelf') ? 'shelf' :
+                         identification.name.toLowerCase().includes('daybed') ? 'daybed' :
+                         identification.name.toLowerCase().includes('bed') ? 'bed' :
+                         identification.name.toLowerCase().includes('sofa') ? 'sofa' :
+                         identification.name.toLowerCase().includes('chair') ? 'chair' :
+                         identification.name.toLowerCase().includes('dresser') ? 'dresser' :
+                         identification.name.toLowerCase().includes('cabinet') ? 'cabinet' : '';
+      
+      if (productType && identification.productType === 'furniture') {
+        searchTerm = brand !== model ? `${brand} ${model} ${productType}` : `${brand} ${productType}`;
+        console.log('🪑 Using brand + model + furniture type for search:', searchTerm);
+      } else {
+        searchTerm = brand !== model ? `${brand} ${model}` : brand;
+      }
     } else if (brand && 
                brand.toLowerCase() !== 'unknown' && 
                !brand.toLowerCase().includes('unknown') && 
@@ -879,8 +899,16 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     // Quality ranking will determine the best order based on relevance, ratings, and search quality
     const purchaseOptions: WebSearchResult[] = [];
     
-    // Amazon with affiliate link - use full brand + product name for Amazon
-    const amazonSearchTerm = `${brand && brand !== 'Unknown' ? brand + ' ' : ''}${model && model !== 'Unknown' ? model : identification.name}`;
+    // Amazon with affiliate link - use full brand + model + product type for Amazon
+    const amazonProductType = identification.name.toLowerCase().includes('coffee table') ? ' coffee table' :
+                              identification.name.toLowerCase().includes('side table') ? ' side table' :
+                              identification.name.toLowerCase().includes('dining table') ? ' dining table' :
+                              identification.name.toLowerCase().includes('desk') ? ' desk' :
+                              identification.name.toLowerCase().includes('bookcase') ? ' bookcase' :
+                              identification.name.toLowerCase().includes('daybed') ? ' daybed' :
+                              identification.name.toLowerCase().includes('sofa') ? ' sofa' : '';
+    
+    const amazonSearchTerm = `${brand && brand !== 'Unknown' ? brand + ' ' : ''}${model && model !== 'Unknown' ? model : identification.name}${amazonProductType}`;
     const amazonBaseUrl = `https://www.amazon.${isCanada ? 'ca' : 'com'}/s?k=${encodeURIComponent(amazonSearchTerm)}`;
     const amazonAffiliateUrl = await createAffiliateLink(amazonBaseUrl, 'Amazon', sessionData);
     
@@ -925,8 +953,16 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       rating: 4.5
     });
     
-    // Wayfair - use full brand + product name for better search results
-    const wayfairSearchTerm = `${brand && brand !== 'Unknown' ? brand + ' ' : ''}${model && model !== 'Unknown' ? model : identification.name}`;
+    // Wayfair - use full brand + model + product type for better search results  
+    const wayfairProductType = identification.name.toLowerCase().includes('coffee table') ? ' coffee table' :
+                               identification.name.toLowerCase().includes('side table') ? ' side table' :
+                               identification.name.toLowerCase().includes('dining table') ? ' dining table' :
+                               identification.name.toLowerCase().includes('desk') ? ' desk' :
+                               identification.name.toLowerCase().includes('bookcase') ? ' bookcase' :
+                               identification.name.toLowerCase().includes('daybed') ? ' daybed' :
+                               identification.name.toLowerCase().includes('sofa') ? ' sofa' : '';
+                               
+    const wayfairSearchTerm = `${brand && brand !== 'Unknown' ? brand + ' ' : ''}${model && model !== 'Unknown' ? model : identification.name}${wayfairProductType}`;
     purchaseOptions.push({
       title: `${wayfairSearchTerm} - Wayfair`,
       url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(wayfairSearchTerm)}`,
