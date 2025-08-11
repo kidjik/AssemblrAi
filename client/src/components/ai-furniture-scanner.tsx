@@ -76,8 +76,8 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         
         img.onload = () => {
           try {
-            // Calculate new dimensions - max 1024px on longest side
-            const maxSize = 1024;
+            // Calculate new dimensions - max 800px on longest side for better compression
+            const maxSize = 800;
             let { width, height } = img;
             
             if (width > height && width > maxSize) {
@@ -94,25 +94,38 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
           // Draw and compress image
           ctx!.drawImage(img, 0, 0, width, height);
           
-          canvas.toBlob((blob) => {
-            if (!blob) {
-              reject(new Error('Failed to compress image'));
-              return;
-            }
-            
-            const compressedFile = new File([blob], file.name, {
-              type: 'image/jpeg',
-              lastModified: Date.now()
-            });
-            
-            console.log('Image compressed:', {
-              original: `${(file.size / 1024 / 1024).toFixed(2)}MB`,
-              compressed: `${(compressedFile.size / 1024 / 1024).toFixed(2)}MB`,
-              ratio: `${((compressedFile.size / file.size) * 100).toFixed(1)}%`
-            });
-            
-            resolve(compressedFile);
-          }, 'image/jpeg', 0.8); // 80% quality
+          // Try different quality levels until we get under 3MB (leaves room for base64 expansion)
+          const tryCompress = (quality: number) => {
+            canvas.toBlob((blob) => {
+              if (!blob) {
+                reject(new Error('Failed to compress image'));
+                return;
+              }
+              
+              const compressedFile = new File([blob], file.name, {
+                type: 'image/jpeg',
+                lastModified: Date.now()
+              });
+              
+              console.log('Image compressed:', {
+                original: `${(file.size / 1024 / 1024).toFixed(2)}MB`,
+                compressed: `${(compressedFile.size / 1024 / 1024).toFixed(2)}MB`,
+                ratio: `${((compressedFile.size / file.size) * 100).toFixed(1)}%`,
+                quality: `${(quality * 100)}%`
+              });
+              
+              // If still too large and we can reduce quality further, try again
+              if (compressedFile.size > 3 * 1024 * 1024 && quality > 0.3) {
+                console.log('File still too large, reducing quality...');
+                tryCompress(quality - 0.2);
+              } else {
+                resolve(compressedFile);
+              }
+            }, 'image/jpeg', quality);
+          };
+          
+          // Start with 60% quality
+          tryCompress(0.6);
         } catch (err) {
           console.error('Error compressing image:', err);
           reject(err);
@@ -181,13 +194,20 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       console.log('Starting furniture identification...');
       
       // Check file size and compress if needed
-      const maxFileSize = 5 * 1024 * 1024; // 5MB limit
+      const maxFileSize = 3 * 1024 * 1024; // 3MB limit (leaves room for base64 expansion)
       let processedFile = file;
       
       if (file.size > maxFileSize) {
-        console.log(`File size (${(file.size / 1024 / 1024).toFixed(2)}MB) exceeds 5MB limit, compressing...`);
+        console.log(`File size (${(file.size / 1024 / 1024).toFixed(2)}MB) exceeds 3MB limit, compressing...`);
         processedFile = await compressImage(file);
         console.log(`File compressed to ${(processedFile.size / 1024 / 1024).toFixed(2)}MB`);
+        
+        // If still too large after compression, compress again with smaller dimensions
+        if (processedFile.size > maxFileSize) {
+          console.log('File still too large after initial compression, applying additional compression...');
+          processedFile = await compressImage(processedFile);
+          console.log(`File re-compressed to ${(processedFile.size / 1024 / 1024).toFixed(2)}MB`);
+        }
       } else {
         console.log(`File size (${(file.size / 1024 / 1024).toFixed(2)}MB) is within limits`);
       }
