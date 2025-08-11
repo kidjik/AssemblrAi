@@ -648,6 +648,31 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                       </p>
                     )}
                     
+                    {(() => {
+                      // Extract product type from the name (e.g., "Coffee Table" from "IKEA LACK Coffee Table")
+                      const name = scanResult.identification.name;
+                      const brand = scanResult.identification.brand;
+                      const model = scanResult.identification.model;
+                      
+                      // Remove brand and model from name to get product type
+                      let productType = name;
+                      if (brand) {
+                        productType = productType.replace(new RegExp(brand, 'gi'), '').trim();
+                      }
+                      if (model) {
+                        productType = productType.replace(new RegExp(model, 'gi'), '').trim();
+                      }
+                      
+                      // Clean up any extra spaces and common words
+                      productType = productType.replace(/\s+/g, ' ').trim();
+                      
+                      return productType && (
+                        <p className="text-sm text-app-medium">
+                          Product Type: <span className="font-medium">{productType}</span>
+                        </p>
+                      );
+                    })()}
+                    
                     {scanResult.identification.serialNumber && (
                       <p className="text-sm text-app-medium">
                         Serial/Model #: <span className="font-medium font-mono text-xs">{scanResult.identification.serialNumber}</span>
