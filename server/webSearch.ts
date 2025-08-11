@@ -741,9 +741,29 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         genericTerm = 'faucet';
       } else if (identification.name.toLowerCase().includes('sink')) {
         genericTerm = 'sink';
+      } else if (identification.name.toLowerCase().includes('range') || identification.name.toLowerCase().includes('stove')) {
+        genericTerm = 'electric range';
+      } else if (identification.name.toLowerCase().includes('oven')) {
+        genericTerm = 'oven';
+      } else if (identification.name.toLowerCase().includes('refrigerator') || identification.name.toLowerCase().includes('fridge')) {
+        genericTerm = 'refrigerator';
+      } else if (identification.name.toLowerCase().includes('dishwasher')) {
+        genericTerm = 'dishwasher';
+      } else if (identification.name.toLowerCase().includes('microwave')) {
+        genericTerm = 'microwave';
+      } else if (identification.name.toLowerCase().includes('washer') && identification.name.toLowerCase().includes('dryer')) {
+        genericTerm = 'washer dryer';
+      } else if (identification.name.toLowerCase().includes('washer')) {
+        genericTerm = 'washer';
+      } else if (identification.name.toLowerCase().includes('dryer')) {
+        genericTerm = 'dryer';
       } else {
-        // Use generic product name for other home fixtures
+        // Use generic product name for other home fixtures, removing brand to avoid duplication
         genericTerm = identification.name;
+        // Remove brand name from the beginning if it's there to avoid duplication
+        if (brand && genericTerm.toLowerCase().startsWith(brand.toLowerCase())) {
+          genericTerm = genericTerm.substring(brand.length).trim();
+        }
       }
       
       // Include brand for better YouTube/installation results when clearly identified
