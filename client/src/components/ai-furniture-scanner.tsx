@@ -212,22 +212,29 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       console.log('Starting furniture identification...');
       setIsCacheHit(false);
       
-      // Generate image hash first for cache lookup
-      console.log('🔍 Generating image hash for cache lookup...');
-      const imageHash = await generateImageHash(file);
-      console.log(`📊 Image hash generated: ${imageHash.substring(0, 16)}...`);
-      
-      // Check cache first
-      const cachedResult = getCachedScanResult(imageHash, file.size);
-      if (cachedResult) {
-        console.log('🎯 Cache HIT! Using cached scan result');
-        setIsCacheHit(true);
-        setScanResult(cachedResult);
-        setIsScanning(false);
-        return;
+      // Try to generate image hash for cache lookup (with fallback if it fails)
+      let imageHash = null;
+      try {
+        console.log('🔍 Generating image hash for cache lookup...');
+        imageHash = await generateImageHash(file);
+        console.log(`📊 Image hash generated: ${imageHash.substring(0, 16)}...`);
+        
+        // Check cache first
+        const cachedResult = getCachedScanResult(imageHash, file.size);
+        if (cachedResult) {
+          console.log('🎯 Cache HIT! Using cached scan result');
+          setIsCacheHit(true);
+          setScanResult(cachedResult);
+          setIsScanning(false);
+          return;
+        }
+        
+        console.log('⚡ Cache MISS - proceeding with AI analysis');
+      } catch (hashError) {
+        console.warn('⚠️ Image hash generation failed, skipping cache:', hashError.message);
+        console.log('🚀 Proceeding directly to AI analysis');
+        imageHash = null; // Will skip caching later
       }
-      
-      console.log('⚡ Cache MISS - proceeding with AI analysis');
       
       // Check file size and compress if needed
       const maxFileSize = 3 * 1024 * 1024; // 3MB limit (leaves room for base64 expansion)
@@ -333,10 +340,14 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         };
         setScanResult(qrResult);
         
-        // Cache QR detection result too
-        console.log('💾 Caching QR detection result...');
-        cacheScanResult(imageHash, qrResult, file.size);
-        setCacheStats(getCacheStats());
+        // Cache QR detection result too (only if we have a hash)
+        if (imageHash) {
+          console.log('💾 Caching QR detection result...');
+          cacheScanResult(imageHash, qrResult, file.size);
+          setCacheStats(getCacheStats());
+        } else {
+          console.log('⚠️ Skipping QR cache save - no image hash available');
+        }
       } else {
         console.log('Matches found:', result.matches?.length || 0);
         console.log('Web results found:', result.webResults?.length || 0);
@@ -350,10 +361,14 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         
         setScanResult(result);
         
-        // Cache the successful result for future use
-        console.log('💾 Caching scan result for future use...');
-        cacheScanResult(imageHash, result, file.size);
-        setCacheStats(getCacheStats());
+        // Cache the successful result for future use (only if we have a hash)
+        if (imageHash) {
+          console.log('💾 Caching scan result for future use...');
+          cacheScanResult(imageHash, result, file.size);
+          setCacheStats(getCacheStats());
+        } else {
+          console.log('⚠️ Skipping cache save - no image hash available');
+        }
       }
       console.log('State updated with scan result');
     } catch (err) {
