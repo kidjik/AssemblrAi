@@ -23,7 +23,7 @@ interface FurnitureIdentification {
   serialNumber?: string;
   tagFound?: boolean;
   category: string;
-  productType: 'furniture' | 'appliance' | 'electronics' | 'lighting' | 'home-improvement' | 'food' | 'consumables' | 'other';
+  productType: 'furniture' | 'appliance' | 'electronics' | 'lighting' | 'home-improvement' | 'other';
   confidence: number;
   description: string;
   searchTerms: string[];
@@ -120,8 +120,8 @@ Return your response as a valid JSON object with these exact fields:
   "model": "specific model name, product line, or series if identifiable",
   "serialNumber": "any visible serial number, model code, or SKU found on tags or product",
   "tagFound": boolean indicating if a product tag/label was visible in the image,
-  "category": "one of: kitchen, living-room, bedroom, bathroom, office, dining-room, appliances, electronics, lighting, home-improvement, pantry, storage, qr-scanner, other",
-  "productType": "one of: furniture, appliance, electronics, lighting, home-improvement, food, consumables, qr-code, other",
+  "category": "one of: kitchen, living-room, bedroom, bathroom, office, dining-room, appliances, electronics, lighting, home-improvement, qr-scanner",
+  "productType": "one of: furniture, appliance, electronics, lighting, home-improvement, qr-code, other",
   "confidence": number between 0-1 representing identification confidence (higher if tag/serial found),
   "description": "brief description of what you see, mention any tags or serial numbers found",
   "searchTerms": ["array", "of", "relevant", "search", "terms", "for", "installation", "assembly", "or", "setup", "guides"]
@@ -173,25 +173,13 @@ Focus on identifying brands AND models by looking for:
 - Apple, Google, Amazon (smart home)
 - Look for model stickers on back or bottom of devices
 
-**FOOD & CONSUMER PRODUCTS:**
-- Cereal brands: Kellogg's, General Mills, Post, Quaker
-- Snack brands: Oreo, Chips Ahoy, Ritz, Pepperidge Farm
-- Household: P&G, Unilever, Johnson & Johnson
-- Read packaging text carefully for exact product names and sizes
-
-**FOR CLUTTERED SCENES:**
-- Identify the most clearly visible and readable item
-- Focus on complete product names visible on packaging
-- Choose items with assembly/setup potential when multiple options exist
-- Don't guess at partially obscured brand names or products
-
-Look for model numbers, product tags, or distinctive design elements that match known product lines. In cluttered environments, prioritize accuracy over completeness - identify what you can see clearly rather than guessing at multiple unclear items.`,
+Look for model numbers, product tags, or distinctive design elements that match known furniture lines. Even make educated guesses based on style patterns typical of specific product series.`,
       messages: [{
         role: "user",
         content: [
           {
             type: "text",
-            text: "Please identify the most clearly visible and identifiable item in this image. This could be furniture, appliances, electronics, or even food products if that's what's most visible. \n\nFOR CLUTTERED SCENES:\n- Scan the entire image for all visible items\n- Focus on the item you can identify with highest confidence\n- Look for complete brand names, product names, or model numbers on packaging/labels\n- Don't be distracted by background clutter or partially obscured items\n- If multiple items are equally visible, choose the one most relevant to assembly/setup needs\n\nACCURACY GUIDELINES:\n- Look for logos, labels, model numbers, product tags, distinctive design patterns\n- Only specify exact model variants if clearly visible on tags/labels\n- Use generic descriptive names when specific model identification is uncertain\n- Be conservative - better to be general than incorrectly specific\n- Read all visible text on packaging, especially brand names and product descriptions\n\nFOR FOOD/CONSUMER PRODUCTS: If kitchen items or packaged goods are most clearly visible, identify them accurately with brand names and product types visible on packaging."
+            text: "Please identify this furniture piece with special attention to accuracy and conservative model identification. Look for logos, labels, model numbers, product tags, distinctive design patterns, hardware styles, or construction methods. IMPORTANT: Only specify specific model variants (like 'Table Mate II' vs 'Table Mate') if you can clearly see model numbers or variant indicators on tags/labels. If you only see a brand name without clear model identification, use a generic descriptive name. Be conservative - it's better to be general than incorrectly specific about product variants."
           },
           {
             type: "image",

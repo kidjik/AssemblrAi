@@ -19,7 +19,7 @@ interface FurnitureIdentification {
   serialNumber?: string;
   tagFound?: boolean;
   category: string;
-  productType: 'furniture' | 'appliance' | 'electronics' | 'lighting' | 'home-improvement' | 'food' | 'consumables' | 'other';
+  productType: 'furniture' | 'appliance' | 'electronics' | 'lighting' | 'home-improvement' | 'other';
   confidence: number;
   description: string;
   searchTerms: string[];
@@ -834,11 +834,6 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     const isElectronics = productType === 'electronics';
     const isLighting = productType === 'lighting';
     const isHomeImprovement = productType === 'home-improvement';
-    const isFood = productType === 'food';
-    const isConsumables = productType === 'consumables';
-    
-    // Food and consumer products get different retailer priority
-    const isFoodOrConsumables = isFood || isConsumables;
     
     // Home fixtures that should prioritize hardware stores
     const isHomeFixture = isLighting || isHomeImprovement || isAppliance ||
@@ -871,7 +866,6 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       isLighting,
       isHomeImprovement,
       isHomeFixture,
-      isFoodOrConsumables,
       searchTerm: searchTerm.toLowerCase()
     });
     
@@ -880,13 +874,6 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         isCanada,
         willShowCanadianTireFirst: isCanada,
         retailerPriority: isCanada ? 'Canadian Tire → Home Depot → RONA' : 'Home Depot → Lowe\'s'
-      });
-    }
-    
-    if (isFoodOrConsumables) {
-      console.log('🛒 FOOD/CONSUMABLES DETECTED - Prioritizing grocery and retail stores:', {
-        isCanada,
-        retailerPriority: isCanada ? 'Costco → Walmart → Amazon' : 'Walmart → Target → Amazon'
       });
     }
     
@@ -985,44 +972,6 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       store: 'Wayfair',
       rating: 4.1
     });
-    
-    // Add grocery/retail stores for food and consumer products
-    if (isFoodOrConsumables) {
-      // Costco/Warehouse stores
-      purchaseOptions.push({
-        title: `${searchTerm} - ${isCanada ? 'Costco Canada' : 'Costco'}`,
-        url: `https://www.costco.${isCanada ? 'ca' : 'com'}/s?text=${encodeURIComponent(searchTerm)}`,
-        description: `Buy ${searchTerm} in bulk at wholesale prices`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $5-50' : '$4-45',
-        store: 'Costco',
-        rating: 4.3
-      });
-      
-      // Walmart
-      purchaseOptions.push({
-        title: `${searchTerm} - Walmart`,
-        url: `https://www.walmart.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(searchTerm)}`,
-        description: `Shop ${searchTerm} with everyday low prices and free pickup`,
-        source: 'purchase',
-        price: isCanada ? 'CAD $3-25' : '$2-20',
-        store: 'Walmart',
-        rating: 4.0
-      });
-      
-      if (!isCanada) {
-        // Target (US only)
-        purchaseOptions.push({
-          title: `${searchTerm} - Target`,
-          url: `https://www.target.com/s?searchTerm=${encodeURIComponent(searchTerm)}`,
-          description: `Find ${searchTerm} with same-day delivery and drive-up pickup`,
-          source: 'purchase',
-          price: '$3-30',
-          store: 'Target',
-          rating: 4.2
-        });
-      }
-    }
     
     // Walmart
     purchaseOptions.push({
