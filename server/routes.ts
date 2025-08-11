@@ -503,50 +503,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // What's Hot - Trending furniture route (monthly updates from internet searches)
   app.get("/api/trending-furniture", async (req, res) => {
     try {
-      console.log('📊 Trending furniture request received - using HARDCODED fallback data to prevent ALL API usage');
-      // EMERGENCY FIX: Disable expensive API calls that were costing $0.80/day
-      // const trendingProducts = await searchTrendingFurniture();
-      const trendingProducts = [];
+      console.log('📊 Trending furniture request received - checking monthly cache first');
+      // RESTORE PROPER MONTHLY CACHING: Only calls OpenAI once per month
+      const trendingProducts = await searchTrendingFurniture();
       
-      // Force emergency fallback to prevent expensive API calls
       res.json({
-        products: [
-          {
-            title: "IKEA KIVIK Sofa",
-            price: "CAD $649 - $999", 
-            url: "https://www.ikea.com/ca/en/search/products/?q=kivik+sofa",
-            retailer: "IKEA",
-            rating: 4.3,
-            thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60",
-            description: "Popular modular sofa system with washable covers.",
-            lastUpdated: new Date()
-          },
-          {
-            title: "IKEA HEMNES Bed Frame",
-            price: "CAD $299 - $499",
-            url: "https://www.ikea.com/ca/en/search/products/?q=hemnes+bed",
-            retailer: "IKEA", 
-            rating: 4.4,
-            thumbnail: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400&auto=format&fit=crop&q=60",
-            description: "Classic solid wood bed frame with timeless design.",
-            lastUpdated: new Date()
-          },
-          {
-            title: "IKEA LACK Coffee Table",
-            price: "CAD $49 - $99",
-            url: "https://www.ikea.com/ca/en/search/products/?q=lack+coffee+table", 
-            retailer: "IKEA",
-            rating: 4.2,
-            thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60",
-            description: "Simple, modern coffee table perfect for small spaces.",
-            lastUpdated: new Date()
-          }
-        ],
-        lastUpdated: new Date(),
-        source: 'EMERGENCY: API usage disabled (was costing $0.80/day)',
-        retailerCount: 1,
-        totalProducts: 3,
-        updateFrequency: 'Static data until API costs resolved'
+        products: trendingProducts,
+        lastUpdated: trendingProducts.length > 0 ? trendingProducts[0].lastUpdated : new Date(),
+        source: 'Monthly cached OpenAI data (quota preserved)',
+        retailerCount: Array.from(new Set(trendingProducts.map(p => p.retailer))).length,
+        totalProducts: trendingProducts.length,
+        updateFrequency: 'Monthly OpenAI updates with 30-day cache'
       });
     } catch (error) {
       console.error("Error fetching trending furniture:", error);
