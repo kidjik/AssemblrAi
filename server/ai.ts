@@ -78,11 +78,15 @@ export async function identifyFurniture(base64Image: string): Promise<FurnitureI
   };
   
   // Check cache first
+  console.log('🔍 Checking cache for image...');
   const cachedResult = await imageCacheService.getCachedResult(imageData);
   if (cachedResult) {
-    console.log('✅ Returning cached AI identification result');
+    console.log('✅ CACHE HIT: Returning cached AI identification result - NO API CALL MADE');
+    console.log('✅ Cache saved $0.0015 by avoiding Anthropic API call');
     return cachedResult.identificationResult as FurnitureIdentification;
   }
+  
+  console.log('❌ CACHE MISS: Making new Anthropic API call ($0.0015)');
   
   console.log('Base64 validation passed, calling Anthropic API...');
   
