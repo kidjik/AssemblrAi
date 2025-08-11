@@ -27,8 +27,7 @@ interface WebResult {
   price?: string;
   rating?: number;
   store?: string;
-  estimatedPrice?: string;
-  priceConfidence?: number;
+
 }
 
 interface ScanResult {
@@ -781,7 +780,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                         </div>
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-2 mb-3">
                           <p className="text-xs text-blue-800">
-                            <strong>🤖 AI-Powered Price Estimates:</strong> Our AI analyzes current market conditions to provide accurate pricing. Click links for exact prices and availability.
+                            <strong>💰 Store Pricing:</strong> Click links to view current pricing and availability from each retailer.
                           </p>
                         </div>
                         <div className="space-y-2">
@@ -800,18 +799,11 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                                       </div>
                                     </div>
                                     <div className="text-right">
-                                      {result.estimatedPrice ? (
-                                        <div>
-                                          <div className="font-bold text-green-600">{result.estimatedPrice}</div>
-                                          {result.priceConfidence && (
-                                            <div className="text-xs text-blue-600">
-                                              AI: {result.priceConfidence}% confident
-                                            </div>
-                                          )}
-                                        </div>
-                                      ) : result.price ? (
+                                      {result.price ? (
                                         <div className="font-bold text-green-600">{result.price}</div>
-                                      ) : null}
+                                      ) : (
+                                        <div className="text-xs text-app-medium">Click for pricing</div>
+                                      )}
                                       {result.rating && (
                                         <div className="text-xs text-app-medium">
                                           ⭐ {result.rating}
