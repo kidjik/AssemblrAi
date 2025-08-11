@@ -650,15 +650,9 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
     console.log('Searching web for furniture information (purchase, reviews, assembly)...');
     console.log('User location:', userLocation || 'Not specified (defaulting to US)');
     
-    // Get AI price estimation
-    let priceEstimate;
-    try {
-      priceEstimate = await estimateFurniturePrice(identification, userLocation);
-      console.log('AI price estimation:', priceEstimate);
-    } catch (error) {
-      console.warn('Price estimation failed, using fallback pricing:', error);
-      priceEstimate = null;
-    }
+    // DISABLE AI price estimation to prevent expensive Anthropic API calls
+    let priceEstimate = null;
+    console.log('💰 AI price estimation disabled to prevent expensive API costs ($0.80/day)');
     
     const brand = identification.brand;
     const model = identification.model;
