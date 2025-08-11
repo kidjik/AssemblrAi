@@ -904,19 +904,9 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       });
     }
     
-    // Helper function to get AI price or fallback
+    // Helper function to get fallback prices (AI price estimation disabled)
     const getPrice = (retailerName: string) => {
-      if (priceEstimate) {
-        const retailerSpecific = priceEstimate.retailerSpecific?.find(r => 
-          r.retailer.toLowerCase().includes(retailerName.toLowerCase())
-        );
-        if (retailerSpecific) {
-          return retailerSpecific.priceRange;
-        }
-        // Use general AI estimate
-        return `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}`;
-      }
-      // Fallback to original logic
+      // Fallback pricing logic (AI price estimation disabled to save costs)
       return isTableMate ? (isCanada ? 'CAD $28-68' : '$22-52') :
              isLargeFurniture ? (isCanada ? 'CAD $200-600' : '$150-450') :
              (isCanada ? 'CAD $30-150' : '$25-120');
@@ -945,8 +935,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       description: `${amazonSearchTerm} with fast Prime delivery`,
       source: 'purchase',
       price: getPrice('Amazon'),
-      estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
-      priceConfidence: priceEstimate?.confidence,
+      estimatedPrice: undefined, // AI price estimation disabled
+      priceConfidence: undefined,
       store: 'Amazon',
       rating: 4.0
     });
@@ -960,8 +950,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       description: `Shop ${searchTerm} with installation services available`,
       source: 'purchase',
       price: getPrice('Home Depot'),
-      estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
-      priceConfidence: priceEstimate?.confidence,
+      estimatedPrice: undefined, // AI price estimation disabled  
+      priceConfidence: undefined,
       store: 'Home Depot',
       rating: 4.4
     });
@@ -1058,8 +1048,8 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       description: `${searchTerm} with professional installation options`,
       source: 'purchase',
       price: getPrice('Lowe\'s'),
-      estimatedPrice: priceEstimate ? `${priceEstimate.currency} $${priceEstimate.lowEstimate}-${priceEstimate.highEstimate}` : undefined,
-      priceConfidence: priceEstimate?.confidence,
+      estimatedPrice: undefined, // AI price estimation disabled
+      priceConfidence: undefined,
       store: isCanada ? 'RONA' : 'Lowe\'s',
       rating: 4.3
     });
