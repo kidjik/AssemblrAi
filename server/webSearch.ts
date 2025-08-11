@@ -1228,7 +1228,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
             description: `Shop ${searchTerm} at Meubles RD - Montreal's premier furniture retailer`,
             source: 'purchase' as const,
             store: 'Meubles RD',
-            price: 'CAD $800-2,500',
+            price: undefined,
             rating: 4.5
           },
           {
@@ -1237,7 +1237,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
             description: `Modern ${searchTerm} at Structube - Canadian furniture design`,
             source: 'purchase' as const,
             store: 'Structube',
-            price: 'CAD $600-2,000',
+            price: undefined,
             rating: 4.2
           },
           {
@@ -1246,7 +1246,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
             description: `Find ${searchTerm} at Leon's - Canada's furniture authority`,
             source: 'purchase' as const,
             store: 'Leon\'s',
-            price: 'CAD $700-2,200',
+            price: undefined,
             rating: 4.3
           }
         ];
@@ -1269,7 +1269,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
               description: `Shop ${searchTerm} at Meubles RD - Your local Montreal furniture specialist`,
               source: 'purchase' as const,
               store: 'Meubles RD',
-              price: 'CAD $800-2,500',
+              price: undefined,
               rating: 4.6
             });
             
@@ -1279,7 +1279,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
               description: `Local Quebec furniture store specializing in ${searchTerm}`,
               source: 'purchase' as const,
               store: 'Déco Découverte',
-              price: 'CAD $600-2,200',
+              price: undefined,
               rating: 4.3
             });
           }
@@ -1297,7 +1297,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
               description: `Find ${searchTerm} at The Brick - Ontario's furniture leader`,
               source: 'purchase' as const,
               store: 'The Brick',
-              price: 'CAD $700-2,300',
+              price: undefined,
               rating: 4.2
             });
           }
@@ -1315,7 +1315,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
               description: `West Coast furniture styles - ${searchTerm} at Urban Barn`,
               source: 'purchase' as const,
               store: 'Urban Barn',
-              price: 'CAD $750-2,400',
+              price: undefined,
               rating: 4.1
             });
           }
@@ -1333,7 +1333,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
                 description: `Modern ${searchTerm} designs at West Elm California with local delivery`,
                 source: 'purchase' as const,
                 store: 'West Elm',
-                price: '$450-2,800',
+                price: undefined,
                 rating: 4.3
               });
             }
@@ -1346,7 +1346,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
                 description: `Designer ${searchTerm} at ABC Carpet & Home - New York's premier furniture destination`,
                 source: 'purchase' as const,
                 store: 'ABC Carpet & Home',
-                price: '$500-3,200',
+                price: undefined,
                 rating: 4.4
               });
             }
@@ -1359,7 +1359,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
                 description: `Quality ${searchTerm} at Star Furniture - Texas's trusted furniture retailer`,
                 source: 'purchase' as const,
                 store: 'Star Furniture',
-                price: '$380-2,400',
+                price: undefined,
                 rating: 4.2
               });
             }
@@ -1372,7 +1372,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
                 description: `Find ${searchTerm} at Rooms To Go Florida with same-day delivery`,
                 source: 'purchase' as const,
                 store: 'Rooms To Go',
-                price: '$350-2,200',
+                price: undefined,
                 rating: 4.0
               });
             }
@@ -1401,7 +1401,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
               description: `Shop ${searchTerm} directly at Meubles RD - Official Montreal furniture retailer (identified from scan)`,
               source: 'purchase' as const,
               store: 'Meubles RD',
-              price: 'CAD $2,000-3,000',
+              price: undefined,
               rating: 4.5
             });
           } else {
@@ -1431,7 +1431,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
             description: `Shop ${searchTerm} directly at Meubles RD - Official Montreal furniture retailer (identified from scan)`,
             source: 'purchase' as const,
             store: 'Meubles RD',
-            price: 'CAD $2,000-3,000',
+            price: undefined,
             rating: 4.5
           });
         }
@@ -1541,7 +1541,7 @@ async function searchForRegionalRetailers(searchTerm: string, region: string, id
           description: `Shop ${searchTerm} directly at Meubles RD - Official Montreal furniture retailer`,
           source: 'purchase' as const,
           store: 'Meubles RD',
-          price: 'CAD $2,000-3,000',
+          price: undefined,
           rating: 4.5
         },
         {
@@ -1550,7 +1550,7 @@ async function searchForRegionalRetailers(searchTerm: string, region: string, id
           description: `Modern ${searchTerm} at Structube - Canadian furniture design (local retailer)`,
           source: 'purchase' as const,
           store: 'Structube',
-          price: 'CAD $50-200',
+          price: undefined,
           rating: 4.1
         },
         {
@@ -1559,7 +1559,7 @@ async function searchForRegionalRetailers(searchTerm: string, region: string, id
           description: `Find ${searchTerm} at Déco Découverte - Quebec furniture and decor (local retailer)`,
           source: 'purchase' as const,
           store: 'Déco Découverte',
-          price: 'CAD $35-160',
+          price: undefined,
           rating: 4.0
         },
         {
@@ -1568,7 +1568,7 @@ async function searchForRegionalRetailers(searchTerm: string, region: string, id
           description: `Find ${searchTerm} at Tanguay - Quebec furniture and appliance retailer (local)`,
           source: 'purchase' as const,
           store: 'Tanguay',
-          price: 'CAD $40-170',
+          price: undefined,
           rating: 4.0
         }
       ];
