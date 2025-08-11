@@ -28,8 +28,13 @@ export async function generateImageHash(file: File): Promise<string> {
     }
 
     const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    
     img.onload = () => {
       try {
+        // Clean up object URL
+        URL.revokeObjectURL(objectUrl);
+        
         // Resize to small 8x8 for perceptual hash
         canvas.width = 8;
         canvas.height = 8;
@@ -59,12 +64,17 @@ export async function generateImageHash(file: File): Promise<string> {
         const sizeSignature = file.size.toString(16).padStart(8, '0');
         resolve(hash + sizeSignature);
       } catch (error) {
+        URL.revokeObjectURL(objectUrl);
         reject(error);
       }
     };
     
-    img.onerror = () => reject(new Error('Failed to load image'));
-    img.src = URL.createObjectURL(file);
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Failed to load image'));
+    };
+    
+    img.src = objectUrl;
   });
 }
 
