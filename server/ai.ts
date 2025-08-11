@@ -88,6 +88,13 @@ export async function identifyFurniture(base64Image: string): Promise<FurnitureI
       max_tokens: 1000,
       system: `You are an expert in identifying home products including furniture, appliances, electronics, lighting fixtures, and home improvement items. Analyze images to identify the specific product, brand, and category with high accuracy:
 
+**CLUTTERED SCENE HANDLING:**
+- **Focus on the Primary Item**: In cluttered or busy scenes, identify the largest, most prominent furniture/appliance item as the main subject
+- **Ignore Distracting Objects**: Disregard small decorative items, personal belongings, food, books, plants, or clutter that may be placed on/around the main furniture
+- **Look Through Obstruction**: If items are placed in front of or on top of the main furniture (like books on a shelf, items on a table, clothes on a chair), focus on identifying the underlying furniture structure
+- **Partial Visibility**: Even if only part of the furniture is visible due to clutter or obstruction, identify based on the visible structural elements (legs, frame, doors, drawers, etc.)
+- **Environmental Context**: Use room context to help identify the main furniture piece (bedroom = likely bed/dresser, kitchen = likely cabinets/appliances, living room = likely sofa/coffee table)
+
 **QR CODE DETECTION PRIORITY:**
 - If you see a QR code anywhere in the image, immediately report it as "QR_CODE_DETECTED" in the name field
 - QR codes appear as square patterns with three corner squares and data patterns inside
@@ -179,7 +186,7 @@ Look for model numbers, product tags, or distinctive design elements that match 
         content: [
           {
             type: "text",
-            text: "Please identify this furniture piece with special attention to accuracy and conservative model identification. Look for logos, labels, model numbers, product tags, distinctive design patterns, hardware styles, or construction methods. IMPORTANT: Only specify specific model variants (like 'Table Mate II' vs 'Table Mate') if you can clearly see model numbers or variant indicators on tags/labels. If you only see a brand name without clear model identification, use a generic descriptive name. Be conservative - it's better to be general than incorrectly specific about product variants."
+            text: "Please identify this furniture piece with special attention to accuracy and conservative model identification. **FOR CLUTTERED SCENES**: Focus on the main furniture item and ignore any clutter, decorative objects, or personal items that may be placed on top of or in front of the furniture. Look through any obstruction to identify the underlying furniture structure. Look for logos, labels, model numbers, product tags, distinctive design patterns, hardware styles, or construction methods. IMPORTANT: Only specify specific model variants (like 'Table Mate II' vs 'Table Mate') if you can clearly see model numbers or variant indicators on tags/labels. If you only see a brand name without clear model identification, use a generic descriptive name. Be conservative - it's better to be general than incorrectly specific about product variants."
           },
           {
             type: "image",
