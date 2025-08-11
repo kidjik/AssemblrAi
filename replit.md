@@ -70,7 +70,7 @@ AssemblrAI generates revenue through affiliate commissions, particularly through
 - **Access Control**: Business Management features restricted to super-admin role only
 - **User Account Management**: Added comprehensive user management dashboard for super administrators with full CRUD operations, role management, and user lifecycle control
 - **Authentication Streamlining**: Removed Google OAuth completely from both frontend and backend, keeping only email/password and Replit OAuth for cleaner user experience
-- **OpenAI Quota Management**: Fixed excessive API calls on app reload by implementing 30-day caching for trending products, preventing quota exhaustion while maintaining functionality
+- **EMERGENCY API Cost Fix**: Discovered trending furniture system was making uncached Anthropic/OpenAI API calls costing $0.80/day (533+ calls). Immediately disabled all trending furniture API calls, using static fallback data until proper caching implemented.
 - **Performance Optimization Complete**: Added React hooks optimization (useCallback, useMemo), server-side caching system, image compression, and performance monitoring
 - **What's Hot Pagination Enhancement**: Fixed trending furniture section by expanding from 3 to 24 products with full pagination functionality, Previous/Next controls, and 8 products per page for optimal mobile viewing
 - **Logo Design Implementation**: Created custom AI-powered logo featuring "AI" letters forming house structure within an eye symbol, with purple-blue gradient colors matching app theme. Integrated throughout application with larger sizing for better visibility.
