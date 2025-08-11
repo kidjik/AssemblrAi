@@ -404,3 +404,50 @@ export const partnershipDocumentsRelations = relations(partnershipDocuments, ({ 
     references: [users.id],
   }),
 }));
+
+// Image Cache table for storing AI identification results
+export const imageCacheEntries = pgTable("image_cache_entries", {
+  id: serial("id").primaryKey(),
+  imageHash: varchar("image_hash", { length: 64 }).notNull().unique(), // SHA-256 hash of image
+  imageSize: integer("image_size"), // Image file size in bytes
+  imageWidth: integer("image_width"), // Original image width
+  imageHeight: integer("image_height"), // Original image height
+  identificationResult: jsonb("identification_result").notNull(), // Cached AI response
+  webResults: jsonb("web_results"), // Cached web search results
+  matches: jsonb("matches"), // Cached database matches
+  hitCount: integer("hit_count").default(1), // Number of times this cache was used
+  lastHit: timestamp("last_hit").defaultNow(), // Last time this cache was accessed
+  createdAt: timestamp("created_at").defaultNow(),
+  expiresAt: timestamp("expires_at"), // Optional expiration date for cache invalidation
+});
+
+// Cache statistics table
+export const cacheStatistics = pgTable("cache_statistics", {
+  id: serial("id").primaryKey(),
+  date: timestamp("date").defaultNow(),
+  totalRequests: integer("total_requests").default(0),
+  cacheHits: integer("cache_hits").default(0),
+  cacheMisses: integer("cache_misses").default(0),
+  apiCallsSaved: integer("api_calls_saved").default(0),
+  costSaved: decimal("cost_saved", { precision: 10, scale: 4 }).default("0.0000"), // Estimated cost saved in USD
+});
+
+// Insert schemas for cache tables
+export const insertImageCacheEntrySchema = createInsertSchema(imageCacheEntries).omit({
+  id: true,
+  hitCount: true,
+  lastHit: true,
+  createdAt: true,
+});
+
+export const insertCacheStatisticsSchema = createInsertSchema(cacheStatistics).omit({
+  id: true,
+  date: true,
+});
+
+// Types for cache tables
+export type InsertImageCacheEntry = z.infer<typeof insertImageCacheEntrySchema>;
+export type ImageCacheEntry = typeof imageCacheEntries.$inferSelect;
+
+export type InsertCacheStatistics = z.infer<typeof insertCacheStatisticsSchema>;
+export type CacheStatistics = typeof cacheStatistics.$inferSelect;

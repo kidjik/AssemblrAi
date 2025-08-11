@@ -24,6 +24,7 @@ import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from 
 import { searchWebForAssemblyVideos, searchTrendingFurniture } from "./webSearch.js";
 import { initializeAffiliatePrograms } from "./affiliate.js";
 import { performanceMonitor, getMemoryUsage } from "./performance.js";
+import { imageCacheService } from "./imageCache.js";
 
 // Configure multer for video uploads
 const uploadDir = 'uploads/videos';
@@ -509,7 +510,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         products: trendingProducts,
         lastUpdated: trendingProducts.length > 0 ? trendingProducts[0].lastUpdated : new Date(),
         source: 'Cached fallback data (OpenAI quota preserved)',
-        retailerCount: [...new Set(trendingProducts.map(p => p.retailer))].length,
+        retailerCount: Array.from(new Set(trendingProducts.map(p => p.retailer))).length,
         totalProducts: trendingProducts.length,
         updateFrequency: 'Monthly cached data'
       });
@@ -1217,6 +1218,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error("Error creating affiliate click:", error);
       res.status(500).json({ message: "Failed to create affiliate click" });
+    }
+  });
+
+  // AI Image Cache Statistics (Admin only)
+  app.get("/api/cache/statistics", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+    try {
+      const days = parseInt(req.query.days as string) || 30;
+      const stats = await imageCacheService.getCacheStatistics(days);
+      
+      // Calculate summary statistics
+      const totalRequests = stats.reduce((sum, stat) => sum + (stat.totalRequests || 0), 0);
+      const totalHits = stats.reduce((sum, stat) => sum + (stat.cacheHits || 0), 0);
+      const totalMisses = stats.reduce((sum, stat) => sum + (stat.cacheMisses || 0), 0);
+      const totalSaved = stats.reduce((sum, stat) => sum + parseFloat(stat.costSaved?.toString() || '0'), 0);
+      const hitRate = totalRequests > 0 ? (totalHits / totalRequests * 100) : 0;
+      
+      res.json({
+        summary: {
+          totalRequests,
+          totalHits,
+          totalMisses,
+          hitRate: Math.round(hitRate * 100) / 100,
+          totalCostSaved: totalSaved.toFixed(4),
+          apiCallsSaved: stats.reduce((sum, stat) => sum + (stat.apiCallsSaved || 0), 0)
+        },
+        dailyStats: stats,
+        period: `Last ${days} days`
+      });
+    } catch (error) {
+      console.error("Error fetching cache statistics:", error);
+      res.status(500).json({ message: "Failed to fetch cache statistics" });
+    }
+  });
+
+  // Cache management endpoint (Super Admin only)
+  app.post("/api/cache/cleanup", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+    try {
+      const cleanedCount = await imageCacheService.cleanExpiredEntries();
+      res.json({ 
+        message: "Cache cleanup completed", 
+        entriesRemoved: cleanedCount 
+      });
+    } catch (error) {
+      console.error("Error cleaning cache:", error);
+      res.status(500).json({ message: "Failed to clean cache" });
     }
   });
 
