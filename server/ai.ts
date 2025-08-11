@@ -23,7 +23,7 @@ interface FurnitureIdentification {
   serialNumber?: string;
   tagFound?: boolean;
   category: string;
-  productType: 'furniture' | 'appliance' | 'electronics' | 'lighting' | 'home-improvement' | 'other';
+  productType: 'furniture' | 'appliance' | 'electronics' | 'lighting' | 'home-improvement' | 'food' | 'consumables' | 'other';
   confidence: number;
   description: string;
   searchTerms: string[];
@@ -88,14 +88,6 @@ export async function identifyFurniture(base64Image: string): Promise<FurnitureI
       max_tokens: 1000,
       system: `You are an expert in identifying home products including furniture, appliances, electronics, lighting fixtures, and home improvement items. Analyze images to identify the specific product, brand, and category with high accuracy:
 
-**CLUTTERED SCENE HANDLING - CRITICAL INSTRUCTIONS:**
-- **IGNORE ALL CLUTTER COMPLETELY**: Do NOT mention or describe any items placed ON TOP of furniture (boxes, books, decorations, plants, electronics, storage containers, household items, etc.)
-- **Focus ONLY on Furniture Structure**: Identify the underlying furniture piece by its structural elements: frame, legs, doors, drawers, shelves, construction materials, hardware
-- **Mental X-Ray Vision**: Imagine removing ALL items from on top of, in front of, or around the furniture - what is the actual furniture piece underneath?
-- **Structural Elements Only**: Base identification on: wood grain/finish, metal hardware, door/drawer configuration, leg style, overall proportions, construction method
-- **Avoid Clutter Contamination**: If you see books on a bookshelf, identify the BOOKSHELF structure, not the books. If you see items on a table, identify the TABLE structure, not the items
-- **Pure Furniture Focus**: Description should ONLY describe the furniture itself - its color, material, style, construction - never mention what's placed on it
-
 **QR CODE DETECTION PRIORITY:**
 - If you see a QR code anywhere in the image, immediately report it as "QR_CODE_DETECTED" in the name field
 - QR codes appear as square patterns with three corner squares and data patterns inside
@@ -128,8 +120,8 @@ Return your response as a valid JSON object with these exact fields:
   "model": "specific model name, product line, or series if identifiable",
   "serialNumber": "any visible serial number, model code, or SKU found on tags or product",
   "tagFound": boolean indicating if a product tag/label was visible in the image,
-  "category": "one of: kitchen, living-room, bedroom, bathroom, office, dining-room, appliances, electronics, lighting, home-improvement, qr-scanner",
-  "productType": "one of: furniture, appliance, electronics, lighting, home-improvement, qr-code, other",
+  "category": "one of: kitchen, living-room, bedroom, bathroom, office, dining-room, appliances, electronics, lighting, home-improvement, pantry, storage, qr-scanner, other",
+  "productType": "one of: furniture, appliance, electronics, lighting, home-improvement, food, consumables, qr-code, other",
   "confidence": number between 0-1 representing identification confidence (higher if tag/serial found),
   "description": "brief description of what you see, mention any tags or serial numbers found",
   "searchTerms": ["array", "of", "relevant", "search", "terms", "for", "installation", "assembly", "or", "setup", "guides"]
@@ -181,13 +173,25 @@ Focus on identifying brands AND models by looking for:
 - Apple, Google, Amazon (smart home)
 - Look for model stickers on back or bottom of devices
 
-Look for model numbers, product tags, or distinctive design elements that match known furniture lines. Even make educated guesses based on style patterns typical of specific product series.`,
+**FOOD & CONSUMER PRODUCTS:**
+- Cereal brands: Kellogg's, General Mills, Post, Quaker
+- Snack brands: Oreo, Chips Ahoy, Ritz, Pepperidge Farm
+- Household: P&G, Unilever, Johnson & Johnson
+- Read packaging text carefully for exact product names and sizes
+
+**FOR CLUTTERED SCENES:**
+- Identify the most clearly visible and readable item
+- Focus on complete product names visible on packaging
+- Choose items with assembly/setup potential when multiple options exist
+- Don't guess at partially obscured brand names or products
+
+Look for model numbers, product tags, or distinctive design elements that match known product lines. In cluttered environments, prioritize accuracy over completeness - identify what you can see clearly rather than guessing at multiple unclear items.`,
       messages: [{
         role: "user",
         content: [
           {
             type: "text",
-            text: "CRITICAL: Identify ONLY the underlying furniture structure - completely ignore and DO NOT mention any items placed on top, around, or in front of the furniture (boxes, decorations, books, electronics, household items, etc.). Use mental X-ray vision to see through clutter and focus solely on the furniture's frame, legs, doors, drawers, materials, and construction. Your description should NEVER reference clutter items - only describe the furniture itself: its color, material, style, hardware, and construction details. Look for logos, labels, model numbers, product tags on the FURNITURE ITSELF. IMPORTANT: Only specify specific model variants if you can clearly see model numbers on the furniture's tags/labels. Be conservative - it's better to be general than incorrectly specific about variants."
+            text: "Please identify the most clearly visible and identifiable item in this image. This could be furniture, appliances, electronics, or even food products if that's what's most visible. \n\nFOR CLUTTERED SCENES:\n- Scan the entire image for all visible items\n- Focus on the item you can identify with highest confidence\n- Look for complete brand names, product names, or model numbers on packaging/labels\n- Don't be distracted by background clutter or partially obscured items\n- If multiple items are equally visible, choose the one most relevant to assembly/setup needs\n\nACCURACY GUIDELINES:\n- Look for logos, labels, model numbers, product tags, distinctive design patterns\n- Only specify exact model variants if clearly visible on tags/labels\n- Use generic descriptive names when specific model identification is uncertain\n- Be conservative - better to be general than incorrectly specific\n- Read all visible text on packaging, especially brand names and product descriptions\n\nFOR FOOD/CONSUMER PRODUCTS: If kitchen items or packaged goods are most clearly visible, identify them accurately with brand names and product types visible on packaging."
           },
           {
             type: "image",
