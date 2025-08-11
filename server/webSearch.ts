@@ -904,13 +904,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       });
     }
     
-    // Helper function to get fallback prices (AI price estimation disabled)
-    const getPrice = (retailerName: string) => {
-      // Fallback pricing logic (AI price estimation disabled to save costs)
-      return isTableMate ? (isCanada ? 'CAD $28-68' : '$22-52') :
-             isLargeFurniture ? (isCanada ? 'CAD $200-600' : '$150-450') :
-             (isCanada ? 'CAD $30-150' : '$25-120');
-    };
+    // Price display completely disabled per user request
 
     // Build comprehensive purchase options WITH affiliate link generation
     // Quality ranking will determine the best order based on relevance, ratings, and search quality
@@ -934,7 +928,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       url: amazonAffiliateUrl,
       description: `${amazonSearchTerm} with fast Prime delivery`,
       source: 'purchase',
-      price: getPrice('Amazon'),
+      price: undefined,
       estimatedPrice: undefined, // AI price estimation disabled
       priceConfidence: undefined,
       store: 'Amazon',
@@ -949,7 +943,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         `https://www.homedepot.com/s/${encodeURIComponent(searchTerm)}`,
       description: `Shop ${searchTerm} with installation services available`,
       source: 'purchase',
-      price: getPrice('Home Depot'),
+      price: undefined,
       estimatedPrice: undefined, // AI price estimation disabled  
       priceConfidence: undefined,
       store: 'Home Depot',
@@ -965,7 +959,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         `https://www.ikea.com/${isCanada ? 'ca' : 'us'}/en/search/products/?q=${encodeURIComponent(ikeaSearchTerm)}`,
       description: tagFound ? `Official IKEA search for exact model ${searchTerm}` : `Shop ${ikeaSearchTerm} online at IKEA with delivery and pickup options`,
       source: 'purchase',
-      price: isCanada ? 'CAD $40-180' : '$30-150',
+      price: undefined,
       store: tagFound ? 'Multiple Retailers' : 'IKEA',
       rating: 4.5
     });
@@ -985,7 +979,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       url: `https://www.wayfair.${isCanada ? 'ca' : 'com'}/keyword.php?keyword=${encodeURIComponent(wayfairSearchTerm)}`,
       description: `Find ${wayfairSearchTerm} with free shipping on orders over ${isCanada ? 'CAD $50' : '$35'}`,
       source: 'purchase',
-      price: isCanada ? 'CAD $45-200' : '$35-180',
+      price: undefined,
       store: 'Wayfair',
       rating: 4.1
     });
@@ -1009,7 +1003,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         url: `https://www.walmart.${isCanada ? 'ca' : 'com'}/search?q=${encodeURIComponent(searchTerm)}`,
         description: `Shop ${searchTerm} with everyday low prices and free pickup`,
         source: 'purchase',
-        price: isCanada ? 'CAD $3-25' : '$2-20',
+        price: undefined,
         store: 'Walmart',
         rating: 4.0
       });
@@ -1021,7 +1015,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
           url: `https://www.target.com/s?searchTerm=${encodeURIComponent(searchTerm)}`,
           description: `Find ${searchTerm} with same-day delivery and drive-up pickup`,
           source: 'purchase',
-          price: '$3-30',
+          price: undefined,
           store: 'Target',
           rating: 4.2
         });
@@ -1034,7 +1028,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
       url: `https://www.walmart.${isCanada ? 'ca' : 'com'}/search?query=${encodeURIComponent(searchTerm)}`,
       description: `Shop ${searchTerm} at Walmart with pickup and delivery`,
       source: 'purchase',
-      price: isCanada ? 'CAD $26-64' : '$20-50',
+      price: undefined,
       store: 'Walmart',
       rating: 4.2
     });
@@ -1047,7 +1041,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         `https://www.lowes.com/search?searchTerm=${encodeURIComponent(searchTerm)}`,
       description: `${searchTerm} with professional installation options`,
       source: 'purchase',
-      price: getPrice('Lowe\'s'),
+      price: undefined,
       estimatedPrice: undefined, // AI price estimation disabled
       priceConfidence: undefined,
       store: isCanada ? 'RONA' : 'Lowe\'s',
@@ -1061,7 +1055,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         url: `https://www.bestbuy.${isCanada ? 'ca' : 'com'}/en-ca/search?search=${encodeURIComponent(searchTerm)}`,
         description: `${searchTerm} with Geek Squad installation and support`,
         source: 'purchase',
-        price: isCanada ? 'CAD $100-2000' : '$80-1500',
+        price: undefined,
         store: 'Best Buy',
         rating: 4.2
       });
@@ -1074,7 +1068,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         url: `https://www.target.com/s?searchTerm=${encodeURIComponent(searchTerm)}`,
         description: `Find ${searchTerm} at Target with same-day delivery`,
         source: 'purchase',
-        price: '$25-60',
+        price: undefined,
         store: 'Target',
         rating: 4.0
       });
@@ -1090,7 +1084,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
           url: `https://www.canadiantire.ca/en/search-results.html?q=${encodeURIComponent(searchTerm)}`,
           description: `Find ${searchTerm} at Canadian Tire with in-store pickup`,
           source: 'purchase' as const,
-          price: 'CAD $27-65',
+          price: undefined,
           store: 'Canadian Tire',
           rating: 4.0
         },
@@ -1099,7 +1093,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
           url: `https://www.leons.ca/search?q=${encodeURIComponent(searchTerm)}`,
           description: `Shop ${searchTerm} at Leon's - Canada's furniture store`,
           source: 'purchase' as const,
-          price: 'CAD $30-70',
+          price: undefined,
           store: 'Leon\'s',
           rating: 4.1
         },
@@ -1108,7 +1102,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
           url: `https://www.thebrick.com/search?q=${encodeURIComponent(searchTerm)}`,
           description: `Find ${searchTerm} at The Brick with financing options`,
           source: 'purchase' as const,
-          price: 'CAD $28-68',
+          price: undefined,
           store: 'The Brick',
           rating: 3.9
         }
@@ -1118,7 +1112,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
           url: `https://www.overstock.com/search?keywords=${encodeURIComponent(searchTerm)}`,
           description: `Find discounted ${searchTerm} at Overstock.com`,
           source: 'purchase' as const,
-          price: '$22-55',
+          price: undefined,
           store: 'Overstock',
           rating: 4.1
         }
@@ -1128,7 +1122,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         url: `https://www.ashleyfurniture.com/search/?q=${encodeURIComponent(searchTerm)}`,
         description: brand?.toLowerCase().includes('ashley') ? `Official Ashley Furniture ${searchTerm} with warranty` : `Similar ${searchTerm} styles at Ashley HomeStore`,
         source: 'purchase',
-        price: brand?.toLowerCase().includes('ashley') ? '$30-70' : '$28-65',
+        price: undefined,
         store: 'Ashley HomeStore',
         rating: brand?.toLowerCase().includes('ashley') ? 4.4 : 4.1
       },
@@ -1137,7 +1131,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         url: `https://www.lowes.com/search?searchTerm=${encodeURIComponent(searchTerm)}`,
         description: `Shop ${searchTerm} at Lowe's with installation services available`,
         source: 'purchase',
-        price: '$22-55',
+        price: undefined,
         store: 'Lowe\'s',
         rating: 4.1
       },
@@ -1146,7 +1140,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         url: `https://www.costco.com/CatalogSearch?keyword=${encodeURIComponent(searchTerm)}`,
         description: `Find ${searchTerm} at Costco Wholesale with member pricing`,
         source: 'purchase',
-        price: '$22-52',
+        price: undefined,
         store: 'Costco',
         rating: 4.3
       },
@@ -1155,7 +1149,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         url: `https://www.westelm.com/search/results.html?words=${encodeURIComponent(searchTerm)}`,
         description: `Modern ${searchTerm} designs at West Elm with free design services`,
         source: 'purchase',
-        price: '$32-75',
+        price: undefined,
         store: 'West Elm',
         rating: 4.2
       },
@@ -1164,7 +1158,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         url: `https://www.crateandbarrel.com/search?query=${encodeURIComponent(searchTerm)}`,
         description: `Quality ${searchTerm} at Crate & Barrel with white glove delivery`,
         source: 'purchase',
-        price: '$35-80',
+        price: undefined,
         store: 'Crate & Barrel',
         rating: 4.3
       },
@@ -1173,7 +1167,7 @@ export async function searchWebForAssemblyVideos(identification: FurnitureIdenti
         url: `https://www.roomstogo.com/search?q=${encodeURIComponent(searchTerm)}`,
         description: `Find ${searchTerm} at Rooms To Go with financing options`,
         source: 'purchase',
-        price: '$27-65',
+        price: undefined,
         store: 'Rooms To Go',
         rating: 3.8
       },
