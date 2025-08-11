@@ -633,24 +633,72 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    onClick={() => {
-                      // Enhanced manual search for cluttered scenes
+                    onClick={async () => {
+                      // Enhanced manual search for cluttered scenes with new web search
                       const userInput = prompt(
                         `Not quite right? Help us improve!\n\nFor cluttered scenes, try entering:\n• Brand name (e.g., "IKEA", "Wayfair")\n• Product type (e.g., "coffee table", "bookcase")\n• Model name if visible (e.g., "LACK", "HEMNES")\n\nWhat furniture are you looking for?`
                       );
                       if (userInput?.trim()) {
-                        const enhancedResult = {
-                          ...scanResult,
-                          identification: {
-                            ...scanResult.identification,
-                            name: userInput.trim(),
-                            confidence: 0.75,
-                            description: `User-corrected identification: ${userInput.trim()}. Original AI result: ${scanResult.identification.name}`,
-                            userCorrected: true
-                          }
-                        };
-                        setScanResult(enhancedResult);
                         console.log('User corrected identification:', userInput);
+                        setIsScanning(true);
+                        setError(null);
+                        
+                        try {
+                          // Create manual identification object
+                          const manualIdentification = {
+                            name: userInput.trim(),
+                            brand: userInput.toLowerCase().includes('ikea') ? 'IKEA' :
+                                   userInput.toLowerCase().includes('wayfair') ? 'Wayfair' :
+                                   userInput.toLowerCase().includes('ashley') ? 'Ashley' :
+                                   userInput.toLowerCase().includes('west elm') ? 'West Elm' : 'Unknown',
+                            model: 'Unknown',
+                            serialNumber: 'User provided',
+                            tagFound: false,
+                            category: userInput.toLowerCase().includes('coffee table') || userInput.toLowerCase().includes('side table') || 
+                                     userInput.toLowerCase().includes('dining table') ? 'living-room' :
+                                     userInput.toLowerCase().includes('bed') || userInput.toLowerCase().includes('dresser') ? 'bedroom' :
+                                     userInput.toLowerCase().includes('desk') || userInput.toLowerCase().includes('chair') ? 'office' : 'living-room',
+                            productType: 'furniture' as const,
+                            confidence: 0.75,
+                            description: `User-corrected identification: ${userInput.trim()}. Manual entry for cluttered scene.`,
+                            searchTerms: [userInput.trim(), 'assembly', 'instructions', 'setup'],
+                            userCorrected: true
+                          };
+
+                          // Perform new web search with corrected identification
+                          const response = await fetch('/api/ai/web-search', {
+                            method: 'POST',
+                            headers: {
+                              'Content-Type': 'application/json',
+                            },
+                            credentials: 'include',
+                            body: JSON.stringify({ 
+                              identification: manualIdentification,
+                              location: location?.country || 'Canada'
+                            }),
+                          });
+
+                          if (!response.ok) {
+                            throw new Error('Failed to perform corrected search');
+                          }
+
+                          const webResults = await response.json();
+                          
+                          const enhancedResult = {
+                            identification: manualIdentification,
+                            matches: scanResult?.matches || [],
+                            webResults: webResults.webResults || []
+                          };
+                          
+                          setScanResult(enhancedResult);
+                          console.log('Manual search completed with', webResults.webResults?.length || 0, 'results');
+                          
+                        } catch (err) {
+                          console.error('Manual search failed:', err);
+                          setError('Failed to search for corrected item. Please try again.');
+                        } finally {
+                          setIsScanning(false);
+                        }
                       }
                     }}
                     className="text-xs"
