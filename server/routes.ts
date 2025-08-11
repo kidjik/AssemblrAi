@@ -639,7 +639,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Sponsor routes
-  app.get("/api/sponsors", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SPONSOR]), async (req, res) => {
+  app.get("/api/sponsors", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SPONSOR]), async (req: AuthenticatedRequest, res) => {
     try {
       const sponsors = await storage.getAllSponsors();
       res.json(sponsors);
@@ -649,7 +649,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/sponsors", isAuthenticated, authorize([USER_ROLES.ADMIN]), async (req, res) => {
+  app.post("/api/sponsors", isAuthenticated, authorize([USER_ROLES.ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
       const validatedData = insertSponsorSchema.parse(req.body);
       const sponsor = await storage.createSponsor(validatedData);
@@ -664,7 +664,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Advertisement routes
-  app.get("/api/advertisements", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SPONSOR]), async (req, res) => {
+  app.get("/api/advertisements", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SPONSOR]), async (req: AuthenticatedRequest, res) => {
     try {
       const advertisements = await storage.getActiveAdvertisements();
       res.json(advertisements);
@@ -674,7 +674,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/advertisements", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SPONSOR]), async (req, res) => {
+  app.post("/api/advertisements", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SPONSOR]), async (req: AuthenticatedRequest, res) => {
     try {
       const validatedData = insertAdvertisementSchema.parse(req.body);
       const advertisement = await storage.createAdvertisement(validatedData);
@@ -786,7 +786,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Manufacturer Partnership routes
-  app.get("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req, res) => {
+  app.get("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req: AuthenticatedRequest, res) => {
     try {
       const status = req.query.status as string;
       let partners;
@@ -804,7 +804,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN]), async (req, res) => {
+  app.post("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
       const partner = await storage.createManufacturerPartner(req.body);
       res.status(201).json(partner);
@@ -833,7 +833,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/manufacturer-partners/:id", isAuthenticated, async (req, res) => {
+  app.patch("/api/manufacturer-partners/:id", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -853,7 +853,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Application routes
-  app.get("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req, res) => {
+  app.get("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req: AuthenticatedRequest, res) => {
     try {
       const manufacturerId = req.query.manufacturerId as string;
       const retailerName = req.query.retailerName as string;
@@ -874,7 +874,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req, res) => {
+  app.post("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req: AuthenticatedRequest, res) => {
     try {
       const application = await storage.createPartnershipApplication(req.body);
       res.status(201).json(application);
@@ -884,7 +884,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/partnership-applications/:id", isAuthenticated, async (req, res) => {
+  app.patch("/api/partnership-applications/:id", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -904,7 +904,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Document routes
-  app.get("/api/partnership-documents", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req, res) => {
+  app.get("/api/partnership-documents", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req: AuthenticatedRequest, res) => {
     try {
       const manufacturerId = req.query.manufacturerId as string;
       
@@ -930,7 +930,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/partnership-documents/:id/verify", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/partnership-documents/:id/verify", isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -938,7 +938,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const { status, notes } = req.body;
-      const verifiedBy = req.user.claims.sub; // Use Replit user ID
+      const verifiedBy = req.user?.id || 'unknown'; // Use authenticated user ID
       
       const document = await storage.updateDocumentVerification(id, status, verifiedBy, notes);
       if (!document) {
@@ -1155,7 +1155,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Affiliate program routes
-  app.get("/api/affiliate-programs", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+  app.get("/api/affiliate-programs", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
       const programs = await storage.getAllAffiliatePrograms();
       res.json(programs);
@@ -1165,7 +1165,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/affiliate-programs", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+  app.post("/api/affiliate-programs", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
       const validatedData = insertAffiliateProgramSchema.parse(req.body);
       const program = await storage.createAffiliateProgram(validatedData);
@@ -1179,7 +1179,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/affiliate-programs/:id", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+  app.patch("/api/affiliate-programs/:id", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
       const id = parseInt(req.params.id);
       if (isNaN(id)) {
@@ -1198,7 +1198,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/affiliate-clicks", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+  app.get("/api/affiliate-clicks", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
       const clicks = await storage.getAllAffiliateClicks();
       res.json(clicks);
@@ -1223,7 +1223,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI Image Cache Statistics (Admin only)
-  app.get("/api/cache/statistics", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+  app.get("/api/cache/statistics", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
       const days = parseInt(req.query.days as string) || 30;
       const stats = await imageCacheService.getCacheStatistics(days);
@@ -1254,7 +1254,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Cache management endpoint (Super Admin only)
-  app.post("/api/cache/cleanup", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+  app.post("/api/cache/cleanup", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
       const cleanedCount = await imageCacheService.cleanExpiredEntries();
       res.json({ 
@@ -1269,7 +1269,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   const httpServer = createServer(app);
   // User Management Admin Routes (Super Admin Only)
-  app.get("/api/admin/users", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+  app.get("/api/admin/users", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
       const users = await storage.getAllUsers();
       res.json(users);
@@ -1279,7 +1279,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/users/:userId", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+  app.patch("/api/admin/users/:userId", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
       const { userId } = req.params;
       const updates = req.body;
@@ -1303,7 +1303,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/users/:userId", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req, res) => {
+  app.delete("/api/admin/users/:userId", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
       const { userId } = req.params;
       const currentUser = req.user as any;

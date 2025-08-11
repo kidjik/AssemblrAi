@@ -75,8 +75,8 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
 
     req.user = {
       id: user.id,
-      username: user.username,
-      email: user.email,
+      username: user.username || undefined,
+      email: user.email || '',
       role: user.role,
       isActive: user.isActive,
       authProvider: user.authProvider,
@@ -117,8 +117,8 @@ export const optionalAuthenticate = async (req: AuthenticatedRequest, res: Respo
         if (user && user.isActive) {
           req.user = {
             id: user.id,
-            username: user.username,
-            email: user.email,
+            username: user.username || undefined,
+            email: user.email || '',
             role: user.role,
             isActive: user.isActive,
             authProvider: user.authProvider,
