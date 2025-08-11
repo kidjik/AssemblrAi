@@ -296,79 +296,88 @@ Look for model numbers, product tags, or distinctive design elements that match 
 
 
 export async function searchSimilarFurniture(identification: FurnitureIdentification, allProducts: any[]): Promise<any[]> {
-  // Create search terms from identification
-  const searchTerms = [
-    identification.name.toLowerCase(),
-    identification.brand?.toLowerCase(),
-    identification.category.toLowerCase(),
-    ...identification.searchTerms.map(term => term.toLowerCase())
-  ].filter(Boolean);
+  console.log('🔍 Starting exact match search for:', {
+    name: identification.name,
+    brand: identification.brand,
+    model: identification.model,
+    category: identification.category
+  });
 
-  // Score products based on similarity
+  // Score products based on EXACT similarity only
   const scoredProducts = allProducts.map(product => {
     let score = 0;
     const productText = `${product.name} ${product.brand} ${product.category}`.toLowerCase();
+    const identificationBrand = identification.brand?.toLowerCase() || '';
+    const identificationModel = identification.model?.toLowerCase() || '';
+    const identificationName = identification.name?.toLowerCase() || '';
     
-    // IKEA Brand + Model combination gets highest priority
-    if (identification.brand?.toLowerCase() === 'ikea' && identification.model?.toLowerCase() === 'brimnes') {
-      if (product.brand?.toLowerCase().includes('ikea') && 
-          (product.name.toLowerCase().includes('brimnes') || productText.includes('brimnes'))) {
-        score += 80; // Very high score for IKEA BRIMNES match
-        console.log(`✅ IKEA BRIMNES high-priority match found: ${product.name} (score: ${score})`);
+    // EXACT Brand + Model + Product Type match (highest priority)
+    if (identificationBrand && identificationModel && 
+        identificationBrand !== 'unknown' && identificationModel !== 'unknown') {
+      
+      const exactBrandMatch = product.brand?.toLowerCase() === identificationBrand;
+      const exactModelMatch = product.name.toLowerCase().includes(identificationModel);
+      
+      // Extract product type from identification name (e.g., "Coffee Table" from "IKEA LACK Coffee Table")
+      let productType = identificationName;
+      if (identificationBrand) {
+        productType = productType.replace(identificationBrand, '').trim();
+      }
+      if (identificationModel) {
+        productType = productType.replace(identificationModel, '').trim();
+      }
+      productType = productType.replace(/\s+/g, ' ').trim();
+      
+      const productTypeMatch = productType && product.name.toLowerCase().includes(productType);
+      
+      if (exactBrandMatch && exactModelMatch && productTypeMatch) {
+        score += 100; // Perfect match
+        console.log(`🎯 EXACT MATCH found: ${product.name} (Brand: ${product.brand}, contains model: ${identificationModel}, contains type: ${productType}) - Score: ${score}`);
+      } else if (exactBrandMatch && exactModelMatch) {
+        score += 80; // Brand + Model match
+        console.log(`✅ Brand + Model match: ${product.name} - Score: ${score}`);
       }
     }
     
-    // General brand + model combination
-    if (identification.brand && identification.model && 
-        identification.brand.toLowerCase() !== 'unknown' && identification.model.toLowerCase() !== 'unknown') {
-      const brandMatch = product.brand?.toLowerCase().includes(identification.brand.toLowerCase());
-      const modelMatch = productText.includes(identification.model.toLowerCase());
-      if (brandMatch && modelMatch) {
-        score += 60; // High score for exact brand + model match
-        console.log(`✅ Brand + Model match found: ${product.name} (score: ${score})`);
-      }
+    // EXACT name match (alternative high priority)
+    if (identificationName && product.name.toLowerCase() === identificationName) {
+      score += 90; // Very high score for exact name match
+      console.log(`🎯 EXACT NAME match found: ${product.name} - Score: ${score}`);
     }
     
-    // Exact category match gets high score
-    if (product.category === identification.category) {
-      score += 30;
-    }
-    
-    // Brand match gets high score
-    if (identification.brand && product.brand?.toLowerCase().includes(identification.brand.toLowerCase())) {
-      score += 25;
-    }
-    
-    // Model-specific matching for common furniture
-    if (identification.model && identification.model.toLowerCase() !== 'unknown') {
-      if (productText.includes(identification.model.toLowerCase())) {
-        score += 35; // High score for model match
+    // EXACT brand + similar product type match (for cases where model is not detected)
+    if (identificationBrand && identificationBrand !== 'unknown' && !identificationModel) {
+      const exactBrandMatch = product.brand?.toLowerCase() === identificationBrand;
+      
+      // Check if product name contains key words from identification
+      const identificationWords = identificationName.split(' ').filter(word => 
+        word.length > 3 && !word.includes(identificationBrand)
+      );
+      
+      const wordMatches = identificationWords.filter(word => 
+        product.name.toLowerCase().includes(word.toLowerCase())
+      );
+      
+      if (exactBrandMatch && wordMatches.length >= 2) {
+        score += 70; // Good match for brand + multiple key words
+        console.log(`✅ Brand + Key Words match: ${product.name} (${wordMatches.join(', ')}) - Score: ${score}`);
       }
     }
-    
-    // Search term matches
-    searchTerms.forEach(term => {
-      if (term && productText.includes(term)) {
-        score += 10;
-      }
-    });
-    
-    // Fuzzy matching for similar words
-    const words = identification.name.toLowerCase().split(' ');
-    words.forEach(word => {
-      if (word.length > 3 && productText.includes(word)) {
-        score += 5;
-      }
-    });
 
     return { ...product, matchScore: score };
   });
 
-  // Return products with score > 0, sorted by score
-  return scoredProducts
-    .filter(product => product.matchScore > 0)
-    .sort((a, b) => b.matchScore - a.matchScore)
-    .slice(0, 10); // Limit to top 10 matches
+  // Only return products with high scores (60+), indicating strong exact matches
+  const exactMatches = scoredProducts
+    .filter(product => product.matchScore >= 60)
+    .sort((a, b) => b.matchScore - a.matchScore);
+
+  console.log(`🔍 Exact match results: Found ${exactMatches.length} products with scores 60+`);
+  exactMatches.forEach(product => {
+    console.log(`  - ${product.name} (${product.brand}) - Score: ${product.matchScore}`);
+  });
+
+  return exactMatches.slice(0, 5); // Limit to top 5 exact matches
 }
 
 export async function getTrendingFurniture(): Promise<TrendingProduct[]> {
