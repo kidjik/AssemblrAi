@@ -565,22 +565,14 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left">
                   <h4 className="font-medium text-blue-900 text-sm mb-2">🏷️ For Best Results:</h4>
                   <ul className="text-xs text-blue-800 space-y-1">
-                    <li>• <strong>Focus on the main furniture</strong> - AI will ignore clutter and decorative items</li>
-                    <li>• <strong>Clear view of structure</strong> - Show furniture legs, frame, doors, or drawers</li>
                     <li>• <strong>Product tags/stickers</strong> - Look under seats, on the back, or bottom</li>
-                    <li>• <strong>Move small items if possible</strong> - Remove books, plants, or decorations for clearer view</li>
-                    <li>• <strong>Good lighting</strong> - Make sure furniture details are visible</li>
+                    <li>• <strong>Serial numbers</strong> - Often stamped or on manufacturer labels</li>
+                    <li>• <strong>Brand logos</strong> - Check for any visible brand markings</li>
+                    <li>• <strong>Clear lighting</strong> - Make sure tags and text are readable</li>
                     {locationError && locationError.includes('denied') && (
                       <li>• <strong>Enable location</strong> - Click the lock icon in your browser's address bar to allow location for local store results</li>
                     )}
                   </ul>
-                  
-                  <div className="mt-3 p-2 bg-green-50 border border-green-200 rounded">
-                    <h5 className="font-medium text-green-900 text-xs mb-1">✨ Cluttered Scene Tips:</h5>
-                    <p className="text-xs text-green-800">
-                      Don't worry about items on tables, books on shelves, or clothes on chairs. The AI scanner focuses on the main furniture piece and ignores clutter automatically.
-                    </p>
-                  </div>
                 </div>
               </div>
               
@@ -629,87 +621,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-semibold text-app-dark">Identification Result</h3>
-                <div className="flex gap-2">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={async () => {
-                      // Enhanced manual search for cluttered scenes with new web search
-                      const userInput = prompt(
-                        `Not quite right? Help us improve!\n\nFor cluttered scenes, try entering:\n• Brand name (e.g., "IKEA", "Wayfair")\n• Product type (e.g., "coffee table", "bookcase")\n• Model name if visible (e.g., "LACK", "HEMNES")\n\nWhat furniture are you looking for?`
-                      );
-                      if (userInput?.trim()) {
-                        console.log('User corrected identification:', userInput);
-                        setIsScanning(true);
-                        setError(null);
-                        
-                        try {
-                          // Create manual identification object
-                          const manualIdentification = {
-                            name: userInput.trim(),
-                            brand: userInput.toLowerCase().includes('ikea') ? 'IKEA' :
-                                   userInput.toLowerCase().includes('wayfair') ? 'Wayfair' :
-                                   userInput.toLowerCase().includes('ashley') ? 'Ashley' :
-                                   userInput.toLowerCase().includes('west elm') ? 'West Elm' : 'Unknown',
-                            model: 'Unknown',
-                            serialNumber: 'User provided',
-                            tagFound: false,
-                            category: userInput.toLowerCase().includes('coffee table') || userInput.toLowerCase().includes('side table') || 
-                                     userInput.toLowerCase().includes('dining table') ? 'living-room' :
-                                     userInput.toLowerCase().includes('bed') || userInput.toLowerCase().includes('dresser') ? 'bedroom' :
-                                     userInput.toLowerCase().includes('desk') || userInput.toLowerCase().includes('chair') ? 'office' : 'living-room',
-                            productType: 'furniture' as const,
-                            confidence: 0.75,
-                            description: `User-corrected identification: ${userInput.trim()}. Manual entry for cluttered scene.`,
-                            searchTerms: [userInput.trim(), 'assembly', 'instructions', 'setup'],
-                            userCorrected: true
-                          };
-
-                          // Perform new web search with corrected identification
-                          const response = await fetch('/api/ai/web-search', {
-                            method: 'POST',
-                            headers: {
-                              'Content-Type': 'application/json',
-                            },
-                            credentials: 'include',
-                            body: JSON.stringify({ 
-                              identification: manualIdentification,
-                              location: location?.country || 'Canada'
-                            }),
-                          });
-
-                          if (!response.ok) {
-                            throw new Error('Failed to perform corrected search');
-                          }
-
-                          const webResults = await response.json();
-                          
-                          const enhancedResult = {
-                            identification: manualIdentification,
-                            matches: scanResult?.matches || [],
-                            webResults: webResults.webResults || []
-                          };
-                          
-                          setScanResult(enhancedResult);
-                          console.log('Manual search completed with', webResults.webResults?.length || 0, 'results');
-                          
-                        } catch (err) {
-                          console.error('Manual search failed:', err);
-                          setError('Failed to search for corrected item. Please try again.');
-                        } finally {
-                          setIsScanning(false);
-                        }
-                      }
-                    }}
-                    className="text-xs"
-                    title="Correct AI identification for cluttered or unclear scenes"
-                  >
-                    Not Quite Right?
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={handleReset}>
-                    Scan Again
-                  </Button>
-                </div>
+                <Button variant="outline" size="sm" onClick={handleReset}>
+                  Scan Again
+                </Button>
               </div>
 
               <Card>
@@ -752,27 +666,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                     </p>
                     
                     {scanResult.identification.description && (
-                      <div>
-                        <p className="text-sm text-app-dark">{scanResult.identification.description}</p>
-                        
-                        {/* Show cluttered scene indicator if AI likely processed a busy scene */}
-                        {(scanResult.identification.description.toLowerCase().includes('clutter') || 
-                          scanResult.identification.description.toLowerCase().includes('items on') ||
-                          scanResult.identification.description.toLowerCase().includes('objects on') ||
-                          scanResult.identification.description.toLowerCase().includes('busy scene') ||
-                          scanResult.identification.description.toLowerCase().includes('multiple items') ||
-                          scanResult.identification.confidence < 0.7) && (
-                          <div className="mt-2 p-2 bg-purple-50 border border-purple-200 rounded flex items-start gap-2">
-                            <div className="text-purple-600 text-sm">✨</div>
-                            <div>
-                              <p className="text-xs text-purple-800 font-medium">Cluttered Scene Detected</p>
-                              <p className="text-xs text-purple-700">
-                                AI focused on the main furniture and ignored surrounding items.
-                              </p>
-                            </div>
-                          </div>
-                        )}
-                      </div>
+                      <p className="text-sm text-app-dark">{scanResult.identification.description}</p>
                     )}
                   </div>
                 </CardContent>

@@ -1050,41 +1050,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Web search endpoint for manual corrections
-  app.post('/api/ai/web-search', async (req, res) => {
-    try {
-      console.log('=== MANUAL WEB SEARCH REQUEST RECEIVED ===');
-      const { identification, location } = req.body;
-      
-      if (!identification) {
-        return res.status(400).json({ message: 'Identification data is required' });
-      }
-
-      console.log('Manual search for:', identification.name);
-      console.log('User location:', location || 'Not specified');
-      
-      // Use existing web search functionality
-      const webSearch = (await import('./webSearch.js')).default;
-      const webResults = await webSearch(identification, location || 'Canada');
-      
-      console.log(`✓ Manual search completed with ${webResults.length} web results`);
-      
-      res.json({
-        webResults: webResults,
-        searchTerm: identification.name,
-        location: location || 'Canada',
-        resultsCount: webResults.length
-      });
-      
-    } catch (error: any) {
-      console.error('Manual web search error:', error);
-      res.status(500).json({ 
-        message: 'Manual search failed', 
-        error: error.message 
-      });
-    }
-  });
-
   // Get manufacturer hot/bestseller products
   app.get("/api/manufacturer-hot-products", async (req, res) => {
     try {
