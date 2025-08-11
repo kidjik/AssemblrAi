@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { imageCacheService, type CacheableImageData, type CachedResult } from './imageCache';
 
 /*
 <important_code_snippet_instructions>
@@ -68,6 +69,19 @@ export async function identifyFurniture(base64Image: string): Promise<FurnitureI
   const base64Regex = /^[A-Za-z0-9+/]*={0,2}$/;
   if (!base64Regex.test(base64Image)) {
     throw new Error('Invalid base64 image format');
+  }
+  
+  // Convert base64 to buffer for caching
+  const imageBuffer = Buffer.from(base64Image, 'base64');
+  const imageData: CacheableImageData = {
+    buffer: imageBuffer
+  };
+  
+  // Check cache first
+  const cachedResult = await imageCacheService.getCachedResult(imageData);
+  if (cachedResult) {
+    console.log('✅ Returning cached AI identification result');
+    return cachedResult.identificationResult as FurnitureIdentification;
   }
   
   console.log('Base64 validation passed, calling Anthropic API...');
@@ -253,7 +267,7 @@ Look for model numbers, product tags, or distinctive design elements that match 
         throw new Error('AI confidence score invalid');
       }
 
-      return {
+      const identificationResult = {
         name: result.name,
         brand: result.brand || undefined,
         model: result.model || undefined,
@@ -265,6 +279,13 @@ Look for model numbers, product tags, or distinctive design elements that match 
         description: result.description || '',
         searchTerms: Array.isArray(result.searchTerms) ? result.searchTerms : []
       };
+
+      // Cache the successful result
+      await imageCacheService.cacheResult(imageData, {
+        identificationResult
+      });
+
+      return identificationResult;
 
     } catch (error) {
       console.error(`API attempt ${attempts} failed:`, error);
