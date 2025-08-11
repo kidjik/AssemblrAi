@@ -1,18 +1,10 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin, Database } from 'lucide-react';
+import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { useGeolocation, type GeolocationData } from '../hooks/useGeolocation';
-import { 
-  generateImageHash, 
-  getCachedScanResult, 
-  cacheScanResult, 
-  cleanExpiredCache,
-  getCacheStats,
-  clearCache
-} from '../lib/imageCache';
 
 interface FurnitureIdentification {
   name: string;
@@ -55,8 +47,6 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const [isScanning, setIsScanning] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [isCacheHit, setIsCacheHit] = useState(false);
-  const [cacheStats, setCacheStats] = useState<{ entries: number; oldestEntry: Date | null; size: string }>({ entries: 0, oldestEntry: null, size: '0 KB' });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   
@@ -69,14 +59,6 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       requestLocation();
     }
   }, [isOpen, location, locationError, requestLocation]);
-
-  // Clean cache and update stats when scanner opens
-  useEffect(() => {
-    if (isOpen) {
-      cleanExpiredCache();
-      setCacheStats(getCacheStats());
-    }
-  }, [isOpen]);
 
   console.log('AIProductScanner render - isOpen:', isOpen, 'scanResult:', !!scanResult, 'isScanning:', isScanning);
 
@@ -210,31 +192,6 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
 
     try {
       console.log('Starting furniture identification...');
-      setIsCacheHit(false);
-      
-      // Try to generate image hash for cache lookup (with fallback if it fails)
-      let imageHash = null;
-      try {
-        console.log('🔍 Generating image hash for cache lookup...');
-        imageHash = await generateImageHash(file);
-        console.log(`📊 Image hash generated: ${imageHash.substring(0, 16)}...`);
-        
-        // Check cache first
-        const cachedResult = getCachedScanResult(imageHash, file.size);
-        if (cachedResult) {
-          console.log('🎯 Cache HIT! Using cached scan result');
-          setIsCacheHit(true);
-          setScanResult(cachedResult);
-          setIsScanning(false);
-          return;
-        }
-        
-        console.log('⚡ Cache MISS - proceeding with AI analysis');
-      } catch (hashError) {
-        console.warn('⚠️ Image hash generation failed, skipping cache:', hashError.message);
-        console.log('🚀 Proceeding directly to AI analysis');
-        imageHash = null; // Will skip caching later
-      }
       
       // Check file size and compress if needed
       const maxFileSize = 3 * 1024 * 1024; // 3MB limit (leaves room for base64 expansion)
@@ -330,24 +287,14 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         console.log('QR Code detected by AI scanner');
         // TODO: Handle QR code detection - could redirect to QR scanner or process QR data
         // For now, we'll show the QR detection result
-        const qrResult = {
+        setScanResult({
           ...result,
           identification: {
             ...result.identification,
             name: 'QR Code Detected',
             description: `QR code found in image. ${result.identification.description || ''}`
           }
-        };
-        setScanResult(qrResult);
-        
-        // Cache QR detection result too (only if we have a hash)
-        if (imageHash) {
-          console.log('💾 Caching QR detection result...');
-          cacheScanResult(imageHash, qrResult, file.size);
-          setCacheStats(getCacheStats());
-        } else {
-          console.log('⚠️ Skipping QR cache save - no image hash available');
-        }
+        });
       } else {
         console.log('Matches found:', result.matches?.length || 0);
         console.log('Web results found:', result.webResults?.length || 0);
@@ -360,15 +307,6 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         }
         
         setScanResult(result);
-        
-        // Cache the successful result for future use (only if we have a hash)
-        if (imageHash) {
-          console.log('💾 Caching scan result for future use...');
-          cacheScanResult(imageHash, result, file.size);
-          setCacheStats(getCacheStats());
-        } else {
-          console.log('⚠️ Skipping cache save - no image hash available');
-        }
       }
       console.log('State updated with scan result');
     } catch (err) {
@@ -488,7 +426,6 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const handleReset = () => {
     setScanResult(null);
     setError(null);
-    setIsCacheHit(false);
     // Reset file inputs
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (cameraInputRef.current) cameraInputRef.current.value = '';
@@ -572,22 +509,6 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
           <DialogDescription className="text-sm text-muted-foreground">
             Take a photo of furniture, appliances, home products, or QR codes to find assembly videos and purchase options
           </DialogDescription>
-          {cacheStats.entries > 0 && (
-            <div className="text-xs text-muted-foreground bg-gray-50 dark:bg-gray-800 p-2 rounded-lg flex items-center justify-between">
-              <span>Cache: {cacheStats.entries} items • {cacheStats.size}</span>
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={() => {
-                  clearCache();
-                  setCacheStats({ entries: 0, oldestEntry: null, size: '0 KB' });
-                }}
-                className="text-xs h-5 px-2 text-red-600 hover:text-red-800"
-              >
-                Clear
-              </Button>
-            </div>
-          )}
         </DialogHeader>
 
         <div className="space-y-4 p-1">
@@ -719,15 +640,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
           {scanResult && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-semibold text-app-dark">Identification Result</h3>
-                  {isCacheHit && (
-                    <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-                      <Database className="w-3 h-3 mr-1" />
-                      Cached
-                    </Badge>
-                  )}
-                </div>
+                <h3 className="font-semibold text-app-dark">Identification Result</h3>
                 <Button variant="outline" size="sm" onClick={handleReset}>
                   Scan Again
                 </Button>
