@@ -45,6 +45,16 @@ interface ScanStats {
   topCategories: { category: string; count: number }[];
 }
 
+interface CacheStats {
+  totalCacheEntries: number;
+  entriesWithHits: number;
+  totalCacheHits: number;
+  avgHitCount: number;
+  maxHitCount: number;
+  cacheHitRate: number;
+  estimatedCostSavings: number;
+}
+
 export default function AdminScanAnalytics() {
   const [selectedScan, setSelectedScan] = useState<ScanResult | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -59,8 +69,13 @@ export default function AdminScanAnalytics() {
   const { data: scanResults = [], isLoading: scansLoading } = useQuery({
     queryKey: ['/api/ai-scan-results'],
     queryFn: async () => {
+      const token = localStorage.getItem('authToken');
       const res = await fetch('/api/ai-scan-results', {
-        credentials: 'include'
+        credentials: 'include',
+        headers: {
+          'Authorization': token ? `Bearer ${token}` : '',
+          'Content-Type': 'application/json'
+        }
       });
       if (!res.ok) throw new Error('Failed to fetch scan results');
       return res.json() as ScanResult[];
@@ -71,20 +86,47 @@ export default function AdminScanAnalytics() {
   const { data: scanStats, isLoading: statsLoading } = useQuery({
     queryKey: ['/api/ai-scan-results/stats'],
     queryFn: async () => {
+      const token = localStorage.getItem('authToken');
       const res = await fetch('/api/ai-scan-results/stats', {
-        credentials: 'include'
+        credentials: 'include',
+        headers: {
+          'Authorization': token ? `Bearer ${token}` : '',
+          'Content-Type': 'application/json'
+        }
       });
       if (!res.ok) throw new Error('Failed to fetch scan statistics');
       return res.json() as ScanStats;
     }
   });
 
+  // Fetch cache statistics
+  const { data: cacheStats, isLoading: cacheStatsLoading } = useQuery({
+    queryKey: ['/api/ai-scan-results/cache-stats'],
+    queryFn: async () => {
+      const token = localStorage.getItem('authToken');
+      const res = await fetch('/api/ai-scan-results/cache-stats', {
+        credentials: 'include',
+        headers: {
+          'Authorization': token ? `Bearer ${token}` : '',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!res.ok) throw new Error('Failed to fetch cache statistics');
+      return res.json() as CacheStats;
+    }
+  });
+
   // Delete single scan mutation
   const deleteScanMutation = useMutation({
     mutationFn: async (scanId: number) => {
+      const token = localStorage.getItem('authToken');
       const res = await fetch(`/api/ai-scan-results/${scanId}`, {
         method: 'DELETE',
-        credentials: 'include'
+        credentials: 'include',
+        headers: {
+          'Authorization': token ? `Bearer ${token}` : '',
+          'Content-Type': 'application/json'
+        }
       });
       if (!res.ok) throw new Error('Failed to delete scan result');
     },
@@ -103,9 +145,13 @@ export default function AdminScanAnalytics() {
   // Bulk delete mutation
   const bulkDeleteMutation = useMutation({
     mutationFn: async (scanIds: number[]) => {
+      const token = localStorage.getItem('authToken');
       const res = await fetch('/api/ai-scan-results/bulk-delete', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': token ? `Bearer ${token}` : ''
+        },
         body: JSON.stringify({ scanIds }),
         credentials: 'include'
       });
@@ -174,7 +220,7 @@ export default function AdminScanAnalytics() {
     );
   };
 
-  if (scansLoading || statsLoading) {
+  if (scansLoading || statsLoading || cacheStatsLoading) {
     return (
       <div className="container mx-auto p-6">
         <div className="flex items-center gap-2 mb-6">
@@ -240,23 +286,23 @@ export default function AdminScanAnalytics() {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">API Costs Saved</CardTitle>
+                <CardTitle className="text-sm font-medium">Cache Hits</CardTitle>
                 <Badge className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{totalApiCostsSaved}</div>
-                <p className="text-xs text-muted-foreground">Through intelligent caching</p>
+                <div className="text-2xl font-bold">{cacheStats?.totalCacheHits || 0}</div>
+                <p className="text-xs text-muted-foreground">Total cache utilization</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Web Results</CardTitle>
+                <CardTitle className="text-sm font-medium">Cost Savings</CardTitle>
                 <Eye className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{totalWebResults}</div>
-                <p className="text-xs text-muted-foreground">Total purchase options found</p>
+                <div className="text-2xl font-bold">${(cacheStats?.estimatedCostSavings || 0).toFixed(4)}</div>
+                <p className="text-xs text-muted-foreground">Through AI cache optimization</p>
               </CardContent>
             </Card>
           </div>
@@ -541,6 +587,57 @@ export default function AdminScanAnalytics() {
                       )}
                       <p>• Cache hit rate: {((scanResults.filter(s => s.apiCostSaved).length / scanResults.length) * 100).toFixed(1)}%</p>
                       <p>• Average web results per scan: {(scanResults.reduce((sum, s) => sum + s.purchaseOptionsFound, 0) / scanResults.length).toFixed(1)}</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>AI Image Cache Analytics</CardTitle>
+                <CardDescription>Intelligent caching system performance and cost optimization</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div className="text-center p-3 bg-gray-50 rounded-lg">
+                      <div className="text-2xl font-bold text-blue-600">{cacheStats?.totalCacheEntries || 0}</div>
+                      <div className="text-sm text-muted-foreground">Cache Entries</div>
+                    </div>
+                    <div className="text-center p-3 bg-gray-50 rounded-lg">
+                      <div className="text-2xl font-bold text-green-600">{cacheStats?.totalCacheHits || 0}</div>
+                      <div className="text-sm text-muted-foreground">Total Hits</div>
+                    </div>
+                    <div className="text-center p-3 bg-gray-50 rounded-lg">
+                      <div className="text-2xl font-bold text-purple-600">{cacheStats?.cacheHitRate || 0}%</div>
+                      <div className="text-sm text-muted-foreground">Hit Rate</div>
+                    </div>
+                    <div className="text-center p-3 bg-gray-50 rounded-lg">
+                      <div className="text-2xl font-bold text-orange-600">{(cacheStats?.avgHitCount || 0).toFixed(1)}</div>
+                      <div className="text-sm text-muted-foreground">Avg Hits/Entry</div>
+                    </div>
+                    <div className="text-center p-3 bg-gray-50 rounded-lg">
+                      <div className="text-2xl font-bold text-red-600">{cacheStats?.maxHitCount || 0}</div>
+                      <div className="text-sm text-muted-foreground">Max Hits</div>
+                    </div>
+                    <div className="text-center p-3 bg-gray-50 rounded-lg">
+                      <div className="text-2xl font-bold text-green-600">${(cacheStats?.estimatedCostSavings || 0).toFixed(4)}</div>
+                      <div className="text-sm text-muted-foreground">Cost Savings</div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="font-semibold mb-2">Cache Efficiency Analysis</h4>
+                    <div className="text-sm text-muted-foreground space-y-1">
+                      <p>• Image cache contains {cacheStats?.totalCacheEntries || 0} unique furniture scans</p>
+                      <p>• {cacheStats?.entriesWithHits || 0} images have been rescanned (cache hits)</p>
+                      <p>• Average {(cacheStats?.avgHitCount || 0).toFixed(1)} scans per cached image</p>
+                      <p>• Maximum {cacheStats?.maxHitCount || 0} rescans for a single image</p>
+                      <p>• Estimated ${(cacheStats?.estimatedCostSavings || 0).toFixed(4)} saved through caching optimization</p>
+                      {(cacheStats?.cacheHitRate || 0) > 20 && (
+                        <p className="text-green-600 font-medium">• Excellent cache performance - users frequently rescan similar items</p>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -106,6 +106,15 @@ export interface IStorage {
   }>;
   deleteAiScanResult(id: number): Promise<void>;
   bulkDeleteAiScanResults(ids: number[]): Promise<void>;
+  getImageCacheStats(): Promise<{
+    totalCacheEntries: number;
+    entriesWithHits: number;
+    totalCacheHits: number;
+    avgHitCount: number;
+    maxHitCount: number;
+    cacheHitRate: number;
+    estimatedCostSavings: number;
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -715,6 +724,45 @@ export class DatabaseStorage implements IStorage {
         sql`${aiScanResults.id} IN (${sql.join(batch.map(id => sql`${id}`), sql`, `)})`
       );
     }
+  }
+
+  async getImageCacheStats(): Promise<{
+    totalCacheEntries: number;
+    entriesWithHits: number;
+    totalCacheHits: number;
+    avgHitCount: number;
+    maxHitCount: number;
+    cacheHitRate: number;
+    estimatedCostSavings: number;
+  }> {
+    const [cacheStatsResult] = await db.execute(sql`
+      SELECT 
+        COUNT(*)::integer as total_cache_entries,
+        COUNT(CASE WHEN hit_count > 1 THEN 1 END)::integer as entries_with_hits,
+        COALESCE(SUM(hit_count), 0)::integer as total_cache_hits,
+        COALESCE(AVG(hit_count), 0) as avg_hit_count,
+        COALESCE(MAX(hit_count), 0)::integer as max_hit_count
+      FROM image_cache_entries
+    `);
+
+    const stats = cacheStatsResult.rows[0] as any;
+    
+    // Calculate cache hit rate (hits beyond the first scan)
+    const additionalHits = Math.max(0, stats.total_cache_hits - stats.total_cache_entries);
+    const cacheHitRate = stats.total_cache_hits > 0 ? (additionalHits / stats.total_cache_hits) * 100 : 0;
+    
+    // Estimate cost savings (assuming $0.003 per API call saved)
+    const estimatedCostSavings = additionalHits * 0.003;
+
+    return {
+      totalCacheEntries: stats.total_cache_entries,
+      entriesWithHits: stats.entries_with_hits,
+      totalCacheHits: stats.total_cache_hits,
+      avgHitCount: parseFloat(stats.avg_hit_count) || 0,
+      maxHitCount: stats.max_hit_count,
+      cacheHitRate: Math.round(cacheHitRate * 100) / 100,
+      estimatedCostSavings: Math.round(estimatedCostSavings * 10000) / 10000
+    };
   }
 
 }
