@@ -735,31 +735,29 @@ export class DatabaseStorage implements IStorage {
     cacheHitRate: number;
     estimatedCostSavings: number;
   }> {
-    const [cacheStatsResult] = await db.execute(sql`
-      SELECT 
-        COUNT(*)::integer as total_cache_entries,
-        COUNT(CASE WHEN hit_count > 1 THEN 1 END)::integer as entries_with_hits,
-        COALESCE(SUM(hit_count), 0)::integer as total_cache_hits,
-        COALESCE(AVG(hit_count), 0) as avg_hit_count,
-        COALESCE(MAX(hit_count), 0)::integer as max_hit_count
-      FROM image_cache_entries
-    `);
+    const results = await db.select({
+      totalCacheEntries: sql<number>`COUNT(*)::integer`,
+      entriesWithHits: sql<number>`COUNT(CASE WHEN hit_count > 1 THEN 1 END)::integer`,
+      totalCacheHits: sql<number>`COALESCE(SUM(hit_count), 0)::integer`,
+      avgHitCount: sql<number>`COALESCE(AVG(hit_count), 0)`,
+      maxHitCount: sql<number>`COALESCE(MAX(hit_count), 0)::integer`
+    }).from(imageCacheEntries);
 
-    const stats = cacheStatsResult.rows[0] as any;
+    const stats = results[0];
     
     // Calculate cache hit rate (hits beyond the first scan)
-    const additionalHits = Math.max(0, stats.total_cache_hits - stats.total_cache_entries);
-    const cacheHitRate = stats.total_cache_hits > 0 ? (additionalHits / stats.total_cache_hits) * 100 : 0;
+    const additionalHits = Math.max(0, stats.totalCacheHits - stats.totalCacheEntries);
+    const cacheHitRate = stats.totalCacheHits > 0 ? (additionalHits / stats.totalCacheHits) * 100 : 0;
     
     // Estimate cost savings (assuming $0.003 per API call saved)
     const estimatedCostSavings = additionalHits * 0.003;
 
     return {
-      totalCacheEntries: stats.total_cache_entries,
-      entriesWithHits: stats.entries_with_hits,
-      totalCacheHits: stats.total_cache_hits,
-      avgHitCount: parseFloat(stats.avg_hit_count) || 0,
-      maxHitCount: stats.max_hit_count,
+      totalCacheEntries: stats.totalCacheEntries,
+      entriesWithHits: stats.entriesWithHits,
+      totalCacheHits: stats.totalCacheHits,
+      avgHitCount: parseFloat(stats.avgHitCount.toString()) || 0,
+      maxHitCount: stats.maxHitCount,
       cacheHitRate: Math.round(cacheHitRate * 100) / 100,
       estimatedCostSavings: Math.round(estimatedCostSavings * 10000) / 10000
     };

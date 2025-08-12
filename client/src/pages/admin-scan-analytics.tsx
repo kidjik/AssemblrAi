@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -67,68 +68,23 @@ export default function AdminScanAnalytics() {
 
   // Fetch scan results
   const { data: scanResults = [], isLoading: scansLoading } = useQuery({
-    queryKey: ['/api/ai-scan-results'],
-    queryFn: async () => {
-      const token = localStorage.getItem('authToken');
-      const res = await fetch('/api/ai-scan-results', {
-        credentials: 'include',
-        headers: {
-          'Authorization': token ? `Bearer ${token}` : '',
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!res.ok) throw new Error('Failed to fetch scan results');
-      return res.json() as ScanResult[];
-    }
+    queryKey: ['/api/ai-scan-results']
   });
 
   // Fetch scan statistics
   const { data: scanStats, isLoading: statsLoading } = useQuery({
-    queryKey: ['/api/ai-scan-results/stats'],
-    queryFn: async () => {
-      const token = localStorage.getItem('authToken');
-      const res = await fetch('/api/ai-scan-results/stats', {
-        credentials: 'include',
-        headers: {
-          'Authorization': token ? `Bearer ${token}` : '',
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!res.ok) throw new Error('Failed to fetch scan statistics');
-      return res.json() as ScanStats;
-    }
+    queryKey: ['/api/ai-scan-results/stats']
   });
 
   // Fetch cache statistics
   const { data: cacheStats, isLoading: cacheStatsLoading } = useQuery({
-    queryKey: ['/api/ai-scan-results/cache-stats'],
-    queryFn: async () => {
-      const token = localStorage.getItem('authToken');
-      const res = await fetch('/api/ai-scan-results/cache-stats', {
-        credentials: 'include',
-        headers: {
-          'Authorization': token ? `Bearer ${token}` : '',
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!res.ok) throw new Error('Failed to fetch cache statistics');
-      return res.json() as CacheStats;
-    }
+    queryKey: ['/api/ai-scan-results/cache-stats']
   });
 
   // Delete single scan mutation
   const deleteScanMutation = useMutation({
     mutationFn: async (scanId: number) => {
-      const token = localStorage.getItem('authToken');
-      const res = await fetch(`/api/ai-scan-results/${scanId}`, {
-        method: 'DELETE',
-        credentials: 'include',
-        headers: {
-          'Authorization': token ? `Bearer ${token}` : '',
-          'Content-Type': 'application/json'
-        }
-      });
-      if (!res.ok) throw new Error('Failed to delete scan result');
+      return apiRequest(`/api/ai-scan-results/${scanId}`, 'DELETE');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/ai-scan-results'] });
@@ -145,17 +101,7 @@ export default function AdminScanAnalytics() {
   // Bulk delete mutation
   const bulkDeleteMutation = useMutation({
     mutationFn: async (scanIds: number[]) => {
-      const token = localStorage.getItem('authToken');
-      const res = await fetch('/api/ai-scan-results/bulk-delete', {
-        method: 'DELETE',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': token ? `Bearer ${token}` : ''
-        },
-        body: JSON.stringify({ scanIds }),
-        credentials: 'include'
-      });
-      if (!res.ok) throw new Error('Failed to delete scan results');
+      return apiRequest('/api/ai-scan-results/bulk-delete', 'DELETE', { scanIds });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/ai-scan-results'] });
