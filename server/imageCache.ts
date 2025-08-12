@@ -1,6 +1,6 @@
 import { createHash } from 'crypto';
 import { db } from './db';
-import { imageCacheEntries, cacheStatistics, type InsertImageCacheEntry, type ImageCacheEntry } from '@shared/schema';
+import { imageCacheEntries, cacheStatistics, aiScanResults, type InsertImageCacheEntry, type ImageCacheEntry, type InsertAiScanResult } from '@shared/schema';
 import { eq, and, gt, isNotNull, lt } from 'drizzle-orm';
 
 // Cost per API call to Anthropic (estimated)
@@ -16,6 +16,9 @@ export interface CachedResult {
   identificationResult: any;
   webResults?: any;
   matches?: any;
+  userId?: string | null;
+  location?: string | null;
+  detailedLocation?: any;
 }
 
 export class ImageCacheService {
@@ -73,7 +76,7 @@ export class ImageCacheService {
   }
 
   /**
-   * Store image identification result in cache
+   * Store image identification result in cache and save successful scans
    */
   async cacheResult(
     imageData: CacheableImageData, 
@@ -98,6 +101,46 @@ export class ImageCacheService {
 
       await db.insert(imageCacheEntries).values(cacheEntry).onConflictDoNothing();
       console.log(`💾 Cached result for image hash: ${imageHash.substring(0, 12)}...`);
+
+      // Save successful scan results to AI scan results table (confidence >= 0.85 only)
+      const identification = result.identificationResult;
+      if (identification && identification.confidence >= 0.85) {
+        try {
+          const webResults = result.webResults || [];
+          const matches = result.matches || [];
+          
+          const scanResultData: InsertAiScanResult = {
+            userId: result.userId || null,
+            identifiedName: identification.name,
+            identifiedBrand: identification.brand || null,
+            identifiedModel: identification.model || null,
+            category: identification.category,
+            productType: identification.productType,
+            confidence: identification.confidence.toString(),
+            description: identification.description,
+            tagFound: identification.tagFound || false,
+            serialNumber: identification.serialNumber || null,
+            searchTerms: identification.searchTerms || [],
+            userLocation: result.location || null,
+            detailedLocation: result.detailedLocation || null,
+            imageQualityPassed: true, // Since it reached AI processing
+            apiCostSaved: false, // This is a fresh scan, not cached
+            purchaseOptionsFound: webResults.length,
+            assemblyVideosFound: webResults.filter((r: any) => r.type === 'video').length,
+            reviewsFound: webResults.filter((r: any) => r.type === 'review').length,
+            matchesFound: matches.length,
+            isSuccessfulScan: true
+          };
+
+          await db.insert(aiScanResults).values(scanResultData);
+          console.log(`✓ Saved successful scan result (confidence: ${identification.confidence}) to AI scan results`);
+        } catch (saveError) {
+          console.error('Warning: Failed to save scan result to AI scan results table:', saveError);
+          // Don't fail the cache operation if we can't save the scan result
+        }
+      } else {
+        console.log(`⚠️ Scan not saved to AI results - confidence too low (${identification?.confidence || 'unknown'} < 0.85)`);
+      }
     } catch (error) {
       console.error('Error caching image result:', error);
     }
@@ -167,6 +210,52 @@ export class ImageCacheService {
     } catch (error) {
       console.error('Error getting cache statistics:', error);
       return [];
+    }
+  }
+
+  /**
+   * Save a cached hit as a successful scan result (with cost savings flag)
+   */
+  async saveCachedHitAsScan(
+    cachedResult: CachedResult,
+    userId?: string | null,
+    location?: string | null,
+    detailedLocation?: any
+  ): Promise<void> {
+    const identification = cachedResult.identificationResult;
+    if (identification && identification.confidence >= 0.85) {
+      try {
+        const webResults = cachedResult.webResults || [];
+        const matches = cachedResult.matches || [];
+        
+        const scanResultData: InsertAiScanResult = {
+          userId: userId || null,
+          identifiedName: identification.name,
+          identifiedBrand: identification.brand || null,
+          identifiedModel: identification.model || null,
+          category: identification.category,
+          productType: identification.productType,
+          confidence: identification.confidence.toString(),
+          description: identification.description,
+          tagFound: identification.tagFound || false,
+          serialNumber: identification.serialNumber || null,
+          searchTerms: identification.searchTerms || [],
+          userLocation: location || null,
+          detailedLocation: detailedLocation || null,
+          imageQualityPassed: true,
+          apiCostSaved: true, // This scan saved API costs through caching
+          purchaseOptionsFound: webResults.length,
+          assemblyVideosFound: webResults.filter((r: any) => r.type === 'video').length,
+          reviewsFound: webResults.filter((r: any) => r.type === 'review').length,
+          matchesFound: matches.length,
+          isSuccessfulScan: true
+        };
+
+        await db.insert(aiScanResults).values(scanResultData);
+        console.log(`✓ Saved cached scan result (confidence: ${identification.confidence}, API cost saved) to AI scan results`);
+      } catch (saveError) {
+        console.error('Warning: Failed to save cached scan result:', saveError);
+      }
     }
   }
 

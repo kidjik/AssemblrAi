@@ -56,7 +56,12 @@ interface TrendingProduct {
   exampleLink?: string;
 }
 
-export async function identifyFurniture(base64Image: string): Promise<FurnitureIdentification> {
+export async function identifyFurniture(
+  base64Image: string, 
+  userId?: string | null, 
+  location?: string | null, 
+  detailedLocation?: any
+): Promise<FurnitureIdentification> {
   console.log('Starting AI identification process...');
   console.log('Base64 image length:', base64Image.length);
   
@@ -83,6 +88,10 @@ export async function identifyFurniture(base64Image: string): Promise<FurnitureI
   if (cachedResult) {
     console.log('✅ CACHE HIT: Returning cached AI identification result - NO API CALL MADE');
     console.log('✅ Cache saved $0.0015 by avoiding Anthropic API call');
+    
+    // Save cached hit as scan result with cost savings flag
+    await imageCacheService.saveCachedHitAsScan(cachedResult, userId, location, detailedLocation);
+    
     return cachedResult.identificationResult as FurnitureIdentification;
   }
   
@@ -284,9 +293,12 @@ Look for model numbers, product tags, or distinctive design elements that match 
         searchTerms: Array.isArray(result.searchTerms) ? result.searchTerms : []
       };
 
-      // Cache the successful result
+      // Cache the successful result with context for scan result saving
       await imageCacheService.cacheResult(imageData, {
-        identificationResult
+        identificationResult,
+        userId,
+        location,
+        detailedLocation
       });
 
       return identificationResult;

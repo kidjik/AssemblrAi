@@ -987,8 +987,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.log('Starting AI identification process...');
       
-      // Get AI identification
-      const identification = await identifyFurniture(image);
+      // Get user context for scan result saving
+      const userId = req.session?.user?.id || null;
+      
+      // Get AI identification with context for scan result saving
+      const identification = await identifyFurniture(image, userId, location, detailedLocation);
       console.log('✓ AI identification completed:', identification);
       
       // Get all products for matching
@@ -1029,42 +1032,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Save successful scan results to database (confidence >= 0.85 only)
+      // Update the cached result with web search results and matches for complete scan tracking
       if (identification.confidence >= 0.85) {
         try {
-          const userId = req.session?.user?.id || null; // Get user ID if authenticated
+          // Convert base64 to buffer for cache update
+          const imageBuffer = Buffer.from(image, 'base64');
+          const imageData = { buffer: imageBuffer };
           
-          const scanResultData = {
+          // Update the cache with complete results (web results and matches)
+          await imageCacheService.cacheResult(imageData, {
+            identificationResult: identification,
+            webResults,
+            matches,
             userId,
-            identifiedName: identification.name,
-            identifiedBrand: identification.brand || null,
-            identifiedModel: identification.model || null,
-            category: identification.category,
-            productType: identification.productType,
-            confidence: identification.confidence.toString(),
-            description: identification.description,
-            tagFound: identification.tagFound || false,
-            serialNumber: identification.serialNumber || null,
-            searchTerms: identification.searchTerms || [],
-            userLocation: location || null,
-            detailedLocation: detailedLocation || null,
-            imageQualityPassed: true, // Since it reached AI processing
-            apiCostSaved: false, // Will be updated by cache service if used
-            purchaseOptionsFound: webResults.length,
-            assemblyVideosFound: webResults.filter(r => r.type === 'video').length,
-            reviewsFound: webResults.filter(r => r.type === 'review').length,
-            matchesFound: matches.length,
-            isSuccessfulScan: true
-          };
-
-          await storage.createAiScanResult(scanResultData);
-          console.log(`✓ Saved successful scan result (confidence: ${identification.confidence}) to database`);
-        } catch (saveError) {
-          console.error('Warning: Failed to save scan result to database:', saveError);
-          // Don't fail the request if we can't save the scan result
+            location,
+            detailedLocation
+          });
+          console.log(`✓ Updated cache with complete scan results (webResults: ${webResults.length}, matches: ${matches.length})`);
+        } catch (cacheError) {
+          console.error('Warning: Failed to update cache with complete results:', cacheError);
         }
-      } else {
-        console.log(`⚠️ Scan not saved - confidence too low (${identification.confidence} < 0.85)`);
       }
 
       const response = {
