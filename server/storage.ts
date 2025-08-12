@@ -1,7 +1,7 @@
 import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, identificationFeedback, feedbackAlternatives, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
-import { eq, desc, and, sql } from "drizzle-orm";
+import { eq, desc, and, sql, isNotNull } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -118,6 +118,16 @@ export interface IStorage {
 
   // Active Learning operations
   createIdentificationFeedback(feedback: InsertIdentificationFeedback): Promise<IdentificationFeedback>;
+  getUserFeedbackForAI(): Promise<Array<{
+    aiPredictedName: string;
+    aiPredictedBrand: string | null;
+    userCorrectedName: string | null;
+    userCorrectedBrand: string | null;
+    userCorrectedCategory: string | null;
+    userSubmittedTags: any;
+    consensusCount: number;
+    imageHash: string | null;
+  }>>;
   getIdentificationFeedback(options: {
     page: number;
     limit: number;
@@ -802,6 +812,42 @@ export class DatabaseStorage implements IStorage {
       console.error("Database error in createIdentificationFeedback:", error);
       throw error;
     }
+  }
+
+  // Get user feedback for improving AI predictions
+  async getUserFeedbackForAI(): Promise<Array<{
+    aiPredictedName: string;
+    aiPredictedBrand: string | null;
+    userCorrectedName: string | null;
+    userCorrectedBrand: string | null;
+    userCorrectedCategory: string | null;
+    userSubmittedTags: any;
+    consensusCount: number;
+    imageHash: string | null;
+  }>> {
+    // Get validated feedback with user corrections
+    const feedback = await db
+      .select({
+        aiPredictedName: identificationFeedback.aiPredictedName,
+        aiPredictedBrand: identificationFeedback.aiPredictedBrand,
+        userCorrectedName: identificationFeedback.userCorrectedName,
+        userCorrectedBrand: identificationFeedback.userCorrectedBrand,
+        userCorrectedCategory: identificationFeedback.userCorrectedCategory,
+        userSubmittedTags: identificationFeedback.userSubmittedTags,
+        consensusCount: identificationFeedback.consensusCount,
+        imageHash: identificationFeedback.imageHash,
+      })
+      .from(identificationFeedback)
+      .where(
+        and(
+          eq(identificationFeedback.userConfirmation, 'REJECTED'),
+          isNotNull(identificationFeedback.userCorrectedCategory)
+        )
+      )
+      .orderBy(identificationFeedback.consensusCount)
+      .limit(50); // Get top 50 corrections for context
+    
+    return feedback;
   }
 
   async getIdentificationFeedback(options: {

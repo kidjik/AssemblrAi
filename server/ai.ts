@@ -60,7 +60,8 @@ export async function identifyFurniture(
   base64Image: string, 
   userId?: string | null, 
   location?: string | null, 
-  detailedLocation?: any
+  detailedLocation?: any,
+  storage?: any
 ): Promise<FurnitureIdentification> {
   console.log('Starting AI identification process...');
   console.log('Base64 image length:', base64Image.length);
@@ -97,6 +98,27 @@ export async function identifyFurniture(
   
   console.log('❌ CACHE MISS: Making new Anthropic API call ($0.0015)');
   
+  // Get user feedback to enhance AI predictions
+  let userFeedbackContext = '';
+  if (storage) {
+    try {
+      const feedback = await storage.getUserFeedbackForAI();
+      if (feedback && feedback.length > 0) {
+        console.log(`📚 Found ${feedback.length} user corrections to enhance AI accuracy`);
+        
+        userFeedbackContext = `
+
+IMPORTANT LEARNING FROM USER CORRECTIONS:
+Based on previous user feedback, here are common misidentifications to avoid:
+${feedback.map((fb, index) => `${index + 1}. AI previously said "${fb.aiPredictedName}"${fb.aiPredictedBrand ? ` by ${fb.aiPredictedBrand}` : ''}, but user corrected it to "${fb.userCorrectedCategory}"${fb.userCorrectedName ? ` - ${fb.userCorrectedName}` : ''}${fb.userSubmittedTags ? `. User tags: ${JSON.stringify(fb.userSubmittedTags)}` : ''}`).join('\n')}
+
+Pay special attention to these corrections and avoid making similar mistakes. If you see something that looks like a previously corrected item, prioritize the user's correction over your initial assessment.`;
+      }
+    } catch (error) {
+      console.log('Warning: Could not retrieve user feedback for AI enhancement:', error);
+    }
+  }
+  
   console.log('Base64 validation passed, calling Anthropic API...');
   
   // Retry logic for API overload situations
@@ -113,7 +135,7 @@ export async function identifyFurniture(
       // "claude-sonnet-4-20250514"
       model: DEFAULT_MODEL_STR,
       max_tokens: 1000,
-      system: `You are an expert in identifying home products including furniture, appliances, electronics, lighting fixtures, and home improvement items. Analyze images to identify the specific product, brand, and category with high accuracy:
+      system: `You are an expert in identifying home products including furniture, appliances, electronics, lighting fixtures, and home improvement items. Analyze images to identify the specific product, brand, and category with high accuracy:${userFeedbackContext || ''}
 
 **QR CODE DETECTION PRIORITY:**
 - If you see a QR code anywhere in the image, immediately report it as "QR_CODE_DETECTED" in the name field

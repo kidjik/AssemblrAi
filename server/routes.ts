@@ -993,7 +993,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.session?.user?.id || null;
       
       // Get AI identification with context for scan result saving
-      const identification = await identifyFurniture(image, userId, location, detailedLocation);
+      const identification = await identifyFurniture(image, userId, location, detailedLocation, storage);
       console.log('✓ AI identification completed:', identification);
       
       // Get all products for matching
