@@ -36,6 +36,7 @@ export const users = pgTable("users", {
   profileImageUrl: varchar("profile_image_url"),
   password: varchar("password"), // Hashed password for local accounts (null for Replit Auth)
   authProvider: varchar("auth_provider").notNull().default("replit"), // "replit" or "local"
+  providerId: varchar("provider_id"), // Keep for existing Replit Auth data
   role: text("role").notNull().default("user"), // user, manufacturer, sponsor, admin, super-admin
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
@@ -491,3 +492,93 @@ export type ImageCacheEntry = typeof imageCacheEntries.$inferSelect;
 
 export type InsertCacheStatistics = z.infer<typeof insertCacheStatisticsSchema>;
 export type CacheStatistics = typeof cacheStatistics.$inferSelect;
+
+// Active Learning System - User Feedback on AI Identifications
+export const identificationFeedback = pgTable("identification_feedback", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id), // Optional, can be guest users
+  scanImageUrl: text("scan_image_url").notNull(), // URL/path to the scanned image
+  aiPredictedProductId: integer("ai_predicted_product_id"), // Product ID AI initially predicted
+  aiPredictedName: text("ai_predicted_name").notNull(), // Product name AI predicted
+  aiPredictedBrand: text("ai_predicted_brand"), // Brand AI predicted
+  aiConfidenceScore: decimal("ai_confidence_score", { precision: 3, scale: 2 }).notNull(), // 0.00 to 1.00
+  userConfirmation: text("user_confirmation", { enum: ["CONFIRMED", "REJECTED", "PENDING"] }).default("PENDING").notNull(),
+  userCorrectedProductId: integer("user_corrected_product_id"), // If user corrected, the actual product ID
+  userCorrectedName: text("user_corrected_name"), // User-provided correct name
+  userCorrectedBrand: text("user_corrected_brand"), // User-provided correct brand
+  userCorrectedCategory: text("user_corrected_category"), // Furniture type selected by user
+  userSubmittedTags: jsonb("user_submitted_tags"), // Additional tags like "modern", "oak", etc.
+  alternativesShown: jsonb("alternatives_shown"), // The alternatives presented to user
+  selectedAlternative: integer("selected_alternative"), // Which alternative user picked (if any)
+  // Admin review process
+  adminReviewed: boolean("admin_reviewed").default(false).notNull(),
+  adminApproved: boolean("admin_approved"), // Admin validates this feedback
+  adminNotes: text("admin_notes"), // Admin comments on the feedback
+  // Consensus tracking
+  consensusCount: integer("consensus_count").default(1).notNull(), // How many users gave same feedback
+  isHighQuality: boolean("is_high_quality").default(false), // Marked as gold standard data
+  // Metadata
+  imageHash: varchar("image_hash", { length: 64 }), // Link to cached image analysis
+  userAgent: text("user_agent"), // Device/browser info
+  feedbackTimestamp: timestamp("feedback_timestamp").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Alternative suggestions shown to users during feedback
+export const feedbackAlternatives = pgTable("feedback_alternatives", {
+  id: serial("id").primaryKey(),
+  feedbackId: integer("feedback_id").references(() => identificationFeedback.id).notNull(),
+  productId: integer("product_id"), // Reference to products table if it exists
+  productName: text("product_name").notNull(),
+  productBrand: text("product_brand"),
+  productCategory: text("product_category"),
+  confidenceScore: decimal("confidence_score", { precision: 3, scale: 2 }).notNull(),
+  displayOrder: integer("display_order").notNull(), // Order shown to user
+  wasSelected: boolean("was_selected").default(false), // If user selected this alternative
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Consensus tracking for quality control
+export const feedbackConsensus = pgTable("feedback_consensus", {
+  id: serial("id").primaryKey(),
+  imageHash: varchar("image_hash", { length: 64 }).notNull(), // Same image, different feedback
+  correctProductId: integer("correct_product_id"), // Agreed upon correct product
+  correctProductName: text("correct_product_name"), // Agreed upon correct name
+  correctProductBrand: text("correct_product_brand"), // Agreed upon correct brand
+  correctCategory: text("correct_category"), // Agreed upon category
+  agreementCount: integer("agreement_count").default(1).notNull(), // How many users agree
+  disagreementCount: integer("disagreement_count").default(0).notNull(), // How many disagree
+  confidenceThreshold: decimal("confidence_threshold", { precision: 3, scale: 2 }), // Min confidence for this consensus
+  isValidated: boolean("is_validated").default(false), // Admin approved this consensus
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Insert schemas for Active Learning tables
+export const insertIdentificationFeedbackSchema = createInsertSchema(identificationFeedback).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertFeedbackAlternativesSchema = createInsertSchema(feedbackAlternatives).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertFeedbackConsensusSchema = createInsertSchema(feedbackConsensus).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Types for Active Learning
+export type InsertIdentificationFeedback = z.infer<typeof insertIdentificationFeedbackSchema>;
+export type IdentificationFeedback = typeof identificationFeedback.$inferSelect;
+
+export type InsertFeedbackAlternatives = z.infer<typeof insertFeedbackAlternativesSchema>;
+export type FeedbackAlternatives = typeof feedbackAlternatives.$inferSelect;
+
+export type InsertFeedbackConsensus = z.infer<typeof insertFeedbackConsensusSchema>;
+export type FeedbackConsensus = typeof feedbackConsensus.$inferSelect;
