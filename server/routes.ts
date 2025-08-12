@@ -1450,5 +1450,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/ai-scan-results/cache-stats", authenticate, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
+    try {
+      const cacheStats = await storage.getImageCacheStats();
+      res.json(cacheStats);
+    } catch (error) {
+      console.error("Error fetching image cache statistics:", error);
+      res.status(500).json({ message: "Failed to fetch cache statistics" });
+    }
+  });
+
   return httpServer;
 }
