@@ -80,8 +80,9 @@ export function AdminLogin() {
                 value={formData.password}
                 onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
                 required
-                placeholder="Enter admin password"
+                placeholder="Use: admin123"
               />
+              <p className="text-xs text-gray-500">Password: admin123</p>
             </div>
             <Button 
               type="submit" 
