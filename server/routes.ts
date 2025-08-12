@@ -1409,5 +1409,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete("/api/ai-scan-results/:id", authenticate, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      const scanId = parseInt(id);
+      
+      if (isNaN(scanId)) {
+        return res.status(400).json({ message: "Invalid scan result ID" });
+      }
+      
+      await storage.deleteAiScanResult(scanId);
+      res.json({ message: "Scan result deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting scan result:", error);
+      res.status(500).json({ message: "Failed to delete scan result" });
+    }
+  });
+
+  app.delete("/api/ai-scan-results/bulk-delete", authenticate, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
+    try {
+      const { scanIds } = req.body;
+      
+      if (!Array.isArray(scanIds) || scanIds.length === 0) {
+        return res.status(400).json({ message: "Invalid scan IDs array" });
+      }
+      
+      const validIds = scanIds.filter(id => typeof id === 'number' && !isNaN(id));
+      if (validIds.length === 0) {
+        return res.status(400).json({ message: "No valid scan IDs provided" });
+      }
+      
+      await storage.bulkDeleteAiScanResults(validIds);
+      res.json({ 
+        message: `${validIds.length} scan results deleted successfully`,
+        deletedCount: validIds.length 
+      });
+    } catch (error) {
+      console.error("Error bulk deleting scan results:", error);
+      res.status(500).json({ message: "Failed to delete scan results" });
+    }
+  });
+
   return httpServer;
 }
