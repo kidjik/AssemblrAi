@@ -67,17 +67,17 @@ export default function AdminScanAnalytics() {
   const queryClient = useQueryClient();
 
   // Fetch scan results
-  const { data: scanResults = [], isLoading: scansLoading } = useQuery({
+  const { data: scanResults = [], isLoading: scansLoading } = useQuery<ScanResult[]>({
     queryKey: ['/api/ai-scan-results']
   });
 
   // Fetch scan statistics
-  const { data: scanStats, isLoading: statsLoading } = useQuery({
+  const { data: scanStats, isLoading: statsLoading } = useQuery<ScanStats>({
     queryKey: ['/api/ai-scan-results/stats']
   });
 
   // Fetch cache statistics
-  const { data: cacheStats, isLoading: cacheStatsLoading } = useQuery({
+  const { data: cacheStats, isLoading: cacheStatsLoading } = useQuery<CacheStats>({
     queryKey: ['/api/ai-scan-results/cache-stats']
   });
 
