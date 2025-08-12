@@ -59,6 +59,7 @@ function Router() {
           {() => <AllCategories onBack={() => window.history.back()} onCategorySelect={(cat) => window.location.href = `/categories?category=${cat}`} />}
         </Route>
         <Route path="/admin/login" component={AdminLogin} />
+        <Route path="/admin/scan-analytics" component={AdminScanAnalytics} />
         <Route path="/admin-scan-analytics" component={AdminScanAnalytics} />
 
         <Route component={NotFound} />
