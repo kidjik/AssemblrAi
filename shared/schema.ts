@@ -315,6 +315,46 @@ export type AffiliateProgram = typeof affiliatePrograms.$inferSelect;
 export type InsertAffiliateClick = z.infer<typeof insertAffiliateClickSchema>;
 export type AffiliateClick = typeof affiliateClicks.$inferSelect;
 
+// AI Scan Results table - stores only successful high-quality scans
+export const aiScanResults = pgTable("ai_scan_results", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id), // Optional user association
+  // AI identification data
+  identifiedName: text("identified_name").notNull(),
+  identifiedBrand: text("identified_brand"),
+  identifiedModel: text("identified_model"),
+  category: text("category").notNull(),
+  productType: text("product_type").notNull(),
+  confidence: decimal("confidence", { precision: 3, scale: 2 }).notNull(), // 0.00 to 1.00
+  description: text("description").notNull(),
+  // Image analysis metadata
+  tagFound: boolean("tag_found").default(false),
+  serialNumber: text("serial_number"),
+  searchTerms: text("search_terms").array(), // Array of search terms used
+  // Location data when scan was performed
+  userLocation: text("user_location"), // Country/region
+  detailedLocation: jsonb("detailed_location"), // City, region, coordinates etc.
+  // Quality metrics
+  imageQualityPassed: boolean("image_quality_passed").default(true),
+  apiCostSaved: boolean("api_cost_saved").default(false), // If cached result was used
+  // Web search results summary
+  purchaseOptionsFound: integer("purchase_options_found").default(0),
+  assemblyVideosFound: integer("assembly_videos_found").default(0),
+  reviewsFound: integer("reviews_found").default(0),
+  // Success metrics for analysis
+  matchesFound: integer("matches_found").default(0), // Local database matches
+  isSuccessfulScan: boolean("is_successful_scan").default(true), // Only true scans are saved
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertAiScanResultSchema = createInsertSchema(aiScanResults).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertAiScanResult = z.infer<typeof insertAiScanResultSchema>;
+export type AiScanResult = typeof aiScanResults.$inferSelect;
+
 
 
 // Relations

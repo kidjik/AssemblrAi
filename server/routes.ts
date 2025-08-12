@@ -12,6 +12,7 @@ import {
   insertAdvertisementSchema,
   insertAffiliateProgramSchema,
   insertAffiliateClickSchema,
+  insertAiScanResultSchema,
   registerSchema,
   loginSchema,
   type RegisterData,
@@ -1028,6 +1029,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      // Save successful scan results to database (confidence >= 0.85 only)
+      if (identification.confidence >= 0.85) {
+        try {
+          const userId = req.session?.user?.id || null; // Get user ID if authenticated
+          
+          const scanResultData = {
+            userId,
+            identifiedName: identification.name,
+            identifiedBrand: identification.brand || null,
+            identifiedModel: identification.model || null,
+            category: identification.category,
+            productType: identification.productType,
+            confidence: identification.confidence.toString(),
+            description: identification.description,
+            tagFound: identification.tagFound || false,
+            serialNumber: identification.serialNumber || null,
+            searchTerms: identification.searchTerms || [],
+            userLocation: location || null,
+            detailedLocation: detailedLocation || null,
+            imageQualityPassed: true, // Since it reached AI processing
+            apiCostSaved: false, // Will be updated by cache service if used
+            purchaseOptionsFound: webResults.length,
+            assemblyVideosFound: webResults.filter(r => r.type === 'video').length,
+            reviewsFound: webResults.filter(r => r.type === 'review').length,
+            matchesFound: matches.length,
+            isSuccessfulScan: true
+          };
+
+          await storage.createAiScanResult(scanResultData);
+          console.log(`✓ Saved successful scan result (confidence: ${identification.confidence}) to database`);
+        } catch (saveError) {
+          console.error('Warning: Failed to save scan result to database:', saveError);
+          // Don't fail the request if we can't save the scan result
+        }
+      } else {
+        console.log(`⚠️ Scan not saved - confidence too low (${identification.confidence} < 0.85)`);
+      }
+
       const response = {
         identification,
         matches,
@@ -1330,6 +1369,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting user:", error);
       res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
+  // AI Scan Results API endpoints
+  app.get("/api/ai-scan-results", authenticate, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
+    try {
+      const scanResults = await storage.getAllAiScanResults();
+      res.json(scanResults);
+    } catch (error) {
+      console.error("Error fetching scan results:", error);
+      res.status(500).json({ message: "Failed to fetch scan results" });
+    }
+  });
+
+  app.get("/api/ai-scan-results/stats", authenticate, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
+    try {
+      const stats = await storage.getAiScanStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching scan stats:", error);
+      res.status(500).json({ message: "Failed to fetch scan statistics" });
+    }
+  });
+
+  app.get("/api/ai-scan-results/recent", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 50;
+      const recentScans = await storage.getRecentSuccessfulScans(limit);
+      res.json(recentScans);
+    } catch (error) {
+      console.error("Error fetching recent scans:", error);
+      res.status(500).json({ message: "Failed to fetch recent scans" });
+    }
+  });
+
+  app.get("/api/ai-scan-results/user/:userId", authenticate, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { userId } = req.params;
+      const currentUser = req.user as any;
+      
+      // Users can only see their own scan results unless they're admin
+      if (userId !== currentUser.id && !['admin', 'super-admin'].includes(currentUser.role)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const userScans = await storage.getAiScanResultsByUser(userId);
+      res.json(userScans);
+    } catch (error) {
+      console.error("Error fetching user scan results:", error);
+      res.status(500).json({ message: "Failed to fetch user scan results" });
     }
   });
 
