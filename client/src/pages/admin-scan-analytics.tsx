@@ -199,10 +199,25 @@ export default function AdminScanAnalytics() {
       </div>
 
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 h-12 mb-6 bg-gray-100 rounded-lg p-1">
-          <TabsTrigger value="overview" className="text-sm px-3 py-2 rounded-md transition-all data-[state=active]:bg-white data-[state=active]:shadow-sm">Overview</TabsTrigger>
-          <TabsTrigger value="detailed" className="text-sm px-3 py-2 rounded-md transition-all data-[state=active]:bg-white data-[state=active]:shadow-sm">Detailed Results</TabsTrigger>
-          <TabsTrigger value="insights" className="text-sm px-3 py-2 rounded-md transition-all data-[state=active]:bg-white data-[state=active]:shadow-sm">AI Cache Insights</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-3 h-auto min-h-[48px] mb-6 bg-gray-100 rounded-lg p-1 gap-1">
+          <TabsTrigger 
+            value="overview" 
+            className="text-xs sm:text-sm px-2 sm:px-3 py-2 sm:py-3 rounded-md transition-all data-[state=active]:bg-white data-[state=active]:shadow-sm whitespace-nowrap overflow-hidden text-ellipsis"
+          >
+            Overview
+          </TabsTrigger>
+          <TabsTrigger 
+            value="detailed" 
+            className="text-xs sm:text-sm px-2 sm:px-3 py-2 sm:py-3 rounded-md transition-all data-[state=active]:bg-white data-[state=active]:shadow-sm whitespace-nowrap overflow-hidden text-ellipsis"
+          >
+            Results
+          </TabsTrigger>
+          <TabsTrigger 
+            value="insights" 
+            className="text-xs sm:text-sm px-2 sm:px-3 py-2 sm:py-3 rounded-md transition-all data-[state=active]:bg-white data-[state=active]:shadow-sm whitespace-nowrap overflow-hidden text-ellipsis"
+          >
+            AI Cache
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
