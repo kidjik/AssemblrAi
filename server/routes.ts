@@ -1465,18 +1465,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { email, password } = req.body;
       
+      console.log('Admin login attempt:', { email, passwordLength: password?.length });
+      
       if (email !== "hvaiapps@gmail.com") {
+        console.log('Email not authorized:', email);
         return res.status(401).json({ message: "Access denied" });
       }
 
       // Find user by email
       const user = await storage.getUserByEmail(email);
+      console.log('User found:', { userExists: !!user, role: user?.role, hasPassword: !!user?.password });
+      
       if (!user || user.role !== "super-admin") {
         return res.status(401).json({ message: "Super admin access required" });
       }
 
       // Verify password
       const isValidPassword = await verifyPassword(password, user.password || "");
+      console.log('Password verification:', { isValid: isValidPassword, storedHashLength: user.password?.length });
+      
       if (!isValidPassword) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
