@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -91,6 +91,19 @@ export interface IStorage {
   getAffiliateClicksByProgram(programId: number): Promise<AffiliateClick[]>;
   getAffiliateClicksByDateRange(startDate: Date, endDate: Date): Promise<AffiliateClick[]>;
   createAffiliateClick(click: InsertAffiliateClick): Promise<AffiliateClick>;
+
+  // AI Scan Result operations - only successful scans are stored
+  getAiScanResult(id: number): Promise<AiScanResult | undefined>;
+  getAllAiScanResults(): Promise<AiScanResult[]>;
+  getAiScanResultsByUser(userId: string): Promise<AiScanResult[]>;
+  getRecentSuccessfulScans(limit?: number): Promise<AiScanResult[]>;
+  createAiScanResult(scanResult: InsertAiScanResult): Promise<AiScanResult>;
+  getAiScanStats(): Promise<{
+    totalSuccessfulScans: number;
+    averageConfidence: number;
+    mostScannedBrands: { brand: string; count: number }[];
+    topCategories: { category: string; count: number }[];
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -594,6 +607,95 @@ export class DatabaseStorage implements IStorage {
   async createAffiliateClick(click: InsertAffiliateClick): Promise<AffiliateClick> {
     const [newClick] = await db.insert(affiliateClicks).values(click).returning();
     return newClick;
+  }
+
+  // AI Scan Result operations - only successful scans are stored
+  async getAiScanResult(id: number): Promise<AiScanResult | undefined> {
+    const [scanResult] = await db.select().from(aiScanResults).where(eq(aiScanResults.id, id));
+    return scanResult;
+  }
+
+  async getAllAiScanResults(): Promise<AiScanResult[]> {
+    return await db.select().from(aiScanResults).orderBy(desc(aiScanResults.createdAt));
+  }
+
+  async getAiScanResultsByUser(userId: string): Promise<AiScanResult[]> {
+    return await db.select().from(aiScanResults).where(eq(aiScanResults.userId, userId)).orderBy(desc(aiScanResults.createdAt));
+  }
+
+  async getRecentSuccessfulScans(limit: number = 50): Promise<AiScanResult[]> {
+    return await db.select().from(aiScanResults)
+      .where(eq(aiScanResults.isSuccessfulScan, true))
+      .orderBy(desc(aiScanResults.createdAt))
+      .limit(limit);
+  }
+
+  async createAiScanResult(scanResult: InsertAiScanResult): Promise<AiScanResult> {
+    const [newScanResult] = await db.insert(aiScanResults).values(scanResult).returning();
+    return newScanResult;
+  }
+
+  async getAiScanStats(): Promise<{
+    totalSuccessfulScans: number;
+    averageConfidence: number;
+    mostScannedBrands: { brand: string; count: number }[];
+    topCategories: { category: string; count: number }[];
+  }> {
+    // Get total successful scans
+    const totalScansResult = await db.select({ count: sql<number>`count(*)` })
+      .from(aiScanResults)
+      .where(eq(aiScanResults.isSuccessfulScan, true));
+    
+    const totalSuccessfulScans = totalScansResult[0]?.count || 0;
+
+    // Get average confidence
+    const avgConfidenceResult = await db.select({ 
+      avg: sql<string>`avg(${aiScanResults.confidence})` 
+    }).from(aiScanResults).where(eq(aiScanResults.isSuccessfulScan, true));
+    
+    const averageConfidence = parseFloat(avgConfidenceResult[0]?.avg || "0");
+
+    // Get most scanned brands
+    const brandStats = await db.select({
+      brand: aiScanResults.identifiedBrand,
+      count: sql<number>`count(*)`
+    })
+    .from(aiScanResults)
+    .where(and(
+      eq(aiScanResults.isSuccessfulScan, true),
+      sql`${aiScanResults.identifiedBrand} IS NOT NULL`
+    ))
+    .groupBy(aiScanResults.identifiedBrand)
+    .orderBy(desc(sql`count(*)`))
+    .limit(10);
+
+    const mostScannedBrands = brandStats.map(stat => ({
+      brand: stat.brand || 'Unknown',
+      count: stat.count
+    }));
+
+    // Get top categories
+    const categoryStats = await db.select({
+      category: aiScanResults.category,
+      count: sql<number>`count(*)`
+    })
+    .from(aiScanResults)
+    .where(eq(aiScanResults.isSuccessfulScan, true))
+    .groupBy(aiScanResults.category)
+    .orderBy(desc(sql`count(*)`))
+    .limit(10);
+
+    const topCategories = categoryStats.map(stat => ({
+      category: stat.category,
+      count: stat.count
+    }));
+
+    return {
+      totalSuccessfulScans,
+      averageConfidence,
+      mostScannedBrands,
+      topCategories
+    };
   }
 
 }
