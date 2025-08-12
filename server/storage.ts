@@ -104,6 +104,8 @@ export interface IStorage {
     mostScannedBrands: { brand: string; count: number }[];
     topCategories: { category: string; count: number }[];
   }>;
+  deleteAiScanResult(id: number): Promise<void>;
+  bulkDeleteAiScanResults(ids: number[]): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -696,6 +698,23 @@ export class DatabaseStorage implements IStorage {
       mostScannedBrands,
       topCategories
     };
+  }
+
+  async deleteAiScanResult(id: number): Promise<void> {
+    await db.delete(aiScanResults).where(eq(aiScanResults.id, id));
+  }
+
+  async bulkDeleteAiScanResults(ids: number[]): Promise<void> {
+    if (ids.length === 0) return;
+    
+    // Delete in batches to avoid query length limits
+    const batchSize = 100;
+    for (let i = 0; i < ids.length; i += batchSize) {
+      const batch = ids.slice(i, i + batchSize);
+      await db.delete(aiScanResults).where(
+        sql`${aiScanResults.id} IN (${sql.join(batch.map(id => sql`${id}`), sql`, `)})`
+      );
+    }
   }
 
 }

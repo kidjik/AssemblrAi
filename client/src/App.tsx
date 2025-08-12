@@ -14,6 +14,7 @@ import CopyrightPolicy from "@/pages/copyright-policy";
 import TermsOfService from "@/pages/terms-of-service";
 import PrivacyPolicy from "@/pages/privacy-policy";
 import AllCategories from "@/pages/all-categories";
+import AdminScanAnalytics from "@/pages/admin-scan-analytics";
 
 import BottomNav from "@/components/bottom-nav";
 
@@ -56,6 +57,7 @@ function Router() {
         <Route path="/all-categories">
           {() => <AllCategories onBack={() => window.history.back()} onCategorySelect={(cat) => window.location.href = `/categories?category=${cat}`} />}
         </Route>
+        <Route path="/admin/scan-analytics" component={AdminScanAnalytics} />
 
         <Route component={NotFound} />
       </Switch>
