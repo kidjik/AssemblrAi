@@ -44,6 +44,7 @@ interface AIProductScannerProps {
 
 export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProductScannerProps) {
   const [isScanning, setIsScanning] = useState(false);
+  const [isCheckingQuality, setIsCheckingQuality] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -60,6 +61,120 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   }, [isOpen, location, locationError, requestLocation]);
 
   console.log('AIProductScanner render - isOpen:', isOpen, 'scanResult:', !!scanResult, 'isScanning:', isScanning);
+
+  // Image quality analysis function
+  const analyzeImageQuality = useCallback((file: File): Promise<{ isGoodQuality: boolean; feedback: string; }> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      
+      if (!ctx) {
+        resolve({ isGoodQuality: true, feedback: '' }); // Fallback if canvas not available
+        return;
+      }
+
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const pixels = imageData.data;
+        
+        // 1. Brightness Analysis
+        let totalBrightness = 0;
+        let darkPixels = 0;
+        let brightPixels = 0;
+        
+        for (let i = 0; i < pixels.length; i += 4) {
+          const r = pixels[i];
+          const g = pixels[i + 1];
+          const b = pixels[i + 2];
+          const brightness = (r + g + b) / 3;
+          
+          totalBrightness += brightness;
+          if (brightness < 30) darkPixels++;
+          if (brightness > 225) brightPixels++;
+        }
+        
+        const avgBrightness = totalBrightness / (pixels.length / 4);
+        const darkPercentage = (darkPixels / (pixels.length / 4)) * 100;
+        const brightPercentage = (brightPixels / (pixels.length / 4)) * 100;
+        
+        // 2. Blurriness Detection (using edge detection)
+        const grayscale = new Uint8Array(canvas.width * canvas.height);
+        for (let i = 0; i < pixels.length; i += 4) {
+          grayscale[i / 4] = (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3;
+        }
+        
+        let edgeStrength = 0;
+        let edgeCount = 0;
+        
+        // Simple Sobel edge detection
+        for (let y = 1; y < canvas.height - 1; y++) {
+          for (let x = 1; x < canvas.width - 1; x++) {
+            const idx = y * canvas.width + x;
+            
+            const gx = -grayscale[idx - canvas.width - 1] + grayscale[idx - canvas.width + 1] +
+                      -2 * grayscale[idx - 1] + 2 * grayscale[idx + 1] +
+                      -grayscale[idx + canvas.width - 1] + grayscale[idx + canvas.width + 1];
+            
+            const gy = -grayscale[idx - canvas.width - 1] - 2 * grayscale[idx - canvas.width] - grayscale[idx - canvas.width + 1] +
+                       grayscale[idx + canvas.width - 1] + 2 * grayscale[idx + canvas.width] + grayscale[idx + canvas.width + 1];
+            
+            const magnitude = Math.sqrt(gx * gx + gy * gy);
+            edgeStrength += magnitude;
+            edgeCount++;
+          }
+        }
+        
+        const avgEdgeStrength = edgeStrength / edgeCount;
+        
+        // 3. Size and framing check
+        const aspectRatio = canvas.width / canvas.height;
+        const resolution = canvas.width * canvas.height;
+        
+        // Quality assessment
+        let isGoodQuality = true;
+        let feedback = '';
+        
+        // Check for darkness (too dark)
+        if (avgBrightness < 40 || darkPercentage > 70) {
+          isGoodQuality = false;
+          feedback = 'Image is too dark. Please find better lighting and try again.';
+        }
+        // Check for overexposure (too bright/blown out)
+        else if (avgBrightness > 200 || brightPercentage > 60) {
+          isGoodQuality = false;
+          feedback = 'Image is overexposed. Please reduce lighting or adjust camera settings.';
+        }
+        // Check for blurriness
+        else if (avgEdgeStrength < 8) {
+          isGoodQuality = false;
+          feedback = 'Image is too blurry. Please hold steady and try again.';
+        }
+        // Check for very low resolution
+        else if (resolution < 50000) {
+          isGoodQuality = false;
+          feedback = 'Image resolution is too low. Please move closer or use a higher quality camera.';
+        }
+        // Check for extremely wide or narrow aspect ratios (poor framing)
+        else if (aspectRatio < 0.3 || aspectRatio > 3.0) {
+          isGoodQuality = false;
+          feedback = 'Please center the object and ensure it fills more of the frame.';
+        }
+        
+        resolve({ isGoodQuality, feedback });
+      };
+      
+      img.onerror = () => {
+        resolve({ isGoodQuality: true, feedback: '' }); // Fallback on error
+      };
+      
+      img.src = URL.createObjectURL(file);
+    });
+  }, []);
 
   const compressImage = useCallback((file: File): Promise<File> => {
     return new Promise((resolve, reject) => {
@@ -396,8 +511,26 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         return;
       }
       
-      console.log('Valid image file, calling handleImageCapture...');
-      await handleImageCapture(file);
+      console.log('Valid image file, analyzing quality...');
+      setIsCheckingQuality(true);
+      setError(null);
+      
+      try {
+        // Analyze image quality before processing
+        const qualityAnalysis = await analyzeImageQuality(file);
+        console.log('Image quality analysis:', qualityAnalysis);
+        
+        if (!qualityAnalysis.isGoodQuality) {
+          console.log('Poor quality image detected:', qualityAnalysis.feedback);
+          setError(qualityAnalysis.feedback);
+          return;
+        }
+        
+        console.log('Image quality is good, proceeding with AI analysis...');
+        await handleImageCapture(file);
+      } finally {
+        setIsCheckingQuality(false);
+      }
     } catch (error) {
       console.error('Error in handleFileChange:', error);
       setError('Failed to process selected file');
@@ -425,6 +558,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const handleReset = () => {
     setScanResult(null);
     setError(null);
+    setIsCheckingQuality(false);
     // Reset file inputs
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (cameraInputRef.current) cameraInputRef.current.value = '';
@@ -582,12 +716,13 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                 </div>
                 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left">
-                  <h4 className="font-medium text-blue-900 text-sm mb-2">🏷️ For Best Results:</h4>
+                  <h4 className="font-medium text-blue-900 text-sm mb-2">📸 For Best Results:</h4>
                   <ul className="text-xs text-blue-800 space-y-1">
+                    <li>• <strong>Good lighting</strong> - Use natural light or bright indoor lighting</li>
+                    <li>• <strong>Hold steady</strong> - Keep camera stable to avoid blurry images</li>
+                    <li>• <strong>Fill the frame</strong> - Make sure the item takes up most of the photo</li>
                     <li>• <strong>Product tags/stickers</strong> - Look under seats, on the back, or bottom</li>
-                    <li>• <strong>Serial numbers</strong> - Often stamped or on manufacturer labels</li>
                     <li>• <strong>Brand logos</strong> - Check for any visible brand markings</li>
-                    <li>• <strong>Clear lighting</strong> - Make sure tags and text are readable</li>
                     {locationError && locationError.includes('denied') && (
                       <li>• <strong>Enable location</strong> - Click the lock icon in your browser's address bar to allow location for local store results</li>
                     )}
@@ -626,12 +761,21 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
             </div>
           )}
 
-          {isScanning && (
+          {(isCheckingQuality || isScanning) && (
             <div className="flex flex-col items-center gap-4 py-8">
               <Loader2 className="w-8 h-8 animate-spin text-app-primary" />
               <div className="text-center">
-                <p className="font-medium text-app-dark">Analyzing product...</p>
-                <p className="text-sm text-app-medium">Using AI to identify your home product</p>
+                {isCheckingQuality ? (
+                  <>
+                    <p className="font-medium text-app-dark">Checking image quality...</p>
+                    <p className="text-sm text-app-medium">Analyzing lighting, focus, and framing</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-medium text-app-dark">Analyzing product...</p>
+                    <p className="text-sm text-app-medium">Using AI to identify your home product</p>
+                  </>
+                )}
               </div>
             </div>
           )}
