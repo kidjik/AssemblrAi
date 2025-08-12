@@ -1528,26 +1528,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log('Received feedback submission:', JSON.stringify(req.body, null, 2));
       
+      // Validate required fields
+      if (!req.body.scanImageUrl || !req.body.aiPredictedName || req.body.aiConfidenceScore === undefined) {
+        return res.status(400).json({ 
+          message: "Missing required fields", 
+          required: ["scanImageUrl", "aiPredictedName", "aiConfidenceScore"] 
+        });
+      }
+      
       const feedbackData = insertIdentificationFeedbackSchema.parse(req.body);
       
       // Get user ID from session if available
       const userId = (req as any).user?.id || null;
       
-      // Create feedback entry
+      // Create feedback entry with proper field mapping
       const feedback = await storage.createIdentificationFeedback({
         ...feedbackData,
         userId,
         userAgent: req.get('User-Agent') || null,
+        feedbackTimestamp: new Date(),
       });
       
       console.log('Feedback created successfully:', feedback.id);
       res.status(201).json(feedback);
     } catch (error) {
       console.error("Error creating identification feedback:", error);
+      console.error("Error details:", error instanceof Error ? error.stack : error);
       if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Invalid feedback data", errors: error.errors });
+        console.error("Validation errors:", error.errors);
+        res.status(400).json({ 
+          message: "Invalid feedback data", 
+          errors: error.errors,
+          receivedData: req.body 
+        });
       } else {
-        res.status(500).json({ message: "Failed to submit feedback" });
+        res.status(500).json({ 
+          message: "Failed to submit feedback",
+          error: error instanceof Error ? error.message : "Unknown error"
+        });
       }
     }
   });

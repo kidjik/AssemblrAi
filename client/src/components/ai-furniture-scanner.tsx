@@ -52,6 +52,34 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const [scannedImageUrl, setScannedImageUrl] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+
+  // Handle quick positive feedback without opening dialog
+  const handleQuickFeedback = async (feedback: 'CONFIRMED' | 'REJECTED') => {
+    if (!scanResult || !scannedImageUrl) return;
+
+    try {
+      const response = await fetch('/api/identification-feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          scanImageUrl: scannedImageUrl,
+          aiPredictedName: scanResult.identification.name,
+          aiPredictedBrand: scanResult.identification.brand,
+          aiConfidenceScore: scanResult.identification.confidence.toString(),
+          userConfirmation: feedback,
+          alternativesShown: [],
+        }),
+      });
+
+      if (response.ok) {
+        // Show success message - you could add a toast notification here
+        console.log('Feedback submitted successfully');
+      }
+    } catch (error) {
+      console.error('Failed to submit feedback:', error);
+    }
+  };
   
   // Add geolocation hook
   const { location, error: locationError, isLoading: locationLoading, requestLocation, hasPermission } = useGeolocation();
@@ -879,7 +907,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                     </p>
                     <div className="flex gap-3">
                       <Button
-                        onClick={() => setShowFeedback(true)}
+                        onClick={() => handleQuickFeedback('CONFIRMED')}
                         className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
                         size="sm"
                       >
