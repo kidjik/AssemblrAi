@@ -70,8 +70,11 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
     // Get user from database to ensure they still exist and are active
     const user = await storage.getUser(decoded.id);
     if (!user || !user.isActive) {
+      console.log('User lookup failed:', { userId: decoded.id, userFound: !!user, isActive: user?.isActive });
       return res.status(401).json({ message: 'User not found or inactive' });
     }
+    
+    console.log('Authentication successful:', { userId: user.id, role: user.role });
 
     req.user = {
       id: user.id,
