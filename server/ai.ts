@@ -108,11 +108,16 @@ export async function identifyFurniture(
         
         userFeedbackContext = `
 
-IMPORTANT LEARNING FROM USER CORRECTIONS:
-Based on previous user feedback, here are common misidentifications to avoid:
-${feedback.map((fb, index) => `${index + 1}. AI previously said "${fb.aiPredictedName}"${fb.aiPredictedBrand ? ` by ${fb.aiPredictedBrand}` : ''}, but user corrected it to "${fb.userCorrectedCategory}"${fb.userCorrectedName ? ` - ${fb.userCorrectedName}` : ''}${fb.userSubmittedTags ? `. User tags: ${JSON.stringify(fb.userSubmittedTags)}` : ''}`).join('\n')}
+CRITICAL USER CORRECTIONS - MUST FOLLOW THESE:
+The user has provided explicit corrections that you MUST respect:
+${feedback.map((fb, index) => {
+          const tags = fb.userSubmittedTags ? (Array.isArray(fb.userSubmittedTags) ? fb.userSubmittedTags : JSON.parse(fb.userSubmittedTags || '[]')) : [];
+          return `${index + 1}. WRONG: AI said "${fb.aiPredictedName}"${fb.aiPredictedBrand ? ` by ${fb.aiPredictedBrand}` : ''}
+   CORRECT: User says it's actually "${fb.userCorrectedCategory}"${fb.userCorrectedName ? ` - ${fb.userCorrectedName}` : ''}
+   ${tags.length > 0 ? `   User description: ${tags.join(', ')}` : ''}`;
+        }).join('\n')}
 
-Pay special attention to these corrections and avoid making similar mistakes. If you see something that looks like a previously corrected item, prioritize the user's correction over your initial assessment.`;
+MANDATORY RULE: If you see an item that looks similar to any of the corrected items above, YOU MUST identify it according to the user's correction, NOT your initial visual assessment. The user's corrections are authoritative and override visual similarity to furniture.`;
       }
     } catch (error) {
       console.log('Warning: Could not retrieve user feedback for AI enhancement:', error);
