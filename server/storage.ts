@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, identificationFeedback, feedbackAlternatives, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql } from "drizzle-orm";
@@ -114,6 +114,30 @@ export interface IStorage {
     maxHitCount: number;
     cacheHitRate: number;
     estimatedCostSavings: number;
+  }>;
+
+  // Active Learning operations
+  createIdentificationFeedback(feedback: InsertIdentificationFeedback): Promise<IdentificationFeedback>;
+  getIdentificationFeedback(options: {
+    page: number;
+    limit: number;
+    reviewed?: boolean;
+  }): Promise<{
+    data: IdentificationFeedback[];
+    total: number;
+    page: number;
+    totalPages: number;
+  }>;
+  updateIdentificationFeedback(id: number, updates: Partial<IdentificationFeedback>): Promise<IdentificationFeedback | undefined>;
+  getFeedbackAnalytics(): Promise<{
+    totalFeedback: number;
+    confirmedFeedback: number;
+    rejectedFeedback: number;
+    averageConfidence: number;
+    reviewedFeedback: number;
+    pendingReview: number;
+    highQualityFeedback: number;
+    topCorrectedProducts: { productName: string; correctionCount: number }[];
   }>;
 }
 
@@ -761,6 +785,147 @@ export class DatabaseStorage implements IStorage {
       cacheHitRate: Math.round(cacheHitRate * 100) / 100,
       estimatedCostSavings: Math.round(estimatedCostSavings * 10000) / 10000
     };
+  }
+
+  // ================================
+  // ACTIVE LEARNING STORAGE METHODS
+  // ================================
+
+  async createIdentificationFeedback(feedback: InsertIdentificationFeedback): Promise<IdentificationFeedback> {
+    try {
+      const [result] = await db
+        .insert(identificationFeedback)
+        .values(feedback)
+        .returning();
+      return result;
+    } catch (error) {
+      console.error("Database error in createIdentificationFeedback:", error);
+      throw error;
+    }
+  }
+
+  async getIdentificationFeedback(options: {
+    page: number;
+    limit: number;
+    reviewed?: boolean;
+  }): Promise<{
+    data: IdentificationFeedback[];
+    total: number;
+    page: number;
+    totalPages: number;
+  }> {
+    try {
+      const { page, limit, reviewed } = options;
+      const offset = (page - 1) * limit;
+
+      // Build conditions
+      let conditions = [];
+      if (reviewed !== undefined) {
+        conditions.push(eq(identificationFeedback.adminReviewed, reviewed));
+      }
+
+      // Get total count
+      const [totalResult] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(identificationFeedback)
+        .where(conditions.length > 0 ? and(...conditions) : undefined);
+
+      const total = totalResult.count;
+
+      // Get data
+      const data = await db
+        .select()
+        .from(identificationFeedback)
+        .where(conditions.length > 0 ? and(...conditions) : undefined)
+        .orderBy(desc(identificationFeedback.createdAt))
+        .limit(limit)
+        .offset(offset);
+
+      return {
+        data,
+        total,
+        page,
+        totalPages: Math.ceil(total / limit),
+      };
+    } catch (error) {
+      console.error("Database error in getIdentificationFeedback:", error);
+      throw error;
+    }
+  }
+
+  async updateIdentificationFeedback(id: number, updates: Partial<IdentificationFeedback>): Promise<IdentificationFeedback | undefined> {
+    try {
+      const [result] = await db
+        .update(identificationFeedback)
+        .set({
+          ...updates,
+          updatedAt: new Date(),
+        })
+        .where(eq(identificationFeedback.id, id))
+        .returning();
+      return result;
+    } catch (error) {
+      console.error("Database error in updateIdentificationFeedback:", error);
+      throw error;
+    }
+  }
+
+  async getFeedbackAnalytics(): Promise<{
+    totalFeedback: number;
+    confirmedFeedback: number;
+    rejectedFeedback: number;
+    averageConfidence: number;
+    reviewedFeedback: number;
+    pendingReview: number;
+    highQualityFeedback: number;
+    topCorrectedProducts: { productName: string; correctionCount: number }[];
+  }> {
+    try {
+      // Get basic stats
+      const [basicStats] = await db
+        .select({
+          totalFeedback: sql<number>`count(*)`,
+          confirmedFeedback: sql<number>`count(case when user_confirmation = 'CONFIRMED' then 1 end)`,
+          rejectedFeedback: sql<number>`count(case when user_confirmation = 'REJECTED' then 1 end)`,
+          averageConfidence: sql<number>`avg(ai_confidence_score)`,
+          reviewedFeedback: sql<number>`count(case when admin_reviewed = true then 1 end)`,
+          pendingReview: sql<number>`count(case when admin_reviewed = false then 1 end)`,
+          highQualityFeedback: sql<number>`count(case when is_high_quality = true then 1 end)`,
+        })
+        .from(identificationFeedback);
+
+      // Get top corrected products
+      const topCorrectedProducts = await db
+        .select({
+          productName: identificationFeedback.userCorrectedName,
+          correctionCount: sql<number>`count(*)`,
+        })
+        .from(identificationFeedback)
+        .where(and(
+          sql`user_corrected_name IS NOT NULL`,
+          sql`user_confirmation = 'REJECTED'`
+        ))
+        .groupBy(identificationFeedback.userCorrectedName)
+        .orderBy(sql<number>`count(*) DESC`)
+        .limit(10);
+
+      return {
+        totalFeedback: basicStats.totalFeedback,
+        confirmedFeedback: basicStats.confirmedFeedback,
+        rejectedFeedback: basicStats.rejectedFeedback,
+        averageConfidence: Number(basicStats.averageConfidence?.toFixed(3) || 0),
+        reviewedFeedback: basicStats.reviewedFeedback,
+        pendingReview: basicStats.pendingReview,
+        highQualityFeedback: basicStats.highQualityFeedback,
+        topCorrectedProducts: topCorrectedProducts.map(item => ({
+          productName: item.productName || 'Unknown',
+          correctionCount: item.correctionCount,
+        })),
+      };
+    } catch (error) {
+      console.error("Database error in getFeedbackAnalytics:", error);
+      throw error;
+    }
   }
 
 }

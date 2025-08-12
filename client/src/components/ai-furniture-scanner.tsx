@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin } from 'lucide-react';
+import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { useGeolocation, type GeolocationData } from '../hooks/useGeolocation';
+import { ActiveLearningFeedback } from './active-learning-feedback';
 
 interface FurnitureIdentification {
   name: string;
@@ -47,6 +48,8 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const [isCheckingQuality, setIsCheckingQuality] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [scannedImageUrl, setScannedImageUrl] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   
@@ -330,6 +333,10 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       console.log('Converting image to base64...');
       const base64Image = await convertToBase64(processedFile);
       console.log('Image converted to base64, length:', base64Image.length);
+      
+      // Store the image URL for feedback system
+      const imageObjectUrl = URL.createObjectURL(processedFile);
+      setScannedImageUrl(imageObjectUrl);
       
       // Get user location for region-specific results
       let userLocation = 'US'; // Default to US
@@ -860,6 +867,39 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                 </CardContent>
               </Card>
 
+              {/* Active Learning Feedback Section */}
+              <Card className="border-blue-100 bg-blue-50/30">
+                <CardContent className="p-4">
+                  <div className="space-y-3">
+                    <h4 className="font-medium text-app-dark">Help Improve Our AI</h4>
+                    <p className="text-sm text-app-medium">
+                      We think this is the <strong>{scanResult.identification.name}</strong>
+                      {scanResult.identification.brand && <span> by {scanResult.identification.brand}</span>}.
+                      Is this correct?
+                    </p>
+                    <div className="flex gap-3">
+                      <Button
+                        onClick={() => setShowFeedback(true)}
+                        className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
+                        size="sm"
+                      >
+                        <ThumbsUp className="h-4 w-4" />
+                        Yes, that's it!
+                      </Button>
+                      <Button
+                        onClick={() => setShowFeedback(true)}
+                        variant="outline"
+                        className="flex items-center gap-2 border-red-200 text-red-700 hover:bg-red-50"
+                        size="sm"
+                      >
+                        <ThumbsDown className="h-4 w-4" />
+                        No, that's not right
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
               <div>
                 <h4 className="font-medium text-app-dark mb-3">
                   {scanResult.matches.length > 0 ? `Found ${scanResult.matches.length} matching assembly videos` : 'No local matches found'}
@@ -1159,6 +1199,34 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
           />
         </div>
       </DialogContent>
+      
+      {/* Active Learning Feedback Dialog */}
+      {showFeedback && scanResult && scannedImageUrl && (
+        <ActiveLearningFeedback
+          scanResult={{
+            identifiedName: scanResult.identification.name,
+            identifiedBrand: scanResult.identification.brand,
+            category: scanResult.identification.category,
+            confidence: scanResult.identification.confidence,
+            description: scanResult.identification.description,
+            alternatives: [
+              // Generate some alternatives based on search terms and category
+              ...(scanResult.identification.searchTerms || []).slice(0, 3).map((term, index) => ({
+                name: term,
+                brand: scanResult.identification.brand,
+                category: scanResult.identification.category,
+                confidence: Math.max(0.1, scanResult.identification.confidence - (index + 1) * 0.15)
+              }))
+            ]
+          }}
+          imageUrl={scannedImageUrl}
+          onFeedbackSubmitted={() => {
+            setShowFeedback(false);
+            // Optionally show a success message or update UI
+          }}
+          onClose={() => setShowFeedback(false)}
+        />
+      )}
     </Dialog>
   );
 }

@@ -13,6 +13,8 @@ import {
   insertAffiliateProgramSchema,
   insertAffiliateClickSchema,
   insertAiScanResultSchema,
+  insertIdentificationFeedbackSchema,
+  insertFeedbackAlternativesSchema,
   registerSchema,
   loginSchema,
   type RegisterData,
@@ -1514,6 +1516,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Super admin login error:', error);
       res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  // ===============================
+  // ACTIVE LEARNING FEEDBACK ROUTES
+  // ===============================
+
+  // Submit user feedback on AI identification
+  app.post("/api/identification-feedback", async (req, res) => {
+    try {
+      console.log('Received feedback submission:', JSON.stringify(req.body, null, 2));
+      
+      const feedbackData = insertIdentificationFeedbackSchema.parse(req.body);
+      
+      // Get user ID from session if available
+      const userId = (req as any).user?.id || null;
+      
+      // Create feedback entry
+      const feedback = await storage.createIdentificationFeedback({
+        ...feedbackData,
+        userId,
+        userAgent: req.get('User-Agent') || null,
+      });
+      
+      console.log('Feedback created successfully:', feedback.id);
+      res.status(201).json(feedback);
+    } catch (error) {
+      console.error("Error creating identification feedback:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid feedback data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to submit feedback" });
+      }
+    }
+  });
+
+  // Get all feedback for admin review (super-admin only)
+  app.get("/api/identification-feedback", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 50;
+      const reviewed = req.query.reviewed === 'true' ? true : req.query.reviewed === 'false' ? false : undefined;
+      
+      const feedback = await storage.getIdentificationFeedback({ page, limit, reviewed });
+      res.json(feedback);
+    } catch (error) {
+      console.error("Error fetching identification feedback:", error);
+      res.status(500).json({ message: "Failed to fetch feedback" });
+    }
+  });
+
+  // Update feedback (admin review)
+  app.patch("/api/identification-feedback/:id", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid feedback ID" });
+      }
+
+      const updateData = req.body;
+      const feedback = await storage.updateIdentificationFeedback(id, updateData);
+      
+      if (!feedback) {
+        return res.status(404).json({ message: "Feedback not found" });
+      }
+
+      res.json(feedback);
+    } catch (error) {
+      console.error("Error updating identification feedback:", error);
+      res.status(500).json({ message: "Failed to update feedback" });
+    }
+  });
+
+  // Get feedback analytics for admin dashboard
+  app.get("/api/identification-feedback/analytics", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
+    try {
+      const analytics = await storage.getFeedbackAnalytics();
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching feedback analytics:", error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
     }
   });
 
