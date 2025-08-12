@@ -27,7 +27,7 @@ export function AdminLogin() {
       localStorage.setItem('user', JSON.stringify(data.user));
       
       toast({ title: "Login successful", description: "Welcome to the admin dashboard" });
-      setLocation('/admin-scan-analytics');
+      setLocation('/admin/scan-analytics');
     },
     onError: (error: any) => {
       toast({ 
