@@ -960,10 +960,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User feedback endpoint for AI scan results
-  app.post('/api/ai/feedback', isAuthenticated, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/ai/feedback', async (req: any, res) => {
     try {
+      console.log('Feedback POST - Auth header:', req.headers.authorization ? 'Present' : 'Missing');
+      console.log('Feedback POST - Session user:', req.user ? 'Present' : 'Missing');
+      
       const { imageHash, feedbackType, correctedBrand, correctedModel, originalBrand, originalModel, confidence } = req.body;
-      const userId = req.user!.id;
+      
+      // Check authentication - support both JWT and session auth
+      let userId: string | null = null;
+      
+      // Try JWT authentication first
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.substring(7);
+        const decoded = verifyToken(token);
+        
+        if (decoded) {
+          console.log('JWT decoded successfully:', decoded.id);
+          const user = await storage.getUser(decoded.id);
+          if (user && user.isActive) {
+            userId = user.id;
+            console.log('JWT user authenticated:', userId);
+          }
+        } else {
+          console.log('JWT token verification failed');
+        }
+      }
+      
+      // Fall back to session authentication (for Replit auth)
+      if (!userId && req.user && req.user.claims) {
+        userId = req.user.claims.sub;
+        console.log('Session user authenticated:', userId);
+      }
+      
+      if (!userId) {
+        console.log('No valid authentication found for feedback');
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      console.log('Recording feedback:', { feedbackType, imageHash: imageHash?.substring(0, 20), userId });
+
+      // Create feedback entry
+      await storage.createIdentificationFeedback({
+        userId,
+        imageHash,
+        feedbackType,
+        correctedBrand,
+        correctedModel,
+        originalBrand,
+        originalModel,
+        confidence
+      });
+
+      console.log('✅ Feedback recorded successfully');
+      res.json({ message: 'Feedback recorded successfully' });
 
       if (!imageHash || !feedbackType) {
         return res.status(400).json({ message: 'Image hash and feedback type are required' });
