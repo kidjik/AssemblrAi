@@ -967,6 +967,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // AI Furniture Identification endpoint (with custom authentication that supports both JWT and session)
   app.post('/api/ai/identify-furniture', async (req, res) => {
+    console.log('🚨🚨🚨 NEW ROUTE VERSION 2024-AUG-13 19:38 UTC 🚨🚨🚨');
     console.log('🔥🔥🔥 MAIN ENDPOINT HIT - STARTING PROCESSING 🔥🔥🔥');
     console.log('🔥 Request body keys:', Object.keys(req.body || {}));
     console.log('🔥 Image data exists:', !!req.body?.image);
