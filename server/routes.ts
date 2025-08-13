@@ -22,7 +22,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { authenticate, authorize, hashPassword, verifyPassword, generateToken, USER_ROLES, type AuthenticatedRequest } from "./auth";
+import { authenticate, authorize, hashPassword, verifyPassword, generateToken, verifyToken, USER_ROLES, type AuthenticatedRequest } from "./auth";
 import jwt from 'jsonwebtoken';
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos, searchTrendingFurniture } from "./webSearch.js";
@@ -968,6 +968,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI Furniture Identification endpoint (with custom authentication that supports both JWT and session)
   app.post('/api/ai/identify-furniture', async (req, res) => {
     console.log('🔥 ENDPOINT HIT - STARTING PROCESSING 🔥');
+    console.log('🔥 Request body keys:', Object.keys(req.body || {}));
+    console.log('🔥 Image data exists:', !!req.body?.image);
     try {
       console.log('=== AI IDENTIFICATION REQUEST RECEIVED ===');
       console.log('Request method:', req.method);
@@ -1303,7 +1305,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/cache/statistics", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
       const days = parseInt(req.query.days as string) || 30;
-      const stats = await imageCacheService.getCacheStatistics(days);
+      const stats = await imageCache.getCacheStatistics(days);
       
       // Calculate summary statistics
       const totalRequests = stats.reduce((sum, stat) => sum + (stat.totalRequests || 0), 0);
@@ -1333,7 +1335,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Cache management endpoint (Super Admin only)
   app.post("/api/cache/cleanup", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: AuthenticatedRequest, res) => {
     try {
-      const cleanedCount = await imageCacheService.cleanExpiredEntries();
+      const cleanedCount = await imageCache.cleanExpiredEntries();
       res.json({ 
         message: "Cache cleanup completed", 
         entriesRemoved: cleanedCount 
