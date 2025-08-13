@@ -80,19 +80,13 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
     }
 
     try {
-      const token = localStorage.getItem('jwt_token');
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-      };
-      
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
-
+      // Use session-based authentication (no JWT token needed)
       const response = await fetch('/api/ai/feedback', {
         method: 'POST',
-        headers,
-        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include', // This includes session cookies
         body: JSON.stringify({
           imageHash,
           feedbackType: feedback === 'CONFIRMED' ? 'thumbs_up' : 'thumbs_down',
@@ -1300,55 +1294,51 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
 
       {/* Correction Dialog */}
       <Dialog open={showCorrection} onOpenChange={setShowCorrection}>
-        <DialogContent className="w-[95vw] max-w-md mx-auto">
+        <DialogContent className="w-[90vw] max-w-sm mx-auto max-h-[80vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Help Us Learn</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-lg">Help Us Learn</DialogTitle>
+            <DialogDescription className="text-sm">
               If you know the correct brand and model, please help us improve our AI by providing the correct information.
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="corrected-brand">Brand (if known)</Label>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label htmlFor="corrected-brand" className="text-sm">Brand (if known)</Label>
               <Input
                 id="corrected-brand"
-                placeholder="e.g., IKEA, Wayfair, Ashley..."
+                placeholder="e.g., IKEA, Wayfair..."
                 value={correctedBrand}
                 onChange={(e) => setCorrectedBrand(e.target.value)}
+                className="text-sm h-9"
               />
             </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="corrected-model">Model (if known)</Label>
+            <div className="space-y-1">
+              <Label htmlFor="corrected-model" className="text-sm">Model (if known)</Label>
               <Input
                 id="corrected-model"
                 placeholder="e.g., LACK, HEMNES..."
                 value={correctedModel}
                 onChange={(e) => setCorrectedModel(e.target.value)}
+                className="text-sm h-9"
               />
             </div>
             
-            <div className="flex gap-3 pt-4">
+            <div className="flex gap-2 pt-3">
               <Button
                 onClick={async () => {
                   const imageHash = getImageHash();
                   if (!imageHash || !scanResult) return;
 
                   try {
-                    const token = localStorage.getItem('jwt_token');
-                    const headers: Record<string, string> = {
-                      'Content-Type': 'application/json',
-                    };
-                    
-                    if (token) {
-                      headers['Authorization'] = `Bearer ${token}`;
-                    }
-
+                    // Use session-based authentication (no JWT token needed)
                     const response = await fetch('/api/ai/feedback', {
                       method: 'POST',
-                      headers,
-                      credentials: 'include',
+                      headers: {
+                        'Content-Type': 'application/json',
+                      },
+                      credentials: 'include', // This includes session cookies
                       body: JSON.stringify({
                         imageHash,
                         feedbackType: 'correction',

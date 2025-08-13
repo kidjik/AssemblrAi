@@ -960,7 +960,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User feedback endpoint for AI scan results
-  app.post('/api/ai/feedback', authenticate, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/ai/feedback', isAuthenticated, async (req: AuthenticatedRequest, res) => {
     try {
       const { imageHash, feedbackType, correctedBrand, correctedModel, originalBrand, originalModel, confidence } = req.body;
       const userId = req.user!.id;
