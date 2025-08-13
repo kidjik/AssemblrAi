@@ -68,21 +68,6 @@ export async function identifyFurniture(
   console.log('Starting AI identification process...');
   console.log('Base64 image length:', base64Image.length);
   
-  // Convert base64 to buffer for caching
-  const imageBuffer = Buffer.from(base64Image, 'base64');
-  const imageData: CacheableImageData = {
-    buffer: imageBuffer,
-    width: undefined,
-    height: undefined
-  };
-
-  // Check cache first for user corrections
-  const cachedResult = await imageCache.getCachedResult(imageData);
-  if (cachedResult) {
-    console.log('🎯 Using cached result (with potential user corrections applied)');
-    return cachedResult.identificationResult;
-  }
-  
   // Validate base64 image data
   if (!base64Image || base64Image.length < 100) {
     throw new Error('Invalid or empty image data provided');
@@ -97,20 +82,18 @@ export async function identifyFurniture(
   // Convert base64 to buffer for caching
   const imageBuffer = Buffer.from(base64Image, 'base64');
   const imageData: CacheableImageData = {
-    buffer: imageBuffer
+    buffer: imageBuffer,
+    width: undefined,
+    height: undefined
   };
   
-  // Check cache first
-  console.log('🔍 Checking cache for image...');
-  const cachedResult = await imageCacheService.getCachedResult(imageData);
+  // Check cache first for user corrections
+  console.log('🔍 Checking cache for image with user corrections...');
+  const cachedResult = await imageCache.getCachedResult(imageData);
   if (cachedResult) {
-    console.log('✅ CACHE HIT: Returning cached AI identification result - NO API CALL MADE');
+    console.log('🎯 CACHE HIT: Using cached result with user corrections applied - NO API CALL MADE');
     console.log('✅ Cache saved $0.0015 by avoiding Anthropic API call');
-    
-    // Save cached hit as scan result with cost savings flag
-    await imageCacheService.saveCachedHitAsScan(cachedResult, userId, location, detailedLocation);
-    
-    return cachedResult.identificationResult as FurnitureIdentification;
+    return cachedResult.identificationResult;
   }
   
   console.log('❌ CACHE MISS: Making new Anthropic API call ($0.0015)');
@@ -338,7 +321,7 @@ Look for model numbers, product tags, or distinctive design elements that match 
       };
 
       // Cache the successful result with context for scan result saving
-      await imageCacheService.cacheResult(imageData, {
+      await imageCache.cacheResult(imageData, {
         identificationResult,
         userId,
         location,
