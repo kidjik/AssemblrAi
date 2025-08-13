@@ -346,6 +346,12 @@ export const aiScanResults = pgTable("ai_scan_results", {
   matchesFound: integer("matches_found").default(0), // Local database matches
   isSuccessfulScan: boolean("is_successful_scan").default(true), // Only true scans are saved
   createdAt: timestamp("created_at").defaultNow(),
+  // User updates after finding product online
+  userUpdatedBrand: text("user_updated_brand"),
+  userUpdatedModel: text("user_updated_model"),
+  userFoundProductUrl: text("user_found_product_url"),
+  userNotes: text("user_notes"),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const insertAiScanResultSchema = createInsertSchema(aiScanResults).omit({
