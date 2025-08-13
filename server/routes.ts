@@ -1649,8 +1649,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const feedbackData = insertIdentificationFeedbackSchema.parse(req.body);
       
-      // Get user ID from session if available
-      const userId = (req as any).user?.id || null;
+      // Get user context for feedback saving  
+      let userId: string | null = null;
+      
+      // Try JWT token first
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.substring(7);
+        try {
+          const decoded: any = jwt.verify(token, process.env.JWT_SECRET || 'your-super-secret-key-change-in-production');
+          userId = decoded.id;
+        } catch (e) {
+          // Token invalid, try session auth
+        }
+      }
+      
+      // Fallback to session auth
+      if (!userId && (req as any).session?.user?.id) {
+        userId = (req as any).session.user.id;
+      }
+      
+      console.log('User ID for feedback:', userId || 'Anonymous');
       
       // Create feedback entry with proper field mapping
       const feedback = await storage.createIdentificationFeedback({
