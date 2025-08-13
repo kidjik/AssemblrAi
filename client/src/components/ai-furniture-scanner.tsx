@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin, ThumbsUp, ThumbsDown, Edit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useGeolocation, type GeolocationData } from '../hooks/useGeolocation';
 import { ActiveLearningFeedback } from './active-learning-feedback';
 
@@ -49,26 +51,54 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
+  const [showCorrection, setShowCorrection] = useState(false);
+  const [correctedBrand, setCorrectedBrand] = useState('');
+  const [correctedModel, setCorrectedModel] = useState('');
   const [scannedImageUrl, setScannedImageUrl] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
+  // Get image hash from scan result 
+  const getImageHash = () => {
+    // For now, we'll generate a simple hash from the image data
+    // In the future, this should come from the backend response
+    if (!scannedImageUrl) return null;
+    
+    // Simple hash generation - in production this would be SHA-256 from server
+    const hash = btoa(scannedImageUrl.substring(0, 100)).replace(/[^a-zA-Z0-9]/g, '').substring(0, 32);
+    return hash;
+  };
+
   // Handle quick positive feedback without opening dialog
   const handleQuickFeedback = async (feedback: 'CONFIRMED' | 'REJECTED') => {
-    if (!scanResult || !scannedImageUrl) return;
+    if (!scanResult) return;
+
+    const imageHash = getImageHash();
+    if (!imageHash) {
+      console.error('No image hash available for feedback');
+      return;
+    }
 
     try {
-      const response = await fetch('/api/identification-feedback', {
+      const token = localStorage.getItem('jwt_token');
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      const response = await fetch('/api/ai/feedback', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         credentials: 'include',
         body: JSON.stringify({
-          scanImageUrl: scannedImageUrl,
-          aiPredictedName: scanResult.identification.name,
-          aiPredictedBrand: scanResult.identification.brand,
-          aiConfidenceScore: scanResult.identification.confidence.toString(),
-          userConfirmation: feedback,
-          alternativesShown: [],
+          imageHash,
+          feedbackType: feedback === 'CONFIRMED' ? 'thumbs_up' : 'thumbs_down',
+          originalBrand: scanResult.identification.brand,
+          originalModel: scanResult.identification.model,
+          confidence: scanResult.identification.confidence,
         }),
       });
 
@@ -927,13 +957,13 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                         Yes, that's it!
                       </Button>
                       <Button
-                        onClick={() => setShowFeedback(true)}
+                        onClick={() => setShowCorrection(true)}
                         variant="outline"
                         className="flex items-center gap-2 border-red-200 text-red-700 hover:bg-red-50"
                         size="sm"
                       >
-                        <ThumbsDown className="h-4 w-4" />
-                        No, that's not right
+                        <Edit className="h-4 w-4" />
+                        Provide Correction
                       </Button>
                     </div>
                   </div>
@@ -1267,6 +1297,114 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
           onClose={() => setShowFeedback(false)}
         />
       )}
+
+      {/* Correction Dialog */}
+      <Dialog open={showCorrection} onOpenChange={setShowCorrection}>
+        <DialogContent className="w-[95vw] max-w-md mx-auto">
+          <DialogHeader>
+            <DialogTitle>Help Us Learn</DialogTitle>
+            <DialogDescription>
+              If you know the correct brand and model, please help us improve our AI by providing the correct information.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="corrected-brand">Brand (if known)</Label>
+              <Input
+                id="corrected-brand"
+                placeholder="e.g., IKEA, Wayfair, Ashley..."
+                value={correctedBrand}
+                onChange={(e) => setCorrectedBrand(e.target.value)}
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="corrected-model">Model (if known)</Label>
+              <Input
+                id="corrected-model"
+                placeholder="e.g., LACK, HEMNES..."
+                value={correctedModel}
+                onChange={(e) => setCorrectedModel(e.target.value)}
+              />
+            </div>
+            
+            <div className="flex gap-3 pt-4">
+              <Button
+                onClick={async () => {
+                  const imageHash = getImageHash();
+                  if (!imageHash || !scanResult) return;
+
+                  try {
+                    const token = localStorage.getItem('jwt_token');
+                    const headers: Record<string, string> = {
+                      'Content-Type': 'application/json',
+                    };
+                    
+                    if (token) {
+                      headers['Authorization'] = `Bearer ${token}`;
+                    }
+
+                    const response = await fetch('/api/ai/feedback', {
+                      method: 'POST',
+                      headers,
+                      credentials: 'include',
+                      body: JSON.stringify({
+                        imageHash,
+                        feedbackType: 'correction',
+                        originalBrand: scanResult.identification.brand,
+                        originalModel: scanResult.identification.model,
+                        correctedBrand: correctedBrand || null,
+                        correctedModel: correctedModel || null,
+                        confidence: scanResult.identification.confidence,
+                      }),
+                    });
+
+                    if (response.ok) {
+                      console.log('✅ Correction submitted successfully');
+                      setShowCorrection(false);
+                      setCorrectedBrand('');
+                      setCorrectedModel('');
+                    } else {
+                      console.error('Failed to submit correction:', await response.text());
+                    }
+                  } catch (error) {
+                    console.error('Failed to submit correction:', error);
+                  }
+                }}
+                className="flex-1"
+              >
+                Submit Correction
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowCorrection(false);
+                  setCorrectedBrand('');
+                  setCorrectedModel('');
+                }}
+              >
+                Cancel
+              </Button>
+            </div>
+            
+            <div className="mt-4 pt-4 border-t">
+              <Button
+                onClick={() => {
+                  setShowCorrection(false);
+                  handleQuickFeedback('REJECTED');
+                }}
+                variant="outline"
+                size="sm"
+                className="w-full flex items-center gap-2 border-red-200 text-red-700 hover:bg-red-50"
+              >
+                <ThumbsDown className="h-4 w-4" />
+                Just mark as incorrect (no correction)
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Dialog>
   );
 }
