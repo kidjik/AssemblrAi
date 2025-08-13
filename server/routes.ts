@@ -28,7 +28,10 @@ import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from 
 import { searchWebForAssemblyVideos, searchTrendingFurniture } from "./webSearch.js";
 import { initializeAffiliatePrograms } from "./affiliate.js";
 import { performanceMonitor, getMemoryUsage } from "./performance.js";
-import { imageCacheService } from "./imageCache.js";
+import { ImageCacheService } from "./imageCache.js";
+
+// Create cache service instance  
+const imageCache = new ImageCacheService();
 
 // Configure multer for video uploads
 const uploadDir = 'uploads/videos';
@@ -1062,7 +1065,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const imageData = { buffer: imageBuffer };
           
           // Update the cache with complete results (web results and matches)
-          await imageCacheService.cacheResult(imageData, {
+          await imageCache.cacheResult(imageData, {
             identificationResult: identification,
             webResults,
             matches,
