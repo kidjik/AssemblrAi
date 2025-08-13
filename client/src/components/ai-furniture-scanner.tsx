@@ -1344,13 +1344,23 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                   if (!imageHash || !scanResult) return;
 
                   try {
-                    // Use session-based authentication (no JWT token needed)
+                    // Get JWT token from localStorage
+                    const token = localStorage.getItem('token');
+                    const headers: any = {
+                      'Content-Type': 'application/json',
+                    };
+
+                    if (token) {
+                      console.log('✅ Adding JWT token to correction request');
+                      headers.Authorization = `Bearer ${token}`;
+                    } else {
+                      console.log('⚠️ No JWT token found for correction');
+                    }
+
                     const response = await fetch('/api/ai/feedback', {
                       method: 'POST',
-                      headers: {
-                        'Content-Type': 'application/json',
-                      },
-                      credentials: 'include', // This includes session cookies
+                      headers,
+                      credentials: 'include', // Also include session cookies for dual auth support
                       body: JSON.stringify({
                         imageHash,
                         feedbackType: 'correction',
@@ -1368,7 +1378,8 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                       setCorrectedBrand('');
                       setCorrectedModel('');
                     } else {
-                      console.error('Failed to submit correction:', await response.text());
+                      const errorText = await response.text();
+                      console.error('Failed to submit correction:', errorText);
                     }
                   } catch (error) {
                     console.error('Failed to submit correction:', error);
