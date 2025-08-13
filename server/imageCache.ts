@@ -102,9 +102,9 @@ export class ImageCacheService {
       await db.insert(imageCacheEntries).values(cacheEntry).onConflictDoNothing();
       console.log(`💾 Cached result for image hash: ${imageHash.substring(0, 12)}...`);
 
-      // Save successful scan results to AI scan results table (confidence >= 0.85 only)
+      // Save all scan results to AI scan results table for user history (lower threshold for history)
       const identification = result.identificationResult;
-      if (identification && identification.confidence >= 0.85) {
+      if (identification && identification.confidence >= 0.7) {
         try {
           const webResults = result.webResults || [];
           const matches = result.matches || [];
@@ -133,13 +133,13 @@ export class ImageCacheService {
           };
 
           await db.insert(aiScanResults).values(scanResultData);
-          console.log(`✓ Saved successful scan result (confidence: ${identification.confidence}) to AI scan results`);
+          console.log(`✓ Saved scan result (confidence: ${identification.confidence}) to AI scan results for user history`);
         } catch (saveError) {
           console.error('Warning: Failed to save scan result to AI scan results table:', saveError);
           // Don't fail the cache operation if we can't save the scan result
         }
       } else {
-        console.log(`⚠️ Scan not saved to AI results - confidence too low (${identification?.confidence || 'unknown'} < 0.85)`);
+        console.log(`⚠️ Scan not saved to AI results - confidence too low (${identification?.confidence || 'unknown'} < 0.7)`);
       }
     } catch (error) {
       console.error('Error caching image result:', error);
@@ -223,7 +223,7 @@ export class ImageCacheService {
     detailedLocation?: any
   ): Promise<void> {
     const identification = cachedResult.identificationResult;
-    if (identification && identification.confidence >= 0.85) {
+    if (identification && identification.confidence >= 0.7) {
       try {
         const webResults = cachedResult.webResults || [];
         const matches = cachedResult.matches || [];
