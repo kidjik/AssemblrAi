@@ -1623,6 +1623,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Scan not found" });
       }
       
+      // Update cache with user correction if we have image data
+      if (updated && (userUpdatedBrand || userUpdatedModel)) {
+        console.log('User corrected scan result:', {
+          scanId,
+          originalBrand: updated.identifiedBrand,
+          correctedBrand: userUpdatedBrand,
+          originalModel: updated.identifiedModel,
+          correctedModel: userUpdatedModel
+        });
+        
+        // TODO: Update image cache with corrected information
+        // This will help improve future AI predictions for similar images
+      }
+      
       res.json(updated);
     } catch (error) {
       console.error("Error updating scan result:", error);
@@ -1678,6 +1692,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userAgent: req.get('User-Agent') || null,
         feedbackTimestamp: new Date(),
       });
+      
+      // Update cache with feedback (thumbs up/down should influence future scans)
+      if (feedback && req.body.userConfirmation) {
+        const isPositiveFeedback = req.body.userConfirmation === 'CONFIRMED';
+        console.log(`User feedback: ${isPositiveFeedback ? 'CONFIRMED' : 'REJECTED'} for ${req.body.aiPredictedName}`);
+        
+        // TODO: Update image cache confidence scores based on user feedback
+        // Positive feedback should boost confidence, negative should lower it
+      }
       
       console.log('Feedback created successfully:', feedback.id);
       res.status(201).json(feedback);
