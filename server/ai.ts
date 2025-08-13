@@ -65,6 +65,7 @@ export async function identifyFurniture(
   detailedLocation?: any,
   storage?: any
 ): Promise<FurnitureIdentification> {
+  console.log('🎯🎯🎯 AI.TS IDENTIFY FUNCTION CALLED - VERSION 19:40 UTC 🎯🎯🎯');
   console.log('Starting AI identification process...');
   console.log('Base64 image length:', base64Image.length);
   
