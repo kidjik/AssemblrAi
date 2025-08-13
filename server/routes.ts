@@ -965,7 +965,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('=== AI IDENTIFICATION REQUEST RECEIVED ===');
       console.log('Request method:', req.method);
       console.log('Request URL:', req.url);
-      console.log('Request headers:', req.headers);
+      console.log('Authorization header:', req.headers.authorization);
+      console.log('Session user:', (req as any).session?.user?.id);
       const { image, location, detailedLocation } = req.body;
       
       if (!image) {
