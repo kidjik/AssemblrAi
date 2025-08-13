@@ -467,6 +467,26 @@ export const imageCacheEntries = pgTable("image_cache_entries", {
   lastHit: timestamp("last_hit").defaultNow(), // Last time this cache was accessed
   createdAt: timestamp("created_at").defaultNow(),
   expiresAt: timestamp("expires_at"), // Optional expiration date for cache invalidation
+  // User feedback and corrections
+  userCorrectedBrand: varchar("user_corrected_brand", { length: 255 }),
+  userCorrectedModel: varchar("user_corrected_model", { length: 255 }),
+  thumbsUpCount: integer("thumbs_up_count").default(0),
+  thumbsDownCount: integer("thumbs_down_count").default(0),
+  correctionCount: integer("correction_count").default(0),
+});
+
+// User feedback for AI identification results
+export const scanFeedback = pgTable("scan_feedback", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id", { length: 256 }).notNull(),
+  imageHash: varchar("image_hash", { length: 64 }).notNull(),
+  originalBrand: varchar("original_brand", { length: 255 }),
+  originalModel: varchar("original_model", { length: 255 }),
+  correctedBrand: varchar("corrected_brand", { length: 255 }),
+  correctedModel: varchar("corrected_model", { length: 255 }),
+  feedbackType: varchar("feedback_type", { length: 20 }).notNull(), // 'thumbs_up', 'thumbs_down', 'correction'
+  confidence: decimal("confidence", { precision: 3, scale: 2 }),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 // Cache statistics table

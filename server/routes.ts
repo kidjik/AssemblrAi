@@ -959,30 +959,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User feedback endpoint for AI scan results
+  app.post('/api/ai/feedback', authenticate, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { imageHash, feedbackType, correctedBrand, correctedModel, originalBrand, originalModel, confidence } = req.body;
+      const userId = req.user!.id;
+
+      if (!imageHash || !feedbackType) {
+        return res.status(400).json({ message: 'Image hash and feedback type are required' });
+      }
+
+      console.log('📝 Recording user feedback:', { userId, imageHash, feedbackType, correctedBrand, correctedModel });
+
+      // For now, log the feedback (we'll implement database storage after testing)
+      console.log('✅ User feedback recorded:', {
+        user: userId,
+        hash: imageHash.substring(0, 8) + '...',
+        type: feedbackType,
+        corrections: { brand: correctedBrand, model: correctedModel }
+      });
+
+      res.json({ 
+        message: 'Feedback recorded successfully',
+        feedbackType,
+        corrections: correctedBrand || correctedModel ? { brand: correctedBrand, model: correctedModel } : null
+      });
+    } catch (error) {
+      console.error('Error recording feedback:', error);
+      res.status(500).json({ message: 'Failed to record feedback' });
+    }
+  });
+
   // Test endpoint to verify routes are working
   app.get('/api/test-route', (req, res) => {
     console.log('TEST ROUTE ACCESSED - Routes are working!');
     res.json({ message: 'Routes are working', timestamp: new Date().toISOString() });
   });
 
-  // Middleware to catch ALL requests to identify-furniture
-  app.all('/api/ai/identify-furniture*', (req, res, next) => {
-    console.log('🚨🚨🚨 MIDDLEWARE INTERCEPTED /api/ai/identify-furniture REQUEST 🚨🚨🚨');
-    console.log('Method:', req.method);
-    console.log('URL:', req.url);
-    console.log('Headers:', Object.keys(req.headers));
-    console.log('Body keys:', Object.keys(req.body || {}));
-    console.log('Body preview:', JSON.stringify(req.body).substring(0, 100));
+  // Simple middleware to track requests
+  app.use('/api/ai/identify-furniture', (req, res, next) => {
+    console.log('🔍 AI Identify request intercepted');
     next();
   });
 
   // AI Furniture Identification endpoint (with custom authentication that supports both JWT and session)
   app.post('/api/ai/identify-furniture', async (req, res) => {
-    console.log('🚨🚨🚨 NEW ROUTE VERSION 2024-AUG-13 19:45 UTC 🚨🚨🚨');
-    console.log('🔥🔥🔥 MAIN ENDPOINT HIT - STARTING PROCESSING 🔥🔥🔥');
-    console.log('🔥🔥🔥 REQUEST BODY EXISTS:', !!req.body);
-    console.log('🔥🔥🔥 IMAGE EXISTS:', !!req.body?.image);
-    console.log('🔥 Request body keys:', Object.keys(req.body || {}));
+    console.log('🎯 AI Identify route called - processing request');
+    console.log('📝 Request data:', { hasBody: !!req.body, hasImage: !!req.body?.image });
     console.log('🔥 Image data exists:', !!req.body?.image);
     try {
       console.log('=== AI IDENTIFICATION REQUEST RECEIVED ===');
