@@ -965,6 +965,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ message: 'Routes are working', timestamp: new Date().toISOString() });
   });
 
+  // Middleware to catch ALL requests to identify-furniture
+  app.use('/api/ai/identify-furniture', (req, res, next) => {
+    console.log('🚨🚨🚨 MIDDLEWARE INTERCEPTED /api/ai/identify-furniture REQUEST 🚨🚨🚨');
+    console.log('Method:', req.method);
+    console.log('Headers:', Object.keys(req.headers));
+    console.log('Body keys:', Object.keys(req.body || {}));
+    next();
+  });
+
   // AI Furniture Identification endpoint (with custom authentication that supports both JWT and session)
   app.post('/api/ai/identify-furniture', async (req, res) => {
     console.log('🚨🚨🚨 NEW ROUTE VERSION 2024-AUG-13 19:38 UTC 🚨🚨🚨');
