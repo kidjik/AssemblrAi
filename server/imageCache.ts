@@ -109,6 +109,13 @@ export class ImageCacheService {
             }
             if (correction.userUpdatedBrand || correction.userUpdatedModel) {
               correctedResult.identificationResult.name = `${correction.userUpdatedBrand?.trim() || correctedResult.identificationResult.brand} ${correction.userUpdatedModel?.trim() || correctedResult.identificationResult.model}`.trim();
+              
+              // Update the description to reflect the corrected brand/model
+              const correctedBrand = correction.userUpdatedBrand?.trim() || correctedResult.identificationResult.brand;
+              const correctedModel = correction.userUpdatedModel?.trim() || correctedResult.identificationResult.model;
+              
+              // Create a generic description that matches the corrected brand/model
+              correctedResult.identificationResult.description = `${correctedResult.identificationResult.productType === 'electronics' ? 'Electronic device' : 'Product'} identified as ${correctedBrand}${correctedModel ? ` ${correctedModel}` : ''} based on user correction. Original AI identification has been updated with user-provided accurate brand and model information.`;
             }
           }
           
