@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 import { db } from './db';
 import { imageCacheEntries, cacheStatistics, aiScanResults, type InsertImageCacheEntry, type ImageCacheEntry, type InsertAiScanResult } from '@shared/schema';
-import { eq, and, gt, isNotNull, lt } from 'drizzle-orm';
+import { eq, and, or, gt, isNotNull, lt, desc, sql } from 'drizzle-orm';
 
 // Cost per API call to Anthropic (estimated)
 const ANTHROPIC_API_COST = 0.0015; // $0.0015 per request
@@ -57,6 +57,57 @@ export class ImageCacheService {
         await this.updateCacheStatistics(true);
 
         console.log(`🎯 Cache HIT for image hash: ${imageHash.substring(0, 12)}...`);
+        
+        // Check if we have any user corrections for this image that should override the cached result
+        const corrections = await db
+          .select()
+          .from(aiScanResults)
+          .where(and(
+            eq(aiScanResults.imageHash, imageHash),
+            or(
+              isNotNull(aiScanResults.userUpdatedBrand),
+              isNotNull(aiScanResults.userUpdatedModel)
+            )
+          ))
+          .orderBy(desc(aiScanResults.updatedAt))
+          .limit(1);
+        
+        if (corrections.length > 0) {
+          const correction = corrections[0];
+          console.log('🔄 Applying user correction to cached result:', {
+            originalBrand: cachedEntry.identificationResult?.brand,
+            correctedBrand: correction.userUpdatedBrand,
+            originalModel: cachedEntry.identificationResult?.model,  
+            correctedModel: correction.userUpdatedModel
+          });
+          
+          // Apply user corrections to the cached result
+          let correctedResult = {
+            identificationResult: { ...cachedEntry.identificationResult },
+            webResults: cachedEntry.webResults || undefined,
+            matches: cachedEntry.matches || undefined
+          };
+          
+          if (correctedResult.identificationResult) {
+            if (correction.userUpdatedBrand) {
+              correctedResult.identificationResult.brand = correction.userUpdatedBrand.trim();
+            }
+            if (correction.userUpdatedModel) {
+              correctedResult.identificationResult.model = correction.userUpdatedModel.trim();
+            }
+            if (correction.userUpdatedBrand || correction.userUpdatedModel) {
+              correctedResult.identificationResult.name = `${correction.userUpdatedBrand?.trim() || correctedResult.identificationResult.brand} ${correction.userUpdatedModel?.trim() || correctedResult.identificationResult.model}`.trim();
+            }
+          }
+          
+          console.log('✅ Cache result corrected:', {
+            newBrand: correctedResult.identificationResult?.brand,
+            newModel: correctedResult.identificationResult?.model,
+            newName: correctedResult.identificationResult?.name
+          });
+          
+          return correctedResult;
+        }
         
         return {
           identificationResult: cachedEntry.identificationResult,
@@ -117,6 +168,7 @@ export class ImageCacheService {
           
           const scanResultData: InsertAiScanResult = {
             userId: result.userId || null,
+            imageHash: imageHash,
             identifiedName: identification.name,
             identifiedBrand: identification.brand || null,
             identifiedModel: identification.model || null,
