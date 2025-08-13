@@ -90,12 +90,16 @@ export async function identifyFurniture(
   // Check cache first for user corrections
   const crypto = await import('crypto');
   const imageHash = crypto.createHash('sha256').update(imageBuffer).digest('hex');
-  console.log('🔍 Checking cache for image hash:', imageHash.substring(0, 12) + '...');
+  console.log('🔍 Checking cache for image hash:', imageHash);
+  console.log('🔍 Hash first 15 chars:', imageHash.substring(0, 15));
+  console.log('🔍 Image buffer size:', imageBuffer.length);
   console.log('🔍 Looking for existing user corrections for this hash...');
+  
   const cachedResult = await imageCache.getCachedResult(imageData);
   if (cachedResult) {
     console.log('🎯 CACHE HIT: Using cached result with user corrections applied - NO API CALL MADE');
     console.log('✅ Cache saved $0.0015 by avoiding Anthropic API call');
+    console.log('✅ Returning cached brand:', cachedResult.identificationResult?.brand);
     return cachedResult.identificationResult;
   }
   
