@@ -1,5 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { imageCacheService, type CacheableImageData, type CachedResult } from './imageCache';
+import { ImageCacheService, type CacheableImageData, type CachedResult } from './imageCache';
+
+const imageCache = new ImageCacheService();
 
 /*
 <important_code_snippet_instructions>
@@ -65,6 +67,21 @@ export async function identifyFurniture(
 ): Promise<FurnitureIdentification> {
   console.log('Starting AI identification process...');
   console.log('Base64 image length:', base64Image.length);
+  
+  // Convert base64 to buffer for caching
+  const imageBuffer = Buffer.from(base64Image, 'base64');
+  const imageData: CacheableImageData = {
+    buffer: imageBuffer,
+    width: undefined,
+    height: undefined
+  };
+
+  // Check cache first for user corrections
+  const cachedResult = await imageCache.getCachedResult(imageData);
+  if (cachedResult) {
+    console.log('🎯 Using cached result (with potential user corrections applied)');
+    return cachedResult.identificationResult;
+  }
   
   // Validate base64 image data
   if (!base64Image || base64Image.length < 100) {
