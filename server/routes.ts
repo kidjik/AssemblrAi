@@ -1003,17 +1003,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           const decoded: any = jwt.verify(token, process.env.JWT_SECRET || 'your-super-secret-key-change-in-production');
           userId = decoded.id;
+          console.log('✅ JWT authentication successful, user ID:', userId);
         } catch (e) {
-          // Token invalid, try session auth
+          console.log('❌ JWT token invalid:', e.message);
         }
       }
       
       // Fallback to session auth
       if (!userId && req.session?.user?.id) {
         userId = req.session.user.id;
+        console.log('✅ Session authentication successful, user ID:', userId);
       }
       
-      console.log('User ID for scan result:', userId || 'Anonymous');
+      if (!userId) {
+        console.log('⚠️ No authentication found - scan will be saved as Anonymous');
+      }
       
       // Get AI identification with context for scan result saving
       const identification = await identifyFurniture(image, userId, location, detailedLocation, storage);
