@@ -81,7 +81,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
 
     try {
       // Get JWT token from localStorage
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('authToken');
       const headers: any = {
         'Content-Type': 'application/json',
       };
@@ -1345,7 +1345,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
 
                   try {
                     // Get JWT token from localStorage
-                    const token = localStorage.getItem('token');
+                    const token = localStorage.getItem('authToken');
                     const headers: any = {
                       'Content-Type': 'application/json',
                     };
