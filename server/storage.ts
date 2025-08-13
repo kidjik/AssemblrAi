@@ -106,6 +106,13 @@ export interface IStorage {
   }>;
   deleteAiScanResult(id: number): Promise<void>;
   bulkDeleteAiScanResults(ids: number[]): Promise<void>;
+  getUserScanHistory(userId: string): Promise<AiScanResult[]>;
+  updateScanResult(id: number, updates: {
+    userUpdatedBrand?: string;
+    userUpdatedModel?: string;
+    userFoundProductUrl?: string;
+    userNotes?: string;
+  }): Promise<AiScanResult | undefined>;
   getImageCacheStats(): Promise<{
     totalCacheEntries: number;
     entriesWithHits: number;
@@ -758,6 +765,35 @@ export class DatabaseStorage implements IStorage {
         sql`${aiScanResults.id} IN (${sql.join(batch.map(id => sql`${id}`), sql`, `)})`
       );
     }
+  }
+
+  async getUserScanHistory(userId: string): Promise<AiScanResult[]> {
+    const scans = await db
+      .select()
+      .from(aiScanResults)
+      .where(eq(aiScanResults.userId, userId))
+      .orderBy(desc(aiScanResults.createdAt))
+      .limit(50); // Last 50 scans
+    
+    return scans;
+  }
+
+  async updateScanResult(id: number, updates: {
+    userUpdatedBrand?: string;
+    userUpdatedModel?: string;
+    userFoundProductUrl?: string;
+    userNotes?: string;
+  }): Promise<AiScanResult | undefined> {
+    const [updated] = await db
+      .update(aiScanResults)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+      })
+      .where(eq(aiScanResults.id, id))
+      .returning();
+    
+    return updated;
   }
 
   async getImageCacheStats(): Promise<{

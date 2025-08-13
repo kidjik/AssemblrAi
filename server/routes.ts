@@ -1519,6 +1519,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ================
+  // SCAN HISTORY ROUTES  
+  // ================
+  
+  // Get user's scan history
+  app.get("/api/scan-history", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      
+      const scanHistory = await storage.getUserScanHistory(userId);
+      res.json(scanHistory);
+    } catch (error) {
+      console.error("Error fetching scan history:", error);
+      res.status(500).json({ message: "Failed to fetch scan history" });
+    }
+  });
+  
+  // Update scan result with user corrections
+  app.put("/api/scan-history/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const scanId = parseInt(req.params.id);
+      const { userUpdatedBrand, userUpdatedModel, userFoundProductUrl, userNotes } = req.body;
+      
+      if (isNaN(scanId)) {
+        return res.status(400).json({ message: "Invalid scan ID" });
+      }
+      
+      const updated = await storage.updateScanResult(scanId, {
+        userUpdatedBrand,
+        userUpdatedModel,
+        userFoundProductUrl,
+        userNotes
+      });
+      
+      if (!updated) {
+        return res.status(404).json({ message: "Scan not found" });
+      }
+      
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating scan result:", error);
+      res.status(500).json({ message: "Failed to update scan result" });
+    }
+  });
+
   // ===============================
   // ACTIVE LEARNING FEEDBACK ROUTES
   // ===============================

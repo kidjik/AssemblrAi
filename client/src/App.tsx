@@ -16,6 +16,7 @@ import PrivacyPolicy from "@/pages/privacy-policy";
 import AllCategories from "@/pages/all-categories";
 import AdminScanAnalytics from "@/pages/admin-scan-analytics";
 import { AdminLogin } from "@/pages/admin-login";
+import ScanHistory from "@/pages/scan-history";
 
 import BottomNav from "@/components/bottom-nav";
 
@@ -58,6 +59,7 @@ function Router() {
         <Route path="/all-categories">
           {() => <AllCategories onBack={() => window.history.back()} onCategorySelect={(cat) => window.location.href = `/categories?category=${cat}`} />}
         </Route>
+        <Route path="/scan-history" component={ScanHistory} />
         <Route path="/admin/login" component={AdminLogin} />
         <Route path="/admin/scan-analytics" component={AdminScanAnalytics} />
         <Route path="/admin-scan-analytics" component={AdminScanAnalytics} />
