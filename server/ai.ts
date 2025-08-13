@@ -88,7 +88,9 @@ export async function identifyFurniture(
   };
   
   // Check cache first for user corrections
-  console.log('🔍 Checking cache for image with user corrections...');
+  const imageHash = require('crypto').createHash('sha256').update(imageBuffer).digest('hex');
+  console.log('🔍 Checking cache for image hash:', imageHash.substring(0, 12) + '...');
+  console.log('🔍 Looking for existing user corrections for this hash...');
   const cachedResult = await imageCache.getCachedResult(imageData);
   if (cachedResult) {
     console.log('🎯 CACHE HIT: Using cached result with user corrections applied - NO API CALL MADE');
