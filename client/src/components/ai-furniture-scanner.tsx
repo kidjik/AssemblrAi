@@ -80,13 +80,23 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
     }
 
     try {
-      // Use session-based authentication (no JWT token needed)
+      // Get JWT token from localStorage
+      const token = localStorage.getItem('token');
+      const headers: any = {
+        'Content-Type': 'application/json',
+      };
+
+      if (token) {
+        console.log('✅ Adding JWT token to request');
+        headers.Authorization = `Bearer ${token}`;
+      } else {
+        console.log('⚠️ No JWT token found');
+      }
+
       const response = await fetch('/api/ai/feedback', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include', // This includes session cookies
+        headers,
+        credentials: 'include', // Also include session cookies for dual auth support
         body: JSON.stringify({
           imageHash,
           feedbackType: feedback === 'CONFIRMED' ? 'thumbs_up' : 'thumbs_down',
@@ -97,8 +107,10 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       });
 
       if (response.ok) {
-        // Show success message - you could add a toast notification here
-        console.log('Feedback submitted successfully');
+        console.log('✅ Feedback submitted successfully');
+      } else {
+        const errorText = await response.text();
+        console.error('Failed to submit feedback:', errorText);
       }
     } catch (error) {
       console.error('Failed to submit feedback:', error);
