@@ -61,6 +61,7 @@ export class ImageCacheService {
         console.log(`🎯 Cache HIT for image hash: ${imageHash.substring(0, 12)}...`);
         
         // Check if we have any user corrections for this image that should override the cached result
+        console.log('🔍 Looking for user corrections for hash:', imageHash.substring(0, 12) + '...');
         const corrections = await db
           .select()
           .from(aiScanResults)
@@ -73,6 +74,15 @@ export class ImageCacheService {
           ))
           .orderBy(desc(aiScanResults.updatedAt))
           .limit(1);
+        
+        console.log(`📝 Found ${corrections.length} user corrections for this image`);
+        if (corrections.length > 0) {
+          console.log('✏️ User correction details:', {
+            brand: corrections[0].userUpdatedBrand,
+            model: corrections[0].userUpdatedModel,
+            scanId: corrections[0].id
+          });
+        }
         
         if (corrections.length > 0) {
           const correction = corrections[0];
