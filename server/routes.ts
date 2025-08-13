@@ -999,15 +999,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Try JWT token first (used by frontend)
       const authHeader = req.headers.authorization;
+      console.log('🔍 Authorization header debug:', { 
+        exists: !!authHeader, 
+        value: authHeader?.substring(0, 20) + '...', 
+        startsWithBearer: authHeader?.startsWith('Bearer ') 
+      });
+      
       if (authHeader && authHeader.startsWith('Bearer ')) {
         const token = authHeader.substring(7);
+        console.log('🎫 JWT token extracted, length:', token.length);
         try {
           const decoded: any = jwt.verify(token, process.env.JWT_SECRET || 'your-super-secret-key-change-in-production');
           userId = decoded.id;
           console.log('✅ JWT authentication successful, user ID:', userId);
         } catch (e) {
           console.log('❌ JWT token invalid:', (e as Error).message);
+          console.log('🔧 Token details:', { tokenLength: token.length, tokenStart: token.substring(0, 10) });
         }
+      } else {
+        console.log('❌ No valid Authorization header found');
       }
       
       // Fallback to session auth (used by some endpoints)
