@@ -453,6 +453,28 @@ export const partnershipDocumentsRelations = relations(partnershipDocuments, ({ 
   }),
 }));
 
+// Scan History table for tracking user scan activities
+export const scanHistory = pgTable("scan_history", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  imageHash: varchar("image_hash", { length: 64 }).notNull(),
+  scanImageUrl: text("scan_image_url"), // Optional stored image URL
+  aiPredictedName: text("ai_predicted_name").notNull(),
+  aiPredictedBrand: text("ai_predicted_brand"),
+  aiPredictedModel: text("ai_predicted_model"),
+  aiPredictedProductId: integer("ai_predicted_product_id"),
+  aiConfidenceScore: text("ai_confidence_score").notNull(),
+  locationData: text("location_data"), // JSON string with location info
+  webResultsCount: integer("web_results_count").default(0),
+  localMatchesCount: integer("local_matches_count").default(0),
+  // User feedback
+  userCorrectedBrand: text("user_corrected_brand"),
+  userCorrectedModel: text("user_corrected_model"),
+  feedbackType: text("feedback_type"), // thumbs_up, thumbs_down, correction
+  feedbackTimestamp: timestamp("feedback_timestamp"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Image Cache table for storing AI identification results
 export const imageCacheEntries = pgTable("image_cache_entries", {
   id: serial("id").primaryKey(),
@@ -606,6 +628,14 @@ export type IdentificationFeedback = typeof identificationFeedback.$inferSelect;
 
 export type InsertFeedbackAlternatives = z.infer<typeof insertFeedbackAlternativesSchema>;
 export type FeedbackAlternatives = typeof feedbackAlternatives.$inferSelect;
+
+export const insertScanHistorySchema = createInsertSchema(scanHistory).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertScanHistory = z.infer<typeof insertScanHistorySchema>;
+export type ScanHistory = typeof scanHistory.$inferSelect;
 
 export type InsertFeedbackConsensus = z.infer<typeof insertFeedbackConsensusSchema>;
 export type FeedbackConsensus = typeof feedbackConsensus.$inferSelect;

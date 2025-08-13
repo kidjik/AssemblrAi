@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, identificationFeedback, feedbackAlternatives, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, identificationFeedback, feedbackAlternatives, scanHistory, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type ScanHistory, type InsertScanHistory } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql, isNotNull } from "drizzle-orm";
@@ -1006,6 +1006,33 @@ export class DatabaseStorage implements IStorage {
       };
     } catch (error) {
       console.error("Database error in getFeedbackAnalytics:", error);
+      throw error;
+    }
+  }
+
+  // Scan History operations
+  async createScanHistory(scanHistoryData: InsertScanHistory): Promise<ScanHistory> {
+    try {
+      const [newScanHistory] = await db
+        .insert(scanHistory)
+        .values(scanHistoryData)
+        .returning();
+      return newScanHistory;
+    } catch (error) {
+      console.error("Database error in createScanHistory:", error);
+      throw error;
+    }
+  }
+
+  async getScanHistoryByUser(userId: string): Promise<ScanHistory[]> {
+    try {
+      return await db
+        .select()
+        .from(scanHistory)
+        .where(eq(scanHistory.userId, userId))
+        .orderBy(desc(scanHistory.createdAt));
+    } catch (error) {
+      console.error("Database error in getScanHistoryByUser:", error);
       throw error;
     }
   }

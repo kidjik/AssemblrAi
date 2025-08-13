@@ -5,6 +5,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { storage } from "./storage";
+import crypto from "crypto";
 import { 
   insertProductSchema, 
   insertReviewSchema, 
@@ -1020,23 +1021,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         confidence
       });
 
-      console.log('✅ Feedback recorded successfully');
-      res.json({ message: 'Feedback recorded successfully' });
-
-      if (!imageHash || !feedbackType) {
-        return res.status(400).json({ message: 'Image hash and feedback type are required' });
+      // Try to save feedback to database if scan history table exists
+      try {
+        await storage.createScanHistory({
+          userId,
+          imageHash,
+          scanImageUrl: '', // Empty since we don't need to store the image again
+          aiPredictedName: originalBrand && originalModel ? `${originalBrand} ${originalModel}` : 'Unknown',
+          aiConfidenceScore: confidence?.toString() || '0',
+          userCorrectedBrand: correctedBrand,
+          userCorrectedModel: correctedModel,
+          feedbackType,
+          aiPredictedBrand: originalBrand,
+          aiPredictedModel: originalModel
+        });
+        console.log('✅ Feedback saved to database');
+      } catch (dbError) {
+        console.log('📝 Database save failed, feedback logged only:', dbError.message);
       }
 
-      console.log('📝 Recording user feedback:', { userId, imageHash, feedbackType, correctedBrand, correctedModel });
-
-      // For now, log the feedback (we'll implement database storage after testing)
-      console.log('✅ User feedback recorded:', {
-        user: userId,
-        hash: imageHash.substring(0, 8) + '...',
-        type: feedbackType,
-        corrections: { brand: correctedBrand, model: correctedModel }
-      });
-
+      console.log('✅ Feedback recorded successfully');
       res.json({ 
         message: 'Feedback recorded successfully',
         feedbackType,
@@ -1177,6 +1181,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           };
           webResults = await searchWebForAssemblyVideos(enhancedIdentification, location);
           console.log(`✓ Enhanced search found ${webResults.length} web results`);
+        }
+      }
+
+      // Save scan history to database
+      if (userId) {
+        try {
+          await storage.createScanHistory({
+            userId,
+            imageHash: crypto.createHash('sha256').update(image).digest('hex'),
+            scanImageUrl: '', // We don't store the full image URL for privacy
+            aiPredictedName: identification.name,
+            aiPredictedBrand: identification.brand,
+            aiPredictedModel: identification.model || '',
+            aiPredictedProductId: matches.length > 0 ? matches[0].id : null,
+            aiConfidenceScore: identification.confidence.toString(),
+            locationData: detailedLocation ? JSON.stringify(detailedLocation) : null,
+            webResultsCount: webResults.length,
+            localMatchesCount: matches.length
+          });
+          console.log('✅ Scan history saved to database');
+        } catch (dbError) {
+          console.error('Warning: Failed to save scan history:', dbError.message);
         }
       }
 
