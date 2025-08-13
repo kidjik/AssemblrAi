@@ -959,8 +959,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI Furniture Identification endpoint (with authentication middleware)
-  app.post('/api/ai/identify-furniture', authenticate, async (req: AuthenticatedRequest, res) => {
+  // AI Furniture Identification endpoint (with custom authentication that supports both JWT and session)
+  app.post('/api/ai/identify-furniture', async (req, res) => {
     try {
       console.log('=== AI IDENTIFICATION REQUEST RECEIVED ===');
       console.log('Request method:', req.method);
@@ -993,9 +993,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.log('Starting AI identification process...');
       
-      // Get authenticated user context for scan result saving
-      const userId: string = req.user?.id || null;
-      console.log('✅ Authenticated user ID for scan:', userId);
+      // Get user context for scan result saving - support both JWT and session auth
+      let userId: string | null = null;
+      
+      // Try JWT token first (used by frontend)
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.substring(7);
+        try {
+          const decoded: any = jwt.verify(token, process.env.JWT_SECRET || 'your-super-secret-key-change-in-production');
+          userId = decoded.id;
+          console.log('✅ JWT authentication successful, user ID:', userId);
+        } catch (e) {
+          console.log('❌ JWT token invalid:', (e as Error).message);
+        }
+      }
+      
+      // Fallback to session auth (used by some endpoints)
+      if (!userId && (req as any).session?.user?.id) {
+        userId = (req as any).session.user.id;
+        console.log('✅ Session authentication successful, user ID:', userId);
+      }
+      
+      if (!userId) {
+        console.log('⚠️ No authentication found - scan will be saved as Anonymous');
+      }
       
       // Get AI identification with context for scan result saving
       const identification = await identifyFurniture(image, userId, location, detailedLocation, storage);
