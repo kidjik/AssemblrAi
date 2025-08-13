@@ -22,7 +22,8 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { generateToken, hashPassword, verifyPassword, verifyToken, type AuthenticatedRequest, authorize, USER_ROLES, authenticate } from "./auth";
+import { authenticate, authorize, hashPassword, verifyPassword, generateToken, USER_ROLES, type AuthenticatedRequest } from "./auth";
+import jwt from 'jsonwebtoken';
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos, searchTrendingFurniture } from "./webSearch.js";
 import { initializeAffiliatePrograms } from "./affiliate.js";
@@ -990,7 +991,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Starting AI identification process...');
       
       // Get user context for scan result saving
-      const userId = req.session?.user?.id || null;
+      let userId: string | null = null;
+      
+      // Try JWT token first
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.substring(7);
+        try {
+          const decoded: any = jwt.verify(token, process.env.JWT_SECRET || 'your-super-secret-key-change-in-production');
+          userId = decoded.id;
+        } catch (e) {
+          // Token invalid, try session auth
+        }
+      }
+      
+      // Fallback to session auth
+      if (!userId && req.session?.user?.id) {
+        userId = req.session.user.id;
+      }
+      
+      console.log('User ID for scan result:', userId || 'Anonymous');
       
       // Get AI identification with context for scan result saving
       const identification = await identifyFurniture(image, userId, location, detailedLocation, storage);
@@ -1523,10 +1543,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // SCAN HISTORY ROUTES  
   // ================
   
-  // Get user's scan history
-  app.get("/api/scan-history", isAuthenticated, async (req: any, res) => {
+  // Get user's scan history (simplified auth for now)
+  app.get("/api/scan-history", async (req: any, res) => {
     try {
-      const userId = req.session?.user?.id;
+      // Get user from token or session
+      let userId: string | null = null;
+      
+      // Try JWT token first
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.substring(7);
+        try {
+          const decoded: any = jwt.verify(token, process.env.JWT_SECRET || 'your-super-secret-key-change-in-production');
+          userId = decoded.id;
+        } catch (e) {
+          // Token invalid, try session auth
+        }
+      }
+      
+      // Fallback to session auth
+      if (!userId && req.session?.user?.id) {
+        userId = req.session.user.id;
+      }
+      
       if (!userId) {
         return res.status(401).json({ message: "Authentication required" });
       }
@@ -1540,8 +1579,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Update scan result with user corrections
-  app.put("/api/scan-history/:id", isAuthenticated, async (req: any, res) => {
+  app.put("/api/scan-history/:id", async (req: any, res) => {
     try {
+      // Get user from token or session
+      let userId: string | null = null;
+      
+      // Try JWT token first
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.substring(7);
+        try {
+          const decoded: any = jwt.verify(token, process.env.JWT_SECRET || 'your-super-secret-key-change-in-production');
+          userId = decoded.id;
+        } catch (e) {
+          // Token invalid, try session auth
+        }
+      }
+      
+      // Fallback to session auth
+      if (!userId && req.session?.user?.id) {
+        userId = req.session.user.id;
+      }
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      
       const scanId = parseInt(req.params.id);
       const { userUpdatedBrand, userUpdatedModel, userFoundProductUrl, userNotes } = req.body;
       
