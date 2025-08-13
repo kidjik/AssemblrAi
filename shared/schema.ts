@@ -350,6 +350,9 @@ export const aiScanResults = pgTable("ai_scan_results", {
   // User updates after finding product online
   userUpdatedBrand: text("user_updated_brand"),
   userUpdatedModel: text("user_updated_model"),
+  userUpdatedProductType: text("user_updated_product_type"),
+  userUpdatedCategory: text("user_updated_category"),
+  userUpdatedDescription: text("user_updated_description"),
   userFoundProductUrl: text("user_found_product_url"),
   userNotes: text("user_notes"),
   updatedAt: timestamp("updated_at").defaultNow(),

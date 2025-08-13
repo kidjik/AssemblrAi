@@ -1781,7 +1781,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const scanId = parseInt(req.params.id);
-      const { userUpdatedBrand, userUpdatedModel, userFoundProductUrl, userNotes } = req.body;
+      const { 
+        userUpdatedBrand, 
+        userUpdatedModel, 
+        userUpdatedProductType,
+        userUpdatedCategory,
+        userUpdatedDescription,
+        userFoundProductUrl, 
+        userNotes 
+      } = req.body;
       
       if (isNaN(scanId)) {
         return res.status(400).json({ message: "Invalid scan ID" });
@@ -1790,6 +1798,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updated = await storage.updateScanResult(scanId, {
         userUpdatedBrand,
         userUpdatedModel,
+        userUpdatedProductType,
+        userUpdatedCategory,
+        userUpdatedDescription,
         userFoundProductUrl,
         userNotes
       });

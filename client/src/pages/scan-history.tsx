@@ -16,6 +16,9 @@ import type { AiScanResult } from '@shared/schema';
 interface UpdateScanData {
   userUpdatedBrand?: string;
   userUpdatedModel?: string;
+  userUpdatedProductType?: string;
+  userUpdatedCategory?: string;
+  userUpdatedDescription?: string;
   userFoundProductUrl?: string;
   userNotes?: string;
 }
@@ -67,6 +70,9 @@ export default function ScanHistory() {
     setUpdateData({
       userUpdatedBrand: scan.userUpdatedBrand || '',
       userUpdatedModel: scan.userUpdatedModel || '',
+      userUpdatedProductType: scan.userUpdatedProductType || '',
+      userUpdatedCategory: scan.userUpdatedCategory || '',
+      userUpdatedDescription: scan.userUpdatedDescription || '',
       userFoundProductUrl: scan.userFoundProductUrl || '',
       userNotes: scan.userNotes || '',
     });
@@ -219,51 +225,93 @@ export default function ScanHistory() {
         </div>
       )}
 
-      {/* Update Dialog */}
+      {/* Update Dialog - Enhanced with 5 fields like thumbs down feedback */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Update Scan Information</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="brand">Brand</Label>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label htmlFor="brand" className="text-sm">Brand</Label>
               <Input
                 id="brand"
                 value={updateData.userUpdatedBrand || ''}
                 onChange={(e) => setUpdateData(prev => ({ ...prev, userUpdatedBrand: e.target.value }))}
                 placeholder="Enter correct brand name"
+                className="text-sm h-9"
               />
             </div>
-            <div>
-              <Label htmlFor="model">Model</Label>
+            
+            <div className="space-y-1">
+              <Label htmlFor="model" className="text-sm">Model</Label>
               <Input
                 id="model"
                 value={updateData.userUpdatedModel || ''}
                 onChange={(e) => setUpdateData(prev => ({ ...prev, userUpdatedModel: e.target.value }))}
                 placeholder="Enter model name/number"
+                className="text-sm h-9"
               />
             </div>
-            <div>
-              <Label htmlFor="product-url">Product URL</Label>
+
+            <div className="space-y-1">
+              <Label htmlFor="product-type" className="text-sm">Product Type</Label>
+              <Input
+                id="product-type"
+                value={updateData.userUpdatedProductType || ''}
+                onChange={(e) => setUpdateData(prev => ({ ...prev, userUpdatedProductType: e.target.value }))}
+                placeholder="e.g., lighting, furniture, appliance..."
+                className="text-sm h-9"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="category" className="text-sm">Category</Label>
+              <Input
+                id="category"
+                value={updateData.userUpdatedCategory || ''}
+                onChange={(e) => setUpdateData(prev => ({ ...prev, userUpdatedCategory: e.target.value }))}
+                placeholder="e.g., living-room, kitchen, bedroom..."
+                className="text-sm h-9"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="description" className="text-sm">Description</Label>
+              <Textarea
+                id="description"
+                value={updateData.userUpdatedDescription || ''}
+                onChange={(e) => setUpdateData(prev => ({ ...prev, userUpdatedDescription: e.target.value }))}
+                placeholder="Describe what this item actually is..."
+                className="text-sm min-h-[60px]"
+                rows={2}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="product-url" className="text-sm">Product URL</Label>
               <Input
                 id="product-url"
                 value={updateData.userFoundProductUrl || ''}
                 onChange={(e) => setUpdateData(prev => ({ ...prev, userFoundProductUrl: e.target.value }))}
                 placeholder="https://www.amazon.ca/product-link"
                 type="url"
+                className="text-sm h-9"
               />
             </div>
-            <div>
-              <Label htmlFor="notes">Notes</Label>
+
+            <div className="space-y-1">
+              <Label htmlFor="notes" className="text-sm">Notes</Label>
               <Textarea
                 id="notes"
                 value={updateData.userNotes || ''}
                 onChange={(e) => setUpdateData(prev => ({ ...prev, userNotes: e.target.value }))}
                 placeholder="Any additional notes about this product"
-                rows={3}
+                className="text-sm min-h-[60px]"
+                rows={2}
               />
             </div>
+
             <div className="flex gap-2 pt-2">
               <Button 
                 onClick={handleSubmitUpdate}

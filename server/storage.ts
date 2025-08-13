@@ -781,6 +781,9 @@ export class DatabaseStorage implements IStorage {
   async updateScanResult(id: number, updates: {
     userUpdatedBrand?: string;
     userUpdatedModel?: string;
+    userUpdatedProductType?: string;
+    userUpdatedCategory?: string;
+    userUpdatedDescription?: string;
     userFoundProductUrl?: string;
     userNotes?: string;
   }): Promise<AiScanResult | undefined> {
