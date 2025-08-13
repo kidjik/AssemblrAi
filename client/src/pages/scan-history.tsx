@@ -27,9 +27,16 @@ export default function ScanHistory() {
   const [updateData, setUpdateData] = useState<UpdateScanData>({});
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const { data: scanHistory = [], isLoading } = useQuery<AiScanResult[]>({
+  const { data: scanHistory = [], isLoading, error } = useQuery<AiScanResult[]>({
     queryKey: ['/api/scan-history'],
     retry: false,
+  });
+  
+  console.log('Scan History Debug:', {
+    scanHistoryCount: scanHistory.length,
+    isLoading,
+    error,
+    firstScan: scanHistory[0]
   });
 
   const updateScanMutation = useMutation({
