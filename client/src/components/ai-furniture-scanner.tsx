@@ -1294,11 +1294,11 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
 
       {/* Correction Dialog */}
       <Dialog open={showCorrection} onOpenChange={setShowCorrection}>
-        <DialogContent className="w-[90vw] max-w-sm mx-auto max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-lg">Help Us Learn</DialogTitle>
-            <DialogDescription className="text-sm">
-              If you know the correct brand and model, please help us improve our AI by providing the correct information.
+        <DialogContent className="w-[85vw] max-w-xs mx-auto max-h-[70vh] overflow-y-auto p-4">
+          <DialogHeader className="space-y-1">
+            <DialogTitle className="text-base">Help Us Learn</DialogTitle>
+            <DialogDescription className="text-xs">
+              Help improve our AI by providing the correct brand and model information.
             </DialogDescription>
           </DialogHeader>
           
@@ -1362,9 +1362,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                     console.error('Failed to submit correction:', error);
                   }
                 }}
-                className="flex-1"
+                className="flex-1 text-xs h-8"
               >
-                Submit Correction
+                Submit
               </Button>
               <Button
                 variant="outline"
@@ -1373,12 +1373,13 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                   setCorrectedBrand('');
                   setCorrectedModel('');
                 }}
+                className="text-xs h-8"
               >
                 Cancel
               </Button>
             </div>
             
-            <div className="mt-4 pt-4 border-t">
+            <div className="mt-2 pt-2 border-t">
               <Button
                 onClick={() => {
                   setShowCorrection(false);
@@ -1386,10 +1387,10 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                 }}
                 variant="outline"
                 size="sm"
-                className="w-full flex items-center gap-2 border-red-200 text-red-700 hover:bg-red-50"
+                className="w-full flex items-center gap-1 border-red-200 text-red-700 hover:bg-red-50 text-xs h-7"
               >
-                <ThumbsDown className="h-4 w-4" />
-                Just mark as incorrect (no correction)
+                <ThumbsDown className="h-3 w-3" />
+                Just mark as incorrect
               </Button>
             </div>
           </div>
