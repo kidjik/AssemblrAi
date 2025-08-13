@@ -109,6 +109,12 @@ export class ImageCacheService {
           const webResults = result.webResults || [];
           const matches = result.matches || [];
           
+          console.log('Caching scan result with user context:', {
+            userId: result.userId,
+            hasIdentification: !!identification,
+            confidence: identification.confidence
+          });
+          
           const scanResultData: InsertAiScanResult = {
             userId: result.userId || null,
             identifiedName: identification.name,
@@ -132,8 +138,8 @@ export class ImageCacheService {
             isSuccessfulScan: true
           };
 
-          await db.insert(aiScanResults).values(scanResultData);
-          console.log(`✓ Saved scan result (confidence: ${identification.confidence}) to AI scan results for user history`);
+          const insertResult = await db.insert(aiScanResults).values(scanResultData).returning({ id: aiScanResults.id });
+          console.log(`✓ Saved scan result (ID: ${insertResult[0]?.id}, User: ${result.userId || 'Anonymous'}, Confidence: ${identification.confidence}) to AI scan results for user history`);
         } catch (saveError) {
           console.error('Warning: Failed to save scan result to AI scan results table:', saveError);
           // Don't fail the cache operation if we can't save the scan result
