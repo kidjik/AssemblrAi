@@ -959,8 +959,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test endpoint to verify routes are working
+  app.get('/api/test-route', (req, res) => {
+    console.log('TEST ROUTE ACCESSED - Routes are working!');
+    res.json({ message: 'Routes are working', timestamp: new Date().toISOString() });
+  });
+
   // AI Furniture Identification endpoint (with custom authentication that supports both JWT and session)
   app.post('/api/ai/identify-furniture', async (req, res) => {
+    console.log('🔥 ENDPOINT HIT - STARTING PROCESSING 🔥');
     try {
       console.log('=== AI IDENTIFICATION REQUEST RECEIVED ===');
       console.log('Request method:', req.method);
