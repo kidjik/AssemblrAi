@@ -55,6 +55,13 @@ export const verifyToken = (token: string): any => {
 // Authentication middleware
 export const authenticate = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
+    // Check session-based authentication first (Replit Auth)
+    if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+      req.user = req.user as any;
+      return next();
+    }
+
+    // Fall back to JWT token authentication
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return res.status(401).json({ message: 'Access token required' });
