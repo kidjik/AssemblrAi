@@ -26,7 +26,9 @@ export class ImageCacheService {
    * Generate SHA-256 hash of image buffer for caching
    */
   private generateImageHash(imageBuffer: Buffer): string {
-    return createHash('sha256').update(imageBuffer).digest('hex');
+    const hash = createHash('sha256').update(imageBuffer).digest('hex');
+    console.log('🔢 Generated image hash:', hash.substring(0, 12) + '...', 'from buffer size:', imageBuffer.length);
+    return hash;
   }
 
   /**
