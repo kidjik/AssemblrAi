@@ -1348,42 +1348,24 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
 
             <div className="space-y-1">
               <Label htmlFor="corrected-product-type" className="text-sm">Product Type</Label>
-              <select
+              <Input
                 id="corrected-product-type"
+                placeholder="e.g., lighting, furniture, appliance..."
                 value={correctedProductType}
                 onChange={(e) => setCorrectedProductType(e.target.value)}
-                className="w-full text-sm h-9 border border-gray-300 rounded-md px-2 bg-white"
-              >
-                <option value="">Select type...</option>
-                <option value="furniture">Furniture</option>
-                <option value="appliance">Appliance</option>
-                <option value="electronics">Electronics</option>
-                <option value="lighting">Lighting</option>
-                <option value="home-improvement">Home Improvement</option>
-                <option value="food">Food</option>
-                <option value="consumables">Consumables</option>
-                <option value="other">Other</option>
-              </select>
+                className="text-sm h-9"
+              />
             </div>
 
             <div className="space-y-1">
               <Label htmlFor="corrected-category" className="text-sm">Category</Label>
-              <select
+              <Input
                 id="corrected-category"
+                placeholder="e.g., living-room, kitchen, bedroom..."
                 value={correctedCategory}
                 onChange={(e) => setCorrectedCategory(e.target.value)}
-                className="w-full text-sm h-9 border border-gray-300 rounded-md px-2 bg-white"
-              >
-                <option value="">Select category...</option>
-                <option value="living-room">Living Room</option>
-                <option value="bedroom">Bedroom</option>
-                <option value="kitchen">Kitchen</option>
-                <option value="bathroom">Bathroom</option>
-                <option value="office">Office</option>
-                <option value="dining-room">Dining Room</option>
-                <option value="outdoor">Outdoor</option>
-                <option value="storage">Storage</option>
-              </select>
+                className="text-sm h-9"
+              />
             </div>
 
             <div className="space-y-1">
