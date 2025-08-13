@@ -966,18 +966,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Middleware to catch ALL requests to identify-furniture
-  app.use('/api/ai/identify-furniture', (req, res, next) => {
+  app.all('/api/ai/identify-furniture*', (req, res, next) => {
     console.log('🚨🚨🚨 MIDDLEWARE INTERCEPTED /api/ai/identify-furniture REQUEST 🚨🚨🚨');
     console.log('Method:', req.method);
+    console.log('URL:', req.url);
     console.log('Headers:', Object.keys(req.headers));
     console.log('Body keys:', Object.keys(req.body || {}));
+    console.log('Body preview:', JSON.stringify(req.body).substring(0, 100));
     next();
   });
 
   // AI Furniture Identification endpoint (with custom authentication that supports both JWT and session)
   app.post('/api/ai/identify-furniture', async (req, res) => {
-    console.log('🚨🚨🚨 NEW ROUTE VERSION 2024-AUG-13 19:38 UTC 🚨🚨🚨');
+    console.log('🚨🚨🚨 NEW ROUTE VERSION 2024-AUG-13 19:45 UTC 🚨🚨🚨');
     console.log('🔥🔥🔥 MAIN ENDPOINT HIT - STARTING PROCESSING 🔥🔥🔥');
+    console.log('🔥🔥🔥 REQUEST BODY EXISTS:', !!req.body);
+    console.log('🔥🔥🔥 IMAGE EXISTS:', !!req.body?.image);
     console.log('🔥 Request body keys:', Object.keys(req.body || {}));
     console.log('🔥 Image data exists:', !!req.body?.image);
     try {
