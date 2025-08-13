@@ -1031,8 +1031,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Get AI identification with context for scan result saving
+      console.log('🚀 About to call identifyFurniture with userId:', userId);
       const identification = await identifyFurniture(image, userId, location, detailedLocation, storage);
       console.log('✓ AI identification completed:', identification);
+      console.log('🏷️ Returned brand:', identification.brand, 'name:', identification.name);
       
       // Get all products for matching
       console.log('Fetching products for matching...');
