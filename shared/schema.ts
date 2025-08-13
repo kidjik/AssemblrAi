@@ -320,6 +320,7 @@ export type AffiliateClick = typeof affiliateClicks.$inferSelect;
 export const aiScanResults = pgTable("ai_scan_results", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id), // Optional user association
+  imageHash: varchar("image_hash"), // SHA-256 hash of the uploaded image for cache lookup
   // AI identification data
   identifiedName: text("identified_name").notNull(),
   identifiedBrand: text("identified_brand"),
