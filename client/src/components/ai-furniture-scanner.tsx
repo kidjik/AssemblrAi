@@ -405,12 +405,24 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
 
       // Send to AI analysis endpoint
       console.log('Sending request to AI endpoint...');
+      
+      // Get JWT token for authentication
+      const token = localStorage.getItem("authToken");
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+        console.log('✅ Adding JWT token to request');
+      } else {
+        console.log('⚠️ No JWT token found in localStorage');
+      }
+      
       const response = await fetch('/api/ai/identify-furniture', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include', // Include cookies for authentication
+        headers,
+        credentials: 'include', // Include cookies for session auth as fallback
         body: JSON.stringify({ 
           image: base64Image,
           location: userLocation,
