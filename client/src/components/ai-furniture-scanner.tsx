@@ -54,6 +54,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const [showCorrection, setShowCorrection] = useState(false);
   const [correctedBrand, setCorrectedBrand] = useState('');
   const [correctedModel, setCorrectedModel] = useState('');
+  const [correctedProductType, setCorrectedProductType] = useState('');
+  const [correctedCategory, setCorrectedCategory] = useState('');
+  const [correctedDescription, setCorrectedDescription] = useState('');
   const [scannedImageUrl, setScannedImageUrl] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -73,47 +76,53 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const handleQuickFeedback = async (feedback: 'CONFIRMED' | 'REJECTED') => {
     if (!scanResult) return;
 
-    const imageHash = getImageHash();
-    if (!imageHash) {
-      console.error('No image hash available for feedback');
-      return;
-    }
-
-    try {
-      // Get JWT token from localStorage
-      const token = localStorage.getItem('authToken');
-      const headers: any = {
-        'Content-Type': 'application/json',
-      };
-
-      if (token) {
-        console.log('✅ Adding JWT token to request');
-        headers.Authorization = `Bearer ${token}`;
-      } else {
-        console.log('⚠️ No JWT token found');
+    // For positive feedback, submit immediately
+    if (feedback === 'CONFIRMED') {
+      const imageHash = getImageHash();
+      if (!imageHash) {
+        console.error('No image hash available for feedback');
+        return;
       }
 
-      const response = await fetch('/api/ai/feedback', {
-        method: 'POST',
-        headers,
-        credentials: 'include', // Also include session cookies for dual auth support
-        body: JSON.stringify({
-          imageHash,
-          feedbackType: feedback === 'CONFIRMED' ? 'thumbs_up' : 'thumbs_down',
-          originalBrand: scanResult.identification.brand,
-          originalModel: scanResult.identification.model,
-          confidence: scanResult.identification.confidence,
-        }),
-      });
+      try {
+        // Get JWT token from localStorage
+        const token = localStorage.getItem('authToken');
+        const headers: any = {
+          'Content-Type': 'application/json',
+        };
 
-      if (response.ok) {
-        console.log('✅ Feedback submitted successfully');
-      } else {
-        const errorText = await response.text();
-        console.error('Failed to submit feedback:', errorText);
+        if (token) {
+          console.log('✅ Adding JWT token to request');
+          headers.Authorization = `Bearer ${token}`;
+        } else {
+          console.log('⚠️ No JWT token found');
+        }
+
+        const response = await fetch('/api/ai/feedback', {
+          method: 'POST',
+          headers,
+          credentials: 'include', // Also include session cookies for dual auth support
+          body: JSON.stringify({
+            imageHash,
+            feedbackType: 'thumbs_up',
+            originalBrand: scanResult.identification.brand,
+            originalModel: scanResult.identification.model,
+            confidence: scanResult.identification.confidence,
+          }),
+        });
+
+        if (response.ok) {
+          console.log('✅ Feedback submitted successfully');
+        } else {
+          const errorText = await response.text();
+          console.error('Failed to submit feedback:', errorText);
+        }
+      } catch (error) {
+        console.error('Failed to submit feedback:', error);
       }
-    } catch (error) {
-      console.error('Failed to submit feedback:', error);
+    } else {
+      // For negative feedback, open the detailed correction dialog
+      setShowCorrection(true);
     }
   };
   
@@ -1310,16 +1319,16 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
           <DialogHeader className="space-y-1">
             <DialogTitle className="text-base">Help Us Learn</DialogTitle>
             <DialogDescription className="text-xs">
-              Help improve our AI by providing the correct brand and model information.
+              Tell us what this item actually is to improve our AI recognition.
             </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-3">
             <div className="space-y-1">
-              <Label htmlFor="corrected-brand" className="text-sm">Brand (if known)</Label>
+              <Label htmlFor="corrected-brand" className="text-sm">Brand</Label>
               <Input
                 id="corrected-brand"
-                placeholder="e.g., IKEA, Wayfair..."
+                placeholder="e.g., IKEA, Wayfair, Unknown..."
                 value={correctedBrand}
                 onChange={(e) => setCorrectedBrand(e.target.value)}
                 className="text-sm h-9"
@@ -1327,13 +1336,65 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
             </div>
             
             <div className="space-y-1">
-              <Label htmlFor="corrected-model" className="text-sm">Model (if known)</Label>
+              <Label htmlFor="corrected-model" className="text-sm">Model</Label>
               <Input
                 id="corrected-model"
                 placeholder="e.g., LACK, HEMNES..."
                 value={correctedModel}
                 onChange={(e) => setCorrectedModel(e.target.value)}
                 className="text-sm h-9"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="corrected-product-type" className="text-sm">Product Type</Label>
+              <select
+                id="corrected-product-type"
+                value={correctedProductType}
+                onChange={(e) => setCorrectedProductType(e.target.value)}
+                className="w-full text-sm h-9 border border-gray-300 rounded-md px-2 bg-white"
+              >
+                <option value="">Select type...</option>
+                <option value="furniture">Furniture</option>
+                <option value="appliance">Appliance</option>
+                <option value="electronics">Electronics</option>
+                <option value="lighting">Lighting</option>
+                <option value="home-improvement">Home Improvement</option>
+                <option value="food">Food</option>
+                <option value="consumables">Consumables</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="corrected-category" className="text-sm">Category</Label>
+              <select
+                id="corrected-category"
+                value={correctedCategory}
+                onChange={(e) => setCorrectedCategory(e.target.value)}
+                className="w-full text-sm h-9 border border-gray-300 rounded-md px-2 bg-white"
+              >
+                <option value="">Select category...</option>
+                <option value="living-room">Living Room</option>
+                <option value="bedroom">Bedroom</option>
+                <option value="kitchen">Kitchen</option>
+                <option value="bathroom">Bathroom</option>
+                <option value="office">Office</option>
+                <option value="dining-room">Dining Room</option>
+                <option value="outdoor">Outdoor</option>
+                <option value="storage">Storage</option>
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="corrected-description" className="text-sm">Description</Label>
+              <textarea
+                id="corrected-description"
+                placeholder="Describe what this item actually is..."
+                value={correctedDescription}
+                onChange={(e) => setCorrectedDescription(e.target.value)}
+                className="w-full text-sm border border-gray-300 rounded-md px-2 py-1 bg-white resize-none"
+                rows={3}
               />
             </div>
             
@@ -1366,8 +1427,14 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                         feedbackType: 'correction',
                         originalBrand: scanResult.identification.brand,
                         originalModel: scanResult.identification.model,
+                        originalProductType: scanResult.identification.productType,
+                        originalCategory: scanResult.identification.category,
+                        originalDescription: scanResult.identification.description,
                         correctedBrand: correctedBrand || null,
                         correctedModel: correctedModel || null,
+                        correctedProductType: correctedProductType || null,
+                        correctedCategory: correctedCategory || null,
+                        correctedDescription: correctedDescription || null,
                         confidence: scanResult.identification.confidence,
                       }),
                     });
@@ -1377,6 +1444,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                       setShowCorrection(false);
                       setCorrectedBrand('');
                       setCorrectedModel('');
+                      setCorrectedProductType('');
+                      setCorrectedCategory('');
+                      setCorrectedDescription('');
                     } else {
                       const errorText = await response.text();
                       console.error('Failed to submit correction:', errorText);
@@ -1395,6 +1465,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                   setShowCorrection(false);
                   setCorrectedBrand('');
                   setCorrectedModel('');
+                  setCorrectedProductType('');
+                  setCorrectedCategory('');
+                  setCorrectedDescription('');
                 }}
                 className="text-xs h-8"
               >

@@ -966,7 +966,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('Feedback POST - Auth header:', req.headers.authorization ? 'Present' : 'Missing');
       console.log('Feedback POST - Session user:', req.user ? 'Present' : 'Missing');
       
-      const { imageHash, feedbackType, correctedBrand, correctedModel, originalBrand, originalModel, confidence } = req.body;
+      const { 
+        imageHash, 
+        feedbackType, 
+        correctedBrand, 
+        correctedModel, 
+        correctedProductType,
+        correctedCategory,
+        correctedDescription,
+        originalBrand, 
+        originalModel, 
+        originalProductType,
+        originalCategory,
+        originalDescription,
+        confidence 
+      } = req.body;
       
       // Check authentication - support both JWT and session auth
       let userId: string | null = null;
@@ -1009,15 +1023,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log('Recording feedback:', { feedbackType, imageHash: imageHash?.substring(0, 20), userId });
 
-      // For now, just log the feedback since we're focusing on the authentication and UI
+      // Log detailed feedback including all correction fields
       console.log('📝 User feedback received:', {
         userId,
         imageHash: imageHash?.substring(0, 10) + '...',
         feedbackType,
-        correctedBrand,
-        correctedModel,
-        originalBrand,
-        originalModel,
+        corrections: {
+          brand: { original: originalBrand, corrected: correctedBrand },
+          model: { original: originalModel, corrected: correctedModel },
+          productType: { original: originalProductType, corrected: correctedProductType },
+          category: { original: originalCategory, corrected: correctedCategory },
+          description: { original: originalDescription, corrected: correctedDescription }
+        },
         confidence
       });
 
@@ -1044,7 +1061,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ 
         message: 'Feedback recorded successfully',
         feedbackType,
-        corrections: correctedBrand || correctedModel ? { brand: correctedBrand, model: correctedModel } : null
+        corrections: (correctedBrand || correctedModel || correctedProductType || correctedCategory || correctedDescription) ? {
+          brand: correctedBrand,
+          model: correctedModel,
+          productType: correctedProductType,
+          category: correctedCategory,
+          description: correctedDescription
+        } : null
       });
     } catch (error) {
       console.error('Error recording feedback:', error);
