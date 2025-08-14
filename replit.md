@@ -13,6 +13,7 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 - Updated Privacy Policy to address premium subscription data collection practices
 - Added "Premium features coming soon" notices to all footer content and disclaimers
 - Maintained commitment that all current free features will remain free (grandfathering policy)
+- Removed "AssemblrAI is free to use" statements from landing page and main app footers
 
 ## System Architecture
 
