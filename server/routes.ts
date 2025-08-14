@@ -30,6 +30,9 @@ import { searchWebForAssemblyVideos, searchTrendingFurniture } from "./webSearch
 import { initializeAffiliatePrograms } from "./affiliate.js";
 import { performanceMonitor, getMemoryUsage } from "./performance.js";
 import { ImageCacheService } from "./imageCache.js";
+import { db } from './db';
+import { eq } from 'drizzle-orm';
+import { scanHistory } from '@shared/schema';
 
 // Create cache service instance  
 const imageCache = new ImageCacheService();
@@ -1038,21 +1041,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         confidence
       });
 
-      // Try to save feedback to database if scan history table exists
+      // Try to update existing scan history record with feedback data
       try {
-        await storage.createScanHistory({
-          userId,
-          imageHash,
-          scanImageUrl: '', // Empty since we don't need to store the image again
-          aiPredictedName: originalBrand && originalModel ? `${originalBrand} ${originalModel}` : 'Unknown',
-          aiConfidenceScore: confidence?.toString() || '0',
-          userCorrectedBrand: correctedBrand,
-          userCorrectedModel: correctedModel,
-          feedbackType,
-          aiPredictedBrand: originalBrand,
-          aiPredictedModel: originalModel
-        });
-        console.log('✅ Feedback saved to database');
+        const existingScan = await db
+          .select()
+          .from(scanHistory)
+          .where(eq(scanHistory.imageHash, imageHash))
+          .limit(1);
+
+        if (existingScan.length > 0) {
+          // Update existing scan with user corrections
+          await db
+            .update(scanHistory)
+            .set({
+              userUpdatedBrand: correctedBrand,
+              userUpdatedModel: correctedModel,
+              userUpdatedProductType: correctedProductType,
+              userUpdatedCategory: correctedCategory,
+              userUpdatedDescription: correctedDescription,
+              feedbackType,
+              updatedAt: new Date()
+            })
+            .where(eq(scanHistory.imageHash, imageHash));
+          console.log('✅ Feedback saved to existing scan history record');
+        } else {
+          console.log('📝 No existing scan found for image hash, feedback logged only');
+        }
       } catch (dbError) {
         console.log('📝 Database save failed, feedback logged only:', (dbError as Error).message);
       }
