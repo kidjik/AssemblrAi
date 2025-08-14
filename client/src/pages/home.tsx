@@ -9,6 +9,7 @@ import {
   Building2,
   LogOut,
   Camera,
+  X,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import QRScanner from "@/components/qr-scanner";
@@ -31,6 +32,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Product } from "@shared/schema";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 export default function Home() {
   const { user } = useAuth();
@@ -46,6 +48,7 @@ export default function Home() {
   >("upload");
   const [showBusinessManagement, setShowBusinessManagement] = useState(false);
   const [showAIScanner, setShowAIScanner] = useState(false);
+  const [showSignUpDialog, setShowSignUpDialog] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
@@ -294,6 +297,11 @@ export default function Home() {
                 className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
                 onClick={() => {
                   console.log("AI Scanner button clicked");
+                  if (!user) {
+                    // Show sign-up dialog for unauthenticated users
+                    setShowSignUpDialog(true);
+                    return;
+                  }
                   setShowAIScanner(true);
                 }}
                 title="AI Product Scanner"
@@ -496,6 +504,48 @@ export default function Home() {
         onClose={() => setShowAIScanner(false)}
         onProductSelect={handleProductSelect}
       />
+
+      {/* Sign Up Dialog for AI Scanner */}
+      <Dialog open={showSignUpDialog} onOpenChange={setShowSignUpDialog}>
+        <DialogContent className="w-[90vw] max-w-sm mx-auto">
+          <DialogHeader className="text-center">
+            <DialogTitle className="text-xl font-bold text-app-primary mb-2">
+              🤖 AI Scanner Access
+            </DialogTitle>
+            <DialogDescription className="text-app-medium space-y-3">
+              <p>Sign up or sign in to unlock our AI-powered furniture scanner!</p>
+              <div className="bg-blue-50 p-3 rounded-lg text-left">
+                <p className="font-medium text-blue-900 text-sm mb-1">With AI Scanner you can:</p>
+                <ul className="text-xs text-blue-800 space-y-1">
+                  <li>📸 Scan any furniture with your camera</li>
+                  <li>🔍 Get instant AI identification</li>
+                  <li>🛒 Find assembly videos & purchase links</li>
+                  <li>📊 Help improve AI accuracy with feedback</li>
+                </ul>
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex flex-col gap-3 mt-4">
+            <Button 
+              onClick={() => {
+                setShowSignUpDialog(false);
+                window.location.href = "/profile";
+              }}
+              className="w-full bg-app-primary hover:bg-app-primary/90"
+            >
+              Sign Up / Sign In
+            </Button>
+            <Button 
+              variant="outline" 
+              onClick={() => setShowSignUpDialog(false)}
+              className="w-full"
+            >
+              Maybe Later
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Copyright Footer */}
       <footer className="container-safe pb-24">
