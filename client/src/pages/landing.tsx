@@ -259,7 +259,7 @@ export default function Landing() {
             <a href="/copyright-policy" className="hover:text-blue-600 hover:underline">Copyright Policy</a>
           </div>
           <p className="text-gray-400">
-            AssemblrAi is completely free • We earn revenue through affiliate commissions and sponsorship • Premium features coming soon
+            We earn revenue through affiliate commissions and sponsorship • Premium features coming soon
           </p>
         </div>
       </div>
