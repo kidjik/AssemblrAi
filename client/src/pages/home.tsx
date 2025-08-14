@@ -409,7 +409,13 @@ export default function Home() {
             </p>
             <Button
               onClick={() => {
-                console.log("AI Scanner button clicked");
+                console.log("🔍 Quick Actions AI Scanner clicked - User:", user, "isAuthenticated:", !!user);
+                if (!user) {
+                  console.log("🚫 ACCESS DENIED - Guest user attempting Quick Actions AI scanner - showing sign-up dialog");
+                  setShowSignUpDialog(true);
+                  return;
+                }
+                console.log("✅ ACCESS GRANTED - Opening AI scanner from Quick Actions for authenticated user");
                 setShowAIScanner(true);
               }}
               size="sm"
