@@ -26,11 +26,11 @@ export default function PrivacyPolicy() {
             <div className="space-y-8">
               
               <section>
-                <h2 className="text-2xl font-semibold mb-4">1. Revenue Model Transparency</h2>
+                <h2 className="text-2xl font-semibold mb-4">1. Service Model & Data Collection</h2>
                 <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200 dark:border-green-800">
-                  <h3 className="font-semibold text-green-900 dark:text-green-100 mb-2">How We Keep Our Service Free</h3>
+                  <h3 className="font-semibold text-green-900 dark:text-green-100 mb-2">How We Keep Core Features Free</h3>
                   <p className="text-green-800 dark:text-green-200">
-                    <strong>AssemblrAI is free because we earn revenue through:</strong>
+                    <strong>AssemblrAI core features are free because we earn revenue through:</strong>
                   </p>
                   <ul className="mt-2 text-green-800 dark:text-green-200 list-disc list-inside space-y-1">
                     <li><strong>Affiliate Tracking:</strong> We track clicks and purchases through affiliate links to earn commissions</li>
@@ -39,6 +39,22 @@ export default function PrivacyPolicy() {
                   </ul>
                   <p className="text-green-800 dark:text-green-200 mt-2">
                     <strong>Your Privacy Matters:</strong> We collect only the minimum data necessary for these purposes and never sell personal information.
+                  </p>
+                </div>
+                
+                <div className="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg border border-purple-200 dark:border-purple-800 mt-4">
+                  <h3 className="font-semibold text-purple-900 dark:text-purple-100 mb-2">🚀 Future Premium Features Data Handling</h3>
+                  <p className="text-purple-800 dark:text-purple-200">
+                    When we introduce optional premium features through in-app purchases:
+                  </p>
+                  <ul className="mt-2 text-purple-800 dark:text-purple-200 list-disc list-inside space-y-1">
+                    <li><strong>Payment Data:</strong> Processed securely through platform stores (App Store, Google Play) - we don't store payment info</li>
+                    <li><strong>Premium Usage Analytics:</strong> Enhanced analytics for premium subscribers to improve features</li>
+                    <li><strong>Enhanced AI Processing:</strong> Premium scans may include additional data processing for advanced features</li>
+                    <li><strong>Priority Support Data:</strong> Premium users' support interactions for improved service quality</li>
+                  </ul>
+                  <p className="text-purple-800 dark:text-purple-200 mt-2">
+                    <strong>Same Privacy Standards:</strong> Premium features will follow the same strict privacy principles as our free service.
                   </p>
                 </div>
               </section>

@@ -71,7 +71,7 @@ export default function CopyrightNotice({ context }: CopyrightNoticeProps) {
       </div>
       <p>© 2025 AssemblrAI. All user content remains property of respective owners.</p>
       <p className="text-xs text-gray-400 mt-1">
-        Enhanced DMCA Safe Harbor compliance • Real-time content screening • Three-strike enforcement policy
+        Enhanced DMCA Safe Harbor compliance • Real-time content screening • Three-strike enforcement policy • Premium features coming soon
       </p>
       <p className="mt-2">
         <a href="/copyright-policy" className="hover:underline font-medium">Copyright Policy v3.1</a> | 

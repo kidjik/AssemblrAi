@@ -276,7 +276,7 @@ export default function CopyrightPolicy() {
             <Link href="/transparency" className="hover:underline ml-1">Transparency Report</Link>
           </p>
           <p className="text-xs text-gray-400 mt-2">
-            This policy is updated regularly to reflect changes in copyright law and platform capabilities.
+            This policy is updated regularly to reflect changes in copyright law and platform capabilities. Premium features coming soon.
           </p>
         </div>
       </main>

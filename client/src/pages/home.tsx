@@ -579,7 +579,7 @@ export default function Home() {
             </Link>
           </div>
           <p className="text-gray-400">
-            AssemblrAI is free to use • AI-powered furniture scanning and assembly videos
+            AssemblrAI is free to use • AI-powered furniture scanning and assembly videos • Premium features coming soon
           </p>
         </div>
       </footer>
