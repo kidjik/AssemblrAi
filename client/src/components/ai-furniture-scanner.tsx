@@ -322,8 +322,10 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         }
       };
       
-      img.onerror = () => {
-        reject(new Error('Failed to load image for compression'));
+      img.onerror = (error) => {
+        console.error('Image compression load error:', error);
+        // Instead of rejecting, return the original file as fallback
+        resolve(file);
       };
       
       img.src = URL.createObjectURL(file);
@@ -1409,7 +1411,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                         feedbackType: 'correction',
                         originalBrand: scanResult.identification.brand,
                         originalModel: scanResult.identification.model,
-                        originalProductType: scanResult.identification.productType,
+                        originalProductType: scanResult.identification.category,
                         originalCategory: scanResult.identification.category,
                         originalDescription: scanResult.identification.description,
                         correctedBrand: correctedBrand || null,
