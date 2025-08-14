@@ -3,6 +3,21 @@ import bcrypt from 'bcryptjs';
 import { Request, Response, NextFunction } from 'express';
 import { storage } from './storage';
 
+// Extend Express Request interface to include our user type
+declare global {
+  namespace Express {
+    interface User {
+      id?: string;
+      username?: string;
+      email?: string;
+      role?: string;
+      isActive?: boolean;
+      authProvider?: string;
+      claims?: any; // For Replit Auth
+    }
+  }
+}
+
 export interface AuthenticatedRequest extends Request {
   user?: {
     id: string;
@@ -52,12 +67,12 @@ export const verifyToken = (token: string): any => {
   }
 };
 
-// Authentication middleware
-export const authenticate = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+// Authentication middleware compatible with both Express and Passport types
+export const authenticate = async (req: Request, res: Response, next: NextFunction) => {
   try {
     // Check session-based authentication first (Replit Auth)
     if (req.isAuthenticated && req.isAuthenticated() && req.user) {
-      req.user = req.user as any;
+      // For Replit Auth, user data comes from session
       return next();
     }
 
@@ -99,14 +114,14 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
   }
 };
 
-// Authorization middleware
+// Authorization middleware compatible with Express types
 export const authorize = (roles: string[]) => {
-  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) {
       return res.status(401).json({ message: 'Authentication required' });
     }
 
-    if (!roles.includes(req.user.role)) {
+    if (!roles.includes(req.user.role || '')) {
       return res.status(403).json({ message: 'Insufficient permissions' });
     }
 
@@ -115,7 +130,7 @@ export const authorize = (roles: string[]) => {
 };
 
 // Optional authentication (for endpoints that can work with or without auth)
-export const optionalAuthenticate = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+export const optionalAuthenticate = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
