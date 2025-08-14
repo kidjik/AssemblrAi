@@ -296,12 +296,14 @@ export default function Home() {
                 size="sm"
                 className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
                 onClick={() => {
-                  console.log("AI Scanner button clicked");
+                  console.log("AI Scanner button clicked - User:", user, "isAuthenticated:", !!user);
                   if (!user) {
+                    console.log("🚫 ACCESS DENIED - Guest user attempting to access AI scanner");
                     // Show sign-up dialog for unauthenticated users
                     setShowSignUpDialog(true);
                     return;
                   }
+                  console.log("✅ ACCESS GRANTED - Opening AI scanner for authenticated user");
                   setShowAIScanner(true);
                 }}
                 title="AI Product Scanner"
