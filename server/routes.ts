@@ -1054,13 +1054,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await db
             .update(scanHistory)
             .set({
-              userUpdatedBrand: correctedBrand,
-              userUpdatedModel: correctedModel,
-              userUpdatedProductType: correctedProductType,
-              userUpdatedCategory: correctedCategory,
-              userUpdatedDescription: correctedDescription,
+              userCorrectedBrand: correctedBrand,
+              userCorrectedModel: correctedModel,
               feedbackType,
-              updatedAt: new Date()
+              feedbackTimestamp: new Date()
             })
             .where(eq(scanHistory.imageHash, imageHash));
           console.log('✅ Feedback saved to existing scan history record');
