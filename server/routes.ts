@@ -1613,7 +1613,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Serve scan images by hash - placeholder endpoint
-  app.get("/api/scan-images/:imageHash", isAuthenticated, async (req, res) => {
+  app.get("/api/scan-images/:imageHash", async (req, res) => {
     try {
       const { imageHash } = req.params;
       

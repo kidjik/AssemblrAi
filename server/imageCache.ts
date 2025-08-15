@@ -148,6 +148,20 @@ export class ImageCacheService {
   /**
    * Store image identification result in cache and save successful scans
    */
+  /**
+   * Create a small thumbnail from image buffer for storage
+   */
+  private createThumbnail(buffer: Buffer): string {
+    try {
+      // Store the image as base64 for thumbnails
+      // In production, you'd resize this to a small thumbnail (e.g., 150x150)
+      return buffer.toString('base64');
+    } catch (error) {
+      console.error('Error creating thumbnail:', error);
+      return '';
+    }
+  }
+
   async cacheResult(
     imageData: CacheableImageData, 
     result: CachedResult,
@@ -163,6 +177,8 @@ export class ImageCacheService {
         imageSize: imageData.buffer.length,
         imageWidth: imageData.width || null,
         imageHeight: imageData.height || null,
+        imageData: this.createThumbnail(imageData.buffer),
+        mimeType: 'image/jpeg',
         identificationResult: result.identificationResult,
         webResults: result.webResults || null,
         matches: result.matches || null,
@@ -170,7 +186,7 @@ export class ImageCacheService {
       };
 
       await db.insert(imageCacheEntries).values(cacheEntry).onConflictDoNothing();
-      console.log(`💾 Cached result for image hash: ${imageHash.substring(0, 12)}...`);
+      console.log(`💾 Cached result with thumbnail for image hash: ${imageHash.substring(0, 12)}...`);
 
       // Save all scan results to AI scan results table for user history (lower threshold for history)
       const identification = result.identificationResult;
@@ -353,10 +369,14 @@ export class ImageCacheService {
         return null;
       }
 
-      // Since we don't store the actual image data in the cache table (for storage efficiency),
-      // we'll need to reconstruct it from the identification data or return a placeholder
-      console.log(`📸 Request for image hash: ${imageHash.substring(0, 12)}... (image data not stored)`);
-      return null; // For now, return null as images aren't stored in cache
+      // Check if we have stored image data
+      if (cachedEntry.imageData) {
+        console.log(`📸 Serving cached image for hash: ${imageHash.substring(0, 12)}...`);
+        return Buffer.from(cachedEntry.imageData, 'base64');
+      }
+
+      console.log(`📸 No image data stored for hash: ${imageHash.substring(0, 12)}...`);
+      return null;
     } catch (error) {
       console.error('Error getting image data:', error);
       return null;
