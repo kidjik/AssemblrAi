@@ -1113,9 +1113,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // AI Furniture Identification endpoint (with custom authentication that supports both JWT and session)
   app.post('/api/ai/identify-furniture', async (req, res) => {
-    console.log('🎯 AI Identify route called - processing request');
+    console.log('🎯🎯🎯 NEW SCAN REQUEST RECEIVED 🎯🎯🎯');
     console.log('📝 Request data:', { hasBody: !!req.body, hasImage: !!req.body?.image });
     console.log('🔥 Image data exists:', !!req.body?.image);
+    console.log('🕐 Timestamp:', new Date().toISOString());
     try {
       console.log('=== AI IDENTIFICATION REQUEST RECEIVED ===');
       console.log('Request method:', req.method);
@@ -1255,9 +1256,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             webResultsCount: webResults.length,
             localMatchesCount: matches.length
           };
-          console.log('💾 Attempting to save scan history:', scanHistoryData);
-          await storage.createScanHistory(scanHistoryData);
-          console.log('✅ Scan history saved to database successfully');
+          console.log('💾💾💾 ATTEMPTING TO SAVE SCAN HISTORY 💾💾💾');
+          console.log('Data to save:', JSON.stringify(scanHistoryData, null, 2));
+          const savedScan = await storage.createScanHistory(scanHistoryData);
+          console.log('✅✅✅ SCAN HISTORY SAVED SUCCESSFULLY ✅✅✅');
+          console.log('Saved scan ID:', savedScan?.id);
         } catch (dbError) {
           console.error('❌ CRITICAL: Failed to save scan history:', (dbError as Error).message);
           console.error('Full error details:', dbError);
