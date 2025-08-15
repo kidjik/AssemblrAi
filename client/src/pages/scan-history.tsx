@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,76 @@ import { format } from 'date-fns';
 import { Clock, Edit, ExternalLink, Package, Star, Camera } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import type { AiScanResult } from '@shared/schema';
+
+// Custom thumbnail component that bypasses browser caching issues
+function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt: string; className: string }) {
+  const [imageSrc, setImageSrc] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  
+  useEffect(() => {
+    if (!imageHash) return;
+    
+    setLoading(true);
+    // Use fetch to get the image data directly
+    fetch(`/api/scan-images/${imageHash}`, {
+      method: 'GET',
+      headers: {
+        'Accept': 'image/*',
+      }
+    })
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      return response.blob();
+    })
+    .then(blob => {
+      // Convert blob to data URL
+      const url = URL.createObjectURL(blob);
+      setImageSrc(url);
+      console.log(`✅ Successfully loaded thumbnail for hash: ${imageHash.substring(0, 12)}...`);
+    })
+    .catch(error => {
+      console.error(`❌ Failed to load thumbnail for hash: ${imageHash.substring(0, 12)}...`, error);
+      setImageSrc(null);
+    })
+    .finally(() => {
+      setLoading(false);
+    });
+    
+    // Cleanup
+    return () => {
+      if (imageSrc) {
+        URL.revokeObjectURL(imageSrc);
+      }
+    };
+  }, [imageHash]);
+  
+  if (loading) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-gray-100 dark:bg-gray-800">
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+      </div>
+    );
+  }
+  
+  if (!imageSrc || !imageHash) {
+    return (
+      <div className="w-full h-full flex items-center justify-center">
+        <Package className="h-6 w-6 text-gray-400" />
+      </div>
+    );
+  }
+  
+  return (
+    <img
+      src={imageSrc}
+      alt={alt}
+      className={className}
+      title={`Scanned image: ${imageHash.substring(0, 12)}...`}
+    />
+  );
+}
 
 interface UpdateScanData {
   userUpdatedBrand?: string;
@@ -139,56 +209,10 @@ export default function ScanHistory() {
                   <div className="flex-shrink-0 self-start">
                     <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 overflow-hidden">
                       {(scan.imageHash || (scan as any).image_hash) ? (
-                        <img
-                          src={`/api/scan-images/${scan.imageHash || (scan as any).image_hash}?t=${Date.now()}`}
+                        <ThumbnailImage 
+                          imageHash={scan.imageHash || (scan as any).image_hash} 
                           alt="Scanned item"
                           className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
-                          title={`Scanned image: ${(scan.imageHash || (scan as any).image_hash)?.substring(0, 12)}...`}
-                          crossOrigin="anonymous"
-                          onLoad={() => {
-                            console.log(`✅ Image loaded successfully for hash: ${(scan.imageHash || (scan as any).image_hash)?.substring(0, 12)}...`);
-                          }}
-                          onError={(e) => {
-                            const target = e.target as HTMLImageElement;
-                            const imageUrl = target.src;
-                            const hash = (scan.imageHash || (scan as any).image_hash)?.substring(0, 12);
-                            
-                            console.error(`❌ Image load failed for hash: ${hash}...`);
-                            console.error(`❌ Failed URL: ${imageUrl}`);
-                            console.error(`❌ Error details:`, e);
-                            
-                            // Test the URL directly
-                            fetch(imageUrl)
-                              .then(response => {
-                                console.log(`🔍 Direct fetch status: ${response.status} for hash ${hash}`);
-                                console.log(`🔍 Response headers:`, [...response.headers.entries()]);
-                                return response.blob();
-                              })
-                              .then(blob => {
-                                console.log(`🔍 Blob size: ${blob.size} bytes, type: ${blob.type} for hash ${hash}`);
-                              })
-                              .catch(fetchErr => {
-                                console.error(`🔍 Direct fetch failed for hash ${hash}:`, fetchErr);
-                              });
-                            
-                            // Fallback to gradient background with info message
-                            target.style.display = 'none';
-                            const parent = target.parentElement;
-                            if (parent) {
-                              parent.innerHTML = `
-                                <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-500 to-blue-500 text-white">
-                                  <div class="text-center">
-                                    <svg class="h-4 w-4 mx-auto mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
-                                    <div class="text-xs font-medium">Debug Mode</div>
-                                  </div>
-                                </div>
-                              `;
-                              parent.title = `Debug: ${imageUrl}`;
-                            }
-                          }}
                         />
                       ) : (
                         <div 
