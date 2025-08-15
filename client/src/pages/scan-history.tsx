@@ -42,8 +42,30 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
       const reader = new FileReader();
       reader.onload = (e) => {
         if (e.target?.result) {
-          const dataUrl = e.target.result as string;
+          let dataUrl = e.target.result as string;
           console.log(`📋 Data URL prefix: ${dataUrl.substring(0, 50)}...`);
+          
+          // Client-side double-encoding detection and fix
+          if (dataUrl.includes('base64,ZGF0YTppbWFnZS9qcGVnO2Jhc2U')) {
+            try {
+              console.log(`🔧 CLIENT: Detected double-encoded data URL, attempting fix...`);
+              // Extract the base64 part and decode it to get the original data URL
+              const base64Part = dataUrl.split(',')[1];
+              const decodedContent = atob(base64Part);
+              console.log(`🔧 CLIENT: Decoded content starts with: ${decodedContent.substring(0, 30)}`);
+              
+              if (decodedContent.startsWith('data:image/')) {
+                // Extract the actual base64 data from the decoded data URL
+                const actualBase64 = decodedContent.split(',')[1];
+                if (actualBase64) {
+                  dataUrl = `data:image/jpeg;base64,${actualBase64}`;
+                  console.log(`🔧 CLIENT: Fixed data URL, new prefix: ${dataUrl.substring(0, 50)}...`);
+                }
+              }
+            } catch (decodeError) {
+              console.error(`❌ CLIENT: Failed to fix double encoding:`, decodeError);
+            }
+          }
           
           // Test if the image can actually be loaded by creating an Image object
           const testImage = new Image();
@@ -54,7 +76,7 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
           };
           testImage.onerror = (err) => {
             console.error(`❌ Image validation failed for hash: ${imageHash.substring(0, 12)}...`, err);
-            setError('Invalid image data');
+            setError('Corrupted image data');
             setLoading(false);
           };
           testImage.src = dataUrl;
