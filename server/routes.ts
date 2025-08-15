@@ -1279,26 +1279,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('⚠️ No userId - scan history will not be saved');
       }
 
-      // Update the cached result with web search results and matches for complete scan tracking
-      if (identification.confidence >= 0.85) {
-        try {
-          // Convert base64 to buffer for cache update
-          const imageBuffer = Buffer.from(image, 'base64');
-          const imageData = { buffer: imageBuffer };
-          
-          // Update the cache with complete results (web results and matches)
-          await imageCache.cacheResult(imageData, {
-            identificationResult: identification,
-            webResults,
-            matches,
-            userId,
-            location,
-            detailedLocation
-          });
-          console.log(`✓ Updated cache with complete scan results (webResults: ${webResults.length}, matches: ${matches.length})`);
-        } catch (cacheError) {
-          console.error('Warning: Failed to update cache with complete results:', cacheError);
-        }
+      // Cache image data for all scans to ensure thumbnails are available
+      try {
+        // Convert base64 to buffer for cache update
+        const imageBuffer = Buffer.from(image, 'base64');
+        const imageData = { buffer: imageBuffer };
+        
+        // Cache the image and results for all scans (not just high-confidence ones)
+        await imageCache.cacheResult(imageData, {
+          identificationResult: identification,
+          webResults,
+          matches,
+          userId,
+          location,
+          detailedLocation
+        });
+        console.log(`✓ Cached image and scan results (confidence: ${identification.confidence}, webResults: ${webResults.length}, matches: ${matches.length})`);
+      } catch (cacheError) {
+        console.error('Warning: Failed to cache scan results:', cacheError);
       }
 
       const response = {
