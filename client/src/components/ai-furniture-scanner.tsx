@@ -415,9 +415,13 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       }
       
       // Convert image to base64
-      console.log('Converting image to base64...');
+      console.log('🔄 Converting image to base64...');
       const base64Image = await convertToBase64(processedFile);
-      console.log('Image converted to base64, length:', base64Image.length);
+      console.log('✅ Image converted to base64, length:', base64Image?.length || 'UNDEFINED');
+      
+      if (!base64Image || base64Image.length < 100) {
+        throw new Error('❌ Failed to convert image to base64 - invalid result');
+      }
       
       // Store the image URL for feedback system
       const imageObjectUrl = URL.createObjectURL(processedFile);
@@ -476,19 +480,36 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         console.log('⚠️ No JWT token found in localStorage');
       }
       
+      console.log('🚀 Making API request to /api/ai/identify-furniture');
+      console.log('📊 Request details:', {
+        method: 'POST',
+        hasToken: !!token,
+        imageLength: base64Image?.length || 'MISSING',
+        location: userLocation,
+        hasDetailedLocation: !!detailedLocation
+      });
+      
+      const requestBody = { 
+        image: base64Image,
+        location: userLocation,
+        detailedLocation: detailedLocation
+      };
+      
+      console.log('📦 Request body prepared:', {
+        hasImage: !!requestBody.image,
+        imageLength: requestBody.image?.length || 'MISSING',
+        bodySize: JSON.stringify(requestBody).length
+      });
+
       const response = await fetch('/api/ai/identify-furniture', {
         method: 'POST',
         headers,
         credentials: 'include', // Include cookies for session auth as fallback
-        body: JSON.stringify({ 
-          image: base64Image,
-          location: userLocation,
-          detailedLocation: detailedLocation
-        }),
+        body: JSON.stringify(requestBody),
       });
 
-      console.log('Response received - Status:', response.status, response.statusText);
-      console.log('Response headers:', Object.fromEntries(response.headers.entries()));
+      console.log('📡 Response received - Status:', response.status, response.statusText);
+      console.log('📡 Response headers:', Object.fromEntries(response.headers.entries()));
       
       if (!response.ok) {
         const errorData = await response.json();
