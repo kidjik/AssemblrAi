@@ -45,12 +45,21 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
       
       // Check for JPEG signature (FF D8)
       if (arrayBuffer.byteLength >= 2 && dataView.getUint8(0) === 0xFF && dataView.getUint8(1) === 0xD8) {
-        console.log(`🔧 CLIENT: Binary JPEG detected - using blob URL directly`);
-        const blobUrl = URL.createObjectURL(blob);
-        console.log(`🔗 Created blob URL: ${blobUrl}`);
-        setImageSrc(blobUrl);
+        console.log(`🔧 CLIENT: Binary JPEG detected (${arrayBuffer.byteLength} bytes) - converting to data URL`);
+        
+        // Instead of using blob URL, convert binary to base64 data URL for better browser compatibility
+        const uint8Array = new Uint8Array(arrayBuffer);
+        let binaryString = '';
+        for (let i = 0; i < uint8Array.length; i++) {
+          binaryString += String.fromCharCode(uint8Array[i]);
+        }
+        const base64 = btoa(binaryString);
+        const dataUrl = `data:image/jpeg;base64,${base64}`;
+        
+        console.log(`🔧 CLIENT: Converted binary JPEG to data URL (${base64.length} chars)`);
+        setImageSrc(dataUrl);
         setLoading(false);
-        console.log(`✅ Binary JPEG loaded for hash: ${imageHash.substring(0, 12)}...`);
+        console.log(`✅ Binary JPEG converted for hash: ${imageHash.substring(0, 12)}...`);
         return;
       }
       
@@ -119,11 +128,9 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
       setLoading(false);
     });
     
-    // Cleanup
+    // Cleanup function (no longer needed since we're using data URLs instead of blob URLs)
     return () => {
-      if (imageSrc && imageSrc.startsWith('blob:')) {
-        URL.revokeObjectURL(imageSrc);
-      }
+      // No cleanup needed for data URLs
     };
   }, [imageHash]);
   
