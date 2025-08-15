@@ -45,13 +45,15 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
       
       // Check for JPEG signature (FF D8)
       if (arrayBuffer.byteLength >= 2 && dataView.getUint8(0) === 0xFF && dataView.getUint8(1) === 0xD8) {
-        console.log(`🔧 CLIENT: Binary JPEG detected - using blob URL directly`);
+        console.log(`🔧 CLIENT: Binary JPEG detected (${dataView.getUint8(0).toString(16)} ${dataView.getUint8(1).toString(16)}) - using blob URL directly`);
         const blobUrl = URL.createObjectURL(blob);
         setImageSrc(blobUrl);
         setLoading(false);
         console.log(`✅ Successfully loaded binary JPEG for hash: ${imageHash.substring(0, 12)}...`);
         return;
       }
+      
+      console.log(`🔧 CLIENT: First bytes are: ${dataView.getUint8(0).toString(16)} ${dataView.getUint8(1).toString(16)} (not JPEG signature)`);
       
       // If not binary, it might be base64 text - convert using FileReader
       console.log(`🔧 CLIENT: Not binary JPEG, trying as base64 text...`);
@@ -81,61 +83,19 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
             }
             // Check for raw JPEG base64 patterns (valid data that should work directly)
             else if (base64Part && (base64Part.startsWith('/9j/') || base64Part.startsWith('LzlqLzR') || base64Part.startsWith('LzlqLzJ'))) {
-              console.log(`🔧 CLIENT: Detected raw JPEG base64 - using blob URL approach for better compatibility`);
-              // For raw JPEG data, use blob URL directly instead of data URL to avoid validation issues
-              try {
-                const blobUrl = URL.createObjectURL(blob);
-                console.log(`🔧 CLIENT: Created blob URL: ${blobUrl.substring(0, 50)}...`);
-                
-                // Test the blob URL with a new Image to make sure it works
-                const testImg = new Image();
-                testImg.onload = () => {
-                  console.log(`✅ Blob URL validation passed for hash: ${imageHash.substring(0, 12)}...`);
-                  setImageSrc(blobUrl);
-                  setLoading(false);
-                };
-                testImg.onerror = (err) => {
-                  console.error(`❌ Blob URL validation failed for hash: ${imageHash.substring(0, 12)}...`, err);
-                  URL.revokeObjectURL(blobUrl); // Clean up
-                  setError('Image data corrupted');
-                  setLoading(false);
-                };
-                testImg.src = blobUrl;
-                
-                console.log(`✅ Successfully loaded thumbnail for hash: ${imageHash.substring(0, 12)}...`);
-                return; // Exit early to avoid the Image validation below
-              } catch (blobError) {
-                console.error(`❌ CLIENT: Blob URL creation failed:`, blobError);
-                // Fall through to normal validation
-              }
+              console.log(`🔧 CLIENT: Raw JPEG base64 detected - creating proper data URL`);
+              // Instead of using blob URL which fails validation, create a proper data URL
+              dataUrl = `data:image/jpeg;base64,${base64Part}`;
+              console.log(`🔧 CLIENT: Created data URL from raw base64`);
             }
           } catch (fixError) {
             console.error(`❌ CLIENT: Error during corruption fix:`, fixError);
           }
           
-          // Test if the image can actually be loaded by creating an Image object
-          const testImage = new Image();
-          testImage.onload = () => {
-            console.log(`✅ Image validation passed for hash: ${imageHash.substring(0, 12)}...`);
-            setImageSrc(dataUrl);
-            setLoading(false);
-          };
-          testImage.onerror = (err) => {
-            console.error(`❌ Image validation failed for hash: ${imageHash.substring(0, 12)}...`, err);
-            
-            // Try to create a fresh data URL from the raw blob instead of using FileReader result
-            console.log(`🔧 CLIENT: Creating fresh data URL from blob...`);
-            try {
-              const blobUrl = URL.createObjectURL(blob);
-              setImageSrc(blobUrl);
-              console.log(`🔧 CLIENT: Using blob URL instead of data URL`);
-            } catch (blobError) {
-              console.error(`❌ CLIENT: Blob URL creation failed:`, blobError);
-              setError('Image data corrupted');
-            }
-            setLoading(false);
-          };
-          testImage.src = dataUrl;
+          // Set the image source directly - let the browser handle validation
+          console.log(`✅ Setting image source directly for hash: ${imageHash.substring(0, 12)}...`);
+          setImageSrc(dataUrl);
+          setLoading(false);
           
           console.log(`✅ Successfully loaded thumbnail for hash: ${imageHash.substring(0, 12)}...`);
         } else {
