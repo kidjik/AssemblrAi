@@ -171,6 +171,15 @@ export class ImageCacheService {
     expiryDays: number = 30
   ): Promise<void> {
     const imageHash = this.generateImageHash(imageData.buffer);
+    return this.cacheResultWithHash(imageHash, imageData, result, expiryDays);
+  }
+
+  async cacheResultWithHash(
+    imageHash: string,
+    imageData: CacheableImageData, 
+    result: CachedResult,
+    expiryDays: number = 30
+  ): Promise<void> {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + expiryDays);
 
@@ -189,55 +198,8 @@ export class ImageCacheService {
       };
 
       await db.insert(imageCacheEntries).values(cacheEntry).onConflictDoNothing();
-      console.log(`💾 Cached result with thumbnail for image hash: ${imageHash.substring(0, 12)}...`);
-
-      // Save all scan results to AI scan results table for user history (lower threshold for history)
-      const identification = result.identificationResult;
-      if (identification && identification.confidence >= 0.7) {
-        try {
-          const webResults = result.webResults || [];
-          const matches = result.matches || [];
-          
-          console.log('📝 Saving scan result to database with user context:', {
-            userId: result.userId,
-            hasIdentification: !!identification,
-            confidence: identification.confidence,
-            imageHash: imageHash.substring(0, 12) + '...'
-          });
-          
-          const scanResultData: InsertAiScanResult = {
-            userId: result.userId || null,
-            imageHash: imageHash,
-            identifiedName: identification.name,
-            identifiedBrand: identification.brand || null,
-            identifiedModel: identification.model || null,
-            category: identification.category,
-            productType: identification.productType,
-            confidence: identification.confidence.toString(),
-            description: identification.description,
-            tagFound: identification.tagFound || false,
-            serialNumber: identification.serialNumber || null,
-            searchTerms: identification.searchTerms || [],
-            userLocation: result.location || null,
-            detailedLocation: result.detailedLocation || null,
-            imageQualityPassed: true, // Since it reached AI processing
-            apiCostSaved: false, // This is a fresh scan, not cached
-            purchaseOptionsFound: webResults.length,
-            assemblyVideosFound: webResults.filter((r: any) => r.type === 'video').length,
-            reviewsFound: webResults.filter((r: any) => r.type === 'review').length,
-            matchesFound: matches.length,
-            isSuccessfulScan: true
-          };
-
-          const insertResult = await db.insert(aiScanResults).values(scanResultData).returning({ id: aiScanResults.id });
-          console.log(`✅ SUCCESS: Saved scan result to database (ID: ${insertResult[0]?.id}, User: ${result.userId || 'Anonymous'}, Brand: ${identification.brand || 'Unknown'}, Confidence: ${identification.confidence})`);
-        } catch (saveError) {
-          console.error('Warning: Failed to save scan result to AI scan results table:', saveError);
-          // Don't fail the cache operation if we can't save the scan result
-        }
-      } else {
-        console.log(`⚠️ Scan not saved to AI results - confidence too low (${identification?.confidence || 'unknown'} < 0.7)`);
-      }
+      console.log(`💾 Cached image with thumbnail for hash: ${imageHash.substring(0, 12)}... (size: ${imageData.buffer.length} bytes)`);
+      console.log(`🎯 Image cache entry created successfully - thumbnails should now be available`);
     } catch (error) {
       console.error('Error caching image result:', error);
     }
