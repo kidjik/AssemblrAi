@@ -352,7 +352,23 @@ export class ImageCacheService {
         
         // Handle both Buffer (bytea) and string (base64) formats
         if (Buffer.isBuffer(cachedEntry.imageData)) {
-          console.log(`🔧 Image data is already a Buffer (${cachedEntry.imageData.length} bytes)`);
+          console.log(`🔧 Image data is Buffer (${cachedEntry.imageData.length} bytes)`);
+          
+          // Check if the buffer contains base64 text (starts with "/9j/" or similar JPEG signatures)
+          const bufferAsString = cachedEntry.imageData.toString('utf8');
+          if (bufferAsString.startsWith('/9j/') || bufferAsString.startsWith('LzlqLz')) {
+            console.log(`🔧 Buffer contains base64 text, converting to binary JPEG...`);
+            try {
+              const binaryData = Buffer.from(bufferAsString, 'base64');
+              console.log(`🔧 Converted base64 (${bufferAsString.length} chars) to binary (${binaryData.length} bytes)`);
+              return binaryData;
+            } catch (error) {
+              console.error(`❌ Failed to decode base64 from buffer:`, error);
+              return null;
+            }
+          }
+          
+          // If buffer doesn't start with base64 signatures, assume it's already binary
           return cachedEntry.imageData;
         } else if (typeof cachedEntry.imageData === 'string') {
           console.log(`🔧 Image data is base64 string (${cachedEntry.imageData.length} chars)`);
@@ -375,8 +391,8 @@ export class ImageCacheService {
             }
             // Check if it's a valid JPEG base64 string (starts with JPEG base64 signature)
             else if (imageDataStr.startsWith('/9j/') || imageDataStr.startsWith('LzlqLz')) {
-              console.log(`🔧 Detected valid JPEG base64 string`);
-              // This is already a valid base64 JPEG, use as-is
+              console.log(`🔧 Detected valid JPEG base64 string - converting to proper format`);
+              // This is raw base64 JPEG data, use as-is
             }
             // Fallback: try to decode as data URL if it contains comma
             else if (imageDataStr.includes(',') && imageDataStr.startsWith('data:')) {

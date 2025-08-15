@@ -69,8 +69,23 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
               // For raw JPEG data, use blob URL directly instead of data URL to avoid validation issues
               try {
                 const blobUrl = URL.createObjectURL(blob);
-                setImageSrc(blobUrl);
-                setLoading(false);
+                console.log(`🔧 CLIENT: Created blob URL: ${blobUrl.substring(0, 50)}...`);
+                
+                // Test the blob URL with a new Image to make sure it works
+                const testImg = new Image();
+                testImg.onload = () => {
+                  console.log(`✅ Blob URL validation passed for hash: ${imageHash.substring(0, 12)}...`);
+                  setImageSrc(blobUrl);
+                  setLoading(false);
+                };
+                testImg.onerror = (err) => {
+                  console.error(`❌ Blob URL validation failed for hash: ${imageHash.substring(0, 12)}...`, err);
+                  URL.revokeObjectURL(blobUrl); // Clean up
+                  setError('Image data corrupted');
+                  setLoading(false);
+                };
+                testImg.src = blobUrl;
+                
                 console.log(`✅ Successfully loaded thumbnail for hash: ${imageHash.substring(0, 12)}...`);
                 return; // Exit early to avoid the Image validation below
               } catch (blobError) {
