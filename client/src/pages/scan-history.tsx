@@ -17,6 +17,7 @@ import type { AiScanResult } from '@shared/schema';
 function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt: string; className: string }) {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
   useEffect(() => {
     if (!imageHash) return;
@@ -43,24 +44,41 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
         if (e.target?.result) {
           const dataUrl = e.target.result as string;
           console.log(`📋 Data URL prefix: ${dataUrl.substring(0, 50)}...`);
-          setImageSrc(dataUrl);
+          
+          // Test if the image can actually be loaded by creating an Image object
+          const testImage = new Image();
+          testImage.onload = () => {
+            console.log(`✅ Image validation passed for hash: ${imageHash.substring(0, 12)}...`);
+            setImageSrc(dataUrl);
+            setLoading(false);
+          };
+          testImage.onerror = (err) => {
+            console.error(`❌ Image validation failed for hash: ${imageHash.substring(0, 12)}...`, err);
+            setError('Invalid image data');
+            setLoading(false);
+          };
+          testImage.src = dataUrl;
+          
           console.log(`✅ Successfully loaded thumbnail for hash: ${imageHash.substring(0, 12)}...`);
         } else {
           console.error(`❌ FileReader failed for hash: ${imageHash.substring(0, 12)}...`);
           setImageSrc(null);
+          setError('Failed to read image data');
+          setLoading(false);
         }
       };
       reader.onerror = () => {
         console.error(`❌ FileReader error for hash: ${imageHash.substring(0, 12)}...`);
         setImageSrc(null);
+        setError('Failed to read image file');
+        setLoading(false);
       };
       reader.readAsDataURL(blob);
     })
     .catch(error => {
       console.error(`❌ Failed to load thumbnail for hash: ${imageHash.substring(0, 12)}...`, error);
       setImageSrc(null);
-    })
-    .finally(() => {
+      setError('Network error');
       setLoading(false);
     });
     
@@ -80,6 +98,14 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
     );
   }
   
+  if (error) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-red-50 dark:bg-red-900/20" title={error}>
+        <Package className="h-6 w-6 text-red-400" />
+      </div>
+    );
+  }
+
   if (!imageSrc || !imageHash) {
     return (
       <div className="w-full h-full flex items-center justify-center">

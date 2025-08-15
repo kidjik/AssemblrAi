@@ -355,7 +355,30 @@ export class ImageCacheService {
           return cachedEntry.imageData;
         } else if (typeof cachedEntry.imageData === 'string') {
           console.log(`🔧 Image data is base64 string (${cachedEntry.imageData.length} chars)`);
-          return Buffer.from(cachedEntry.imageData, 'base64');
+          
+          try {
+            // Check if this is a double-encoded data URL
+            let imageDataStr = cachedEntry.imageData;
+            
+            // If the base64 string decodes to something starting with "data:", it's double-encoded
+            const decoded = Buffer.from(imageDataStr, 'base64').toString('utf8');
+            if (decoded.startsWith('data:image/')) {
+              console.log(`🔧 Detected double-encoded data URL, extracting base64 part`);
+              // Extract just the base64 part after the comma
+              const base64Part = decoded.split(',')[1];
+              if (base64Part) {
+                imageDataStr = base64Part;
+                console.log(`🔧 Extracted base64 part (${base64Part.length} chars)`);
+              }
+            }
+            
+            const buffer = Buffer.from(imageDataStr, 'base64');
+            console.log(`🔧 Final buffer size: ${buffer.length} bytes`);
+            return buffer;
+          } catch (error) {
+            console.error(`❌ Failed to decode base64 for hash: ${imageHash.substring(0, 12)}...`, error);
+            return null;
+          }
         } else {
           console.log(`❌ Unexpected image data type: ${typeof cachedEntry.imageData}`);
           return null;
