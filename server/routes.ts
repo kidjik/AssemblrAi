@@ -1660,6 +1660,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader('Content-Type', 'image/jpeg');
       res.setHeader('Content-Length', imageData.length);
       res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache for 24 hours
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
       
       // Send the image buffer
       res.send(imageData);
