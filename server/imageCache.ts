@@ -88,9 +88,9 @@ export class ImageCacheService {
         if (corrections.length > 0) {
           const correction = corrections[0];
           console.log('🔄 Applying user correction to cached result:', {
-            originalBrand: cachedEntry.identificationResult?.brand,
+            originalBrand: (cachedEntry.identificationResult as any)?.brand,
             correctedBrand: correction.userUpdatedBrand,
-            originalModel: cachedEntry.identificationResult?.model,  
+            originalModel: (cachedEntry.identificationResult as any)?.model,  
             correctedModel: correction.userUpdatedModel
           });
           
@@ -102,31 +102,32 @@ export class ImageCacheService {
           };
           
           if (correctedResult.identificationResult && cachedEntry.identificationResult) {
+            const result = correctedResult.identificationResult as any;
             if (correction.userUpdatedBrand) {
-              correctedResult.identificationResult.brand = correction.userUpdatedBrand.trim();
+              result.brand = correction.userUpdatedBrand.trim();
             }
             if (correction.userUpdatedModel) {
-              correctedResult.identificationResult.model = correction.userUpdatedModel.trim();
+              result.model = correction.userUpdatedModel.trim();
             }
             if (correction.userUpdatedBrand || correction.userUpdatedModel) {
-              const currentBrand = correctedResult.identificationResult.brand || '';
-              const currentModel = correctedResult.identificationResult.model || '';
-              correctedResult.identificationResult.name = `${correction.userUpdatedBrand?.trim() || currentBrand} ${correction.userUpdatedModel?.trim() || currentModel}`.trim();
+              const currentBrand = result.brand || '';
+              const currentModel = result.model || '';
+              result.name = `${correction.userUpdatedBrand?.trim() || currentBrand} ${correction.userUpdatedModel?.trim() || currentModel}`.trim();
               
               // Update the description to reflect the corrected brand/model
               const correctedBrand = correction.userUpdatedBrand?.trim() || currentBrand;
               const correctedModel = correction.userUpdatedModel?.trim() || currentModel;
-              const productType = correctedResult.identificationResult.productType || 'product';
+              const productType = result.productType || 'product';
               
               // Create a generic description that matches the corrected brand/model
-              correctedResult.identificationResult.description = `${productType === 'electronics' ? 'Electronic device' : 'Product'} identified as ${correctedBrand}${correctedModel ? ` ${correctedModel}` : ''} based on user correction. Original AI identification has been updated with user-provided accurate brand and model information.`;
+              result.description = `${productType === 'electronics' ? 'Electronic device' : 'Product'} identified as ${correctedBrand}${correctedModel ? ` ${correctedModel}` : ''} based on user correction. Original AI identification has been updated with user-provided accurate brand and model information.`;
             }
           }
           
           console.log('✅ Cache result corrected:', {
-            newBrand: correctedResult.identificationResult?.brand,
-            newModel: correctedResult.identificationResult?.model,
-            newName: correctedResult.identificationResult?.name
+            newBrand: (correctedResult.identificationResult as any)?.brand,
+            newModel: (correctedResult.identificationResult as any)?.model,
+            newName: (correctedResult.identificationResult as any)?.name
           });
           
           return correctedResult;
@@ -357,23 +358,38 @@ export class ImageCacheService {
           console.log(`🔧 Image data is base64 string (${cachedEntry.imageData.length} chars)`);
           
           try {
-            // Check if this is a double-encoded data URL
             let imageDataStr = cachedEntry.imageData;
             
-            // If the base64 string decodes to something starting with "data:", it's double-encoded
-            const decoded = Buffer.from(imageDataStr, 'base64').toString('utf8');
-            if (decoded.startsWith('data:image/')) {
-              console.log(`🔧 Detected double-encoded data URL, extracting base64 part`);
-              // Extract just the base64 part after the comma
-              const base64Part = decoded.split(',')[1];
+            // Check if this is a double-encoded data URL (encoded base64 that contains "data:image/")
+            if (imageDataStr.startsWith('ZGF0YTppbWFnZS9qcGVn') || imageDataStr.startsWith('ZGF0YTppbWFnZS9wbmc')) {
+              console.log(`🔧 Detected double-encoded data URL by prefix, decoding...`);
+              const decoded = Buffer.from(imageDataStr, 'base64').toString('utf8');
+              if (decoded.startsWith('data:image/')) {
+                console.log(`🔧 Confirmed double-encoded data URL, extracting base64 part`);
+                const base64Part = decoded.split(',')[1];
+                if (base64Part) {
+                  imageDataStr = base64Part;
+                  console.log(`🔧 Extracted base64 part (${base64Part.length} chars)`);
+                }
+              }
+            }
+            // Check if it's a valid JPEG base64 string (starts with JPEG base64 signature)
+            else if (imageDataStr.startsWith('/9j/') || imageDataStr.startsWith('LzlqLz')) {
+              console.log(`🔧 Detected valid JPEG base64 string`);
+              // This is already a valid base64 JPEG, use as-is
+            }
+            // Fallback: try to decode as data URL if it contains comma
+            else if (imageDataStr.includes(',') && imageDataStr.startsWith('data:')) {
+              console.log(`🔧 Detected data URL format, extracting base64 part`);
+              const base64Part = imageDataStr.split(',')[1];
               if (base64Part) {
                 imageDataStr = base64Part;
-                console.log(`🔧 Extracted base64 part (${base64Part.length} chars)`);
+                console.log(`🔧 Extracted base64 from data URL (${base64Part.length} chars)`);
               }
             }
             
             const buffer = Buffer.from(imageDataStr, 'base64');
-            console.log(`🔧 Final buffer size: ${buffer.length} bytes`);
+            console.log(`🔧 Final buffer size: ${buffer.length} bytes for hash ${imageHash.substring(0, 12)}...`);
             return buffer;
           } catch (error) {
             console.error(`❌ Failed to decode base64 for hash: ${imageHash.substring(0, 12)}...`, error);
