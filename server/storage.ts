@@ -106,6 +106,7 @@ export interface IStorage {
   }>;
   deleteAiScanResult(id: number): Promise<void>;
   bulkDeleteAiScanResults(ids: number[]): Promise<void>;
+  cleanupOrphanedImageCache(): Promise<number>;
   getUserScanHistory(userId: string): Promise<AiScanResult[]>;
   updateScanResult(id: number, updates: {
     userUpdatedBrand?: string;
@@ -751,13 +752,31 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteAiScanResult(id: number): Promise<void> {
+    // First get the image hash to delete the associated cache entry
+    const scanResult = await db.select({ imageHash: aiScanResults.imageHash })
+      .from(aiScanResults)
+      .where(eq(aiScanResults.id, id))
+      .limit(1);
+    
+    // Delete the scan result
     await db.delete(aiScanResults).where(eq(aiScanResults.id, id));
+    
+    // Delete the associated image cache entry if it exists
+    if (scanResult[0]?.imageHash) {
+      await db.delete(imageCacheEntries).where(eq(imageCacheEntries.imageHash, scanResult[0].imageHash));
+      console.log(`🗑️ Deleted scan result ${id} and associated image cache for hash: ${scanResult[0].imageHash.substring(0, 12)}...`);
+    }
   }
 
   async bulkDeleteAiScanResults(ids: number[]): Promise<void> {
     if (ids.length === 0) return;
     
-    // Delete in batches to avoid query length limits
+    // First get all image hashes for the scan results we're about to delete
+    const imageHashes = await db.select({ imageHash: aiScanResults.imageHash })
+      .from(aiScanResults)
+      .where(sql`${aiScanResults.id} IN (${sql.join(ids.map(id => sql`${id}`), sql`, `)})`);
+    
+    // Delete scan results in batches to avoid query length limits
     const batchSize = 100;
     for (let i = 0; i < ids.length; i += batchSize) {
       const batch = ids.slice(i, i + batchSize);
@@ -765,6 +784,46 @@ export class DatabaseStorage implements IStorage {
         sql`${aiScanResults.id} IN (${sql.join(batch.map(id => sql`${id}`), sql`, `)})`
       );
     }
+    
+    // Delete associated image cache entries
+    const validHashes = imageHashes.map(h => h.imageHash).filter(Boolean);
+    if (validHashes.length > 0) {
+      for (let i = 0; i < validHashes.length; i += batchSize) {
+        const hashBatch = validHashes.slice(i, i + batchSize);
+        await db.delete(imageCacheEntries).where(
+          sql`${imageCacheEntries.imageHash} IN (${sql.join(hashBatch.map(hash => sql`${hash}`), sql`, `)})`
+        );
+      }
+      console.log(`🗑️ Bulk deleted ${ids.length} scan results and ${validHashes.length} associated image cache entries`);
+    }
+  }
+
+  async cleanupOrphanedImageCache(): Promise<number> {
+    // Find image cache entries that have no corresponding scan results
+    const orphanedEntries = await db
+      .select({ imageHash: imageCacheEntries.imageHash })
+      .from(imageCacheEntries)
+      .leftJoin(aiScanResults, eq(imageCacheEntries.imageHash, aiScanResults.imageHash))
+      .where(sql`${aiScanResults.imageHash} IS NULL`);
+
+    if (orphanedEntries.length === 0) {
+      console.log('🧹 No orphaned image cache entries found');
+      return 0;
+    }
+
+    // Delete orphaned cache entries
+    const orphanedHashes = orphanedEntries.map(entry => entry.imageHash);
+    const batchSize = 100;
+    
+    for (let i = 0; i < orphanedHashes.length; i += batchSize) {
+      const hashBatch = orphanedHashes.slice(i, i + batchSize);
+      await db.delete(imageCacheEntries).where(
+        sql`${imageCacheEntries.imageHash} IN (${sql.join(hashBatch.map(hash => sql`${hash}`), sql`, `)})`
+      );
+    }
+
+    console.log(`🧹 Cleaned up ${orphanedEntries.length} orphaned image cache entries`);
+    return orphanedEntries.length;
   }
 
   async getUserScanHistory(userId: string): Promise<AiScanResult[]> {

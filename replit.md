@@ -9,12 +9,18 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 
 ## Recent Updates (January 15, 2025)
 
-### Image Thumbnails Fixed for All Scans (Latest)
-- **RESOLVED thumbnail display issue** - All scanned images now show thumbnails in scan history
-- Fixed caching logic that only stored images for high-confidence scans (>=0.85)
-- Now caching image data for ALL scans regardless of confidence level  
-- Users can see thumbnails for all their scan history entries
-- Fixed duplicate response headers error in image serving endpoint
+### Admin Cache Management System Implemented (Latest)
+- **RESOLVED orphaned image cache issue** - Admin deletions now properly clean up image thumbnails
+- Fixed admin deletion endpoints to remove both scan history AND associated image cache entries
+- Added cleanupOrphanedImageCache method to remove cache entries without scan results
+- Created admin cleanup endpoint for maintenance operations
+- Improved consistency between scan history and image thumbnails
+
+### Image Hash Consistency Fixed
+- **RESOLVED image hash mismatch** between scan history and image cache systems
+- Fixed duplicate scan saving logic that caused conflicts and data inconsistency
+- Added cacheResultWithHash method for precise hash control between scan and cache
+- Ensured base64 image hash calculation matches between frontend scan saving and backend image caching
 
 ### AI Scanning System Fixed and Working
 - **RESOLVED scanning pipeline issues** - New scans now save successfully to database
