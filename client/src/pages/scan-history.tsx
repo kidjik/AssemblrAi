@@ -137,14 +137,24 @@ export default function ScanHistory() {
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   {/* Image thumbnail */}
                   <div className="flex-shrink-0 self-start">
-                    <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600">
-                      {scan.imageHash ? (
-                        <div className="text-center">
-                          <Camera className="h-5 w-5 mx-auto text-purple-600 mb-1" />
-                          <div className="text-xs text-gray-500 dark:text-gray-400">Scanned</div>
+                    <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 overflow-hidden">
+                      {(scan.imageHash || (scan as any).image_hash) ? (
+                        <div 
+                          className="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-500 to-blue-500 text-white cursor-pointer hover:from-purple-600 hover:to-blue-600 transition-colors"
+                          title={`Scanned image: ${(scan.imageHash || (scan as any).image_hash)?.substring(0, 12)}...`}
+                        >
+                          <div className="text-center">
+                            <Camera className="h-4 w-4 mx-auto mb-1" />
+                            <div className="text-xs font-medium">Photo</div>
+                          </div>
                         </div>
                       ) : (
-                        <Package className="h-6 w-6 text-gray-400" />
+                        <div 
+                          className="w-full h-full flex items-center justify-center"
+                          title="No image available"
+                        >
+                          <Package className="h-6 w-6 text-gray-400" />
+                        </div>
                       )}
                     </div>
                   </div>
