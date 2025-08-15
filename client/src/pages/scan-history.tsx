@@ -140,7 +140,7 @@ export default function ScanHistory() {
                     <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 overflow-hidden">
                       {(scan.imageHash || (scan as any).image_hash) ? (
                         <img
-                          src={`/api/scan-images/${scan.imageHash || (scan as any).image_hash}`}
+                          src={`${window.location.origin}/api/scan-images/${scan.imageHash || (scan as any).image_hash}`}
                           alt="Scanned item"
                           className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
                           title={`Scanned image: ${(scan.imageHash || (scan as any).image_hash)?.substring(0, 12)}...`}
