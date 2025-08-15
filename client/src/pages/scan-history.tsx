@@ -45,26 +45,45 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
           let dataUrl = e.target.result as string;
           console.log(`📋 Data URL prefix: ${dataUrl.substring(0, 50)}...`);
           
-          // Client-side double-encoding detection and fix
-          if (dataUrl.includes('base64,ZGF0YTppbWFnZS9qcGVnO2Jhc2U')) {
-            try {
+          // Client-side corruption detection and fix
+          try {
+            const base64Part = dataUrl.split(',')[1];
+            
+            // Check for double-encoded data URL pattern
+            if (base64Part && (base64Part.startsWith('ZGF0YTppbWFnZS9qcGVn') || base64Part.startsWith('ZGF0YTppbWFnZS9wbmc'))) {
               console.log(`🔧 CLIENT: Detected double-encoded data URL, attempting fix...`);
-              // Extract the base64 part and decode it to get the original data URL
-              const base64Part = dataUrl.split(',')[1];
               const decodedContent = atob(base64Part);
               console.log(`🔧 CLIENT: Decoded content starts with: ${decodedContent.substring(0, 30)}`);
               
               if (decodedContent.startsWith('data:image/')) {
-                // Extract the actual base64 data from the decoded data URL
                 const actualBase64 = decodedContent.split(',')[1];
                 if (actualBase64) {
                   dataUrl = `data:image/jpeg;base64,${actualBase64}`;
-                  console.log(`🔧 CLIENT: Fixed data URL, new prefix: ${dataUrl.substring(0, 50)}...`);
+                  console.log(`🔧 CLIENT: Fixed double-encoded data URL`);
                 }
               }
-            } catch (decodeError) {
-              console.error(`❌ CLIENT: Failed to fix double encoding:`, decodeError);
             }
+            // Check for other corruption patterns - base64 that starts with suspicious patterns
+            else if (base64Part && (base64Part.startsWith('LzlqLzR') || base64Part.startsWith('LzlqLzJ'))) {
+              // These patterns suggest JPEG data that might be corrupted - try to validate
+              console.log(`🔧 CLIENT: Checking potentially corrupted JPEG data...`);
+              
+              // Try to decode and see if it's valid base64
+              try {
+                atob(base64Part);
+                console.log(`🔧 CLIENT: Base64 appears valid for JPEG starting with ${base64Part.substring(0, 10)}`);
+              } catch (b64Error) {
+                console.log(`❌ CLIENT: Invalid base64 detected, attempting cleanup...`);
+                // Try to clean up the base64 - remove any non-base64 characters
+                const cleanBase64 = base64Part.replace(/[^A-Za-z0-9+/=]/g, '');
+                if (cleanBase64 !== base64Part) {
+                  dataUrl = `data:image/jpeg;base64,${cleanBase64}`;
+                  console.log(`🔧 CLIENT: Cleaned base64 data`);
+                }
+              }
+            }
+          } catch (fixError) {
+            console.error(`❌ CLIENT: Error during corruption fix:`, fixError);
           }
           
           // Test if the image can actually be loaded by creating an Image object
@@ -76,7 +95,17 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
           };
           testImage.onerror = (err) => {
             console.error(`❌ Image validation failed for hash: ${imageHash.substring(0, 12)}...`, err);
-            setError('Corrupted image data');
+            
+            // Try to create a fresh data URL from the raw blob instead of using FileReader result
+            console.log(`🔧 CLIENT: Creating fresh data URL from blob...`);
+            try {
+              const blobUrl = URL.createObjectURL(blob);
+              setImageSrc(blobUrl);
+              console.log(`🔧 CLIENT: Using blob URL instead of data URL`);
+            } catch (blobError) {
+              console.error(`❌ CLIENT: Blob URL creation failed:`, blobError);
+              setError('Image data corrupted');
+            }
             setLoading(false);
           };
           testImage.src = dataUrl;
@@ -106,7 +135,7 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
     
     // Cleanup
     return () => {
-      if (imageSrc) {
+      if (imageSrc && imageSrc.startsWith('blob:')) {
         URL.revokeObjectURL(imageSrc);
       }
     };
