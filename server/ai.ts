@@ -68,6 +68,8 @@ export async function identifyFurniture(
   console.log('🎯🎯🎯 AI.TS IDENTIFY FUNCTION CALLED - VERSION 19:40 UTC 🎯🎯🎯');
   console.log('Starting AI identification process...');
   console.log('Base64 image length:', base64Image.length);
+  console.log('User ID for scan:', userId);
+  console.log('Location data:', location, detailedLocation ? 'with details' : 'no details');
   
   // Validate base64 image data
   if (!base64Image || base64Image.length < 100) {
@@ -142,7 +144,8 @@ MANDATORY RULE: If you see an item that looks similar to any of the corrected it
   while (attempts < maxAttempts) {
     try {
       attempts++;
-      console.log(`Anthropic API attempt ${attempts}/${maxAttempts}...`);
+      console.log(`🔥 Anthropic API attempt ${attempts}/${maxAttempts}...`);
+      console.log(`📊 API call details: Model=${DEFAULT_MODEL_STR}, UserID=${userId}`);
       
       const response = await anthropic.messages.create({
       // "claude-sonnet-4-20250514"
