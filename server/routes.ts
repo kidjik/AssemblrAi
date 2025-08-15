@@ -92,12 +92,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.error("Error initializing affiliate programs:", error);
   }
 
-  // Auth middleware
+  // Auth middleware - Replit Auth with session management
   await setupAuth(app);
-  
-  // Initialize simple auth (session-based) for compatibility
-  const { setupSimpleAuth } = await import("./simpleAuth.js");
-  setupSimpleAuth(app);
 
   // Password Authentication Routes
   app.post('/api/auth/register', async (req, res) => {
@@ -222,7 +218,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Note: /api/auth/user is handled in simpleAuth.ts to avoid conflicts
+  // Unified auth endpoint supporting JWT, Replit Auth, and local sessions
+  app.get('/api/auth/user', async (req: any, res) => {
+    try {
+      let userId = null;
+      
+      // Try JWT authentication first
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.substring(7);
+        const decoded = verifyToken(token);
+        if (decoded) {
+          userId = decoded.id;
+          console.log('✅ JWT authentication successful for user:', userId);
+        } else {
+          console.log('❌ JWT verification failed: Invalid or expired token');
+        }
+      }
+      
+      // Check for Replit Auth session
+      if (!userId && req.user && req.user.claims) {
+        userId = req.user.claims.sub;
+        console.log('✅ Replit Auth session found for user:', userId);
+      }
+      
+      // Fall back to simple session authentication
+      if (!userId && req.session && req.session.userId) {
+        userId = req.session.userId;
+        console.log('✅ Session authentication successful for user:', userId);
+      }
+      
+      if (!userId) {
+        console.log('❌ No authentication found (no JWT, Replit session, or local session)');
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user || !user.isActive) {
+        console.log('❌ User not found or inactive:', userId);
+        return res.status(401).json({ message: 'Unauthorized' });
+      }
+
+      console.log('✅ User authentication successful:', user.email);
+      res.json({
+        id: user.id,
+        email: user.email,
+        username: user.username,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        authProvider: user.authProvider,
+        isActive: user.isActive
+      });
+    } catch (error) {
+      console.error('Authentication error:', error);
+      res.status(500).json({ message: 'Authentication failed' });
+    }
+  });
 
   // Video upload endpoint
   app.post("/api/upload-video", isAuthenticated, (req, res) => {

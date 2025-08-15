@@ -24,6 +24,12 @@ export function setupSimpleAuth(app: Express) {
       maxAge: sessionTtl,
     },
   }));
+  
+  addSimpleAuthRoutes(app);
+}
+
+// Function to add auth routes without setting up session middleware
+export function addSimpleAuthRoutes(app: Express) {
 
   // Simple login endpoint
   app.post('/api/auth/simple-login', async (req: any, res) => {
@@ -60,60 +66,7 @@ export function setupSimpleAuth(app: Express) {
     }
   });
 
-  // Get current user - support both session and JWT auth
-  app.get('/api/auth/user', async (req: any, res) => {
-    try {
-      let userId = null;
-      
-      // Try JWT authentication first
-      const authHeader = req.headers.authorization;
-      if (authHeader && authHeader.startsWith('Bearer ')) {
-        const token = authHeader.substring(7);
-        const decoded = verifyToken(token);
-        if (decoded) {
-          userId = decoded.id;
-          console.log('✅ JWT authentication successful for user:', userId);
-        } else {
-          console.log('❌ JWT verification failed: Invalid or expired token');
-        }
-      }
-      
-      // Fall back to session authentication
-      if (!userId && req.session.userId) {
-        userId = req.session.userId;
-        console.log('✅ Session authentication successful for user:', userId);
-      }
-      
-      if (!userId) {
-        console.log('❌ No authentication found (no JWT or session)');
-        return res.status(401).json({ message: 'Unauthorized' });
-      }
-
-      const user = await storage.getUser(userId);
-      if (!user || !user.isActive) {
-        if (req.session.userId) {
-          req.session.destroy(() => {});
-        }
-        console.log('❌ User not found or inactive:', userId);
-        return res.status(401).json({ message: 'Unauthorized' });
-      }
-
-      console.log('✅ User authentication successful:', user.email);
-      res.json({
-        id: user.id,
-        email: user.email,
-        username: user.username,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        role: user.role,
-        authProvider: user.authProvider,
-        isActive: user.isActive
-      });
-    } catch (error) {
-      console.error('Get user error:', error);
-      res.status(500).json({ error: 'Failed to get user' });
-    }
-  });
+  // Note: /api/auth/user endpoint is now handled in main routes.ts
 
   // Logout endpoint
   app.post('/api/auth/logout', (req: any, res) => {
