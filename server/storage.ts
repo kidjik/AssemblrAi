@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, identificationFeedback, feedbackAlternatives, scanHistory, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type ScanHistory, type InsertScanHistory } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql, isNotNull } from "drizzle-orm";
@@ -1013,7 +1013,34 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Scan History operations
+  // AI Scan Results operations  
+  async createAiScanResult(scanResultData: InsertAiScanResult): Promise<AiScanResult> {
+    try {
+      const [newScanResult] = await db
+        .insert(aiScanResults)
+        .values(scanResultData)
+        .returning();
+      return newScanResult;
+    } catch (error) {
+      console.error("Database error in createAiScanResult:", error);
+      throw error;
+    }
+  }
+
+  async getAiScanResultsByUser(userId: string): Promise<AiScanResult[]> {
+    try {
+      return await db
+        .select()
+        .from(aiScanResults)
+        .where(eq(aiScanResults.userId, userId))
+        .orderBy(desc(aiScanResults.createdAt));
+    } catch (error) {
+      console.error("Database error in getAiScanResultsByUser:", error);
+      throw error;
+    }
+  }
+
+  // Scan History operations (legacy support)
   async createScanHistory(scanHistoryData: InsertScanHistory): Promise<ScanHistory> {
     try {
       const [newScanHistory] = await db
