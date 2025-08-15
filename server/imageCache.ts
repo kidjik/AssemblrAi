@@ -171,10 +171,14 @@ export class ImageCacheService {
         .toBuffer();
       
       console.log(`🖼️ Created thumbnail: ${buffer.length} bytes → ${thumbnail.length} bytes (${Math.round((1 - thumbnail.length/buffer.length) * 100)}% reduction)`);
-      return thumbnail.toString('base64');
+      
+      // Create a proper data URL that won't get corrupted
+      const dataUrl = `data:image/jpeg;base64,${thumbnail.toString('base64')}`;
+      console.log(`📸 Created proper data URL thumbnail (${dataUrl.length} chars)`);
+      return dataUrl;
     } catch (error) {
       console.error('Error creating thumbnail:', error);
-      return '';
+      return ''; // Return empty string on error
     }
   }
 
@@ -354,10 +358,10 @@ export class ImageCacheService {
         if (Buffer.isBuffer(cachedEntry.imageData)) {
           console.log(`🔧 Image data is Buffer (${cachedEntry.imageData.length} bytes)`);
           
-          // Check if the buffer contains base64 text (starts with "/9j/" or similar JPEG signatures)
+          // Check if the buffer contains base64 text (legacy corrupted data)
           const bufferAsString = cachedEntry.imageData.toString('utf8');
           if (bufferAsString.startsWith('/9j/') || bufferAsString.startsWith('LzlqLz') || bufferAsString.match(/^[A-Za-z0-9+/]+=*$/)) {
-            console.log(`🔧 Buffer contains base64 text, returning as proper binary JPEG...`);
+            console.log(`🔧 Buffer contains base64 text (legacy), converting to binary JPEG...`);
             try {
               const binaryData = Buffer.from(bufferAsString, 'base64');
               console.log(`🔧 Converted base64 (${bufferAsString.length} chars) to binary (${binaryData.length} bytes)`);
@@ -369,10 +373,40 @@ export class ImageCacheService {
             }
           }
           
-          // If buffer doesn't start with base64 signatures, assume it's already binary
+          // Check if this is already a proper data URL
+          if (bufferAsString.startsWith('data:image/')) {
+            console.log(`🔧 Found proper data URL, extracting base64 part...`);
+            const base64Part = bufferAsString.split(',')[1];
+            if (base64Part) {
+              try {
+                const binaryData = Buffer.from(base64Part, 'base64');
+                console.log(`🔧 Extracted data URL: ${bufferAsString.length} chars → ${binaryData.length} bytes`);
+                return binaryData;
+              } catch (error) {
+                console.error(`❌ Failed to decode data URL:`, error);
+              }
+            }
+          }
+          
+          // If buffer doesn't match any known pattern, return as-is
           return cachedEntry.imageData;
         } else if (typeof cachedEntry.imageData === 'string') {
-          console.log(`🔧 Image data is base64 string (${cachedEntry.imageData.length} chars)`);
+          console.log(`🔧 Image data is string (${cachedEntry.imageData.length} chars)`);
+          
+          // Handle proper data URLs first
+          if (cachedEntry.imageData.startsWith('data:image/')) {
+            console.log(`🔧 Found proper data URL, extracting base64 part...`);
+            const base64Part = cachedEntry.imageData.split(',')[1];
+            if (base64Part) {
+              try {
+                const binaryData = Buffer.from(base64Part, 'base64');
+                console.log(`🔧 Converted data URL to binary: ${cachedEntry.imageData.length} chars → ${binaryData.length} bytes`);
+                return binaryData;
+              } catch (error) {
+                console.error(`❌ Failed to decode data URL:`, error);
+              }
+            }
+          }
           
           try {
             let imageDataStr = cachedEntry.imageData;

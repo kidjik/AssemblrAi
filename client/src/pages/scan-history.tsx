@@ -47,6 +47,7 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
       if (arrayBuffer.byteLength >= 2 && dataView.getUint8(0) === 0xFF && dataView.getUint8(1) === 0xD8) {
         console.log(`🔧 CLIENT: Binary JPEG detected - using blob URL directly`);
         const blobUrl = URL.createObjectURL(blob);
+        console.log(`🔗 Created blob URL: ${blobUrl}`);
         setImageSrc(blobUrl);
         setLoading(false);
         console.log(`✅ Binary JPEG loaded for hash: ${imageHash.substring(0, 12)}...`);
