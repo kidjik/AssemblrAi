@@ -1,4 +1,5 @@
 import { createHash } from 'crypto';
+import sharp from 'sharp';
 import { db } from './db';
 import { imageCacheEntries, cacheStatistics, aiScanResults, type InsertImageCacheEntry, type ImageCacheEntry, type InsertAiScanResult } from '@shared/schema';
 import { eq, and, or, gt, isNotNull, lt, desc, sql } from 'drizzle-orm';
@@ -154,11 +155,22 @@ export class ImageCacheService {
   /**
    * Create a small thumbnail from image buffer for storage
    */
-  private createThumbnail(buffer: Buffer): string {
+  private async createThumbnail(buffer: Buffer): Promise<string> {
     try {
-      // Store the image as base64 for thumbnails
-      // In production, you'd resize this to a small thumbnail (e.g., 150x150)
-      return buffer.toString('base64');
+      // Create a proper thumbnail using sharp - resize to 150x150 with good compression
+      const thumbnail = await sharp(buffer)
+        .resize(150, 150, { 
+          fit: 'cover',
+          position: 'center'
+        })
+        .jpeg({ 
+          quality: 85,
+          progressive: true 
+        })
+        .toBuffer();
+      
+      console.log(`🖼️ Created thumbnail: ${buffer.length} bytes → ${thumbnail.length} bytes (${Math.round((1 - thumbnail.length/buffer.length) * 100)}% reduction)`);
+      return thumbnail.toString('base64');
     } catch (error) {
       console.error('Error creating thumbnail:', error);
       return '';
@@ -189,7 +201,7 @@ export class ImageCacheService {
         imageSize: imageData.buffer.length,
         imageWidth: imageData.width || null,
         imageHeight: imageData.height || null,
-        imageData: this.createThumbnail(imageData.buffer),
+        imageData: await this.createThumbnail(imageData.buffer),
         mimeType: 'image/jpeg',
         identificationResult: result.identificationResult,
         webResults: result.webResults || null,
