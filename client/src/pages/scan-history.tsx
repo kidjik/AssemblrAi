@@ -23,22 +23,38 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
     if (!imageHash) return;
     
     setLoading(true);
+    setError(null);
+    
     // Use fetch to get the image data directly
-    fetch(`/api/scan-images/${imageHash}`, {
-      method: 'GET',
-      headers: {
-        'Accept': 'image/*',
-      }
-    })
-    .then(response => {
+    fetch(`/api/scan-images/${imageHash}`)
+    .then(async response => {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
-      return response.blob();
-    })
-    .then(blob => {
+      
+      const blob = await response.blob();
       console.log(`📊 Blob details: size=${blob.size}, type=${blob.type}`);
-      // Convert blob to data URL using FileReader for better compatibility
+      
+      if (blob.size === 0) {
+        throw new Error('Empty image data');
+      }
+      
+      // Check if this is binary JPEG data by examining the first bytes
+      const arrayBuffer = await blob.arrayBuffer();
+      const dataView = new DataView(arrayBuffer);
+      
+      // Check for JPEG signature (FF D8)
+      if (arrayBuffer.byteLength >= 2 && dataView.getUint8(0) === 0xFF && dataView.getUint8(1) === 0xD8) {
+        console.log(`🔧 CLIENT: Binary JPEG detected - using blob URL directly`);
+        const blobUrl = URL.createObjectURL(blob);
+        setImageSrc(blobUrl);
+        setLoading(false);
+        console.log(`✅ Successfully loaded binary JPEG for hash: ${imageHash.substring(0, 12)}...`);
+        return;
+      }
+      
+      // If not binary, it might be base64 text - convert using FileReader
+      console.log(`🔧 CLIENT: Not binary JPEG, trying as base64 text...`);
       const reader = new FileReader();
       reader.onload = (e) => {
         if (e.target?.result) {
