@@ -45,15 +45,13 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
       
       // Check for JPEG signature (FF D8)
       if (arrayBuffer.byteLength >= 2 && dataView.getUint8(0) === 0xFF && dataView.getUint8(1) === 0xD8) {
-        console.log(`🔧 CLIENT: Binary JPEG detected (${dataView.getUint8(0).toString(16)} ${dataView.getUint8(1).toString(16)}) - using blob URL directly`);
+        console.log(`🔧 CLIENT: Binary JPEG detected - using blob URL directly`);
         const blobUrl = URL.createObjectURL(blob);
         setImageSrc(blobUrl);
         setLoading(false);
-        console.log(`✅ Successfully loaded binary JPEG for hash: ${imageHash.substring(0, 12)}...`);
+        console.log(`✅ Binary JPEG loaded for hash: ${imageHash.substring(0, 12)}...`);
         return;
       }
-      
-      console.log(`🔧 CLIENT: First bytes are: ${dataView.getUint8(0).toString(16)} ${dataView.getUint8(1).toString(16)} (not JPEG signature)`);
       
       // If not binary, it might be base64 text - convert using FileReader
       console.log(`🔧 CLIENT: Not binary JPEG, trying as base64 text...`);
