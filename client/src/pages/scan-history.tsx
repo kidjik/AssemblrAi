@@ -148,9 +148,29 @@ export default function ScanHistory() {
                             console.log(`✅ Image loaded successfully for hash: ${(scan.imageHash || (scan as any).image_hash)?.substring(0, 12)}...`);
                           }}
                           onError={(e) => {
-                            console.error(`❌ Image load failed for hash: ${(scan.imageHash || (scan as any).image_hash)?.substring(0, 12)}...`);
-                            // Fallback to gradient background with info message
                             const target = e.target as HTMLImageElement;
+                            const imageUrl = target.src;
+                            const hash = (scan.imageHash || (scan as any).image_hash)?.substring(0, 12);
+                            
+                            console.error(`❌ Image load failed for hash: ${hash}...`);
+                            console.error(`❌ Failed URL: ${imageUrl}`);
+                            console.error(`❌ Error details:`, e);
+                            
+                            // Test the URL directly
+                            fetch(imageUrl)
+                              .then(response => {
+                                console.log(`🔍 Direct fetch status: ${response.status} for hash ${hash}`);
+                                console.log(`🔍 Response headers:`, [...response.headers.entries()]);
+                                return response.blob();
+                              })
+                              .then(blob => {
+                                console.log(`🔍 Blob size: ${blob.size} bytes, type: ${blob.type} for hash ${hash}`);
+                              })
+                              .catch(fetchErr => {
+                                console.error(`🔍 Direct fetch failed for hash ${hash}:`, fetchErr);
+                              });
+                            
+                            // Fallback to gradient background with info message
                             target.style.display = 'none';
                             const parent = target.parentElement;
                             if (parent) {
@@ -161,11 +181,11 @@ export default function ScanHistory() {
                                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                                     </svg>
-                                    <div class="text-xs font-medium">Loading Issue</div>
+                                    <div class="text-xs font-medium">Debug Mode</div>
                                   </div>
                                 </div>
                               `;
-                              parent.title = "Image failed to load - check console for details";
+                              parent.title = `Debug: ${imageUrl}`;
                             }
                           }}
                         />
