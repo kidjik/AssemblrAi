@@ -485,6 +485,8 @@ export const imageCacheEntries = pgTable("image_cache_entries", {
   imageSize: integer("image_size"), // Image file size in bytes
   imageWidth: integer("image_width"), // Original image width
   imageHeight: integer("image_height"), // Original image height
+  imageData: text("image_data"), // Base64 encoded image data for thumbnails
+  mimeType: varchar("mime_type", { length: 50 }).default('image/jpeg'), // Image MIME type
   identificationResult: jsonb("identification_result").notNull(), // Cached AI response
   webResults: jsonb("web_results"), // Cached web search results
   matches: jsonb("matches"), // Cached database matches

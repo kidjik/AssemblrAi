@@ -452,12 +452,28 @@ export default function AdminScanAnalytics() {
                         <TableCell>
                           <div className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-md flex items-center justify-center border overflow-hidden">
                             {((scan as any).imageHash || (scan as any).image_hash) ? (
-                              <div 
-                                className="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-500 to-blue-500 text-white cursor-pointer hover:from-purple-600 hover:to-blue-600 transition-colors"
+                              <img
+                                src={`/api/scan-images/${(scan as any).imageHash || (scan as any).image_hash}`}
+                                alt="Scan thumbnail"
+                                className="w-full h-full object-cover rounded-md cursor-pointer hover:opacity-90 transition-opacity"
                                 title={`Scan photo: ${((scan as any).imageHash || (scan as any).image_hash)?.substring(0, 12)}...`}
-                              >
-                                <Camera className="h-3 w-3" />
-                              </div>
+                                onError={(e) => {
+                                  // Fallback to gradient background if image fails to load
+                                  const target = e.target as HTMLImageElement;
+                                  target.style.display = 'none';
+                                  const parent = target.parentElement;
+                                  if (parent) {
+                                    parent.innerHTML = `
+                                      <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-500 to-blue-500 text-white">
+                                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        </svg>
+                                      </div>
+                                    `;
+                                  }
+                                }}
+                              />
                             ) : (
                               <div title="No image available">
                                 <Package className="h-4 w-4 text-gray-400" />
