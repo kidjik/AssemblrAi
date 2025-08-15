@@ -22,8 +22,8 @@ import {
   type LoginData
 } from "@shared/schema";
 import { z } from "zod";
-import { setupAuth, isAuthenticated } from "./replitAuth";
-import { authenticate, authorize, hashPassword, verifyPassword, generateToken, verifyToken, USER_ROLES } from "./auth";
+import { setupAuth } from "./replitAuth";
+import { authenticate, authorize, hashPassword, verifyPassword, generateToken, verifyToken, USER_ROLES, isAuthenticated } from "./auth";
 import jwt from 'jsonwebtoken';
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos, searchTrendingFurniture } from "./webSearch.js";
