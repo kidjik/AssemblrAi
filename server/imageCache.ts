@@ -95,12 +95,12 @@ export class ImageCacheService {
           
           // Apply user corrections to the cached result
           let correctedResult = {
-            identificationResult: { ...cachedEntry.identificationResult },
+            identificationResult: cachedEntry.identificationResult ? { ...cachedEntry.identificationResult } : null,
             webResults: cachedEntry.webResults || undefined,
             matches: cachedEntry.matches || undefined
           };
           
-          if (correctedResult.identificationResult) {
+          if (correctedResult.identificationResult && cachedEntry.identificationResult) {
             if (correction.userUpdatedBrand) {
               correctedResult.identificationResult.brand = correction.userUpdatedBrand.trim();
             }
@@ -108,14 +108,17 @@ export class ImageCacheService {
               correctedResult.identificationResult.model = correction.userUpdatedModel.trim();
             }
             if (correction.userUpdatedBrand || correction.userUpdatedModel) {
-              correctedResult.identificationResult.name = `${correction.userUpdatedBrand?.trim() || correctedResult.identificationResult.brand} ${correction.userUpdatedModel?.trim() || correctedResult.identificationResult.model}`.trim();
+              const currentBrand = correctedResult.identificationResult.brand || '';
+              const currentModel = correctedResult.identificationResult.model || '';
+              correctedResult.identificationResult.name = `${correction.userUpdatedBrand?.trim() || currentBrand} ${correction.userUpdatedModel?.trim() || currentModel}`.trim();
               
               // Update the description to reflect the corrected brand/model
-              const correctedBrand = correction.userUpdatedBrand?.trim() || correctedResult.identificationResult.brand;
-              const correctedModel = correction.userUpdatedModel?.trim() || correctedResult.identificationResult.model;
+              const correctedBrand = correction.userUpdatedBrand?.trim() || currentBrand;
+              const correctedModel = correction.userUpdatedModel?.trim() || currentModel;
+              const productType = correctedResult.identificationResult.productType || 'product';
               
               // Create a generic description that matches the corrected brand/model
-              correctedResult.identificationResult.description = `${correctedResult.identificationResult.productType === 'electronics' ? 'Electronic device' : 'Product'} identified as ${correctedBrand}${correctedModel ? ` ${correctedModel}` : ''} based on user correction. Original AI identification has been updated with user-provided accurate brand and model information.`;
+              correctedResult.identificationResult.description = `${productType === 'electronics' ? 'Electronic device' : 'Product'} identified as ${correctedBrand}${correctedModel ? ` ${correctedModel}` : ''} based on user correction. Original AI identification has been updated with user-provided accurate brand and model information.`;
             }
           }
           
