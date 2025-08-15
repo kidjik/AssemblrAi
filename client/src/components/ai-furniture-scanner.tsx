@@ -518,8 +518,13 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       }
 
       const result = await response.json();
-      console.log('SUCCESS - AI identification result received');
-      console.log('Identification:', result.identification);
+      console.log('🎉 SUCCESS - AI identification result received');
+      console.log('📋 Full result object:', JSON.stringify(result, null, 2));
+      console.log('🔍 Identification details:', result.identification);
+      
+      if (!result || !result.identification) {
+        throw new Error('❌ Invalid response: Missing identification data');
+      }
       
       // Check if QR code was detected
       if (result.identification?.productType === 'qr-code' || result.identification?.name === 'QR_CODE_DETECTED') {
