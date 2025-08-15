@@ -7,9 +7,16 @@ AssemblrAI is a full-stack web application that uses AI-powered product scanning
 Preferred communication style: Simple, everyday language.
 Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the application. The app is an innovative mobile platform that uses advanced AI scanning through phone cameras to identify household goods (furniture, appliances, fixtures), provide purchase links, and generate step-by-step video instructions for assembly or installation. Perfect for home decorating, renovations, and furniture assembly needs.
 
-## Recent Updates (January 14, 2025)
+## Recent Updates (January 15, 2025)
 
-### AI Price Estimation Disabled (Latest)
+### Authentication System Fixed (Latest)
+- **RESOLVED JWT authentication errors** that were causing 401 "Unauthorized" responses
+- Fixed conflicting authentication endpoints between JWT and session-based systems
+- Consolidated authentication to support both JWT tokens and Replit Auth sessions
+- Users can now authenticate successfully without backend errors
+- Debugging logs show proper authentication flow for troubleshooting
+
+### AI Price Estimation Disabled
 - **DISABLED ALL AI PRICE ESTIMATIONS** to prevent expensive API costs ($0.80/day)
 - Updated `estimateFurniturePrice()` function to return `null` immediately instead of making Anthropic API calls
 - Frontend properly handles null price estimates by showing "Click for pricing" links to retailers
