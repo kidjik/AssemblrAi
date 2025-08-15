@@ -114,9 +114,23 @@ export default function ScanHistory() {
 
   const updateScanMutation = useMutation({
     mutationFn: async ({ scanId, updates }: { scanId: number; updates: UpdateScanData }) => {
-      return await apiRequest(`/api/scan-history/${scanId}`, 'PUT', updates);
+      console.log('🔄 Attempting to update scan:', { scanId, updates });
+      
+      // Check authentication token
+      const token = localStorage.getItem("authToken");
+      console.log('🔑 Auth token present:', !!token);
+      
+      try {
+        const result = await apiRequest(`/api/scan-history/${scanId}`, 'PUT', updates);
+        console.log('✅ Update successful:', result);
+        return result;
+      } catch (error: any) {
+        console.error('❌ Update failed:', error);
+        throw error;
+      }
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log('✅ Mutation success, invalidating cache');
       queryClient.invalidateQueries({ queryKey: ['/api/scan-history'] });
       toast({
         title: "Updated Successfully",
@@ -126,10 +140,19 @@ export default function ScanHistory() {
       setSelectedScan(null);
       setUpdateData({});
     },
-    onError: (error) => {
+    onError: (error: any) => {
+      console.error('❌ Mutation error:', error);
+      let errorMessage = "Failed to update scan information.";
+      
+      if (error.message && error.message.includes('401')) {
+        errorMessage = "Authentication required. Please refresh the page and try again.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
       toast({
-        title: "Update Failed",
-        description: error.message || "Failed to update scan information.",
+        title: "Update Failed", 
+        description: errorMessage,
         variant: "destructive",
       });
     },
