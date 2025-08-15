@@ -41,7 +41,9 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
       const reader = new FileReader();
       reader.onload = (e) => {
         if (e.target?.result) {
-          setImageSrc(e.target.result as string);
+          const dataUrl = e.target.result as string;
+          console.log(`📋 Data URL prefix: ${dataUrl.substring(0, 50)}...`);
+          setImageSrc(dataUrl);
           console.log(`✅ Successfully loaded thumbnail for hash: ${imageHash.substring(0, 12)}...`);
         } else {
           console.error(`❌ FileReader failed for hash: ${imageHash.substring(0, 12)}...`);
