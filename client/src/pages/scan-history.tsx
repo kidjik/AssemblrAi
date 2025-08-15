@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { Clock, Edit, ExternalLink, Package, Star, Camera } from 'lucide-react';
+import { Clock, Edit, ExternalLink, Package, Star, Camera, ThumbsDown } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import type { AiScanResult } from '@shared/schema';
 
