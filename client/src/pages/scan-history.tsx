@@ -210,15 +210,31 @@ export default function ScanHistory() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-4xl">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-3">
-          <Camera className="h-7 w-7 text-purple-600" />
-          Scan History
-        </h1>
-        <p className="text-gray-600 dark:text-gray-400 mt-1">
-          View and update your AI scan results with product information you found online
-        </p>
+    <div className="container mx-auto px-4 py-6 max-w-7xl">
+      <div className="mb-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-3 mb-2">
+              <div className="p-2 bg-gradient-to-br from-purple-500 to-blue-600 rounded-xl">
+                <Camera className="h-7 w-7 text-white" />
+              </div>
+              Scan History
+            </h1>
+            <p className="text-gray-600 dark:text-gray-400">
+              Your AI-powered product identification history with correction tools
+            </p>
+          </div>
+          {scanHistory && scanHistory.length > 0 && (
+            <div className="text-right">
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                {scanHistory.length}
+              </div>
+              <div className="text-sm text-gray-500 dark:text-gray-400">
+                Total Scans
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {!scanHistory || scanHistory.length === 0 ? (
@@ -238,113 +254,120 @@ export default function ScanHistory() {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {scanHistory.map((scan: AiScanResult) => (
-            <Card key={scan.id} className="hover:shadow-lg transition-shadow duration-200">
-              <CardContent className="p-6">
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                  {/* Image thumbnail */}
-                  <div className="flex-shrink-0 self-start">
-                    <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 overflow-hidden">
-                      {(scan.imageHash || (scan as any).image_hash) ? (
-                        <ThumbnailImage 
-                          imageHash={scan.imageHash || (scan as any).image_hash} 
-                          alt="Scanned item"
-                          className="w-full h-full object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
-                        />
-                      ) : (
-                        <div 
-                          className="w-full h-full flex items-center justify-center"
-                          title="No image available"
-                        >
-                          <Package className="h-6 w-6 text-gray-400" />
-                        </div>
-                      )}
-                    </div>
+            <Card key={scan.id} className="hover:shadow-xl transition-all duration-300 hover:scale-105 overflow-hidden border-0 shadow-md">
+              <CardContent className="p-0">
+                {/* Hero Image Section */}
+                <div className="relative">
+                  <div className="w-full h-48 bg-gradient-to-br from-purple-500 via-blue-500 to-indigo-600 flex items-center justify-center overflow-hidden">
+                    {(scan.imageHash || (scan as any).image_hash) ? (
+                      <ThumbnailImage 
+                        imageHash={scan.imageHash || (scan as any).image_hash} 
+                        alt="Scanned item"
+                        className="w-full h-full object-cover cursor-pointer hover:scale-110 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-400 to-gray-500">
+                        <Package className="h-16 w-16 text-white opacity-80" />
+                      </div>
+                    )}
                   </div>
-                  
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white truncate">
-                        {scan.userUpdatedBrand && scan.userUpdatedModel 
-                          ? `${scan.userUpdatedBrand} ${scan.userUpdatedModel}`
-                          : scan.identifiedName
-                        }
-                      </h3>
-                      <Badge 
-                        variant="secondary"
-                        className="flex items-center gap-1 text-xs"
-                      >
-                        <Star className="h-3 w-3" />
-                        {Math.round(parseFloat(scan.confidence) * 100)}%
-                      </Badge>
-                    </div>
-                    
-                    <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400 mb-3">
-                      <span className="flex items-center gap-1">
-                        <Clock className="h-4 w-4" />
-                        {scan.createdAt ? format(new Date(scan.createdAt), 'MMM d, yyyy h:mm a') : 'Unknown date'}
-                      </span>
-                      <Badge variant="outline" className="text-xs">
+                  {/* Confidence badge overlay */}
+                  <div className="absolute top-3 right-3">
+                    <Badge 
+                      className={`text-xs font-bold ${
+                        parseFloat(scan.confidence) > 0.8 
+                          ? 'bg-green-500 hover:bg-green-600' 
+                          : parseFloat(scan.confidence) > 0.6 
+                          ? 'bg-yellow-500 hover:bg-yellow-600' 
+                          : 'bg-red-500 hover:bg-red-600'
+                      } text-white border-0`}
+                    >
+                      <Star className="h-3 w-3 mr-1" />
+                      {Math.round(parseFloat(scan.confidence) * 100)}%
+                    </Badge>
+                  </div>
+                </div>
+
+                {/* Content Section */}
+                <div className="p-6">
+                  {/* Product Name & Category */}
+                  <div className="mb-4">
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white leading-tight mb-2">
+                      {scan.userUpdatedBrand && scan.userUpdatedModel 
+                        ? `${scan.userUpdatedBrand} ${scan.userUpdatedModel}`
+                        : scan.identifiedName
+                      }
+                    </h3>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge variant="secondary" className="text-xs font-medium">
                         {scan.category}
                       </Badge>
+                      <Badge variant="outline" className="text-xs">
+                        {scan.productType}
+                      </Badge>
+                      <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                        <Clock className="h-3 w-3" />
+                        {scan.createdAt ? format(new Date(scan.createdAt), 'MMM d') : 'Unknown'}
+                      </span>
                     </div>
-
-                    <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-2 mb-3">
-                      {scan.description}
-                    </p>
-
-                    {/* AI Identification vs User Updates */}
-                    <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 mb-3">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                        <div>
-                          <p className="font-medium text-gray-700 dark:text-gray-300 mb-1">AI Identified:</p>
-                          <p className="text-gray-600 dark:text-gray-400">
-                            {scan.identifiedBrand ? `${scan.identifiedBrand} ${scan.identifiedModel || ''}` : 'Unknown Brand'}
-                          </p>
-                        </div>
-                        {(scan.userUpdatedBrand || scan.userUpdatedModel) && (
-                          <div>
-                            <p className="font-medium text-green-700 dark:text-green-400 mb-1">Your Update:</p>
-                            <p className="text-green-600 dark:text-green-500">
-                              {scan.userUpdatedBrand} {scan.userUpdatedModel}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {scan.userNotes && (
-                      <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 mb-3">
-                        <p className="font-medium text-blue-700 dark:text-blue-400 text-sm mb-1">Your Notes:</p>
-                        <p className="text-blue-600 dark:text-blue-500 text-sm">{scan.userNotes}</p>
-                      </div>
-                    )}
-
-                    {scan.userFoundProductUrl && (
-                      <div className="flex items-center gap-2 mt-3">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => scan.userFoundProductUrl && window.open(scan.userFoundProductUrl, '_blank')}
-                        >
-                          <ExternalLink className="h-4 w-4 mr-2" />
-                          View Product
-                        </Button>
-                      </div>
-                    )}
                   </div>
 
-                  <div className="flex flex-col gap-2">
+                  {/* Description */}
+                  <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-3 mb-4">
+                    {scan.userUpdatedDescription || scan.description}
+                  </p>
+
+                  {/* Comparison Section - AI vs User */}
+                  {(scan.userUpdatedBrand || scan.userUpdatedModel) && (
+                    <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg p-3 mb-4 border border-green-200 dark:border-green-800">
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="h-2 w-2 rounded-full bg-green-500"></div>
+                        <span className="text-xs font-medium text-green-700 dark:text-green-400">User Corrected</span>
+                      </div>
+                      <div className="text-sm">
+                        <p className="text-green-800 dark:text-green-300 font-medium">
+                          {scan.userUpdatedBrand} {scan.userUpdatedModel}
+                        </p>
+                        <p className="text-gray-600 dark:text-gray-400 text-xs mt-1">
+                          Originally: {scan.identifiedBrand} {scan.identifiedModel || scan.identifiedName}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* User Notes */}
+                  {scan.userNotes && (
+                    <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 mb-4 border border-blue-200 dark:border-blue-800">
+                      <p className="text-xs font-medium text-blue-700 dark:text-blue-400 mb-1">Notes:</p>
+                      <p className="text-sm text-blue-800 dark:text-blue-300">{scan.userNotes}</p>
+                    </div>
+                  )}
+
+                  {/* Action Buttons */}
+                  <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-700">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => handleUpdateScan(scan)}
-                      className="w-full sm:w-auto"
+                      className="flex items-center gap-2 hover:bg-orange-50 hover:border-orange-300 dark:hover:bg-orange-900/20"
                     >
-                      <Edit className="h-4 w-4 mr-2" />
-                      Update Info
+                      <ThumbsDown className="h-4 w-4" />
+                      Correct AI
                     </Button>
+                    
+                    {scan.userFoundProductUrl && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => scan.userFoundProductUrl && window.open(scan.userFoundProductUrl, '_blank')}
+                        className="flex items-center gap-2 text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                        View Online
+                      </Button>
+                    )}
                   </div>
                 </div>
               </CardContent>
