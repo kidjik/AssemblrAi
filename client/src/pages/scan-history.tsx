@@ -63,23 +63,19 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
                 }
               }
             }
-            // Check for other corruption patterns - base64 that starts with suspicious patterns
-            else if (base64Part && (base64Part.startsWith('LzlqLzR') || base64Part.startsWith('LzlqLzJ'))) {
-              // These patterns suggest JPEG data that might be corrupted - try to validate
-              console.log(`🔧 CLIENT: Checking potentially corrupted JPEG data...`);
-              
-              // Try to decode and see if it's valid base64
+            // Check for raw JPEG base64 patterns (valid data that should work directly)
+            else if (base64Part && (base64Part.startsWith('/9j/') || base64Part.startsWith('LzlqLzR') || base64Part.startsWith('LzlqLzJ'))) {
+              console.log(`🔧 CLIENT: Detected raw JPEG base64 - using blob URL approach for better compatibility`);
+              // For raw JPEG data, use blob URL directly instead of data URL to avoid validation issues
               try {
-                atob(base64Part);
-                console.log(`🔧 CLIENT: Base64 appears valid for JPEG starting with ${base64Part.substring(0, 10)}`);
-              } catch (b64Error) {
-                console.log(`❌ CLIENT: Invalid base64 detected, attempting cleanup...`);
-                // Try to clean up the base64 - remove any non-base64 characters
-                const cleanBase64 = base64Part.replace(/[^A-Za-z0-9+/=]/g, '');
-                if (cleanBase64 !== base64Part) {
-                  dataUrl = `data:image/jpeg;base64,${cleanBase64}`;
-                  console.log(`🔧 CLIENT: Cleaned base64 data`);
-                }
+                const blobUrl = URL.createObjectURL(blob);
+                setImageSrc(blobUrl);
+                setLoading(false);
+                console.log(`✅ Successfully loaded thumbnail for hash: ${imageHash.substring(0, 12)}...`);
+                return; // Exit early to avoid the Image validation below
+              } catch (blobError) {
+                console.error(`❌ CLIENT: Blob URL creation failed:`, blobError);
+                // Fall through to normal validation
               }
             }
           } catch (fixError) {
