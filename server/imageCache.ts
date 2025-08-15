@@ -177,8 +177,8 @@ export class ImageCacheService {
         imageSize: imageData.buffer.length,
         imageWidth: imageData.width || null,
         imageHeight: imageData.height || null,
-        imageData: this.createThumbnail(imageData.buffer),
-        mimeType: 'image/jpeg',
+        // imageData: this.createThumbnail(imageData.buffer), // Column doesn't exist yet
+        // mimeType: 'image/jpeg', // Column doesn't exist yet
         identificationResult: result.identificationResult,
         webResults: result.webResults || null,
         matches: result.matches || null,
@@ -369,11 +369,8 @@ export class ImageCacheService {
         return null;
       }
 
-      // Check if we have stored image data
-      if (cachedEntry.imageData) {
-        console.log(`📸 Serving cached image for hash: ${imageHash.substring(0, 12)}...`);
-        return Buffer.from(cachedEntry.imageData, 'base64');
-      }
+      // For now, return null since imageData column doesn't exist yet
+      // This will trigger the fallback display in the frontend
 
       console.log(`📸 No image data stored for hash: ${imageHash.substring(0, 12)}...`);
       return null;

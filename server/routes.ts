@@ -1189,9 +1189,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('🚀 About to call identifyFurniture with userId:', userId);
       console.log('🚀 Image data first 50 chars:', image.substring(0, 50));
       console.log('🚀 Calling identifyFurniture NOW...');
-      const identification = await identifyFurniture(image, userId, location, detailedLocation, storage);
-      console.log('✓ AI identification completed:', identification);
-      console.log('🏷️ Returned brand:', identification.brand, 'name:', identification.name);
+      
+      let identification;
+      try {
+        identification = await identifyFurniture(image, userId, location, detailedLocation, storage);
+        console.log('✓ AI identification completed successfully');
+        console.log('🏷️ Returned brand:', identification.brand, 'name:', identification.name);
+        console.log('🏷️ Full identification:', JSON.stringify(identification, null, 2));
+      } catch (aiError) {
+        console.error('❌ CRITICAL: AI identification failed:', aiError);
+        throw aiError;
+      }
       
       // Get all products for matching
       console.log('Fetching products for matching...');
@@ -1234,7 +1242,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Save scan history to database
       if (userId) {
         try {
-          await storage.createScanHistory({
+          const scanHistoryData = {
             userId,
             imageHash: crypto.createHash('sha256').update(image).digest('hex'),
             scanImageUrl: '', // We don't store the full image URL for privacy
@@ -1246,11 +1254,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
             locationData: detailedLocation ? JSON.stringify(detailedLocation) : null,
             webResultsCount: webResults.length,
             localMatchesCount: matches.length
-          });
-          console.log('✅ Scan history saved to database');
+          };
+          console.log('💾 Attempting to save scan history:', scanHistoryData);
+          await storage.createScanHistory(scanHistoryData);
+          console.log('✅ Scan history saved to database successfully');
         } catch (dbError) {
-          console.error('Warning: Failed to save scan history:', (dbError as Error).message);
+          console.error('❌ CRITICAL: Failed to save scan history:', (dbError as Error).message);
+          console.error('Full error details:', dbError);
         }
+      } else {
+        console.log('⚠️ No userId - scan history will not be saved');
       }
 
       // Update the cached result with web search results and matches for complete scan tracking
