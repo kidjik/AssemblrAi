@@ -1638,10 +1638,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Serve scan images by hash - placeholder endpoint
+  // Serve scan images by hash for thumbnail display
   app.get("/api/scan-images/:imageHash", async (req, res) => {
     try {
       const { imageHash } = req.params;
+      const imageBuffer = await imageCache.getImageData(imageHash);
+      
+      if (imageBuffer) {
+        res.set('Content-Type', 'image/jpeg');
+        res.set('Cache-Control', 'public, max-age=86400'); // Cache for 24 hours
+        res.send(imageBuffer);
+      } else {
+        res.status(404).json({ message: 'Image not found' });
+      }
       
       if (!imageHash) {
         return res.status(400).json({ message: "Image hash is required" });
