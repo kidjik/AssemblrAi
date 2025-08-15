@@ -450,11 +450,18 @@ export default function AdminScanAnalytics() {
                           />
                         </TableCell>
                         <TableCell>
-                          <div className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-md flex items-center justify-center border">
-                            {(scan as any).imageHash ? (
-                              <Camera className="h-4 w-4 text-purple-600" />
+                          <div className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-md flex items-center justify-center border overflow-hidden">
+                            {((scan as any).imageHash || (scan as any).image_hash) ? (
+                              <div 
+                                className="w-full h-full flex items-center justify-center bg-gradient-to-br from-purple-500 to-blue-500 text-white cursor-pointer hover:from-purple-600 hover:to-blue-600 transition-colors"
+                                title={`Scan photo: ${((scan as any).imageHash || (scan as any).image_hash)?.substring(0, 12)}...`}
+                              >
+                                <Camera className="h-3 w-3" />
+                              </div>
                             ) : (
-                              <Package className="h-4 w-4 text-gray-400" />
+                              <div title="No image available">
+                                <Package className="h-4 w-4 text-gray-400" />
+                              </div>
                             )}
                           </div>
                         </TableCell>
