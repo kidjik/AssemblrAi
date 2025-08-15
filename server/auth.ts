@@ -67,37 +67,49 @@ export const verifyToken = (token: string): any => {
   }
 };
 
-// Authentication middleware compatible with both Express and Passport types
-export const authenticate = async (req: Request, res: Response, next: NextFunction) => {
+// Unified authentication middleware supporting JWT, Replit Auth, and local sessions
+export const isAuthenticated = async (req: any, res: Response, next: NextFunction) => {
   try {
-    // Check session-based authentication first (Replit Auth)
-    if (req.isAuthenticated && req.isAuthenticated() && req.user) {
-      // For Replit Auth, user data comes from session
-      return next();
-    }
-
-    // Fall back to JWT token authentication
+    let userId = null;
+    
+    // Method 1: Try JWT authentication first
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({ message: 'Access token required' });
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.substring(7);
+      const decoded = verifyToken(token);
+      if (decoded) {
+        userId = decoded.id;
+        console.log('🔐 JWT authentication successful for user:', userId);
+      }
     }
-
-    const token = authHeader.substring(7);
-    const decoded = verifyToken(token);
     
-    if (!decoded) {
-      return res.status(401).json({ message: 'Invalid or expired token' });
+    // Method 2: Check for Replit Auth session
+    if (!userId && req.user && req.user.claims) {
+      userId = req.user.claims.sub;
+      console.log('🔐 Replit Auth session found for user:', userId);
+    }
+    
+    // Method 3: Fall back to simple session authentication
+    if (!userId && req.session && req.session.userId) {
+      userId = req.session.userId;
+      console.log('🔐 Session authentication successful for user:', userId);
+    }
+    
+    if (!userId) {
+      console.log('❌ No authentication found (no JWT, Replit session, or local session)');
+      return res.status(401).json({ message: 'Authentication required' });
     }
 
-    // Get user from database to ensure they still exist and are active
-    const user = await storage.getUser(decoded.id);
+    // Get user from database to ensure they exist, are active, and get their role
+    const user = await storage.getUser(userId);
     if (!user || !user.isActive) {
-      console.log('User lookup failed:', { userId: decoded.id, userFound: !!user, isActive: user?.isActive });
-      return res.status(401).json({ message: 'User not found or inactive' });
+      console.log('❌ User not found or inactive:', userId);
+      return res.status(401).json({ message: 'Authentication required' });
     }
-    
-    console.log('Authentication successful:', { userId: user.id, role: user.role });
 
+    console.log('✅ Authentication successful for:', user.email, 'Role:', user.role);
+
+    // Attach user data to request for use by other middleware
     req.user = {
       id: user.id,
       username: user.username || undefined,
@@ -109,10 +121,13 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
 
     next();
   } catch (error) {
-    console.error('Authentication error:', error);
+    console.error('Authentication middleware error:', error);
     return res.status(500).json({ message: 'Authentication failed' });
   }
 };
+
+// Legacy authenticate function - now just calls isAuthenticated
+export const authenticate = isAuthenticated;
 
 // Authorization middleware compatible with Express types
 export const authorize = (roles: string[]) => {
