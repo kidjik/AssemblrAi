@@ -28,8 +28,9 @@ app.use(cors({
     ? process.env.ALLOWED_ORIGINS?.split(',') || ['https://your-domain.com']
     : true,
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
+  exposedHeaders: ['Content-Type', 'Content-Length'],
 }));
 
 // Rate limiting
