@@ -348,7 +348,18 @@ export class ImageCacheService {
 
       if (cachedEntry.imageData) {
         console.log(`📸 Found image data for hash: ${imageHash.substring(0, 12)}...`);
-        return Buffer.from(cachedEntry.imageData, 'base64');
+        
+        // Handle both Buffer (bytea) and string (base64) formats
+        if (Buffer.isBuffer(cachedEntry.imageData)) {
+          console.log(`🔧 Image data is already a Buffer (${cachedEntry.imageData.length} bytes)`);
+          return cachedEntry.imageData;
+        } else if (typeof cachedEntry.imageData === 'string') {
+          console.log(`🔧 Image data is base64 string (${cachedEntry.imageData.length} chars)`);
+          return Buffer.from(cachedEntry.imageData, 'base64');
+        } else {
+          console.log(`❌ Unexpected image data type: ${typeof cachedEntry.imageData}`);
+          return null;
+        }
       } else {
         console.log(`📸 No image data stored for hash: ${imageHash.substring(0, 12)}...`);
         return null;
