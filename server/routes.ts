@@ -1243,22 +1243,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Save scan history to database
       if (userId) {
         try {
-          const scanHistoryData = {
+          const scanResultData = {
             userId,
             imageHash: crypto.createHash('sha256').update(image).digest('hex'),
-            scanImageUrl: '', // We don't store the full image URL for privacy
-            aiPredictedName: identification.name,
-            aiPredictedBrand: identification.brand,
-            aiPredictedModel: identification.model || '',
-            aiPredictedProductId: matches.length > 0 ? matches[0].id : null,
-            aiConfidenceScore: identification.confidence.toString(),
-            locationData: detailedLocation ? JSON.stringify(detailedLocation) : null,
-            webResultsCount: webResults.length,
-            localMatchesCount: matches.length
+            identifiedName: identification.name,
+            identifiedBrand: identification.brand || 'Unknown',
+            identifiedModel: identification.model || 'Unknown',
+            category: identification.category,
+            productType: identification.productType,
+            confidence: identification.confidence.toString(),
+            description: identification.description,
+            tagFound: identification.tagFound || false,
+            serialNumber: identification.serialNumber || 'None visible',
+            searchTerms: identification.searchTerms,
+            userLocation: location || 'US',
+            detailedLocation: detailedLocation,
+            imageQualityPassed: true,
+            apiCostSaved: false,
+            purchaseOptionsFound: webResults.filter(r => r.source === 'purchase').length,
+            assemblyVideosFound: webResults.filter(r => ['youtube', 'manufacturer', 'tutorial'].includes(r.source)).length,
+            reviewsFound: webResults.filter(r => r.source === 'review').length,
+            matchesFound: matches.length,
+            isSuccessfulScan: true
           };
-          console.log('💾💾💾 ATTEMPTING TO SAVE SCAN HISTORY 💾💾💾');
-          console.log('Data to save:', JSON.stringify(scanHistoryData, null, 2));
-          const savedScan = await storage.createScanHistory(scanHistoryData);
+          console.log('💾💾💾 ATTEMPTING TO SAVE AI SCAN RESULT 💾💾💾');
+          console.log('Data to save:', JSON.stringify(scanResultData, null, 2));
+          const savedScan = await storage.createAiScanResult(scanResultData);
           console.log('✅✅✅ SCAN HISTORY SAVED SUCCESSFULLY ✅✅✅');
           console.log('Saved scan ID:', savedScan?.id);
         } catch (dbError) {
@@ -1815,7 +1825,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Authentication required" });
       }
       
-      const scanHistory = await storage.getUserScanHistory(userId);
+      const scanHistory = await storage.getAiScanResultsByUser(userId);
       res.json(scanHistory);
     } catch (error) {
       console.error("Error fetching scan history:", error);
