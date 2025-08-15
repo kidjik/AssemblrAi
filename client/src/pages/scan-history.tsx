@@ -36,10 +36,23 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
       return response.blob();
     })
     .then(blob => {
-      // Convert blob to data URL
-      const url = URL.createObjectURL(blob);
-      setImageSrc(url);
-      console.log(`✅ Successfully loaded thumbnail for hash: ${imageHash.substring(0, 12)}...`);
+      console.log(`📊 Blob details: size=${blob.size}, type=${blob.type}`);
+      // Convert blob to data URL using FileReader for better compatibility
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target?.result) {
+          setImageSrc(e.target.result as string);
+          console.log(`✅ Successfully loaded thumbnail for hash: ${imageHash.substring(0, 12)}...`);
+        } else {
+          console.error(`❌ FileReader failed for hash: ${imageHash.substring(0, 12)}...`);
+          setImageSrc(null);
+        }
+      };
+      reader.onerror = () => {
+        console.error(`❌ FileReader error for hash: ${imageHash.substring(0, 12)}...`);
+        setImageSrc(null);
+      };
+      reader.readAsDataURL(blob);
     })
     .catch(error => {
       console.error(`❌ Failed to load thumbnail for hash: ${imageHash.substring(0, 12)}...`, error);
@@ -79,6 +92,8 @@ function ThumbnailImage({ imageHash, alt, className }: { imageHash?: string; alt
       alt={alt}
       className={className}
       title={`Scanned image: ${imageHash.substring(0, 12)}...`}
+      onLoad={() => console.log(`🖼️ Image rendered successfully: ${imageHash.substring(0, 12)}`)}
+      onError={() => console.log(`🖼️ Image render failed: ${imageHash.substring(0, 12)}`)}
     />
   );
 }
