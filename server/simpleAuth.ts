@@ -2,6 +2,7 @@ import type { Express, RequestHandler } from "express";
 import session from "express-session";
 import MemoryStore from "memorystore";
 import { storage } from "./storage";
+import { verifyToken } from "./auth";
 
 export function setupSimpleAuth(app: Express) {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
@@ -68,15 +69,12 @@ export function setupSimpleAuth(app: Express) {
       const authHeader = req.headers.authorization;
       if (authHeader && authHeader.startsWith('Bearer ')) {
         const token = authHeader.substring(7);
-        try {
-          const jwt = await import('jsonwebtoken');
-          const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-key-change-in-production';
-          const decoded = jwt.verify(token, JWT_SECRET) as any;
+        const decoded = verifyToken(token);
+        if (decoded) {
           userId = decoded.id;
           console.log('✅ JWT authentication successful for user:', userId);
-        } catch (jwtError: any) {
-          console.log('❌ JWT verification failed:', jwtError?.message || 'Invalid token');
-          // Fall back to session auth
+        } else {
+          console.log('❌ JWT verification failed: Invalid or expired token');
         }
       }
       
