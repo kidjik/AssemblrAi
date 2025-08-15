@@ -135,6 +135,20 @@ export default function ScanHistory() {
             <Card key={scan.id} className="hover:shadow-lg transition-shadow duration-200">
               <CardContent className="p-6">
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                  {/* Image thumbnail */}
+                  <div className="flex-shrink-0 self-start">
+                    <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600">
+                      {scan.imageHash ? (
+                        <div className="text-center">
+                          <Camera className="h-5 w-5 mx-auto text-purple-600 mb-1" />
+                          <div className="text-xs text-gray-500 dark:text-gray-400">Scanned</div>
+                        </div>
+                      ) : (
+                        <Package className="h-6 w-6 text-gray-400" />
+                      )}
+                    </div>
+                  </div>
+                  
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-2">
                       <h3 className="text-lg font-semibold text-gray-900 dark:text-white truncate">

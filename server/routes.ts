@@ -1612,6 +1612,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Serve scan images by hash - placeholder endpoint
+  app.get("/api/scan-images/:imageHash", isAuthenticated, async (req, res) => {
+    try {
+      const { imageHash } = req.params;
+      
+      if (!imageHash) {
+        return res.status(400).json({ message: "Image hash is required" });
+      }
+
+      // Try to get image data from cache
+      const imageData = await imageCache.getImageData(imageHash);
+      
+      if (!imageData) {
+        // Return a placeholder image or 404
+        return res.status(404).json({ message: "Image not found or not stored" });
+      }
+
+      // Set appropriate headers for image serving
+      res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('Content-Length', imageData.length);
+      res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache for 24 hours
+      
+      // Send the image buffer
+      res.send(imageData);
+    } catch (error) {
+      console.error("Error serving scan image:", error);
+      res.status(500).json({ message: "Failed to serve image" });
+    }
+  });
+
   app.get("/api/ai-scan-results/user/:userId", authenticate, async (req: express.Request, res) => {
     try {
       const { userId } = req.params;

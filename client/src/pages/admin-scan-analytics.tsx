@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Trash2, BarChart3, TrendingUp, Database, Filter, Calendar, MapPin, Eye } from 'lucide-react';
+import { Trash2, BarChart3, TrendingUp, Database, Filter, Calendar, MapPin, Eye, Camera, Package } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 
@@ -427,6 +427,7 @@ export default function AdminScanAnalytics() {
                           className="rounded"
                         />
                       </TableHead>
+                      <TableHead className="w-16">Image</TableHead>
                       <TableHead>Product</TableHead>
                       <TableHead>Brand</TableHead>
                       <TableHead>Confidence</TableHead>
@@ -447,6 +448,15 @@ export default function AdminScanAnalytics() {
                             onChange={() => handleSelectScan(scan.id)}
                             className="rounded"
                           />
+                        </TableCell>
+                        <TableCell>
+                          <div className="w-10 h-10 bg-gray-100 dark:bg-gray-800 rounded-md flex items-center justify-center border">
+                            {(scan as any).imageHash ? (
+                              <Camera className="h-4 w-4 text-purple-600" />
+                            ) : (
+                              <Package className="h-4 w-4 text-gray-400" />
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell className="font-medium">{scan.identifiedName}</TableCell>
                         <TableCell>{scan.identifiedBrand || 'Unknown'}</TableCell>

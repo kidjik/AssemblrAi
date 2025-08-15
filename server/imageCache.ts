@@ -338,6 +338,32 @@ export class ImageCacheService {
   }
 
   /**
+   * Get image data by hash for serving
+   */
+  async getImageData(imageHash: string): Promise<Buffer | null> {
+    try {
+      const [cachedEntry] = await db
+        .select()
+        .from(imageCacheEntries)
+        .where(eq(imageCacheEntries.imageHash, imageHash))
+        .limit(1);
+
+      if (!cachedEntry) {
+        console.log(`Image not found for hash: ${imageHash.substring(0, 12)}...`);
+        return null;
+      }
+
+      // Since we don't store the actual image data in the cache table (for storage efficiency),
+      // we'll need to reconstruct it from the identification data or return a placeholder
+      console.log(`📸 Request for image hash: ${imageHash.substring(0, 12)}... (image data not stored)`);
+      return null; // For now, return null as images aren't stored in cache
+    } catch (error) {
+      console.error('Error getting image data:', error);
+      return null;
+    }
+  }
+
+  /**
    * Clean expired cache entries
    */
   async cleanExpiredEntries(): Promise<number> {
