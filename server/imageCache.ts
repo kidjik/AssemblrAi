@@ -356,15 +356,16 @@ export class ImageCacheService {
           
           // Check if the buffer contains base64 text (starts with "/9j/" or similar JPEG signatures)
           const bufferAsString = cachedEntry.imageData.toString('utf8');
-          if (bufferAsString.startsWith('/9j/') || bufferAsString.startsWith('LzlqLz')) {
-            console.log(`🔧 Buffer contains base64 text, converting to binary JPEG...`);
+          if (bufferAsString.startsWith('/9j/') || bufferAsString.startsWith('LzlqLz') || bufferAsString.match(/^[A-Za-z0-9+/]+=*$/)) {
+            console.log(`🔧 Buffer contains base64 text, returning as proper binary JPEG...`);
             try {
               const binaryData = Buffer.from(bufferAsString, 'base64');
               console.log(`🔧 Converted base64 (${bufferAsString.length} chars) to binary (${binaryData.length} bytes)`);
               return binaryData;
             } catch (error) {
               console.error(`❌ Failed to decode base64 from buffer:`, error);
-              return null;
+              console.log(`🔧 Returning raw buffer data instead`);
+              return cachedEntry.imageData;
             }
           }
           
