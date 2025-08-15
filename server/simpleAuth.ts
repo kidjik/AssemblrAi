@@ -59,20 +59,58 @@ export function setupSimpleAuth(app: Express) {
     }
   });
 
-  // Get current user
+  // Get current user - support both session and JWT auth
   app.get('/api/auth/user', async (req: any, res) => {
     try {
-      if (!req.session.userId) {
-        return res.status(401).json({ error: 'Not authenticated' });
+      let userId = null;
+      
+      // Try JWT authentication first
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        const token = authHeader.substring(7);
+        try {
+          const jwt = await import('jsonwebtoken');
+          const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-key-change-in-production';
+          const decoded = jwt.verify(token, JWT_SECRET) as any;
+          userId = decoded.id;
+          console.log('✅ JWT authentication successful for user:', userId);
+        } catch (jwtError: any) {
+          console.log('❌ JWT verification failed:', jwtError?.message || 'Invalid token');
+          // Fall back to session auth
+        }
+      }
+      
+      // Fall back to session authentication
+      if (!userId && req.session.userId) {
+        userId = req.session.userId;
+        console.log('✅ Session authentication successful for user:', userId);
+      }
+      
+      if (!userId) {
+        console.log('❌ No authentication found (no JWT or session)');
+        return res.status(401).json({ message: 'Unauthorized' });
       }
 
-      const user = await storage.getUser(req.session.userId);
-      if (!user) {
-        req.session.destroy(() => {});
-        return res.status(401).json({ error: 'User not found' });
+      const user = await storage.getUser(userId);
+      if (!user || !user.isActive) {
+        if (req.session.userId) {
+          req.session.destroy(() => {});
+        }
+        console.log('❌ User not found or inactive:', userId);
+        return res.status(401).json({ message: 'Unauthorized' });
       }
 
-      res.json(user);
+      console.log('✅ User authentication successful:', user.email);
+      res.json({
+        id: user.id,
+        email: user.email,
+        username: user.username,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        authProvider: user.authProvider,
+        isActive: user.isActive
+      });
     } catch (error) {
       console.error('Get user error:', error);
       res.status(500).json({ error: 'Failed to get user' });
