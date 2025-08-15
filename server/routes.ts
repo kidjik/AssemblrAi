@@ -1285,8 +1285,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const imageBuffer = Buffer.from(image, 'base64');
         const imageData = { buffer: imageBuffer };
         
-        // Cache the image and results for all scans (not just high-confidence ones)
-        await imageCache.cacheResult(imageData, {
+        // Use the same hash calculation as scan history for consistency
+        const scanImageHash = crypto.createHash('sha256').update(image).digest('hex');
+        console.log(`🔑 Using consistent image hash: ${scanImageHash.substring(0, 12)}...`);
+        
+        // Cache the image with the exact same hash used in scan history
+        await imageCache.cacheResultWithHash(scanImageHash, imageData, {
           identificationResult: identification,
           webResults,
           matches,
