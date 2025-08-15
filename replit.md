@@ -9,7 +9,14 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 
 ## Recent Updates (January 15, 2025)
 
-### AI Scanning System Fixed and Working (Latest)
+### Image Thumbnails Fixed for All Scans (Latest)
+- **RESOLVED thumbnail display issue** - All scanned images now show thumbnails in scan history
+- Fixed caching logic that only stored images for high-confidence scans (>=0.85)
+- Now caching image data for ALL scans regardless of confidence level  
+- Users can see thumbnails for all their scan history entries
+- Fixed duplicate response headers error in image serving endpoint
+
+### AI Scanning System Fixed and Working
 - **RESOLVED scanning pipeline issues** - New scans now save successfully to database
 - Fixed image processing, base64 conversion, and API communication between frontend and backend
 - Enhanced comprehensive logging system identifies and resolves scan failures
