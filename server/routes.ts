@@ -1728,6 +1728,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cleanup orphaned image cache entries (admin only)
+  app.post("/api/admin/cleanup-image-cache", authenticate, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const deletedCount = await storage.cleanupOrphanedImageCache();
+      res.json({ 
+        message: `Cleaned up ${deletedCount} orphaned image cache entries`,
+        deletedCount 
+      });
+    } catch (error) {
+      console.error("Error cleaning up orphaned image cache:", error);
+      res.status(500).json({ message: "Failed to cleanup image cache" });
+    }
+  });
+
   app.get("/api/ai-scan-results/cache-stats", authenticate, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const cacheStats = await storage.getImageCacheStats();
