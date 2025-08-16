@@ -17,6 +17,8 @@ import AllCategories from "@/pages/all-categories";
 import AdminScanAnalytics from "@/pages/admin-scan-analytics";
 import { AdminLogin } from "@/pages/admin-login";
 import ScanHistory from "@/pages/scan-history";
+import Community from "@/pages/community";
+import AITraining from "@/pages/ai-training";
 
 import BottomNav from "@/components/bottom-nav";
 
@@ -60,6 +62,8 @@ function Router() {
           {() => <AllCategories onBack={() => window.history.back()} onCategorySelect={(cat) => window.location.href = `/categories?category=${cat}`} />}
         </Route>
         <Route path="/scan-history" component={ScanHistory} />
+        <Route path="/community" component={Community} />
+        <Route path="/ai-training" component={AITraining} />
         <Route path="/admin/login" component={AdminLogin} />
         <Route path="/admin/scan-analytics" component={AdminScanAnalytics} />
         <Route path="/admin-scan-analytics" component={AdminScanAnalytics} />

@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql, isNotNull } from "drizzle-orm";
@@ -157,6 +157,73 @@ export interface IStorage {
     highQualityFeedback: number;
     topCorrectedProducts: { productName: string; correctionCount: number }[];
   }>;
+
+  // === COMMUNITY FEATURES STORAGE INTERFACE ===
+
+  // User Projects operations
+  getUserProject(id: number): Promise<UserProject | undefined>;
+  getUserProjects(userId: string, options?: { category?: string; difficulty?: string; isPublic?: boolean }): Promise<UserProject[]>;
+  getFeaturedProjects(limit?: number): Promise<UserProject[]>;
+  getPublicProjects(options?: { page?: number; limit?: number; category?: string; sortBy?: string }): Promise<{ data: UserProject[]; total: number }>;
+  createUserProject(project: InsertUserProject): Promise<UserProject>;
+  updateUserProject(id: number, updates: Partial<UserProject>): Promise<UserProject | undefined>;
+  deleteUserProject(id: number): Promise<void>;
+  incrementProjectViews(id: number): Promise<void>;
+
+  // Project Photos operations
+  getProjectPhotos(projectId: number): Promise<ProjectPhoto[]>;
+  createProjectPhoto(photo: InsertProjectPhoto): Promise<ProjectPhoto>;
+  deleteProjectPhoto(id: number): Promise<void>;
+
+  // Community Posts operations
+  getCommunityPost(id: number): Promise<CommunityPost | undefined>;
+  getCommunityPosts(options?: { 
+    category?: string; 
+    postType?: string; 
+    userId?: string;
+    page?: number; 
+    limit?: number; 
+    sortBy?: string;
+  }): Promise<{ data: CommunityPost[]; total: number }>;
+  createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost>;
+  updateCommunityPost(id: number, updates: Partial<CommunityPost>): Promise<CommunityPost | undefined>;
+  deleteCommunityPost(id: number): Promise<void>;
+  incrementPostViews(id: number): Promise<void>;
+
+  // Post Replies operations
+  getPostReplies(postId: number): Promise<PostReply[]>;
+  createPostReply(reply: InsertPostReply): Promise<PostReply>;
+  updatePostReply(id: number, updates: Partial<PostReply>): Promise<PostReply | undefined>;
+  deletePostReply(id: number): Promise<void>;
+
+  // User Interactions operations
+  getUserInteraction(userId: string, targetType: string, targetId: number, interactionType: string): Promise<UserInteraction | undefined>;
+  createUserInteraction(interaction: InsertUserInteraction): Promise<UserInteraction>;
+  deleteUserInteraction(userId: string, targetType: string, targetId: number, interactionType: string): Promise<void>;
+  getInteractionCounts(targetType: string, targetId: number): Promise<{ [key: string]: number }>;
+
+  // AI Training Data operations
+  getAiTrainingData(scanResultId: number): Promise<AiTrainingData[]>;
+  createAiTrainingData(trainingData: InsertAiTrainingData): Promise<AiTrainingData>;
+  getTrainingDataForReview(limit?: number): Promise<AiTrainingData[]>;
+  updateTrainingDataVerification(id: number, isVerified: boolean, verifiedBy: string): Promise<AiTrainingData | undefined>;
+
+  // User Achievements operations
+  getUserAchievements(userId: string): Promise<UserAchievement[]>;
+  createUserAchievement(achievement: InsertUserAchievement): Promise<UserAchievement>;
+
+  // User Reputation operations
+  getUserReputation(userId: string): Promise<UserReputation | undefined>;
+  createUserReputation(reputation: InsertUserReputation): Promise<UserReputation>;
+  updateUserReputation(userId: string, updates: Partial<UserReputation>): Promise<UserReputation | undefined>;
+  getTopContributors(limit?: number): Promise<UserReputation[]>;
+
+  // Notifications operations
+  getUserNotifications(userId: string, options?: { unreadOnly?: boolean; limit?: number }): Promise<Notification[]>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  markNotificationAsRead(id: number): Promise<void>;
+  markAllNotificationsAsRead(userId: string): Promise<void>;
+  deleteNotification(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {

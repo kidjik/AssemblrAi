@@ -644,3 +644,382 @@ export type ScanHistory = typeof scanHistory.$inferSelect;
 
 export type InsertFeedbackConsensus = z.infer<typeof insertFeedbackConsensusSchema>;
 export type FeedbackConsensus = typeof feedbackConsensus.$inferSelect;
+
+// === COMMUNITY FEATURES SCHEMA ===
+
+// User Projects - Assembly projects shared by users
+export const userProjects = pgTable("user_projects", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  difficulty: text("difficulty").notNull(), // easy, medium, hard, expert
+  estimatedTime: integer("estimated_time"), // in minutes
+  category: text("category").notNull(), // kitchen, bedroom, etc.
+  productType: text("product_type"), // furniture, appliance, etc.
+  isPublic: boolean("is_public").default(true),
+  isFeatured: boolean("is_featured").default(false),
+  likeCount: integer("like_count").default(0),
+  viewCount: integer("view_count").default(0),
+  commentCount: integer("comment_count").default(0),
+  helpRequestCount: integer("help_request_count").default(0),
+  status: text("status").default("draft"), // draft, published, archived
+  tags: text("tags").array(), // Array of tags like ["ikea", "beginner", "tools-required"]
+  // Project images
+  coverImageUrl: text("cover_image_url"),
+  stepImages: jsonb("step_images"), // Array of {stepNumber, imageUrl, description}
+  // Assembly data
+  assemblySteps: jsonb("assembly_steps"), // Structured step data
+  toolsRequired: text("tools_required").array(),
+  materialsNeeded: text("materials_needed").array(),
+  safetyTips: text("safety_tips").array(),
+  commonIssues: jsonb("common_issues"), // {issue, solution} pairs
+  // Metadata
+  originalProductId: integer("original_product_id").references(() => products.id),
+  scanResultId: integer("scan_result_id").references(() => aiScanResults.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Project Photos - Multiple photos per project
+export const projectPhotos = pgTable("project_photos", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => userProjects.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  imageUrl: text("image_url").notNull(),
+  imageHash: varchar("image_hash"), // For caching and deduplication
+  caption: text("caption"),
+  stepNumber: integer("step_number"), // Which assembly step this photo relates to
+  photoType: text("photo_type").default("progress"), // progress, finished, problem, tip
+  isBeforePhoto: boolean("is_before_photo").default(false),
+  isAfterPhoto: boolean("is_after_photo").default(false),
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+});
+
+// Community Posts - General discussion, tips, questions
+export const communityPosts = pgTable("community_posts", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  postType: text("post_type").notNull(), // question, tip, showcase, help-request, discussion
+  category: text("category"), // Same as room categories
+  productType: text("product_type"),
+  tags: text("tags").array(),
+  // Engagement metrics
+  likeCount: integer("like_count").default(0),
+  replyCount: integer("reply_count").default(0),
+  viewCount: integer("view_count").default(0),
+  helpfulCount: integer("helpful_count").default(0), // For tips and answers
+  // Status and moderation
+  isPublic: boolean("is_public").default(true),
+  isPinned: boolean("is_pinned").default(false),
+  isSolved: boolean("is_solved").default(false), // For questions
+  isModerated: boolean("is_moderated").default(false),
+  moderationReason: text("moderation_reason"),
+  // Associated content
+  projectId: integer("project_id").references(() => userProjects.id),
+  scanResultId: integer("scan_result_id").references(() => aiScanResults.id),
+  productId: integer("product_id").references(() => products.id),
+  attachedImages: jsonb("attached_images"), // Array of image URLs
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Post Replies - Comments and responses to community posts
+export const postReplies = pgTable("post_replies", {
+  id: serial("id").primaryKey(),
+  postId: integer("post_id").references(() => communityPosts.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  parentReplyId: integer("parent_reply_id").references(() => postReplies.id), // For threaded replies
+  content: text("content").notNull(),
+  // Engagement
+  likeCount: integer("like_count").default(0),
+  helpfulCount: integer("helpful_count").default(0),
+  // Special markers
+  isAcceptedAnswer: boolean("is_accepted_answer").default(false),
+  isExpertReply: boolean("is_expert_reply").default(false), // From manufacturers/verified users
+  // Attachments
+  attachedImages: jsonb("attached_images"),
+  attachedLinks: text("attached_links").array(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// User Interactions - Likes, follows, bookmarks
+export const userInteractions = pgTable("user_interactions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  targetType: text("target_type").notNull(), // post, project, reply, user
+  targetId: integer("target_id").notNull(), // ID of the target entity
+  interactionType: text("interaction_type").notNull(), // like, bookmark, follow, helpful, report
+  metadata: jsonb("metadata"), // Additional data like report reason
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// AI Training Feedback - Community helps improve AI accuracy
+export const aiTrainingData = pgTable("ai_training_data", {
+  id: serial("id").primaryKey(),
+  scanResultId: integer("scan_result_id").references(() => aiScanResults.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  correctionType: text("correction_type").notNull(), // brand, model, category, description, full-correction
+  // Original AI data
+  originalIdentification: jsonb("original_identification"),
+  // User corrections
+  correctedBrand: text("corrected_brand"),
+  correctedModel: text("corrected_model"),
+  correctedCategory: text("corrected_category"),
+  correctedProductType: text("corrected_product_type"),
+  correctedDescription: text("corrected_description"),
+  // Validation
+  confidenceLevel: integer("confidence_level"), // 1-5 how confident user is
+  evidenceProvided: text("evidence_provided"), // URL, manual, etc.
+  communityValidated: boolean("community_validated").default(false),
+  validationCount: integer("validation_count").default(0),
+  // Quality control
+  isVerified: boolean("is_verified").default(false),
+  verifiedBy: varchar("verified_by").references(() => users.id),
+  verificationDate: timestamp("verification_date"),
+  qualityScore: integer("quality_score"), // Computed based on community agreement
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Community Achievements - Gamification
+export const userAchievements = pgTable("user_achievements", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  achievementType: text("achievement_type").notNull(), // helpful-replies, projects-shared, ai-trainer, expert-identifier
+  achievementLevel: integer("achievement_level").default(1), // Bronze=1, Silver=2, Gold=3, Platinum=4
+  title: text("title").notNull(), // "AI Training Expert", "Project Master", etc.
+  description: text("description").notNull(),
+  iconUrl: text("icon_url"),
+  pointsAwarded: integer("points_awarded").default(0),
+  earnedAt: timestamp("earned_at").defaultNow(),
+});
+
+// User reputation and expert status
+export const userReputation = pgTable("user_reputation", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).unique().notNull(),
+  totalPoints: integer("total_points").default(0),
+  helpfulReplies: integer("helpful_replies").default(0),
+  successfulIdentifications: integer("successful_identifications").default(0),
+  projectsShared: integer("projects_shared").default(0),
+  aiTrainingContributions: integer("ai_training_contributions").default(0),
+  communityRank: text("community_rank").default("newcomer"), // newcomer, contributor, expert, master
+  isVerifiedExpert: boolean("is_verified_expert").default(false),
+  expertiseCategories: text("expertise_categories").array(), // Areas they're expert in
+  lastActivityAt: timestamp("last_activity_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Notification system for community engagement
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  notificationType: text("notification_type").notNull(), // reply, like, follow, achievement, ai-feedback
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  actionUrl: text("action_url"), // Deep link to relevant content
+  // Related entities
+  relatedEntityType: text("related_entity_type"), // post, project, reply, user
+  relatedEntityId: integer("related_entity_id"),
+  triggeredBy: varchar("triggered_by").references(() => users.id), // User who caused notification
+  // Status
+  isRead: boolean("is_read").default(false),
+  isPushSent: boolean("is_push_sent").default(false),
+  pushDeliveredAt: timestamp("push_delivered_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// === INSERT SCHEMAS FOR COMMUNITY FEATURES ===
+
+export const insertUserProjectSchema = createInsertSchema(userProjects).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertProjectPhotoSchema = createInsertSchema(projectPhotos).omit({
+  id: true,
+  uploadedAt: true,
+});
+
+export const insertCommunityPostSchema = createInsertSchema(communityPosts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPostReplySchema = createInsertSchema(postReplies).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertUserInteractionSchema = createInsertSchema(userInteractions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAiTrainingDataSchema = createInsertSchema(aiTrainingData).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertUserAchievementSchema = createInsertSchema(userAchievements).omit({
+  id: true,
+  earnedAt: true,
+});
+
+export const insertUserReputationSchema = createInsertSchema(userReputation).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+// === TYPES FOR COMMUNITY FEATURES ===
+
+export type InsertUserProject = z.infer<typeof insertUserProjectSchema>;
+export type UserProject = typeof userProjects.$inferSelect;
+
+export type InsertProjectPhoto = z.infer<typeof insertProjectPhotoSchema>;
+export type ProjectPhoto = typeof projectPhotos.$inferSelect;
+
+export type InsertCommunityPost = z.infer<typeof insertCommunityPostSchema>;
+export type CommunityPost = typeof communityPosts.$inferSelect;
+
+export type InsertPostReply = z.infer<typeof insertPostReplySchema>;
+export type PostReply = typeof postReplies.$inferSelect;
+
+export type InsertUserInteraction = z.infer<typeof insertUserInteractionSchema>;
+export type UserInteraction = typeof userInteractions.$inferSelect;
+
+export type InsertAiTrainingData = z.infer<typeof insertAiTrainingDataSchema>;
+export type AiTrainingData = typeof aiTrainingData.$inferSelect;
+
+export type InsertUserAchievement = z.infer<typeof insertUserAchievementSchema>;
+export type UserAchievement = typeof userAchievements.$inferSelect;
+
+export type InsertUserReputation = z.infer<typeof insertUserReputationSchema>;
+export type UserReputation = typeof userReputation.$inferSelect;
+
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Notification = typeof notifications.$inferSelect;
+
+// === COMMUNITY RELATIONS ===
+
+export const userProjectsRelations = relations(userProjects, ({ one, many }) => ({
+  user: one(users, {
+    fields: [userProjects.userId],
+    references: [users.id],
+  }),
+  photos: many(projectPhotos),
+  posts: many(communityPosts),
+  originalProduct: one(products, {
+    fields: [userProjects.originalProductId],
+    references: [products.id],
+  }),
+  scanResult: one(aiScanResults, {
+    fields: [userProjects.scanResultId],
+    references: [aiScanResults.id],
+  }),
+}));
+
+export const projectPhotosRelations = relations(projectPhotos, ({ one }) => ({
+  project: one(userProjects, {
+    fields: [projectPhotos.projectId],
+    references: [userProjects.id],
+  }),
+  user: one(users, {
+    fields: [projectPhotos.userId],
+    references: [users.id],
+  }),
+}));
+
+export const communityPostsRelations = relations(communityPosts, ({ one, many }) => ({
+  user: one(users, {
+    fields: [communityPosts.userId],
+    references: [users.id],
+  }),
+  replies: many(postReplies),
+  project: one(userProjects, {
+    fields: [communityPosts.projectId],
+    references: [userProjects.id],
+  }),
+  scanResult: one(aiScanResults, {
+    fields: [communityPosts.scanResultId],
+    references: [aiScanResults.id],
+  }),
+  product: one(products, {
+    fields: [communityPosts.productId],
+    references: [products.id],
+  }),
+}));
+
+export const postRepliesRelations = relations(postReplies, ({ one, many }) => ({
+  post: one(communityPosts, {
+    fields: [postReplies.postId],
+    references: [communityPosts.id],
+  }),
+  user: one(users, {
+    fields: [postReplies.userId],
+    references: [users.id],
+  }),
+  parentReply: one(postReplies, {
+    fields: [postReplies.parentReplyId],
+    references: [postReplies.id],
+  }),
+  childReplies: many(postReplies),
+}));
+
+export const userInteractionsRelations = relations(userInteractions, ({ one }) => ({
+  user: one(users, {
+    fields: [userInteractions.userId],
+    references: [users.id],
+  }),
+}));
+
+export const aiTrainingDataRelations = relations(aiTrainingData, ({ one }) => ({
+  scanResult: one(aiScanResults, {
+    fields: [aiTrainingData.scanResultId],
+    references: [aiScanResults.id],
+  }),
+  user: one(users, {
+    fields: [aiTrainingData.userId],
+    references: [users.id],
+  }),
+  verifiedBy: one(users, {
+    fields: [aiTrainingData.verifiedBy],
+    references: [users.id],
+  }),
+}));
+
+export const userAchievementsRelations = relations(userAchievements, ({ one }) => ({
+  user: one(users, {
+    fields: [userAchievements.userId],
+    references: [users.id],
+  }),
+}));
+
+export const userReputationRelations = relations(userReputation, ({ one }) => ({
+  user: one(users, {
+    fields: [userReputation.userId],
+    references: [users.id],
+  }),
+}));
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, {
+    fields: [notifications.userId],
+    references: [users.id],
+  }),
+  triggeredByUser: one(users, {
+    fields: [notifications.triggeredBy],
+    references: [users.id],
+  }),
+}));
