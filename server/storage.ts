@@ -1193,6 +1193,526 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  // === COMMUNITY FEATURES IMPLEMENTATION ===
+
+  // User Projects operations
+  async getUserProject(id: number): Promise<UserProject | undefined> {
+    try {
+      const [project] = await db.select().from(userProjects).where(eq(userProjects.id, id));
+      return project;
+    } catch (error) {
+      console.error("Database error in getUserProject:", error);
+      throw error;
+    }
+  }
+
+  async getUserProjects(userId: string, options?: { category?: string; difficulty?: string; isPublic?: boolean }): Promise<UserProject[]> {
+    try {
+      let query = db.select().from(userProjects).where(eq(userProjects.userId, userId));
+      
+      if (options?.category) {
+        query = query.where(eq(userProjects.category, options.category));
+      }
+      if (options?.difficulty) {
+        query = query.where(eq(userProjects.difficulty, options.difficulty));
+      }
+      if (options?.isPublic !== undefined) {
+        query = query.where(eq(userProjects.isPublic, options.isPublic));
+      }
+
+      return await query.orderBy(desc(userProjects.createdAt));
+    } catch (error) {
+      console.error("Database error in getUserProjects:", error);
+      throw error;
+    }
+  }
+
+  async getFeaturedProjects(limit = 10): Promise<UserProject[]> {
+    try {
+      return await db.select().from(userProjects)
+        .where(and(eq(userProjects.isFeatured, true), eq(userProjects.isPublic, true)))
+        .orderBy(desc(userProjects.viewCount))
+        .limit(limit);
+    } catch (error) {
+      console.error("Database error in getFeaturedProjects:", error);
+      throw error;
+    }
+  }
+
+  async getPublicProjects(options?: { page?: number; limit?: number; category?: string; sortBy?: string }): Promise<{ data: UserProject[]; total: number }> {
+    try {
+      const page = options?.page || 1;
+      const limit = options?.limit || 20;
+      const offset = (page - 1) * limit;
+
+      let query = db.select().from(userProjects).where(eq(userProjects.isPublic, true));
+      
+      if (options?.category) {
+        query = query.where(eq(userProjects.category, options.category));
+      }
+
+      const orderBy = options?.sortBy === 'likes' ? desc(userProjects.likeCount) :
+                     options?.sortBy === 'views' ? desc(userProjects.viewCount) :
+                     desc(userProjects.createdAt);
+
+      const data = await query.orderBy(orderBy).limit(limit).offset(offset);
+      
+      const [countResult] = await db.select({ count: sql`count(*)` }).from(userProjects)
+        .where(eq(userProjects.isPublic, true));
+      const total = Number(countResult.count);
+
+      return { data, total };
+    } catch (error) {
+      console.error("Database error in getPublicProjects:", error);
+      throw error;
+    }
+  }
+
+  async createUserProject(project: InsertUserProject): Promise<UserProject> {
+    try {
+      const [created] = await db.insert(userProjects).values(project).returning();
+      return created;
+    } catch (error) {
+      console.error("Database error in createUserProject:", error);
+      throw error;
+    }
+  }
+
+  async updateUserProject(id: number, updates: Partial<UserProject>): Promise<UserProject | undefined> {
+    try {
+      const [updated] = await db.update(userProjects)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(userProjects.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error("Database error in updateUserProject:", error);
+      throw error;
+    }
+  }
+
+  async deleteUserProject(id: number): Promise<void> {
+    try {
+      await db.delete(userProjects).where(eq(userProjects.id, id));
+    } catch (error) {
+      console.error("Database error in deleteUserProject:", error);
+      throw error;
+    }
+  }
+
+  async incrementProjectViews(id: number): Promise<void> {
+    try {
+      await db.update(userProjects)
+        .set({ viewCount: sql`${userProjects.viewCount} + 1` })
+        .where(eq(userProjects.id, id));
+    } catch (error) {
+      console.error("Database error in incrementProjectViews:", error);
+      throw error;
+    }
+  }
+
+  // Community Posts operations
+  async getCommunityPost(id: number): Promise<CommunityPost | undefined> {
+    try {
+      const [post] = await db.select().from(communityPosts).where(eq(communityPosts.id, id));
+      return post;
+    } catch (error) {
+      console.error("Database error in getCommunityPost:", error);
+      throw error;
+    }
+  }
+
+  async getCommunityPosts(options?: { 
+    category?: string; 
+    postType?: string; 
+    userId?: string;
+    page?: number; 
+    limit?: number; 
+    sortBy?: string;
+  }): Promise<{ data: CommunityPost[]; total: number }> {
+    try {
+      const page = options?.page || 1;
+      const limit = options?.limit || 20;
+      const offset = (page - 1) * limit;
+
+      let query = db.select().from(communityPosts).where(eq(communityPosts.isPublic, true));
+      
+      if (options?.category) {
+        query = query.where(eq(communityPosts.category, options.category));
+      }
+      if (options?.postType) {
+        query = query.where(eq(communityPosts.postType, options.postType));
+      }
+      if (options?.userId) {
+        query = query.where(eq(communityPosts.userId, options.userId));
+      }
+
+      const orderBy = options?.sortBy === 'likes' ? desc(communityPosts.likeCount) :
+                     options?.sortBy === 'replies' ? desc(communityPosts.replyCount) :
+                     desc(communityPosts.createdAt);
+
+      const data = await query.orderBy(orderBy).limit(limit).offset(offset);
+      
+      const [countResult] = await db.select({ count: sql`count(*)` }).from(communityPosts)
+        .where(eq(communityPosts.isPublic, true));
+      const total = Number(countResult.count);
+
+      return { data, total };
+    } catch (error) {
+      console.error("Database error in getCommunityPosts:", error);
+      throw error;
+    }
+  }
+
+  async createCommunityPost(post: InsertCommunityPost): Promise<CommunityPost> {
+    try {
+      const [created] = await db.insert(communityPosts).values(post).returning();
+      return created;
+    } catch (error) {
+      console.error("Database error in createCommunityPost:", error);
+      throw error;
+    }
+  }
+
+  async updateCommunityPost(id: number, updates: Partial<CommunityPost>): Promise<CommunityPost | undefined> {
+    try {
+      const [updated] = await db.update(communityPosts)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(communityPosts.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error("Database error in updateCommunityPost:", error);
+      throw error;
+    }
+  }
+
+  async deleteCommunityPost(id: number): Promise<void> {
+    try {
+      await db.delete(communityPosts).where(eq(communityPosts.id, id));
+    } catch (error) {
+      console.error("Database error in deleteCommunityPost:", error);
+      throw error;
+    }
+  }
+
+  async incrementPostViews(id: number): Promise<void> {
+    try {
+      await db.update(communityPosts)
+        .set({ viewCount: sql`${communityPosts.viewCount} + 1` })
+        .where(eq(communityPosts.id, id));
+    } catch (error) {
+      console.error("Database error in incrementPostViews:", error);
+      throw error;
+    }
+  }
+
+  // User Interactions operations
+  async getUserInteraction(userId: string, targetType: string, targetId: number, interactionType: string): Promise<UserInteraction | undefined> {
+    try {
+      const [interaction] = await db.select().from(userInteractions)
+        .where(and(
+          eq(userInteractions.userId, userId),
+          eq(userInteractions.targetType, targetType),
+          eq(userInteractions.targetId, targetId),
+          eq(userInteractions.interactionType, interactionType)
+        ));
+      return interaction;
+    } catch (error) {
+      console.error("Database error in getUserInteraction:", error);
+      throw error;
+    }
+  }
+
+  async createUserInteraction(interaction: InsertUserInteraction): Promise<UserInteraction> {
+    try {
+      const [created] = await db.insert(userInteractions).values(interaction).returning();
+      return created;
+    } catch (error) {
+      console.error("Database error in createUserInteraction:", error);
+      throw error;
+    }
+  }
+
+  async deleteUserInteraction(userId: string, targetType: string, targetId: number, interactionType: string): Promise<void> {
+    try {
+      await db.delete(userInteractions)
+        .where(and(
+          eq(userInteractions.userId, userId),
+          eq(userInteractions.targetType, targetType),
+          eq(userInteractions.targetId, targetId),
+          eq(userInteractions.interactionType, interactionType)
+        ));
+    } catch (error) {
+      console.error("Database error in deleteUserInteraction:", error);
+      throw error;
+    }
+  }
+
+  async getInteractionCounts(targetType: string, targetId: number): Promise<{ [key: string]: number }> {
+    try {
+      const interactions = await db.select().from(userInteractions)
+        .where(and(
+          eq(userInteractions.targetType, targetType),
+          eq(userInteractions.targetId, targetId)
+        ));
+
+      const counts: { [key: string]: number } = {};
+      interactions.forEach(interaction => {
+        counts[interaction.interactionType] = (counts[interaction.interactionType] || 0) + 1;
+      });
+
+      return counts;
+    } catch (error) {
+      console.error("Database error in getInteractionCounts:", error);
+      throw error;
+    }
+  }
+
+  // User Reputation operations
+  async getUserReputation(userId: string): Promise<UserReputation | undefined> {
+    try {
+      const [reputation] = await db.select().from(userReputation).where(eq(userReputation.userId, userId));
+      return reputation;
+    } catch (error) {
+      console.error("Database error in getUserReputation:", error);
+      throw error;
+    }
+  }
+
+  async createUserReputation(reputation: InsertUserReputation): Promise<UserReputation> {
+    try {
+      const [created] = await db.insert(userReputation).values(reputation).returning();
+      return created;
+    } catch (error) {
+      console.error("Database error in createUserReputation:", error);
+      throw error;
+    }
+  }
+
+  async updateUserReputation(userId: string, updates: Partial<UserReputation>): Promise<UserReputation | undefined> {
+    try {
+      const [updated] = await db.update(userReputation)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(userReputation.userId, userId))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error("Database error in updateUserReputation:", error);
+      throw error;
+    }
+  }
+
+  async getTopContributors(limit = 10): Promise<UserReputation[]> {
+    try {
+      return await db.select().from(userReputation)
+        .orderBy(desc(userReputation.totalPoints))
+        .limit(limit);
+    } catch (error) {
+      console.error("Database error in getTopContributors:", error);
+      throw error;
+    }
+  }
+
+  // Project Photos operations
+  async getProjectPhotos(projectId: number): Promise<ProjectPhoto[]> {
+    try {
+      return await db.select().from(projectPhotos).where(eq(projectPhotos.projectId, projectId));
+    } catch (error) {
+      console.error("Database error in getProjectPhotos:", error);
+      throw error;
+    }
+  }
+
+  async createProjectPhoto(photo: InsertProjectPhoto): Promise<ProjectPhoto> {
+    try {
+      const [created] = await db.insert(projectPhotos).values(photo).returning();
+      return created;
+    } catch (error) {
+      console.error("Database error in createProjectPhoto:", error);
+      throw error;
+    }
+  }
+
+  async deleteProjectPhoto(id: number): Promise<void> {
+    try {
+      await db.delete(projectPhotos).where(eq(projectPhotos.id, id));
+    } catch (error) {
+      console.error("Database error in deleteProjectPhoto:", error);
+      throw error;
+    }
+  }
+
+  // Post Replies operations
+  async getPostReplies(postId: number): Promise<PostReply[]> {
+    try {
+      return await db.select().from(postReplies).where(eq(postReplies.postId, postId));
+    } catch (error) {
+      console.error("Database error in getPostReplies:", error);
+      throw error;
+    }
+  }
+
+  async createPostReply(reply: InsertPostReply): Promise<PostReply> {
+    try {
+      const [created] = await db.insert(postReplies).values(reply).returning();
+      return created;
+    } catch (error) {
+      console.error("Database error in createPostReply:", error);
+      throw error;
+    }
+  }
+
+  async updatePostReply(id: number, updates: Partial<PostReply>): Promise<PostReply | undefined> {
+    try {
+      const [updated] = await db.update(postReplies)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(postReplies.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error("Database error in updatePostReply:", error);
+      throw error;
+    }
+  }
+
+  async deletePostReply(id: number): Promise<void> {
+    try {
+      await db.delete(postReplies).where(eq(postReplies.id, id));
+    } catch (error) {
+      console.error("Database error in deletePostReply:", error);
+      throw error;
+    }
+  }
+
+  // AI Training Data operations
+  async getAiTrainingData(scanResultId: number): Promise<AiTrainingData[]> {
+    try {
+      return await db.select().from(aiTrainingData).where(eq(aiTrainingData.scanResultId, scanResultId));
+    } catch (error) {
+      console.error("Database error in getAiTrainingData:", error);
+      throw error;
+    }
+  }
+
+  async createAiTrainingData(trainingData: InsertAiTrainingData): Promise<AiTrainingData> {
+    try {
+      const [created] = await db.insert(aiTrainingData).values(trainingData).returning();
+      return created;
+    } catch (error) {
+      console.error("Database error in createAiTrainingData:", error);
+      throw error;
+    }
+  }
+
+  async getTrainingDataForReview(limit = 20): Promise<AiTrainingData[]> {
+    try {
+      return await db.select().from(aiTrainingData)
+        .where(eq(aiTrainingData.isVerified, false))
+        .orderBy(desc(aiTrainingData.validationCount))
+        .limit(limit);
+    } catch (error) {
+      console.error("Database error in getTrainingDataForReview:", error);
+      throw error;
+    }
+  }
+
+  async updateTrainingDataVerification(id: number, isVerified: boolean, verifiedBy: string): Promise<AiTrainingData | undefined> {
+    try {
+      const [updated] = await db.update(aiTrainingData)
+        .set({ 
+          isVerified, 
+          verifiedBy, 
+          verificationDate: new Date() 
+        })
+        .where(eq(aiTrainingData.id, id))
+        .returning();
+      return updated;
+    } catch (error) {
+      console.error("Database error in updateTrainingDataVerification:", error);
+      throw error;
+    }
+  }
+
+  // User Achievements operations
+  async getUserAchievements(userId: string): Promise<UserAchievement[]> {
+    try {
+      return await db.select().from(userAchievements).where(eq(userAchievements.userId, userId));
+    } catch (error) {
+      console.error("Database error in getUserAchievements:", error);
+      throw error;
+    }
+  }
+
+  async createUserAchievement(achievement: InsertUserAchievement): Promise<UserAchievement> {
+    try {
+      const [created] = await db.insert(userAchievements).values(achievement).returning();
+      return created;
+    } catch (error) {
+      console.error("Database error in createUserAchievement:", error);
+      throw error;
+    }
+  }
+
+  // Notifications operations
+  async getUserNotifications(userId: string, options?: { unreadOnly?: boolean; limit?: number }): Promise<Notification[]> {
+    try {
+      let query = db.select().from(notifications).where(eq(notifications.userId, userId));
+      
+      if (options?.unreadOnly) {
+        query = query.where(eq(notifications.isRead, false));
+      }
+
+      return await query
+        .orderBy(desc(notifications.createdAt))
+        .limit(options?.limit || 50);
+    } catch (error) {
+      console.error("Database error in getUserNotifications:", error);
+      throw error;
+    }
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    try {
+      const [created] = await db.insert(notifications).values(notification).returning();
+      return created;
+    } catch (error) {
+      console.error("Database error in createNotification:", error);
+      throw error;
+    }
+  }
+
+  async markNotificationAsRead(id: number): Promise<void> {
+    try {
+      await db.update(notifications)
+        .set({ isRead: true })
+        .where(eq(notifications.id, id));
+    } catch (error) {
+      console.error("Database error in markNotificationAsRead:", error);
+      throw error;
+    }
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<void> {
+    try {
+      await db.update(notifications)
+        .set({ isRead: true })
+        .where(eq(notifications.userId, userId));
+    } catch (error) {
+      console.error("Database error in markAllNotificationsAsRead:", error);
+      throw error;
+    }
+  }
+
+  async deleteNotification(id: number): Promise<void> {
+    try {
+      await db.delete(notifications).where(eq(notifications.id, id));
+    } catch (error) {
+      console.error("Database error in deleteNotification:", error);
+      throw error;
+    }
+  }
+
 }
 
 // Initialize storage with connection validation
