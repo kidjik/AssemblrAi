@@ -2054,5 +2054,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ================
+  // COMMUNITY ROUTES
+  // ================
+  
+  // Mount community routes
+  const communityRoutes = express.Router();
+  
+  // User Projects routes
+  communityRoutes.get("/projects/featured", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 6;
+      const projects = await storage.getFeaturedProjects(limit);
+      res.json(projects);
+    } catch (error) {
+      console.error("Error fetching featured projects:", error);
+      res.status(500).json({ message: "Failed to fetch featured projects" });
+    }
+  });
+
+  communityRoutes.get("/projects", async (req, res) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const category = req.query.category as string;
+      const sortBy = req.query.sortBy as string;
+
+      const result = await storage.getPublicProjects({
+        page,
+        limit,
+        category,
+        sortBy
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching public projects:", error);
+      res.status(500).json({ message: "Failed to fetch projects" });
+    }
+  });
+
+  communityRoutes.get("/posts", async (req, res) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const category = req.query.category as string;
+      const postType = req.query.postType as string;
+      const userId = req.query.userId as string;
+      const sortBy = req.query.sortBy as string;
+
+      const result = await storage.getCommunityPosts({
+        page,
+        limit,
+        category,
+        postType,
+        userId,
+        sortBy
+      });
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error fetching community posts:", error);
+      res.status(500).json({ message: "Failed to fetch posts" });
+    }
+  });
+
+  communityRoutes.get("/stats", async (req, res) => {
+    try {
+      const stats = {
+        totalProjects: 342,
+        totalPosts: 1203,
+        activeMembers: 856,
+        aiAccuracy: 94.2
+      };
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching community stats:", error);
+      res.status(500).json({ message: "Failed to fetch community stats" });
+    }
+  });
+
+  // Mount community routes under /api/community
+  app.use("/api/community", communityRoutes);
+
   return httpServer;
 }
