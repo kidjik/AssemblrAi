@@ -1,4 +1,4 @@
-import { Home, Grid3X3, QrCode, History, User } from "lucide-react";
+import { Home, Grid3X3, QrCode, Users, User } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
@@ -62,18 +62,18 @@ export default function BottomNav() {
             <span className="text-xs font-semibold leading-none">Scan</span>
           </Button>
 
-          <Link href="/scan-history">
+          <Link href="/community">
             <Button
               variant="ghost"
               size="sm"
               className={`flex flex-col items-center px-1 py-2 rounded-lg transition-all duration-200 ${
-                isActive("/scan-history") 
+                isActive("/community") 
                   ? "text-app-primary bg-app-primary/10" 
                   : "text-app-medium hover:text-app-primary hover:bg-app-light/50"
               }`}
             >
-              <History className="w-5 h-5 mb-0.5" />
-              <span className="text-xs font-semibold leading-none">History</span>
+              <Users className="w-5 h-5 mb-0.5" />
+              <span className="text-xs font-semibold leading-none">Community</span>
             </Button>
           </Link>
 
