@@ -583,7 +583,7 @@ export default function Home() {
               </svg>
             </a>
             <a 
-              href="https://www.tiktok.com/@assemblrai?_t=ZS-8yysqLGMjAn&_r=1"
+              href="https://www.tiktok.com/@assemblrai?_t=ZS-8yyvgzirkzR&_r=1"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-black transition-colors duration-200"
