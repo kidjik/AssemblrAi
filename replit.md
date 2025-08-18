@@ -10,7 +10,7 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 ### Social Media Presence
 - **Facebook**: https://www.facebook.com/profile.php?id=61578889063697
 - **Instagram**: https://www.instagram.com/assemblr_ai?igsh=aml0dW1hY2FtOW5z
-- **TikTok**: https://www.tiktok.com/@assemblrai?_t=ZS-8yysqLGMjAn&_r=1
+- **TikTok**: https://www.tiktok.com/@assemblrai?_t=ZS-8yyvgzirkzR&_r=1
 
 ## Recent Updates (August 16, 2025)
 
