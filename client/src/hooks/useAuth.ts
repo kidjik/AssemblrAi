@@ -36,11 +36,36 @@ export function useAuth() {
     }
   }, []);
 
-  // Query for Replit Auth user
+  // Query for Replit Auth user - only if no local user
   const { data: replitUser, isLoading: replitLoading } = useQuery<User>({
     queryKey: ["/api/auth/user"],
     retry: false,
-    enabled: true, // Always try to get user data
+    enabled: !localUser, // Only query if no local user found
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnWindowFocus: false,
+    refetchInterval: false,
+    queryFn: async () => {
+      const headers: Record<string, string> = {};
+      const token = localStorage.getItem("authToken");
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+      
+      const res = await fetch("/api/auth/user", {
+        headers,
+        credentials: "include",
+      });
+
+      if (res.status === 401) {
+        return null; // Return null for unauthorized instead of throwing
+      }
+
+      if (!res.ok) {
+        throw new Error(`${res.status}: ${res.statusText}`);
+      }
+      
+      return await res.json();
+    },
   });
 
   const logout = () => {
@@ -63,13 +88,12 @@ export function useAuth() {
   const isLoading = !localUser && replitLoading;
   const isAuthenticated = !!user;
 
-  console.log('useAuth state:', { 
-    localUser: !!localUser, 
-    replitUser: !!replitUser, 
-    isAuthenticated, 
-    isLoading,
-    localToken: !!localToken
-  });
+  // Only log authentication state changes, not on every render
+  useEffect(() => {
+    if (user?.email) {
+      console.log('Authentication successful:', user.email);
+    }
+  }, [user?.id]);
 
   return {
     user,
