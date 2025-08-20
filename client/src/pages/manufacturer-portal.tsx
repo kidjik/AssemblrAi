@@ -99,6 +99,12 @@ export default function ManufacturerPortal() {
 
   const uploadVideoMutation = useMutation({
     mutationFn: async (data: VideoUploadFormData) => {
+      console.log("🚀 Starting upload with:", { 
+        videoType: data.videoType, 
+        hasFile: !!data.videoFile, 
+        hasUrl: !!data.youtubeUrl 
+      });
+      
       const formData = new FormData();
       
       // Basic product info
@@ -119,9 +125,16 @@ export default function ManufacturerPortal() {
         formData.append("youtubeUrl", data.youtubeUrl);
       }
 
+      const token = localStorage.getItem('jwt_token');
+      const headers: HeadersInit = {};
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
       const response = await fetch("/api/manufacturer/upload-video", {
         method: "POST",
         body: formData,
+        headers,
         credentials: 'include',
       });
       if (!response.ok) {
