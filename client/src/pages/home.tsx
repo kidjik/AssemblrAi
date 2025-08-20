@@ -443,23 +443,26 @@ export default function Home() {
             </Button>
           </div>
 
-          {/* Browse Videos */}
+          {/* Video Upload */}
           <div
             className="gradient-secondary rounded-xl p-3 text-white shadow-sm animate-fade-in-up"
             style={{ animationDelay: "0.1s" }}
           >
-            <User className="w-6 h-6 mb-2" />
-            <h3 className="font-bold text-xs mb-1">Browse</h3>
+            <Upload className="w-6 h-6 mb-2" />
+            <h3 className="font-bold text-xs mb-1">Share</h3>
             <p className="text-green-100 text-xs mb-2 leading-relaxed">
-              All videos
+              Upload video
             </p>
             <Button
-              onClick={() => setCurrentView("all")}
+              onClick={() => {
+                setManufacturerInitialTab("upload");
+                setShowManufacturerPanel(true);
+              }}
               size="sm"
               className="bg-white text-app-secondary hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
             >
-              <User className="w-3 h-3 mr-1" />
-              Browse
+              <Upload className="w-3 h-3 mr-1" />
+              Share
             </Button>
           </div>
         </div>
