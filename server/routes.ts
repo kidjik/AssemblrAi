@@ -914,6 +914,114 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Manufacturer Portal API endpoints
+  app.get("/api/manufacturer/products", isAuthenticated, async (req, res) => {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const user = await storage.getUser(userId);
+    if (!user || (user.role !== "manufacturer" && user.role !== "super-admin" && user.role !== "admin")) {
+      return res.status(403).json({ error: "Manufacturer access required" });
+    }
+
+    try {
+      // For now, return all products - in production, filter by manufacturer
+      const products = await storage.getAllProducts();
+      res.json(products);
+    } catch (error) {
+      console.error("Failed to fetch manufacturer products:", error);
+      res.status(500).json({ error: "Failed to fetch products" });
+    }
+  });
+
+  app.post("/api/manufacturer/upload-video", isAuthenticated, async (req, res) => {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const user = await storage.getUser(userId);
+    if (!user || (user.role !== "manufacturer" && user.role !== "super-admin" && user.role !== "admin")) {
+      return res.status(403).json({ error: "Manufacturer access required" });
+    }
+
+    try {
+      const { name, brand, category, videoType, youtubeUrl, assemblyDifficulty } = req.body;
+      
+      if (!name || !brand || !category) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      let videoUrl = "";
+      if (videoType === "youtube" && youtubeUrl) {
+        // Validate and normalize YouTube URL
+        const youtubeRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+        const match = youtubeUrl.match(youtubeRegex);
+        if (match) {
+          videoUrl = `https://www.youtube.com/watch?v=${match[1]}`;
+        } else {
+          return res.status(400).json({ error: "Invalid YouTube URL" });
+        }
+      } else {
+        // For file upload, we'll implement this with object storage later
+        return res.status(400).json({ error: "File upload not yet implemented. Please use YouTube URL for now." });
+      }
+
+      // Generate unique QR code
+      const qrCode = `${brand.toUpperCase().replace(/\s+/g, '-')}-${name.toUpperCase().replace(/\s+/g, '-')}-${Date.now()}`;
+
+      const product = await storage.createProduct({
+        name,
+        brand,
+        category,
+        qrCode,
+        videoUrl,
+        assemblyDifficulty: assemblyDifficulty || "medium",
+        isSponsored: false,
+      });
+
+      res.json(product);
+    } catch (error) {
+      console.error("Failed to upload video:", error);
+      res.status(500).json({ error: "Failed to upload video" });
+    }
+  });
+
+  app.delete("/api/manufacturer/products/:id", isAuthenticated, async (req, res) => {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const user = await storage.getUser(userId);
+    if (!user || (user.role !== "manufacturer" && user.role !== "super-admin" && user.role !== "admin")) {
+      return res.status(403).json({ error: "Manufacturer access required" });
+    }
+
+    try {
+      const productId = parseInt(req.params.id);
+      if (isNaN(productId)) {
+        return res.status(400).json({ error: "Invalid product ID" });
+      }
+
+      // For now, allow deletion - in production, check ownership
+      const product = await storage.getProduct(productId);
+      if (!product) {
+        return res.status(404).json({ error: "Product not found" });
+      }
+
+      // TODO: Implement product deletion in storage
+      // await storage.deleteProduct(productId);
+      
+      res.json({ message: "Product deletion not yet implemented" });
+    } catch (error) {
+      console.error("Failed to delete product:", error);
+      res.status(500).json({ error: "Failed to delete product" });
+    }
+  });
+
   // Manufacturer Partnership routes
   app.get("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
     try {

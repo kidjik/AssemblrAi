@@ -329,13 +329,12 @@ export default function Home() {
                   size="sm"
                   className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
                   onClick={() => {
-                    console.log("Manufacturer Panel button clicked - User:", user.email, "Role:", user.role);
-                    setShowManufacturerPanel(true);
-                    setManufacturerInitialTab("upload");
+                    console.log("Manufacturer Portal button clicked - User:", user.email, "Role:", user.role);
+                    window.location.href = "/manufacturer";
                   }}
-                  title="Upload Assembly Videos & Generate QR Codes"
+                  title="Manufacturer Portal - Upload Videos & Generate QR Codes"
                 >
-                  <Upload className="w-4 h-4" />
+                  <Building2 className="w-4 h-4" />
                 </Button>
               )}
               {user &&
