@@ -106,26 +106,49 @@ export default function QRCodeManager({ isOpen, onClose, productId, initialText 
 
   const downloadQRCode = () => {
     if (!qrData) return;
-
-    const isDataURL = qrData.qrCodeImage?.startsWith('data:');
-    const content = isDataURL ? qrData.qrCodeImage : qrData.qrCodeSVG;
-    const filename = `qr-code-${qrData.qrCode.replace(/[^a-zA-Z0-9]/g, '-')}.${isDataURL ? 'png' : 'svg'}`;
     
-    if (isDataURL) {
-      // Download PNG
+    console.log("Download QR Data:", qrData); // Debug log
+
+    const hasImage = qrData.qrCodeImage && qrData.qrCodeImage.length > 0;
+    const hasSVG = qrData.qrCodeSVG && qrData.qrCodeSVG.length > 0;
+    
+    if (hasImage) {
+      // Download PNG image
+      const filename = `qr-code-${(qrData.qrCode || 'download').replace(/[^a-zA-Z0-9]/g, '-')}.png`;
       const link = document.createElement('a');
       link.download = filename;
-      link.href = content;
+      link.href = qrData.qrCodeImage;
+      document.body.appendChild(link);
       link.click();
-    } else {
+      document.body.removeChild(link);
+      
+      toast({
+        title: "QR Code Downloaded",
+        description: `Downloaded as ${filename}`,
+      });
+    } else if (hasSVG) {
       // Download SVG
-      const blob = new Blob([content], { type: 'image/svg+xml' });
+      const filename = `qr-code-${(qrData.qrCode || 'download').replace(/[^a-zA-Z0-9]/g, '-')}.svg`;
+      const blob = new Blob([qrData.qrCodeSVG], { type: 'image/svg+xml' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.download = filename;
       link.href = url;
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
       URL.revokeObjectURL(url);
+      
+      toast({
+        title: "QR Code Downloaded",
+        description: `Downloaded as ${filename}`,
+      });
+    } else {
+      toast({
+        title: "Download Failed",
+        description: "No QR code data available for download",
+        variant: "destructive"
+      });
     }
   };
 
