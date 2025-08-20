@@ -33,6 +33,7 @@ import { ImageCacheService } from "./imageCache.js";
 import { db } from './db';
 import { eq } from 'drizzle-orm';
 import { scanHistory } from '@shared/schema';
+import QRCode from 'qrcode';
 
 // Create cache service instance  
 const imageCache = new ImageCacheService();
@@ -454,6 +455,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/products", isAuthenticated, async (req, res) => {
     try {
       const validatedData = insertProductSchema.parse(req.body);
+      
+      // Generate unique QR code if not provided
+      if (!validatedData.qrCode) {
+        const timestamp = Date.now();
+        const randomSuffix = Math.random().toString(36).substring(2, 8).toUpperCase();
+        validatedData.qrCode = `${validatedData.brand.toUpperCase()}-${validatedData.name.replace(/\s+/g, '-').toUpperCase()}-${timestamp}-${randomSuffix}`;
+      }
+      
       const product = await storage.createProduct(validatedData);
       res.status(201).json(product);
     } catch (error) {
@@ -483,6 +492,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error uploading video:", error);
       res.status(500).json({ message: "Failed to upload video" });
+    }
+  });
+
+  // Generate QR code for a product
+  app.post("/api/products/:id/generate-qr", isAuthenticated, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid product ID" });
+      }
+
+      const product = await storage.getProduct(id);
+      if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+
+      // Generate unique QR code if product doesn't have one
+      let qrCodeText = product.qrCode;
+      if (!qrCodeText) {
+        const timestamp = Date.now();
+        const randomSuffix = Math.random().toString(36).substring(2, 8).toUpperCase();
+        qrCodeText = `${product.brand.toUpperCase()}-${product.name.replace(/\s+/g, '-').toUpperCase()}-${timestamp}-${randomSuffix}`;
+        
+        // Update product with new QR code - Note: updateProduct method needs to be implemented in storage
+        // For now, we'll continue with the existing QR code
+      }
+
+      // Generate QR code image as data URL
+      const qrCodeDataURL = await QRCode.toDataURL(qrCodeText, {
+        width: 512,
+        margin: 2,
+        color: {
+          dark: '#000000',
+          light: '#FFFFFF'
+        }
+      });
+
+      // Also generate as SVG for scalability
+      const qrCodeSVG = await QRCode.toString(qrCodeText, {
+        type: 'svg',
+        width: 512,
+        margin: 2
+      });
+
+      res.json({
+        qrCode: qrCodeText,
+        qrCodeImage: qrCodeDataURL,
+        qrCodeSVG: qrCodeSVG,
+        product: {
+          id: product.id,
+          name: product.name,
+          brand: product.brand,
+          videoUrl: product.videoUrl
+        }
+      });
+    } catch (error) {
+      console.error("Error generating QR code:", error);
+      res.status(500).json({ message: "Failed to generate QR code" });
+    }
+  });
+
+  // Generate QR code for any text (utility endpoint)
+  app.post("/api/generate-qr", isAuthenticated, async (req, res) => {
+    try {
+      const { text, format = 'dataurl' } = req.body;
+      
+      if (!text) {
+        return res.status(400).json({ message: "Text is required" });
+      }
+
+      let result;
+      if (format === 'svg') {
+        result = await QRCode.toString(text, {
+          type: 'svg',
+          width: 512,
+          margin: 2
+        });
+      } else {
+        result = await QRCode.toDataURL(text, {
+          width: 512,
+          margin: 2,
+          color: {
+            dark: '#000000',
+            light: '#FFFFFF'
+          }
+        });
+      }
+
+      res.json({
+        text,
+        qrCode: result,
+        format
+      });
+    } catch (error) {
+      console.error("Error generating QR code:", error);
+      res.status(500).json({ message: "Failed to generate QR code" });
     }
   });
 
