@@ -169,6 +169,18 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
           setTimeout(handleVideoReady, 500);
         };
         
+        // Additional fallback - check stream status periodically
+        const streamCheckInterval = setInterval(() => {
+          if (mediaStream && mediaStream.active && video.readyState >= 1) {
+            console.log("QR Camera: Stream active, forcing ready state");
+            handleVideoReady();
+            clearInterval(streamCheckInterval);
+          }
+        }, 1000);
+        
+        // Clean up interval after timeout
+        setTimeout(() => clearInterval(streamCheckInterval), 8000);
+        
         video.onerror = (error) => {
           console.error("QR Camera: Video error:", error);
           clearTimeout(timeoutId);
@@ -408,14 +420,17 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
             <div className="relative w-full h-full">
               <video
                 ref={videoRef}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover bg-gray-800"
                 autoPlay
                 playsInline
                 muted
+                controls={false}
                 style={{
                   transform: 'scaleX(-1)', // Mirror the video for better UX
-                  WebkitTransform: 'scaleX(-1)'
+                  WebkitTransform: 'scaleX(-1)',
+                  minHeight: '320px'
                 }}
+                onContextMenu={(e) => e.preventDefault()}
               />
               
               {/* Show loading overlay until video is ready */}
@@ -430,6 +445,11 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                           console.log("QR Camera: Force ready button clicked");
                           setIsVideoReady(true);
                           setIsLoadingCamera(false);
+                          
+                          // Also try to restart video playback
+                          if (videoRef.current) {
+                            videoRef.current.play().catch(console.warn);
+                          }
                         }}
                         className="bg-white bg-opacity-20 text-white hover:bg-opacity-30 text-xs px-3 py-1"
                         size="sm"
@@ -442,16 +462,78 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                 </div>
               )}
               
-              {/* Debug overlay - shows video dimensions */}
+              {/* Debug overlay - shows video dimensions and stream status */}
               <div className="absolute top-2 left-2 bg-black bg-opacity-60 text-white text-xs px-2 py-1 rounded">
-                {isVideoReady && videoRef.current?.videoWidth && videoRef.current?.videoHeight 
-                  ? `${videoRef.current.videoWidth}x${videoRef.current.videoHeight}`
-                  : 'Connecting...'
-                }
+                <div>
+                  {isVideoReady && videoRef.current?.videoWidth && videoRef.current?.videoHeight 
+                    ? `${videoRef.current.videoWidth}x${videoRef.current.videoHeight}`
+                    : 'Connecting...'
+                  }
+                </div>
+                <div>
+                  Stream: {stream?.active ? 'Active' : 'Inactive'}
+                </div>
+                <div>
+                  Ready: {videoRef.current?.readyState || 0}/4
+                </div>
               </div>
               
-              {/* Only show scanning overlay when video is ready */}
-              {isVideoReady && (
+              {/* Show black screen help when video ready but appears black */}
+              {isVideoReady && (!videoRef.current?.videoWidth || videoRef.current?.videoWidth === 0) && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-75">
+                  <div className="text-center text-white p-4">
+                    <Camera className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                    <p className="text-sm mb-4">Camera stream appears black</p>
+                    <div className="space-y-2">
+                      <Button
+                        onClick={() => {
+                          console.log("Restarting camera due to black screen");
+                          startCamera();
+                        }}
+                        className="bg-white bg-opacity-20 text-white hover:bg-opacity-30 w-full"
+                        size="sm"
+                      >
+                        Restart Camera
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          // Try manual QR input instead
+                          const qrCode = prompt("Enter QR code manually:\n\nTest codes:\n• IKEA-HEMNES-DB-001 (Daybed)\n• IKEA-LACK-COFFEE-TABLE-1753565832445 (Coffee Table)\n• IKEA-KALLAX-SHELF-UNIT-1753660071031 (Shelf)");
+                          if (qrCode?.trim()) {
+                            console.log("Manual QR input:", qrCode);
+                            setIsScanning(true);
+                            onClose();
+                            
+                            fetch(`/api/products/qr/${encodeURIComponent(qrCode)}`)
+                              .then(res => res.ok ? res.json() : null)
+                              .then(product => {
+                                if (product) {
+                                  onScanResult(product);
+                                } else {
+                                  alert(`QR code "${qrCode}" not found. Try one of the test codes provided.`);
+                                }
+                              })
+                              .catch(error => {
+                                console.error("QR lookup error:", error);
+                                alert("Error looking up QR code. Please try again.");
+                              })
+                              .finally(() => {
+                                setIsScanning(false);
+                              });
+                          }
+                        }}
+                        className="bg-blue-600 text-white hover:bg-blue-700 w-full"
+                        size="sm"
+                      >
+                        Use Manual Input
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              {/* Only show scanning overlay when video is ready and has dimensions */}
+              {isVideoReady && videoRef.current?.videoWidth && videoRef.current?.videoWidth > 0 && (
                 <>
                   <div className="absolute inset-0 flex items-center justify-center">
                     <div className="w-64 h-64 border-2 border-green-400 border-dashed rounded-lg flex items-center justify-center">
