@@ -267,16 +267,18 @@ export default function Home() {
             <div className="flex items-center space-x-2">
               <div className="flex items-center space-x-2">
                 <img src={assemblrLogoPath} alt="AssemblrAi Logo" className="w-8 h-8 object-contain" />
-                <h1 className="text-sm font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-                  AssemblrAi
-                </h1>
-                <span className="hidden sm:flex text-xs text-gray-500 items-center space-x-1">
-                  <span className="text-purple-600">Scan</span>
-                  <span>•</span>
-                  <span className="text-blue-600">Shop</span>
-                  <span>•</span>
-                  <span className="text-green-600">Build</span>
-                </span>
+                <div className="flex flex-col">
+                  <h1 className="text-sm font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+                    AssemblrAi
+                  </h1>
+                  <div className="flex text-xs text-gray-500 items-center space-x-1 -mt-1">
+                    <span className="text-purple-600 font-medium">Scan</span>
+                    <span className="text-gray-400">•</span>
+                    <span className="text-blue-600 font-medium">Shop</span>
+                    <span className="text-gray-400">•</span>
+                    <span className="text-green-600 font-medium">Build</span>
+                  </div>
+                </div>
               </div>
             </div>
 
