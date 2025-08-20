@@ -6,6 +6,14 @@
 
 AssemblrAi is an innovative mobile platform that uses advanced AI scanning through phone cameras to identify household goods (furniture, appliances, fixtures), provide purchase links, and generate step-by-step video instructions for assembly or installation. Perfect for home decorating, renovations, and furniture assembly needs.
 
+## Recent Updates ✨
+
+**Enhanced Business Access (January 2025):**
+- 🏢 **Manufacturer Privileges**: Unlimited AI scanning for manufacturer, admin, and super-admin roles
+- 📱 **QR Scanner**: Fixed camera inversion issue - now responds naturally to phone movements  
+- 🎯 **Smart Scan Deduction**: Add-ons used first, then monthly allowance for optimal value
+- 🆓 **Free Features**: QR scanning remains completely free for all users, including guests
+
 ## 🏠 Features
 
 ### For Users

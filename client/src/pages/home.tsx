@@ -332,7 +332,7 @@ export default function Home() {
                     console.log("Manufacturer Portal button clicked - User:", user.email, "Role:", user.role);
                     window.location.href = "/manufacturer";
                   }}
-                  title="Manufacturer Portal - Upload Videos & Generate QR Codes"
+                  title="Manufacturer Portal - Upload Videos, QR Codes & Unlimited AI Scanning"
                 >
                   <Building2 className="w-4 h-4" />
                 </Button>
@@ -421,7 +421,7 @@ export default function Home() {
             <Camera className="w-6 h-6 mb-2" />
             <h3 className="font-bold text-xs mb-1">AI Scan</h3>
             <p className="text-purple-100 text-xs mb-2 leading-relaxed">
-              AI + QR scan
+              Smart scanning
             </p>
             <Button
               onClick={() => {
@@ -544,6 +544,15 @@ export default function Home() {
                   <li>🔍 Get instant AI identification</li>
                   <li>🛒 Find assembly videos & purchase links</li>
                   <li>📊 Help improve AI accuracy with feedback</li>
+                </ul>
+              </div>
+              <div className="bg-purple-50 p-3 rounded-lg text-left">
+                <p className="font-medium text-purple-900 text-sm mb-1">✨ New User Benefits:</p>
+                <ul className="text-xs text-purple-800 space-y-1">
+                  <li>🆓 5 free AI scans to get started</li>
+                  <li>🏢 Manufacturers get unlimited scanning</li>
+                  <li>📱 QR scanner always free for everyone</li>
+                  <li>🎯 Smart scan deduction (add-ons used first)</li>
                 </ul>
               </div>
             </DialogDescription>
