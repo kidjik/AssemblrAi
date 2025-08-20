@@ -1,11 +1,17 @@
+import { useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LogIn, Building2 } from "lucide-react";
+import { LoginForm } from "@/components/LoginForm";
+import { ForgotPasswordForm } from "@/components/ForgotPasswordForm";
+
+type LoginMode = 'simple' | 'email-password' | 'forgot-password';
 
 export default function LoginPage() {
   const [, setLocation] = useLocation();
+  const [loginMode, setLoginMode] = useState<LoginMode>('simple');
   const { isAuthenticated } = useAuth();
 
   // If already authenticated, redirect to home
@@ -14,7 +20,7 @@ export default function LoginPage() {
     return null;
   }
 
-  const handleLogin = () => {
+  const handleReplitLogin = () => {
     window.location.href = "/api/login";
   };
 
@@ -44,51 +50,79 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Simple Login Card */}
-        <Card className="mb-6">
-          <CardHeader className="text-center">
-            <CardTitle className="flex items-center justify-center gap-2">
-              <LogIn className="w-5 h-5" />
-              Welcome Back
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-center text-gray-600 dark:text-gray-300 text-sm">
-              Sign in to access assembly videos, leave reviews, and manage your furniture projects
-            </div>
-            
-            <Button 
-              onClick={handleLogin}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3"
-              size="lg"
-            >
-              <LogIn className="w-4 h-4 mr-2" />
-              Sign In with Replit
-            </Button>
-            
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
+        {/* Dynamic Login Content */}
+        {loginMode === 'simple' && (
+          <Card className="mb-6">
+            <CardHeader className="text-center">
+              <CardTitle className="flex items-center justify-center gap-2">
+                <LogIn className="w-5 h-5" />
+                Welcome Back
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="text-center text-gray-600 dark:text-gray-300 text-sm">
+                Sign in to access assembly videos, leave reviews, and manage your furniture projects
               </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">or</span>
+              
+              <Button 
+                onClick={handleReplitLogin}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3"
+                size="lg"
+              >
+                <LogIn className="w-4 h-4 mr-2" />
+                Sign In with Replit
+              </Button>
+              
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">or</span>
+                </div>
               </div>
-            </div>
-            
-            <Button 
-              onClick={() => setLocation("/")}
-              variant="outline"
-              className="w-full py-3"
-              size="lg"
-            >
-              Continue as Guest
-            </Button>
-            
-            <p className="text-xs text-gray-500 text-center">
-              Guest mode: Browse and scan • Sign in to leave reviews
-            </p>
-          </CardContent>
-        </Card>
+
+              <Button 
+                onClick={() => setLoginMode('email-password')}
+                variant="outline"
+                className="w-full py-3"
+                size="lg"
+              >
+                Sign In with Email
+              </Button>
+              
+              <Button 
+                onClick={() => setLocation("/")}
+                variant="ghost"
+                className="w-full py-2"
+                size="sm"
+              >
+                Continue as Guest
+              </Button>
+              
+              <p className="text-xs text-gray-500 text-center">
+                Guest mode: Browse and scan • Sign in to leave reviews
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {loginMode === 'email-password' && (
+          <div className="mb-6">
+            <LoginForm
+              onForgotPassword={() => setLoginMode('forgot-password')}
+              onSwitchToReplit={() => setLoginMode('simple')}
+            />
+          </div>
+        )}
+
+        {loginMode === 'forgot-password' && (
+          <div className="mb-6">
+            <ForgotPasswordForm
+              onBackToLogin={() => setLoginMode('email-password')}
+            />
+          </div>
+        )}
 
         {/* Features Preview */}
         <Card className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white">

@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql, isNotNull } from "drizzle-orm";
@@ -14,6 +14,12 @@ export interface IStorage {
   getAllUsers(): Promise<User[]>;
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
   deleteUser(id: string): Promise<void>;
+
+  // Password reset operations
+  createPasswordResetToken(token: InsertPasswordResetToken): Promise<PasswordResetToken>;
+  getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined>;
+  markPasswordResetTokenAsUsed(token: string): Promise<void>;
+  cleanupExpiredPasswordResetTokens(): Promise<void>;
   
   // Product operations
   getProduct(id: number): Promise<Product | undefined>;
@@ -2004,6 +2010,40 @@ export class DatabaseStorage implements IStorage {
       console.error("Database error in recordScanFeedback:", error);
       throw error;
     }
+  }
+
+  // Password reset operations
+  async createPasswordResetToken(token: InsertPasswordResetToken): Promise<PasswordResetToken> {
+    const [newToken] = await db
+      .insert(passwordResetTokens)
+      .values(token)
+      .returning();
+    return newToken;
+  }
+
+  async getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined> {
+    const [resetToken] = await db
+      .select()
+      .from(passwordResetTokens)
+      .where(and(
+        eq(passwordResetTokens.token, token),
+        eq(passwordResetTokens.used, false),
+        sql`${passwordResetTokens.expiresAt} > NOW()`
+      ));
+    return resetToken || undefined;
+  }
+
+  async markPasswordResetTokenAsUsed(token: string): Promise<void> {
+    await db
+      .update(passwordResetTokens)
+      .set({ used: true })
+      .where(eq(passwordResetTokens.token, token));
+  }
+
+  async cleanupExpiredPasswordResetTokens(): Promise<void> {
+    await db
+      .delete(passwordResetTokens)
+      .where(sql`${passwordResetTokens.expiresAt} <= NOW()`);
   }
 
 }

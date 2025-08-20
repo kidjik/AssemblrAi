@@ -219,6 +219,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Forgot password endpoint
+  app.post('/api/auth/forgot-password', async (req, res) => {
+    try {
+      const { email } = z.object({
+        email: z.string().email()
+      }).parse(req.body);
+
+      const user = await storage.getUserByEmail(email);
+      if (!user || user.authProvider !== "local") {
+        // Don't reveal whether the email exists for security
+        return res.json({ message: "If that email is registered, you'll receive a reset link." });
+      }
+
+      // Generate a secure token
+      const crypto = await import('crypto');
+      const token = crypto.randomBytes(32).toString('hex');
+      const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+      await storage.createPasswordResetToken({
+        userId: user.id,
+        token: token,
+        expiresAt: expiresAt,
+        used: false
+      });
+
+      // In a real app, you would send an email here
+      console.log(`Password reset requested for ${email}. Token: ${token}`);
+      console.log(`Reset URL would be: http://localhost:5000/reset-password?token=${token}`);
+
+      res.json({ message: "If that email is registered, you'll receive a reset link." });
+    } catch (error) {
+      console.error('Forgot password error:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: error.errors[0].message });
+      }
+      res.status(500).json({ message: "Failed to process request" });
+    }
+  });
+
+  // Reset password endpoint
+  app.post('/api/auth/reset-password', async (req, res) => {
+    try {
+      const { token, newPassword } = z.object({
+        token: z.string().min(1),
+        newPassword: z.string().min(6)
+      }).parse(req.body);
+
+      const resetToken = await storage.getPasswordResetToken(token);
+      if (!resetToken) {
+        return res.status(400).json({ message: "Invalid or expired reset token" });
+      }
+
+      const user = await storage.getUser(resetToken.userId);
+      if (!user || !user.isActive || user.authProvider !== "local") {
+        return res.status(400).json({ message: "Invalid reset request" });
+      }
+
+      // Hash new password
+      const hashedPassword = await hashPassword(newPassword);
+
+      // Update user password
+      await storage.updateUser(user.id, { password: hashedPassword });
+
+      // Mark token as used
+      await storage.markPasswordResetTokenAsUsed(token);
+
+      console.log(`Password reset successful for user: ${user.email}`);
+      res.json({ message: "Password reset successfully" });
+    } catch (error) {
+      console.error('Reset password error:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: error.errors[0].message });
+      }
+      res.status(500).json({ message: "Failed to reset password" });
+    }
+  });
+
   // Unified auth endpoint supporting JWT, Replit Auth, and local sessions
   app.get('/api/auth/user', async (req: any, res) => {
     try {

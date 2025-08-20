@@ -68,6 +68,14 @@ export function useAuth() {
     },
   });
 
+  const login = (userData: User, token: string) => {
+    localStorage.setItem("authToken", token);
+    localStorage.setItem("user", JSON.stringify(userData));
+    setLocalUser(userData);
+    setLocalToken(token);
+    queryClient.clear();
+  };
+
   const logout = () => {
     // Clear local storage
     localStorage.removeItem("authToken");
@@ -101,6 +109,7 @@ export function useAuth() {
     isAuthenticated,
     authProvider: user?.authProvider || (replitUser ? "replit" : localUser ? "local" : null),
     token: localToken,
+    login,
     logout,
   };
 }
