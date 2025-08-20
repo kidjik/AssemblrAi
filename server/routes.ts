@@ -474,25 +474,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Video upload endpoint
-  app.post("/api/products/upload-video", isAuthenticated, upload.single('video'), async (req, res) => {
-    try {
-      if (!req.file) {
-        return res.status(400).json({ message: "No video file uploaded" });
-      }
-
-      const videoUrl = `/api/videos/${req.file.filename}`;
-      res.json({ 
-        message: "Video uploaded successfully", 
-        videoUrl,
-        filename: req.file.filename,
-        originalName: req.file.originalname,
-        size: req.file.size
-      });
-    } catch (error) {
-      console.error("Error uploading video:", error);
-      res.status(500).json({ message: "Failed to upload video" });
-    }
+  // Video upload endpoint (deprecated - use manufacturer portal instead)
+  app.post("/api/products/upload-video", isAuthenticated, async (req, res) => {
+    res.status(410).json({ 
+      message: "This endpoint is deprecated. Please use the manufacturer portal at /manufacturer to upload videos." 
+    });
   });
 
   // Generate QR code for a product
@@ -936,7 +922,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/manufacturer/upload-video", isAuthenticated, async (req, res) => {
+  // Configure multer for manufacturer video uploads (memory storage for object storage)
+  const manufacturerUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: 100 * 1024 * 1024, // 100MB limit
+    },
+    fileFilter: (req, file, cb) => {
+      // Accept video files only
+      if (file.mimetype.startsWith('video/')) {
+        cb(null, true);
+      } else {
+        cb(new Error('Only video files are allowed'), false);
+      }
+    },
+  });
+
+  app.post("/api/manufacturer/upload-video", isAuthenticated, manufacturerUpload.single('video'), async (req, res) => {
     const userId = req.user?.id;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
@@ -955,6 +957,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       let videoUrl = "";
+      
       if (videoType === "youtube" && youtubeUrl) {
         // Validate and normalize YouTube URL
         const youtubeRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
@@ -964,9 +967,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else {
           return res.status(400).json({ error: "Invalid YouTube URL" });
         }
+      } else if (videoType === "upload" && req.file) {
+        // Handle file upload using object storage
+        const { ObjectStorageService } = await import("./objectStorage");
+        const objectStorageService = new ObjectStorageService();
+        videoUrl = await objectStorageService.uploadVideo(req.file);
       } else {
-        // For file upload, we'll implement this with object storage later
-        return res.status(400).json({ error: "File upload not yet implemented. Please use YouTube URL for now." });
+        return res.status(400).json({ error: "Please provide either a YouTube URL or upload a video file" });
       }
 
       // Generate unique QR code
@@ -1019,6 +1026,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Failed to delete product:", error);
       res.status(500).json({ error: "Failed to delete product" });
+    }
+  });
+
+  // Serve uploaded videos from object storage
+  app.get("/objects/:objectPath(*)", async (req, res) => {
+    try {
+      const { ObjectStorageService } = await import("./objectStorage");
+      const objectStorageService = new ObjectStorageService();
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error serving object:", error);
+      res.status(404).json({ error: "Object not found" });
     }
   });
 
