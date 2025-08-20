@@ -12,9 +12,20 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 - **Instagram**: https://www.instagram.com/assemblr_ai?igsh=aml0dW1hY2FtOW5z
 - **TikTok**: https://www.tiktok.com/@assemblrai?_t=ZS-8yyvgzirkzR&_r=1
 
-## Recent Updates (August 16, 2025)
+## Recent Updates (August 20, 2025)
 
-### Community Features Fully Implemented and Tested (Latest)
+### QR Scanner Camera Permission Issues Resolved (Latest)
+- **FIXED camera initialization stuck on "Initializing camera..." screen** in deployed mobile browsers
+- **IMPLEMENTED multiple video ready event handlers** - listens to oncanplay, oncanplaythrough, onplaying, onloadedmetadata, onloadeddata
+- **ADDED forced ready states** with automatic timeout (5 seconds) to prevent infinite loading
+- **ENHANCED user control** with "Start Scanning" button during initialization for manual override
+- **IMPROVED error handling** with progressive camera constraint fallbacks (back → front → basic → minimal)
+- **CONFIRMED working on mobile devices** - camera view displays properly with green scanning frame and QR detection active
+- **TESTED manual QR input fallback** continues to work for devices without camera access
+
+### Previous Updates (August 16, 2025)
+
+### Community Features Fully Implemented and Tested
 - **COMPLETED comprehensive community system** with user projects, discussion forums, and AI training feedback
 - **MIGRATED database schema** for 8 new community tables with full PostgreSQL integration
 - **IMPLEMENTED mobile wrapper compatibility** ensuring all community features work seamlessly in iOS/Android apps
