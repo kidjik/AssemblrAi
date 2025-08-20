@@ -38,27 +38,13 @@ import QRCode from 'qrcode';
 // Create cache service instance  
 const imageCache = new ImageCacheService();
 
-// Configure multer for video uploads
-const uploadDir = 'uploads/videos';
-const storage_disk = multer.diskStorage({
-  destination: (req, file, cb) => {
-    try {
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-      }
-      cb(null, uploadDir);
-    } catch (error) {
-      cb(error as Error, uploadDir);
-    }
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
-  }
-});
+import { VideoStorageService } from './objectStorage';
+
+// Configure multer for video uploads (using memory storage for object storage)
+const storage_memory = multer.memoryStorage();
 
 const upload = multer({ 
-  storage: storage_disk,
+  storage: storage_memory,
   limits: {
     fileSize: 100 * 1024 * 1024 // 100MB limit
   },
@@ -354,120 +340,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Video upload endpoint
+  // Video upload endpoint - now uses object storage
   app.post("/api/upload-video", isAuthenticated, (req, res) => {
     console.log('Upload endpoint hit, setting up multer middleware...');
     
-    upload.single('video')(req, res, (err) => {
+    upload.single('video')(req, res, async (err) => {
       try {
         if (err) {
           console.error('Multer error:', err.message);
           return res.status(400).json({ error: err.message });
         }
         
-        console.log('File received:', req.file ? req.file.filename : 'No file');
-        
         if (!req.file) {
           return res.status(400).json({ error: 'No video file provided' });
         }
 
-        const videoUrl = `/api/videos/${req.file.filename}`;
-        console.log('Video uploaded successfully:', videoUrl);
+        console.log('File received:', req.file.originalname, 'Size:', req.file.size);
+
+        // Upload to object storage
+        const videoStorageService = new VideoStorageService();
+        const videoUrl = await videoStorageService.uploadVideo(req.file.buffer, req.file.originalname);
+        
+        console.log('Video uploaded to object storage successfully:', videoUrl);
         
         res.json({ 
           success: true, 
-          message: 'Video uploaded successfully',
+          message: 'Video uploaded successfully to object storage',
           videoUrl: videoUrl,
-          filename: req.file.filename,
           originalName: req.file.originalname,
           size: req.file.size
         });
       } catch (error) {
         console.error('Upload processing error:', error);
-        res.status(500).json({ error: 'Error processing upload' });
+        res.status(500).json({ error: 'Error processing upload: ' + (error as Error).message });
       }
     });
   });
 
 
 
-  // Video serving endpoint with range support for better buffering
-  app.get("/api/videos/:filename", (req, res) => {
-    const filename = req.params.filename;
-    const videoPath = path.join(uploadDir, filename);
+  // Public objects serving endpoint for videos
+  app.get("/public-objects/:filePath(*)", async (req, res) => {
+    const filePath = req.params.filePath;
+    console.log('Serving public object:', filePath);
     
-    console.log('Serving video:', videoPath);
-    
-    // Check if file exists first
-    if (!fs.existsSync(videoPath)) {
-      return res.status(404).json({ error: 'Video not found' });
-    }
-
     try {
-      const stat = fs.statSync(videoPath);
-      const fileSize = stat.size;
-      const range = req.headers.range;
-
-      // Set appropriate headers for video streaming
-      res.setHeader('Accept-Ranges', 'bytes');
-      res.setHeader('Content-Type', 'video/mp4');
-      res.setHeader('Cache-Control', 'public, max-age=3600');
-
-      if (range) {
-        // Handle range requests for better streaming
-        const parts = range.replace(/bytes=/, "").split("-");
-        const start = parseInt(parts[0], 10);
-        const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
-        const chunksize = (end - start) + 1;
+      const videoStorageService = new VideoStorageService();
+      
+      // Check if it's a video request
+      if (filePath.startsWith('videos/')) {
+        const filename = filePath.replace('videos/', '');
+        const exists = await videoStorageService.videoExists(filename);
         
-        if (start >= fileSize || end >= fileSize) {
-          res.status(416).setHeader('Content-Range', `bytes */${fileSize}`);
-          return res.end();
+        if (!exists) {
+          console.log('Video not found in object storage:', filename);
+          return res.status(404).json({ 
+            error: 'Video not found',
+            message: 'Video not available in deployed environment',
+            hint: 'Videos need to be uploaded to object storage for deployment'
+          });
         }
-
-        const stream = fs.createReadStream(videoPath, { start, end });
-        res.status(206);
-        res.setHeader('Content-Range', `bytes ${start}-${end}/${fileSize}`);
-        res.setHeader('Content-Length', chunksize);
         
-        // Handle stream errors gracefully
-        stream.on('error', (error) => {
-          console.error('Stream error:', error);
-          if (!res.headersSent) {
-            res.status(500).json({ error: 'Stream error' });
-          }
-        });
-
-        // Pipe with error handling for EPIPE
-        stream.pipe(res).on('error', (error: any) => {
-          if (error.code === 'EPIPE') {
-            console.log('Client disconnected during streaming');
-          } else {
-            console.error('Pipe error:', error);
-          }
-        });
+        await videoStorageService.serveVideo(filename, res);
       } else {
-        // Serve full file
-        res.setHeader('Content-Length', fileSize);
-        const stream = fs.createReadStream(videoPath);
-        
-        stream.on('error', (error) => {
-          console.error('Stream error:', error);
-          if (!res.headersSent) {
-            res.status(500).json({ error: 'Stream error' });
-          }
-        });
-
-        stream.pipe(res).on('error', (error: any) => {
-          if (error.code === 'EPIPE') {
-            console.log('Client disconnected during streaming');
-          } else {
-            console.error('Pipe error:', error);
-          }
-        });
+        // Handle other public objects if needed
+        res.status(404).json({ error: 'File not found' });
       }
     } catch (error) {
-      console.error('Error serving video:', error);
+      console.error('Error serving public object:', error);
       if (!res.headersSent) {
         res.status(500).json({ error: 'Internal server error' });
       }

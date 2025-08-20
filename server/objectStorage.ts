@@ -4,7 +4,7 @@ import { randomUUID } from "crypto";
 
 const REPLIT_SIDECAR_ENDPOINT = "http://127.0.0.1:1106";
 
-// The object storage client is used to interact with the object storage service.
+// Object storage client for video files
 export const objectStorageClient = new Storage({
   credentials: {
     audience: "replit",
@@ -23,237 +23,148 @@ export const objectStorageClient = new Storage({
   projectId: "",
 });
 
-export class ObjectNotFoundError extends Error {
+export class VideoStorageService {
+  private bucketId: string;
+
   constructor() {
-    super("Object not found");
-    this.name = "ObjectNotFoundError";
-    Object.setPrototypeOf(this, ObjectNotFoundError.prototype);
-  }
-}
-
-// The object storage service is used to interact with the object storage service.
-export class ObjectStorageService {
-  constructor() {}
-
-  // Gets the public object search paths.
-  getPublicObjectSearchPaths(): Array<string> {
-    const pathsStr = process.env.PUBLIC_OBJECT_SEARCH_PATHS || "";
-    const paths = Array.from(
-      new Set(
-        pathsStr
-          .split(",")
-          .map((path) => path.trim())
-          .filter((path) => path.length > 0)
-      )
-    );
-    if (paths.length === 0) {
-      throw new Error(
-        "PUBLIC_OBJECT_SEARCH_PATHS not set. Create a bucket in 'Object Storage' " +
-          "tool and set PUBLIC_OBJECT_SEARCH_PATHS env var (comma-separated paths)."
-      );
-    }
-    return paths;
-  }
-
-  // Gets the private object directory.
-  getPrivateObjectDir(): string {
-    const dir = process.env.PRIVATE_OBJECT_DIR || "";
-    if (!dir) {
-      throw new Error(
-        "PRIVATE_OBJECT_DIR not set. Create a bucket in 'Object Storage' " +
-          "tool and set PRIVATE_OBJECT_DIR env var."
-      );
-    }
-    return dir;
-  }
-
-  // Search for a public object from the search paths.
-  async searchPublicObject(filePath: string): Promise<File | null> {
-    for (const searchPath of this.getPublicObjectSearchPaths()) {
-      const fullPath = `${searchPath}/${filePath}`;
-
-      // Full path format: /<bucket_name>/<object_name>
-      const { bucketName, objectName } = parseObjectPath(fullPath);
-      const bucket = objectStorageClient.bucket(bucketName);
-      const file = bucket.file(objectName);
-
-      // Check if file exists
-      const [exists] = await file.exists();
-      if (exists) {
-        return file;
-      }
-    }
-
-    return null;
-  }
-
-  // Downloads an object to the response.
-  async downloadObject(file: File, res: Response, cacheTtlSec: number = 3600) {
-    try {
-      // Get file metadata
-      const [metadata] = await file.getMetadata();
-      
-      // Set appropriate headers
-      res.set({
-        "Content-Type": metadata.contentType || "application/octet-stream",
-        "Content-Length": metadata.size,
-        "Cache-Control": `public, max-age=${cacheTtlSec}`,
-      });
-
-      // Stream the file to the response
-      const stream = file.createReadStream();
-
-      stream.on("error", (err) => {
-        console.error("Stream error:", err);
-        if (!res.headersSent) {
-          res.status(500).json({ error: "Error streaming file" });
-        }
-      });
-
-      stream.pipe(res);
-    } catch (error) {
-      console.error("Error downloading file:", error);
-      if (!res.headersSent) {
-        res.status(500).json({ error: "Error downloading file" });
-      }
+    this.bucketId = process.env.DEFAULT_OBJECT_STORAGE_BUCKET_ID || "";
+    if (!this.bucketId) {
+      throw new Error("DEFAULT_OBJECT_STORAGE_BUCKET_ID environment variable is required");
     }
   }
 
-  // Gets the upload URL for an object entity.
-  async getObjectEntityUploadURL(): Promise<string> {
-    const privateObjectDir = this.getPrivateObjectDir();
-    if (!privateObjectDir) {
-      throw new Error(
-        "PRIVATE_OBJECT_DIR not set. Create a bucket in 'Object Storage' " +
-          "tool and set PRIVATE_OBJECT_DIR env var."
-      );
-    }
-
-    const objectId = randomUUID();
-    const fullPath = `${privateObjectDir}/uploads/${objectId}`;
-
-    const { bucketName, objectName } = parseObjectPath(fullPath);
-
-    // Sign URL for PUT method with TTL
-    return signObjectURL({
-      bucketName,
-      objectName,
-      method: "PUT",
-      ttlSec: 900,
-    });
+  // Get public video directory path
+  getPublicVideoDir(): string {
+    return `/${this.bucketId}/public/videos`;
   }
 
-  // Upload a video file to object storage
-  async uploadVideo(file: Express.Multer.File): Promise<string> {
-    const privateObjectDir = this.getPrivateObjectDir();
-    const objectId = randomUUID();
-    const fileName = `${objectId}-${file.originalname}`;
-    const fullPath = `${privateObjectDir}/videos/${fileName}`;
-
-    const { bucketName, objectName } = parseObjectPath(fullPath);
-    const bucket = objectStorageClient.bucket(bucketName);
-    const objectFile = bucket.file(objectName);
-
-    // Upload the file
-    await new Promise<void>((resolve, reject) => {
-      const stream = objectFile.createWriteStream({
-        metadata: {
-          contentType: file.mimetype,
-        },
-      });
-
-      stream.on('error', reject);
-      stream.on('finish', resolve);
-      stream.end(file.buffer);
-    });
-
-    // Return the public URL
-    return `/objects/videos/${fileName}`;
-  }
-
-  // Gets the object entity file from the object path.
-  async getObjectEntityFile(objectPath: string): Promise<File> {
-    if (!objectPath.startsWith("/objects/")) {
-      throw new ObjectNotFoundError();
-    }
-
-    const parts = objectPath.slice(1).split("/");
-    if (parts.length < 2) {
-      throw new ObjectNotFoundError();
-    }
-
-    const entityId = parts.slice(1).join("/");
-    let entityDir = this.getPrivateObjectDir();
-    if (!entityDir.endsWith("/")) {
-      entityDir = `${entityDir}/`;
-    }
-    const objectEntityPath = `${entityDir}${entityId}`;
-    const { bucketName, objectName } = parseObjectPath(objectEntityPath);
-    const bucket = objectStorageClient.bucket(bucketName);
-    const objectFile = bucket.file(objectName);
-    const [exists] = await objectFile.exists();
-    if (!exists) {
-      throw new ObjectNotFoundError();
-    }
-    return objectFile;
-  }
-}
-
-function parseObjectPath(path: string): {
-  bucketName: string;
-  objectName: string;
-} {
-  if (!path.startsWith("/")) {
-    path = `/${path}`;
-  }
-  const pathParts = path.split("/");
-  if (pathParts.length < 3) {
-    throw new Error("Invalid path: must contain at least a bucket name");
-  }
-
-  const bucketName = pathParts[1];
-  const objectName = pathParts.slice(2).join("/");
-
-  return {
-    bucketName,
-    objectName,
-  };
-}
-
-async function signObjectURL({
-  bucketName,
-  objectName,
-  method,
-  ttlSec,
-}: {
-  bucketName: string;
-  objectName: string;
-  method: "GET" | "PUT" | "DELETE" | "HEAD";
-  ttlSec: number;
-}): Promise<string> {
-  const request = {
-    bucket_name: bucketName,
-    object_name: objectName,
-    method,
-    expires_at: new Date(Date.now() + ttlSec * 1000).toISOString(),
-  };
-  const response = await fetch(
-    `${REPLIT_SIDECAR_ENDPOINT}/object-storage/signed-object-url`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+  // Upload video to object storage
+  async uploadVideo(videoBuffer: Buffer, originalName: string): Promise<string> {
+    const timestamp = Date.now();
+    const randomId = Math.random().toString(36).substring(2, 8);
+    const fileExtension = originalName.split('.').pop() || 'mp4';
+    const filename = `video-${timestamp}-${randomId}.${fileExtension}`;
+    
+    const bucket = objectStorageClient.bucket(this.bucketId);
+    const file = bucket.file(`public/videos/${filename}`);
+    
+    await file.save(videoBuffer, {
+      metadata: {
+        contentType: this.getVideoMimeType(fileExtension),
+        cacheControl: 'public, max-age=3600',
       },
-      body: JSON.stringify(request),
-    }
-  );
-  if (!response.ok) {
-    throw new Error(
-      `Failed to sign object URL, errorcode: ${response.status}, ` +
-        `make sure you're running on Replit`
-    );
+    });
+
+    return `/public-objects/videos/${filename}`;
   }
 
-  const { signed_url: signedURL } = await response.json();
-  return signedURL;
+  // Serve video from object storage
+  async serveVideo(filename: string, res: Response): Promise<void> {
+    try {
+      const bucket = objectStorageClient.bucket(this.bucketId);
+      const file = bucket.file(`public/videos/${filename}`);
+      
+      const [exists] = await file.exists();
+      if (!exists) {
+        res.status(404).json({ error: 'Video not found' });
+        return;
+      }
+
+      const [metadata] = await file.getMetadata();
+      const fileSize = parseInt(metadata.size || '0');
+      
+      // Set headers for video streaming
+      res.setHeader('Content-Type', metadata.contentType || 'video/mp4');
+      res.setHeader('Accept-Ranges', 'bytes');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+
+      const range = res.req.headers.range;
+      
+      if (range) {
+        // Handle range requests for better streaming
+        const parts = range.replace(/bytes=/, "").split("-");
+        const start = parseInt(parts[0], 10);
+        const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+        const chunksize = (end - start) + 1;
+        
+        if (start >= fileSize || end >= fileSize) {
+          res.status(416).setHeader('Content-Range', `bytes */${fileSize}`);
+          return res.end();
+        }
+
+        const stream = file.createReadStream({ start, end });
+        res.status(206);
+        res.setHeader('Content-Range', `bytes ${start}-${end}/${fileSize}`);
+        res.setHeader('Content-Length', chunksize);
+        
+        stream.on('error', (error) => {
+          console.error('Stream error:', error);
+          if (!res.headersSent) {
+            res.status(500).json({ error: 'Stream error' });
+          }
+        });
+
+        stream.pipe(res);
+      } else {
+        // Serve full file
+        res.setHeader('Content-Length', fileSize);
+        const stream = file.createReadStream();
+        
+        stream.on('error', (error) => {
+          console.error('Stream error:', error);
+          if (!res.headersSent) {
+            res.status(500).json({ error: 'Stream error' });
+          }
+        });
+
+        stream.pipe(res);
+      }
+    } catch (error) {
+      console.error('Error serving video from object storage:', error);
+      if (!res.headersSent) {
+        res.status(500).json({ error: 'Internal server error' });
+      }
+    }
+  }
+
+  // Check if video exists
+  async videoExists(filename: string): Promise<boolean> {
+    try {
+      const bucket = objectStorageClient.bucket(this.bucketId);
+      const file = bucket.file(`public/videos/${filename}`);
+      const [exists] = await file.exists();
+      return exists;
+    } catch (error) {
+      console.error('Error checking video existence:', error);
+      return false;
+    }
+  }
+
+  // Create sample/demo videos for testing
+  async createSampleVideos(): Promise<void> {
+    try {
+      const sampleVideoUrls = [
+        'https://example.com/sample-video1.mp4',
+        'https://example.com/sample-video2.mp4'
+      ];
+
+      console.log('Note: In production, sample videos would be uploaded to object storage');
+      console.log('For now, using YouTube URLs as video sources for demo products');
+    } catch (error) {
+      console.error('Error creating sample videos:', error);
+    }
+  }
+
+  private getVideoMimeType(extension: string): string {
+    const mimeTypes: { [key: string]: string } = {
+      'mp4': 'video/mp4',
+      'avi': 'video/x-msvideo',
+      'mov': 'video/quicktime',
+      'wmv': 'video/x-ms-wmv',
+      'flv': 'video/x-flv',
+      'webm': 'video/webm',
+      'mkv': 'video/x-matroska'
+    };
+    return mimeTypes[extension.toLowerCase()] || 'video/mp4';
+  }
 }
