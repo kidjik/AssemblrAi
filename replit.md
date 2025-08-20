@@ -13,7 +13,7 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 - **Account Required For**: AI scanner, QR code scanner, upload/share assembly videos
 - **QR Scanner**: Remains free for all users (primary use: accessing assembly videos)
 - **New Users**: Get 5 free AI scans, then require subscription or scan add-ons
-- **Tier 1**: Monthly scan allowance + all app features
+- **Tier 1**: Monthly scan allowance + scan add-ons + all app features
 - **Tier 2**: Double Tier 1 scans + scan add-ons + all features
 - **Tier 3**: Unlimited scans + exclusive features (TBD)
 - **Pricing**: To be determined at launch, subject to change
