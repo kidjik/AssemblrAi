@@ -1588,6 +1588,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const savedScan = await storage.createAiScanResult(scanResultData);
           console.log('✅✅✅ SCAN HISTORY SAVED SUCCESSFULLY ✅✅✅');
           console.log('Saved scan ID:', savedScan?.id);
+
+          // Deduct scan from user's available scans (only for non-business roles)
+          try {
+            const user = await storage.getUser(userId);
+            if (user) {
+              const isBusinessRole = ['manufacturer', 'admin', 'super-admin'].includes(user.role);
+              
+              if (!isBusinessRole) {
+                // Deduct from scan add-ons first, then monthly allowance
+                let updatedScanAddOns = user.scanAddOnsRemaining || 0;
+                let updatedScansUsed = user.aiScansUsed || 0;
+                
+                if (updatedScanAddOns > 0) {
+                  updatedScanAddOns -= 1;
+                  console.log(`📉 Deducted 1 scan add-on. Remaining add-ons: ${updatedScanAddOns}`);
+                } else {
+                  updatedScansUsed += 1;
+                  console.log(`📉 Deducted 1 monthly scan. Used: ${updatedScansUsed}/${user.aiScansLimit}`);
+                }
+                
+                // Update user's scan counts
+                await storage.updateUser(userId, {
+                  scanAddOnsRemaining: updatedScanAddOns,
+                  aiScansUsed: updatedScansUsed
+                });
+                
+                console.log('✅ User scan counts updated successfully');
+              } else {
+                console.log('🏢 Business role - no scan deduction required');
+              }
+            }
+          } catch (scanUpdateError) {
+            console.error('⚠️ Warning: Failed to update scan counts:', (scanUpdateError as Error).message);
+            // Don't fail the whole request if scan update fails
+          }
         } catch (dbError) {
           console.error('❌ CRITICAL: Failed to save scan history:', (dbError as Error).message);
           console.error('Full error details:', dbError);

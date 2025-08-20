@@ -71,6 +71,38 @@ export async function identifyFurniture(
   console.log('User ID for scan:', userId);
   console.log('Location data:', location, detailedLocation ? 'with details' : 'no details');
   
+  // Check user subscription and role-based AI scan limits
+  if (userId && storage) {
+    const user = await storage.getUser(userId);
+    if (user) {
+      console.log('🔒 Checking AI scan limits for user role:', user.role);
+      
+      // Business policy: Manufacturer, Admin, and Super Admin roles get enhanced scanning privileges
+      const isBusinessRole = ['manufacturer', 'admin', 'super-admin'].includes(user.role);
+      
+      if (!isBusinessRole) {
+        // Regular users and sponsors follow standard subscription limits
+        console.log('📊 Regular user - checking subscription limits');
+        
+        // Check if user has available scans
+        const monthlyScansRemaining = Math.max(0, user.aiScansLimit - user.aiScansUsed);
+        const totalAvailableScans = monthlyScansRemaining + (user.scanAddOnsRemaining || 0);
+        
+        if (totalAvailableScans <= 0) {
+          throw new Error('AI scan limit reached. Please upgrade your subscription or purchase scan add-ons to continue using AI product identification.');
+        }
+        
+        console.log(`✅ User has ${totalAvailableScans} scans remaining (${monthlyScansRemaining} monthly + ${user.scanAddOnsRemaining || 0} add-ons)`);
+        
+        // Deduct scan from appropriate pool after successful identification
+        // This will be handled after AI call succeeds
+      } else {
+        console.log('🏢 Business role detected - enhanced scanning privileges granted');
+        console.log('💼 Business users have expanded AI scan access for product research and content creation');
+      }
+    }
+  }
+  
   // Validate base64 image data
   if (!base64Image || base64Image.length < 100) {
     throw new Error('Invalid or empty image data provided');
