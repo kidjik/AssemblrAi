@@ -35,12 +35,7 @@ export default function QRCodeManager({ isOpen, onClose, productId, initialText 
   // Generate QR for existing product
   const generateProductQRMutation = useMutation({
     mutationFn: async (id: number) => {
-      const response = await fetch(`/api/products/${id}/generate-qr`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      });
-      if (!response.ok) throw new Error('Failed to generate QR code');
-      return await response.json();
+      return await apiRequest(`/api/products/${id}/generate-qr`, "POST");
     },
     onSuccess: (data: QRResponse) => {
       setQrData(data);
@@ -61,13 +56,7 @@ export default function QRCodeManager({ isOpen, onClose, productId, initialText 
   // Generate QR for custom text
   const generateCustomQRMutation = useMutation({
     mutationFn: async ({ text, format }: { text: string; format: string }) => {
-      const response = await fetch('/api/generate-qr', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, format })
-      });
-      if (!response.ok) throw new Error('Failed to generate QR code');
-      return await response.json();
+      return await apiRequest('/api/generate-qr', "POST", { text, format });
     },
     onSuccess: (data: { text: string; qrCode: string; format: string }) => {
       setQrData({
