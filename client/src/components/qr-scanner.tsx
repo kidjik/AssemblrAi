@@ -429,8 +429,6 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                 muted
                 controls={false}
                 style={{
-                  transform: 'scaleX(-1)', // Mirror the video for better UX
-                  WebkitTransform: 'scaleX(-1)',
                   minHeight: '320px'
                 }}
                 onContextMenu={(e) => e.preventDefault()}
