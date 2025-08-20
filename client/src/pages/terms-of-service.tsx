@@ -43,18 +43,29 @@ export default function TermsOfService() {
                 </div>
                 
                 <div className="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg border border-purple-200 dark:border-purple-800 mt-4">
-                  <h3 className="font-semibold text-purple-900 dark:text-purple-100 mb-2">🚀 Premium Features Coming Soon</h3>
-                  <p className="text-purple-800 dark:text-purple-200">
-                    We are developing optional premium features that will be available through in-app purchases, including:
+                  <h3 className="font-semibold text-purple-900 dark:text-purple-100 mb-2">🚀 Premium Subscription Tiers</h3>
+                  <p className="text-purple-800 dark:text-purple-200 mb-3">
+                    AssemblrAI offers tiered subscriptions for enhanced features:
                   </p>
-                  <ul className="mt-2 text-purple-800 dark:text-purple-200 list-disc list-inside space-y-1">
-                    <li><strong>Advanced AI Analysis:</strong> Enhanced product identification and detailed assembly insights</li>
-                    <li><strong>Priority Support:</strong> Fast-track customer service and technical assistance</li>
-                    <li><strong>Exclusive Content:</strong> Premium assembly tutorials and expert tips</li>
-                    <li><strong>Enhanced Features:</strong> Additional scanning capabilities and advanced tools</li>
-                  </ul>
-                  <p className="text-purple-800 dark:text-purple-200 mt-2">
-                    <strong>All current features will remain free.</strong> Premium features will be clearly marked and entirely optional. No existing functionality will be moved behind a paywall.
+                  <div className="space-y-3">
+                    <div className="text-purple-800 dark:text-purple-200">
+                      <strong>Guest Access:</strong> Browse app content, create account required for core features
+                    </div>
+                    <div className="text-purple-800 dark:text-purple-200">
+                      <strong>Free Users:</strong> 5 free AI scans, unlimited QR scanning, upload/share assembly videos
+                    </div>
+                    <div className="text-purple-800 dark:text-purple-200">
+                      <strong>Tier 1 Subscription:</strong> Monthly scan allowance + all app features
+                    </div>
+                    <div className="text-purple-800 dark:text-purple-200">
+                      <strong>Tier 2 Subscription:</strong> Double Tier 1 scans + scan add-on purchases + all features
+                    </div>
+                    <div className="text-purple-800 dark:text-purple-200">
+                      <strong>Tier 3 Subscription:</strong> Unlimited scans + exclusive premium features
+                    </div>
+                  </div>
+                  <p className="text-purple-800 dark:text-purple-200 mt-3">
+                    <strong>QR Code scanning remains free for all users.</strong> Subscription prices to be determined at app store launch and are subject to change.
                   </p>
                 </div>
               </section>
