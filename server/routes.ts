@@ -754,7 +754,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Sponsor routes
-  app.get("/api/sponsors", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SPONSOR]), async (req: express.Request, res) => {
+  app.get("/api/sponsors", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.SPONSOR]), async (req: express.Request, res) => {
     try {
       const sponsors = await storage.getAllSponsors();
       res.json(sponsors);
@@ -764,7 +764,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/sponsors", isAuthenticated, authorize([USER_ROLES.ADMIN]), async (req: express.Request, res) => {
+  app.post("/api/sponsors", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const validatedData = insertSponsorSchema.parse(req.body);
       const sponsor = await storage.createSponsor(validatedData);
@@ -779,7 +779,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Advertisement routes
-  app.get("/api/advertisements", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SPONSOR]), async (req: express.Request, res) => {
+  app.get("/api/advertisements", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.SPONSOR]), async (req: express.Request, res) => {
     try {
       const advertisements = await storage.getActiveAdvertisements();
       res.json(advertisements);
@@ -789,7 +789,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/advertisements", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SPONSOR]), async (req: express.Request, res) => {
+  app.post("/api/advertisements", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.SPONSOR]), async (req: express.Request, res) => {
     try {
       const validatedData = insertAdvertisementSchema.parse(req.body);
       const advertisement = await storage.createAdvertisement(validatedData);
@@ -1067,7 +1067,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Manufacturer Partnership routes
-  app.get("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
+  app.get("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
     try {
       const status = req.query.status as string;
       let partners;
@@ -1085,7 +1085,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN]), async (req: express.Request, res) => {
+  app.post("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const partner = await storage.createManufacturerPartner(req.body);
       res.status(201).json(partner);
@@ -1134,7 +1134,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Application routes
-  app.get("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
+  app.get("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
     try {
       const manufacturerId = req.query.manufacturerId as string;
       const retailerName = req.query.retailerName as string;
@@ -1155,7 +1155,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
+  app.post("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
     try {
       const application = await storage.createPartnershipApplication(req.body);
       res.status(201).json(application);
@@ -1185,7 +1185,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Document routes
-  app.get("/api/partnership-documents", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
+  app.get("/api/partnership-documents", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
     try {
       const manufacturerId = req.query.manufacturerId as string;
       
@@ -2393,6 +2393,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Mount community routes under /api/community
   app.use("/api/community", communityRoutes);
+
+  // ===============================
+  // SUPER ADMIN ROUTES
+  // ===============================
+
+  // Super Admin - User Management routes
+  app.get("/api/admin/users", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const users = await storage.getAllUsers();
+      console.log(`✅ Admin fetched ${users.length} users`);
+      res.json(users);
+    } catch (error) {
+      console.error("❌ Admin user fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch users" });
+    }
+  });
+
+  app.patch("/api/admin/users/:id", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const userId = req.params.id;
+      const updates = req.body;
+      
+      const updatedUser = await storage.updateUser(userId, updates);
+      console.log(`✅ Super Admin updated user: ${userId}`);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("❌ Super Admin user update error:", error);
+      res.status(500).json({ error: "Failed to update user" });
+    }
+  });
+
+  app.delete("/api/admin/users/:id", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const userId = req.params.id;
+      
+      // Prevent self-deletion
+      if (userId === req.user?.id) {
+        return res.status(400).json({ error: "Cannot delete your own account" });
+      }
+      
+      await storage.deleteUser(userId);
+      console.log(`✅ Super Admin deleted user: ${userId}`);
+      res.json({ message: "User deleted successfully" });
+    } catch (error) {
+      console.error("❌ Super Admin user deletion error:", error);
+      res.status(500).json({ error: "Failed to delete user" });
+    }
+  });
+
+  // Cache management routes  
+  app.get("/api/cache/statistics", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const cacheEntries = await storage.getAllImageCache();
+      const totalEntries = cacheEntries.length;
+      const totalSize = cacheEntries.reduce((sum: number, entry: any) => sum + (entry.imageData?.length || 0), 0);
+      
+      res.json({
+        totalEntries,
+        totalSize,
+        hitRate: 85 // Mock data - implement real hit rate tracking
+      });
+    } catch (error) {
+      console.error("❌ Cache statistics error:", error);
+      res.status(500).json({ error: "Failed to fetch cache statistics" });
+    }
+  });
+
+  app.post("/api/cache/cleanup", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const deletedCount = await storage.cleanupOrphanedImageCache();
+      console.log(`✅ Cache cleanup removed ${deletedCount} orphaned entries`);
+      res.json({ deletedCount, message: `Cleaned up ${deletedCount} orphaned cache entries` });
+    } catch (error) {
+      console.error("❌ Cache cleanup error:", error);
+      res.status(500).json({ error: "Failed to cleanup cache" });
+    }
+  });
+
+  // Admin scan management routes
+  app.get("/api/admin/scans", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const scans = await storage.getAllScanResults();
+      console.log(`✅ Admin fetched ${scans.length} scans`);
+      res.json(scans);
+    } catch (error) {
+      console.error("❌ Admin scan fetch error:", error);
+      res.status(500).json({ error: "Failed to fetch scans" });
+    }
+  });
+
+  app.delete("/api/admin/scans/:id", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const scanId = req.params.id;
+      await storage.deleteScanResult(scanId);
+      
+      // Also cleanup related image cache entry
+      await storage.cleanupOrphanedImageCache();
+      
+      console.log(`✅ Admin deleted scan: ${scanId}`);
+      res.json({ message: "Scan deleted successfully" });
+    } catch (error) {
+      console.error("❌ Admin scan deletion error:", error);
+      res.status(500).json({ error: "Failed to delete scan" });
+    }
+  });
 
   return httpServer;
 }
