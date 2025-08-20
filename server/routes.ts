@@ -597,7 +597,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded videos
   app.get("/api/videos/:filename", (req, res) => {
     const { filename } = req.params;
-    const videoPath = path.join(uploadDir, filename);
+    const videoPath = path.join(path.dirname(__dirname), 'uploads', filename);
     
     res.sendFile(path.resolve(videoPath), (err) => {
       if (err) {
@@ -610,7 +610,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve video thumbnails
   app.get("/api/thumbnails/:filename", (req, res) => {
     const { filename } = req.params;
-    const thumbnailPath = path.join(uploadDir, filename);
+    const thumbnailPath = path.join(path.dirname(__dirname), 'uploads', filename);
     
     // Check if thumbnail exists
     if (fs.existsSync(thumbnailPath)) {
@@ -1003,9 +1003,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           console.log("📁 Processing file upload:", req.file.originalname, `${req.file.size} bytes`);
           // Handle file upload using object storage
-          const { ObjectStorageService } = await import("./objectStorage");
-          const objectStorageService = new ObjectStorageService();
-          videoUrl = await objectStorageService.uploadVideo(req.file);
+          const objectStorageModule = await import("./objectStorage");
+          const VideoStorageService = objectStorageModule.VideoStorageService;
+          const videoStorageService = new VideoStorageService();
+          videoUrl = await videoStorageService.uploadVideo(req.file.buffer, req.file.originalname);
           console.log("✅ File uploaded to object storage:", videoUrl);
         } catch (uploadError) {
           console.error("❌ Object storage upload failed:", uploadError);
@@ -1073,10 +1074,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Serve uploaded videos from object storage
   app.get("/objects/:objectPath(*)", async (req, res) => {
     try {
-      const { ObjectStorageService } = await import("./objectStorage");
-      const objectStorageService = new ObjectStorageService();
-      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
-      objectStorageService.downloadObject(objectFile, res);
+      const objectStorageModule = await import("./objectStorage");
+      const VideoStorageService = objectStorageModule.VideoStorageService;
+      const videoStorageService = new VideoStorageService();
+      const objectFile = await videoStorageService.getVideoFile(req.path);
+      videoStorageService.downloadVideo(objectFile, res);
     } catch (error) {
       console.error("Error serving object:", error);
       res.status(404).json({ error: "Object not found" });
@@ -2076,7 +2078,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('Admin login attempt:', { email, passwordLength: password?.length });
       
-      if (email !== "hvaiapps@gmail.com") {
+      if (email !== "hello@assemblrai.ca") {
         console.log('Email not authorized:', email);
         return res.status(401).json({ message: "Access denied" });
       }

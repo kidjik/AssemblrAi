@@ -118,13 +118,13 @@ export async function initializeAffiliatePrograms(): Promise<void> {
     
     // Check if Amazon Canada program exists
     const amazonCanadaExists = existingPrograms.some(p => 
-      p.name.includes('Amazon Canada') || p.affiliateId === 'hvaiapps-20'
+      p.name.includes('Amazon Canada') || p.affiliateId === 'assemblrai-20'
     );
     
     if (!amazonCanadaExists) {
       const amazonCanadaProgram = {
         name: 'Amazon Canada',
-        affiliateId: 'hvaiapps-20',
+        affiliateId: 'assemblrai-20',
         baseUrl: 'amazon.ca',
         trackingParam: 'tag',
         commissionRate: '3.5',

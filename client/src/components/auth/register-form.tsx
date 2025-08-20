@@ -125,7 +125,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
               <Input
                 id="email"
                 type="email"
-                placeholder="john@example.com"
+                placeholder="user@assemblrai.ca"
                 value={formData.email}
                 onChange={handleInputChange("email")}
                 className="pl-10"

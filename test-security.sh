@@ -20,7 +20,7 @@ curl -s -o /dev/null -w "POST /api/auth/login: %{http_code}\n" -X POST -H "Conte
 echo -e "\n4. Testing user login..."
 echo "Attempting login with test user credentials..."
 response=$(curl -s -X POST -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"user123!"}' \
+  -d '{"email":"hello@assemblrai.ca","password":"user123!"}' \
   http://localhost:5000/api/auth/login)
 
 if echo "$response" | grep -q "token"; then
