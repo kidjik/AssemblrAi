@@ -122,10 +122,11 @@ export default function ManufacturerPortal() {
       const response = await fetch("/api/manufacturer/upload-video", {
         method: "POST",
         body: formData,
+        credentials: 'include',
       });
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || "Upload failed");
+        throw new Error(errorData.error || errorData.message || `Upload failed (${response.status})`);
       }
       return response.json();
     },
