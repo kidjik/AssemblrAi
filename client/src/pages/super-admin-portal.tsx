@@ -67,15 +67,7 @@ export default function SuperAdminPortal() {
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ['/api/admin/system-stats'],
     queryFn: async () => {
-      // Mock data for now - implement actual endpoint
-      return {
-        totalUsers: 1250,
-        activeUsers: 892,
-        totalProducts: 3420,
-        totalScans: 12600,
-        totalRevenue: 45600,
-        monthlyGrowth: 12.5
-      } as SystemStats;
+      return await apiRequest('/api/admin/system-stats');
     }
   });
 
