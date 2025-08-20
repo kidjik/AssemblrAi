@@ -933,7 +933,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (file.mimetype.startsWith('video/')) {
         cb(null, true);
       } else {
-        cb(new Error('Only video files are allowed'), false);
+        cb(new Error('Only video files are allowed'));
       }
     },
   });
@@ -952,6 +952,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { name, brand, category, videoType, youtubeUrl, assemblyDifficulty } = req.body;
       
+      console.log("🎥 Manufacturer upload request:", { name, brand, category, videoType, hasFile: !!req.file });
+      
       if (!name || !brand || !category) {
         return res.status(400).json({ error: "Missing required fields" });
       }
@@ -964,16 +966,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const match = youtubeUrl.match(youtubeRegex);
         if (match) {
           videoUrl = `https://www.youtube.com/watch?v=${match[1]}`;
+          console.log("✅ YouTube URL validated:", videoUrl);
         } else {
           return res.status(400).json({ error: "Invalid YouTube URL" });
         }
       } else if (videoType === "upload" && req.file) {
-        // Handle file upload using object storage
-        const { ObjectStorageService } = await import("./objectStorage");
-        const objectStorageService = new ObjectStorageService();
-        videoUrl = await objectStorageService.uploadVideo(req.file);
+        try {
+          console.log("📁 Processing file upload:", req.file.originalname, `${req.file.size} bytes`);
+          // Handle file upload using object storage
+          const { ObjectStorageService } = await import("./objectStorage");
+          const objectStorageService = new ObjectStorageService();
+          videoUrl = await objectStorageService.uploadVideo(req.file);
+          console.log("✅ File uploaded to object storage:", videoUrl);
+        } catch (uploadError) {
+          console.error("❌ Object storage upload failed:", uploadError);
+          return res.status(500).json({ error: "Failed to upload video file. Please try again or use a YouTube URL." });
+        }
       } else {
-        return res.status(400).json({ error: "Please provide either a YouTube URL or upload a video file" });
+        const errorMsg = `Please provide either a YouTube URL or upload a video file. Got videoType: ${videoType}, hasFile: ${!!req.file}`;
+        console.error("❌ Upload validation failed:", errorMsg);
+        return res.status(400).json({ error: errorMsg });
       }
 
       // Generate unique QR code
