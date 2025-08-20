@@ -148,7 +148,7 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
                     <div className="text-center py-8 text-gray-500">
                       <Building2 className="w-12 h-12 mx-auto mb-2 text-gray-300" />
                       <p>No partnerships established</p>
-                      <p className="text-sm">Contact partnerships@assemblrai.com to explore partnership opportunities</p>
+                      <p className="text-sm">Contact hello@assemblrai.ca to explore partnership opportunities</p>
                     </div>
                   </CardContent>
                 </Card>
