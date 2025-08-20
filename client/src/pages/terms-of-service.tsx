@@ -55,7 +55,7 @@ export default function TermsOfService() {
                       <strong>Free Users:</strong> 5 free AI scans, unlimited QR scanning, upload/share assembly videos
                     </div>
                     <div className="text-purple-800 dark:text-purple-200">
-                      <strong>Tier 1 Subscription:</strong> Monthly scan allowance + all app features
+                      <strong>Tier 1 Subscription:</strong> Monthly scan allowance + scan add-on purchases + all app features
                     </div>
                     <div className="text-purple-800 dark:text-purple-200">
                       <strong>Tier 2 Subscription:</strong> Double Tier 1 scans + scan add-on purchases + all features
