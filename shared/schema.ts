@@ -500,6 +500,31 @@ export const imageCacheEntries = pgTable("image_cache_entries", {
   thumbsUpCount: integer("thumbs_up_count").default(0),
   thumbsDownCount: integer("thumbs_down_count").default(0),
   correctionCount: integer("correction_count").default(0),
+  // Quality control flags
+  isFlaggedForReview: boolean("is_flagged_for_review").default(false),
+  flaggedAt: timestamp("flagged_at"),
+  flaggedReason: text("flagged_reason"), // Why it was flagged (e.g., "multiple_negative_votes")
+});
+
+// Quality control flags for scan results requiring admin review
+export const scanQualityFlags = pgTable("scan_quality_flags", {
+  id: serial("id").primaryKey(),
+  imageHash: varchar("image_hash", { length: 64 }).notNull(),
+  scanId: integer("scan_id"), // Optional reference to specific scan
+  flagType: varchar("flag_type", { length: 50 }).notNull(), // 'excessive_negative_votes', 'low_confidence', 'user_reported'
+  flagReason: text("flag_reason").notNull(), // Detailed explanation
+  negativeVoteCount: integer("negative_vote_count").default(0),
+  positiveVoteCount: integer("positive_vote_count").default(0),
+  totalVoteCount: integer("total_vote_count").default(0),
+  flaggedBy: varchar("flagged_by"), // User ID who reported (for manual reports)
+  flaggedAt: timestamp("flagged_at").defaultNow(),
+  // Admin review
+  reviewedBy: varchar("reviewed_by"), // Admin user ID who reviewed
+  reviewedAt: timestamp("reviewed_at"),
+  reviewStatus: varchar("review_status", { length: 20 }).default("pending"), // 'pending', 'approved', 'corrected', 'deleted'
+  adminNotes: text("admin_notes"),
+  correctedData: jsonb("corrected_data"), // Admin-provided correct identification
+  isResolved: boolean("is_resolved").default(false),
 });
 
 // User feedback for AI identification results
@@ -540,12 +565,20 @@ export const insertCacheStatisticsSchema = createInsertSchema(cacheStatistics).o
   date: true,
 });
 
+export const insertScanQualityFlagSchema = createInsertSchema(scanQualityFlags).omit({
+  id: true,
+  flaggedAt: true,
+});
+
 // Types for cache tables
 export type InsertImageCacheEntry = z.infer<typeof insertImageCacheEntrySchema>;
 export type ImageCacheEntry = typeof imageCacheEntries.$inferSelect;
 
 export type InsertCacheStatistics = z.infer<typeof insertCacheStatisticsSchema>;
 export type CacheStatistics = typeof cacheStatistics.$inferSelect;
+
+export type InsertScanQualityFlag = z.infer<typeof insertScanQualityFlagSchema>;
+export type ScanQualityFlag = typeof scanQualityFlags.$inferSelect;
 
 // Active Learning System - User Feedback on AI Identifications
 export const identificationFeedback = pgTable("identification_feedback", {

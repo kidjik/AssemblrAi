@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql, isNotNull } from "drizzle-orm";
@@ -165,6 +165,15 @@ export interface IStorage {
   getAllScanResults(): Promise<AiScanResult[]>;
   deleteScanResult(id: string): Promise<void>;
   getAllImageCache(): Promise<any[]>;
+
+  // Quality control operations
+  createQualityFlag(flag: InsertScanQualityFlag): Promise<ScanQualityFlag>;
+  getQualityFlags(options?: { pending?: boolean; limit?: number }): Promise<ScanQualityFlag[]>;
+  updateQualityFlag(id: number, updates: Partial<ScanQualityFlag>): Promise<ScanQualityFlag | undefined>;
+  deleteQualityFlag(id: number): Promise<void>;
+  checkAndFlagForQuality(imageHash: string): Promise<void>;
+  updateCacheFeedback(imageHash: string, feedbackType: 'thumbs_up' | 'thumbs_down' | 'correction'): Promise<void>;
+  recordScanFeedback(data: { scanId: number; feedbackType: 'positive' | 'negative'; userId: string; timestamp: string }): Promise<{ flaggedForReview?: boolean }>;
 
   // === COMMUNITY FEATURES STORAGE INTERFACE ===
 
@@ -1783,10 +1792,216 @@ export class DatabaseStorage implements IStorage {
 
   async getAllImageCache(): Promise<any[]> {
     try {
-      const cacheEntries = await db.select().from(imageCache);
+      const cacheEntries = await db.select().from(imageCacheEntries);
       return cacheEntries;
     } catch (error) {
       console.error("Database error in getAllImageCache:", error);
+      throw error;
+    }
+  }
+
+  // Quality control operations
+  async createQualityFlag(flag: InsertScanQualityFlag): Promise<ScanQualityFlag> {
+    try {
+      const [createdFlag] = await db.insert(scanQualityFlags).values(flag).returning();
+      return createdFlag;
+    } catch (error) {
+      console.error("Database error in createQualityFlag:", error);
+      throw error;
+    }
+  }
+
+  async getQualityFlags(options?: { pending?: boolean; limit?: number }): Promise<ScanQualityFlag[]> {
+    try {
+      let query = db.select().from(scanQualityFlags).orderBy(desc(scanQualityFlags.flaggedAt));
+      
+      if (options?.pending) {
+        query = query.where(eq(scanQualityFlags.reviewStatus, 'pending'));
+      }
+      
+      if (options?.limit) {
+        query = query.limit(options.limit);
+      }
+      
+      return await query;
+    } catch (error) {
+      console.error("Database error in getQualityFlags:", error);
+      throw error;
+    }
+  }
+
+  async updateQualityFlag(id: number, updates: Partial<ScanQualityFlag>): Promise<ScanQualityFlag | undefined> {
+    try {
+      const [updatedFlag] = await db
+        .update(scanQualityFlags)
+        .set(updates)
+        .where(eq(scanQualityFlags.id, id))
+        .returning();
+      return updatedFlag;
+    } catch (error) {
+      console.error("Database error in updateQualityFlag:", error);
+      throw error;
+    }
+  }
+
+  async deleteQualityFlag(id: number): Promise<void> {
+    try {
+      await db.delete(scanQualityFlags).where(eq(scanQualityFlags.id, id));
+    } catch (error) {
+      console.error("Database error in deleteQualityFlag:", error);
+      throw error;
+    }
+  }
+
+  async checkAndFlagForQuality(imageHash: string): Promise<void> {
+    try {
+      // Get current cache entry
+      const [cacheEntry] = await db
+        .select()
+        .from(imageCacheEntries)
+        .where(eq(imageCacheEntries.imageHash, imageHash));
+
+      if (!cacheEntry) {
+        return; // No cache entry found
+      }
+
+      const NEGATIVE_THRESHOLD = 3; // Flag if 3 or more thumbs down
+      const NEGATIVE_RATIO_THRESHOLD = 0.7; // Flag if 70% of votes are negative
+      
+      const totalVotes = cacheEntry.thumbsUpCount + cacheEntry.thumbsDownCount;
+      const negativeRatio = totalVotes > 0 ? cacheEntry.thumbsDownCount / totalVotes : 0;
+
+      // Check if should be flagged
+      const shouldFlag = 
+        cacheEntry.thumbsDownCount >= NEGATIVE_THRESHOLD ||
+        (totalVotes >= 5 && negativeRatio >= NEGATIVE_RATIO_THRESHOLD);
+
+      if (shouldFlag && !cacheEntry.isFlaggedForReview) {
+        // Flag the cache entry
+        await db
+          .update(imageCacheEntries)
+          .set({
+            isFlaggedForReview: true,
+            flaggedAt: new Date(),
+            flaggedReason: `Excessive negative feedback: ${cacheEntry.thumbsDownCount} thumbs down out of ${totalVotes} total votes`
+          })
+          .where(eq(imageCacheEntries.imageHash, imageHash));
+
+        // Create quality flag record
+        await this.createQualityFlag({
+          imageHash,
+          flagType: 'excessive_negative_votes',
+          flagReason: `This scan received ${cacheEntry.thumbsDownCount} thumbs down votes out of ${totalVotes} total votes (${Math.round(negativeRatio * 100)}% negative)`,
+          negativeVoteCount: cacheEntry.thumbsDownCount,
+          positiveVoteCount: cacheEntry.thumbsUpCount,
+          totalVoteCount: totalVotes,
+          reviewStatus: 'pending',
+          isResolved: false
+        });
+      }
+    } catch (error) {
+      console.error("Database error in checkAndFlagForQuality:", error);
+      throw error;
+    }
+  }
+
+  async updateCacheFeedback(imageHash: string, feedbackType: 'thumbs_up' | 'thumbs_down' | 'correction'): Promise<void> {
+    try {
+      const updateData: any = {};
+      
+      if (feedbackType === 'thumbs_up') {
+        updateData.thumbsUpCount = sql`${imageCacheEntries.thumbsUpCount} + 1`;
+      } else if (feedbackType === 'thumbs_down') {
+        updateData.thumbsDownCount = sql`${imageCacheEntries.thumbsDownCount} + 1`;
+      } else if (feedbackType === 'correction') {
+        updateData.correctionCount = sql`${imageCacheEntries.correctionCount} + 1`;
+      }
+
+      await db
+        .update(imageCacheEntries)
+        .set(updateData)
+        .where(eq(imageCacheEntries.imageHash, imageHash));
+
+      // Check if this should trigger quality flagging
+      if (feedbackType === 'thumbs_down') {
+        await this.checkAndFlagForQuality(imageHash);
+      }
+    } catch (error) {
+      console.error("Database error in updateCacheFeedback:", error);
+      throw error;
+    }
+  }
+
+  async recordScanFeedback(data: { scanId: number; feedbackType: 'positive' | 'negative'; userId: string; timestamp: string }): Promise<{ flaggedForReview?: boolean }> {
+    try {
+      // First, get the scan to find its image hash
+      const scan = await db
+        .select()
+        .from(aiScanResults)
+        .where(eq(aiScanResults.id, data.scanId))
+        .limit(1);
+
+      if (scan.length === 0) {
+        throw new Error(`Scan with ID ${data.scanId} not found`);
+      }
+
+      const scanRecord = scan[0];
+      
+      // Update cache feedback based on the feedback type
+      const feedbackType = data.feedbackType === 'positive' ? 'thumbs_up' : 'thumbs_down';
+      
+      if (scanRecord.imageHash) {
+        await this.updateCacheFeedback(scanRecord.imageHash, feedbackType);
+        
+        // Check if this scan should be flagged for review (only for negative feedback)
+        let flaggedForReview = false;
+        if (data.feedbackType === 'negative') {
+          // Get current feedback stats for this image
+          const cacheEntry = await db
+            .select()
+            .from(imageCacheEntries)
+            .where(eq(imageCacheEntries.imageHash, scanRecord.imageHash))
+            .limit(1);
+          
+          if (cacheEntry.length > 0) {
+            const entry = cacheEntry[0];
+            const totalFeedback = (entry.thumbsUpCount || 0) + (entry.thumbsDownCount || 0);
+            const negativeRatio = (entry.thumbsDownCount || 0) / Math.max(totalFeedback, 1);
+            
+            // Flag if we have at least 3 total feedback entries and more than 60% negative
+            if (totalFeedback >= 3 && negativeRatio > 0.6) {
+              // Check if already flagged
+              const existingFlag = await db
+                .select()
+                .from(scanQualityFlags)
+                .where(eq(scanQualityFlags.scanId, data.scanId))
+                .limit(1);
+              
+              if (existingFlag.length === 0) {
+                await this.createQualityFlag({
+                  scanId: data.scanId,
+                  imageHash: scanRecord.imageHash,
+                  flaggedAt: new Date(),
+                  flaggedBy: data.userId,
+                  reason: 'excessive_negative_feedback',
+                  reviewStatus: 'pending',
+                  negativeVotes: entry.thumbsDownCount || 0,
+                  totalVotes: totalFeedback
+                });
+                
+                flaggedForReview = true;
+                console.log(`🚩 Scan ${data.scanId} flagged for quality review due to excessive negative feedback`);
+              }
+            }
+          }
+        }
+        
+        return { flaggedForReview };
+      }
+      
+      return {};
+    } catch (error) {
+      console.error("Database error in recordScanFeedback:", error);
       throw error;
     }
   }

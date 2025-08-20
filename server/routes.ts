@@ -1233,6 +1233,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Simple scan feedback endpoint for quality control
+  app.post('/api/scan-feedback', isAuthenticated, async (req: any, res) => {
+    try {
+      const { scanId, feedbackType, timestamp } = req.body;
+      
+      // Validate input
+      if (!scanId || !feedbackType) {
+        return res.status(400).json({ message: "Scan ID and feedback type are required" });
+      }
+      
+      if (!['positive', 'negative'].includes(feedbackType)) {
+        return res.status(400).json({ message: "Feedback type must be 'positive' or 'negative'" });
+      }
+      
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      
+      console.log('📝 Recording scan feedback:', { scanId, feedbackType, userId });
+      
+      // Record the feedback and check if quality control action is needed
+      const result = await storage.recordScanFeedback({
+        scanId,
+        feedbackType,
+        userId,
+        timestamp: timestamp || new Date().toISOString()
+      });
+      
+      console.log('✅ Scan feedback recorded successfully:', result);
+      res.json({ 
+        message: "Feedback recorded successfully",
+        flaggedForReview: result?.flaggedForReview || false
+      });
+      
+    } catch (error) {
+      console.error("❌ Error recording scan feedback:", error);
+      res.status(500).json({ message: "Failed to record feedback" });
+    }
+  });
+
   // User feedback endpoint for AI scan results
   app.post('/api/ai/feedback', async (req: any, res) => {
     try {
@@ -2308,6 +2349,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching feedback analytics:", error);
       res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
+  // ========================
+  // QUALITY CONTROL ROUTES
+  // ========================
+
+  // Submit user feedback on scan results (thumbs up/down)
+  app.post("/api/scan-feedback", async (req, res) => {
+    try {
+      const { imageHash, feedbackType } = req.body;
+      
+      if (!imageHash || !feedbackType) {
+        return res.status(400).json({ message: "imageHash and feedbackType are required" });
+      }
+
+      if (!['thumbs_up', 'thumbs_down', 'correction'].includes(feedbackType)) {
+        return res.status(400).json({ message: "feedbackType must be thumbs_up, thumbs_down, or correction" });
+      }
+
+      // Update cache feedback counts
+      await storage.updateCacheFeedback(imageHash, feedbackType);
+      
+      res.json({ message: "Feedback recorded successfully" });
+    } catch (error) {
+      console.error("Error recording scan feedback:", error);
+      res.status(500).json({ message: "Failed to record feedback" });
+    }
+  });
+
+  // Get quality flags for Super Admin review
+  app.get("/api/admin/quality-flags", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const pending = req.query.pending === 'true';
+      const limit = parseInt(req.query.limit as string) || 50;
+      
+      const flags = await storage.getQualityFlags({ pending, limit });
+      res.json(flags);
+    } catch (error) {
+      console.error("Error fetching quality flags:", error);
+      res.status(500).json({ message: "Failed to fetch quality flags" });
+    }
+  });
+
+  // Update quality flag (admin review action)
+  app.patch("/api/admin/quality-flags/:id", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid flag ID" });
+      }
+
+      const updateData = req.body;
+      
+      // If admin is resolving the flag, add review timestamp
+      if (updateData.reviewStatus && updateData.reviewStatus !== 'pending') {
+        updateData.reviewedAt = new Date();
+        updateData.reviewedBy = (req as any).user?.id;
+      }
+
+      const flag = await storage.updateQualityFlag(id, updateData);
+      
+      if (!flag) {
+        return res.status(404).json({ message: "Quality flag not found" });
+      }
+
+      res.json(flag);
+    } catch (error) {
+      console.error("Error updating quality flag:", error);
+      res.status(500).json({ message: "Failed to update quality flag" });
+    }
+  });
+
+  // Delete quality flag (admin action)
+  app.delete("/api/admin/quality-flags/:id", isAuthenticated, authorize([USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ message: "Invalid flag ID" });
+      }
+
+      await storage.deleteQualityFlag(id);
+      res.status(200).json({ message: "Quality flag deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting quality flag:", error);
+      res.status(500).json({ message: "Failed to delete quality flag" });
     }
   });
 
