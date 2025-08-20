@@ -952,7 +952,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { name, brand, category, videoType, youtubeUrl, assemblyDifficulty } = req.body;
       
-      console.log("🎥 Manufacturer upload request:", { name, brand, category, videoType, hasFile: !!req.file });
+      console.log("🎥 Manufacturer upload request:", { 
+        name, 
+        brand, 
+        category, 
+        videoType, 
+        hasFile: !!req.file,
+        bodyKeys: Object.keys(req.body),
+        fileDetails: req.file ? { 
+          originalName: req.file.originalname, 
+          size: req.file.size, 
+          mimetype: req.file.mimetype 
+        } : null
+      });
       
       if (!name || !brand || !category) {
         return res.status(400).json({ error: "Missing required fields" });
