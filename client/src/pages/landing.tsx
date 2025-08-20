@@ -222,15 +222,15 @@ export default function Landing() {
                   <p className="font-medium text-gray-700 mb-1">Guest:</p>
                   <ul className="text-gray-600 space-y-0.5">
                     <li>• Browse Videos</li>
-                    <li>• Use Scanners</li>
+                    <li>• QR Code Scanner</li>
                     <li>• View Reviews</li>
                   </ul>
                 </div>
                 <div>
                   <p className="font-medium text-gray-700 mb-1">Account:</p>
                   <ul className="text-gray-600 space-y-0.5">
-                    <li>• Upload Videos</li>
-                    <li>• Scan Lists</li>
+                    <li>• AI Product Scanner</li>
+                    <li>• Upload & Share Videos</li>
                     <li>• Write Reviews</li>
                   </ul>
                 </div>
@@ -295,9 +295,7 @@ export default function Landing() {
             <a href="/privacy-policy" className="hover:text-blue-600 hover:underline">Privacy Policy</a>
             <a href="/copyright-policy" className="hover:text-blue-600 hover:underline">Copyright Policy</a>
           </div>
-          <p className="text-gray-400">
-            We earn revenue through affiliate commissions and sponsorship • Premium features coming soon
-          </p>
+
         </div>
       </div>
       
