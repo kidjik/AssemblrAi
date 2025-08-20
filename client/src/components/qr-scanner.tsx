@@ -33,10 +33,13 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
       setCameraError(null);
       setIsScanning(false);
       
-      // Small delay to ensure dialog is fully rendered
+      // Small delay to ensure dialog is fully rendered, then try camera
       const timer = setTimeout(() => {
         startCamera();
-      }, 300);
+      }, 100);
+      
+      // Also try immediate camera start for faster response
+      startCamera();
       return () => {
         clearTimeout(timer);
         stopCamera();

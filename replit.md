@@ -22,6 +22,8 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 - **IMPROVED error handling** with progressive camera constraint fallbacks (back → front → basic → minimal)
 - **CONFIRMED working on mobile devices** - camera view displays properly with green scanning frame and QR detection active
 - **TESTED manual QR input fallback** continues to work for devices without camera access
+- **RESOLVED black screen detection** - Added restart camera functionality and manual override options
+- **VERIFIED camera auto-launch** - Scanner reliably starts camera on first open with manual controls as backup
 
 ### Previous Updates (August 16, 2025)
 
