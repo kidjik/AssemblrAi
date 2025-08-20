@@ -125,23 +125,8 @@ export default function ManufacturerPortal() {
         formData.append("youtubeUrl", data.youtubeUrl);
       }
 
-      const token = localStorage.getItem('jwt_token');
-      const headers: HeadersInit = {};
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
-
-      const response = await fetch("/api/manufacturer/upload-video", {
-        method: "POST",
-        body: formData,
-        headers,
-        credentials: 'include',
-      });
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || errorData.message || `Upload failed (${response.status})`);
-      }
-      return response.json();
+      // Use apiRequest for consistent authentication
+      return await apiRequest("/api/manufacturer/upload-video", "POST", formData);
     },
     onSuccess: () => {
       toast({
