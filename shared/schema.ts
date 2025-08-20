@@ -39,6 +39,14 @@ export const users = pgTable("users", {
   providerId: varchar("provider_id"), // Keep for existing Replit Auth data
   role: text("role").notNull().default("user"), // user, manufacturer, sponsor, admin, super-admin
   isActive: boolean("is_active").default(true),
+  // Subscription and scan tracking fields
+  subscriptionTier: text("subscription_tier").default("free"), // free, tier1, tier2, tier3
+  subscriptionStatus: text("subscription_status").default("active"), // active, cancelled, expired
+  subscriptionExpiresAt: timestamp("subscription_expires_at"),
+  aiScansUsed: integer("ai_scans_used").default(0), // Monthly AI scans used
+  aiScansLimit: integer("ai_scans_limit").default(5), // Monthly AI scan limit (5 free for new users)
+  scanAddOnsRemaining: integer("scan_add_ons_remaining").default(0), // Purchased scan add-ons
+  lastScanReset: timestamp("last_scan_reset").defaultNow(), // When monthly scans were last reset
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -121,6 +129,40 @@ export const advertisements = pgTable("advertisements", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Subscription plans table for managing tiers and pricing
+export const subscriptionPlans = pgTable("subscription_plans", {
+  id: serial("id").primaryKey(),
+  tier: text("tier").notNull().unique(), // tier1, tier2, tier3
+  name: text("name").notNull(), // "Basic", "Pro", "Premium"
+  description: text("description").notNull(),
+  price: decimal("price", { precision: 8, scale: 2 }).notNull(), // Monthly price
+  currency: text("currency").default("USD"),
+  scanAllowance: integer("scan_allowance").notNull(), // Monthly AI scans included
+  features: text("features").array(), // Array of feature names
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Purchases table for tracking subscription and add-on purchases
+export const purchases = pgTable("purchases", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  purchaseType: text("purchase_type").notNull(), // "subscription", "scan_addon"
+  productId: text("product_id"), // App Store product ID
+  transactionId: text("transaction_id").unique(), // App Store transaction ID
+  planId: integer("plan_id"), // Reference to subscription plan if applicable
+  quantity: integer("quantity").default(1), // For scan add-ons
+  amount: decimal("amount", { precision: 8, scale: 2 }).notNull(),
+  currency: text("currency").default("USD"),
+  status: text("status").notNull().default("pending"), // pending, completed, cancelled, refunded
+  subscriptionStartDate: timestamp("subscription_start_date"),
+  subscriptionEndDate: timestamp("subscription_end_date"),
+  receiptData: text("receipt_data"), // App Store receipt validation data
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const upsertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
   updatedAt: true,
@@ -180,6 +222,25 @@ export const insertPasswordResetTokenSchema = createInsertSchema(passwordResetTo
 
 export type InsertPasswordResetToken = z.infer<typeof insertPasswordResetTokenSchema>;
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
+
+// Subscription schemas and types
+export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPurchaseSchema = createInsertSchema(purchases).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema>;
+export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
+
+export type InsertPurchase = z.infer<typeof insertPurchaseSchema>;
+export type Purchase = typeof purchases.$inferSelect;
 
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type Product = typeof products.$inferSelect;

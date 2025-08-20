@@ -7,6 +7,17 @@ AssemblrAI is a full-stack web application that uses AI-powered product scanning
 Preferred communication style: Simple, everyday language.
 Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the application. The app is an innovative mobile platform that uses advanced AI scanning through phone cameras to identify household goods (furniture, appliances, fixtures), provide purchase links, and generate step-by-step video instructions for assembly or installation. Perfect for home decorating, renovations, and furniture assembly needs.
 
+## Monetization Strategy - App Store Ready
+**Freemium Model with Tiered Subscriptions:**
+- **Guest Users**: Can explore app but must create account for core features
+- **Account Required For**: AI scanner, QR code scanner, upload/share assembly videos
+- **QR Scanner**: Remains free for all users (primary use: accessing assembly videos)
+- **New Users**: Get 5 free AI scans, then require subscription or scan add-ons
+- **Tier 1**: Monthly scan allowance + all app features
+- **Tier 2**: Double Tier 1 scans + scan add-ons + all features
+- **Tier 3**: Unlimited scans + exclusive features (TBD)
+- **Pricing**: To be determined at launch, subject to change
+
 ## System Architecture
 
 ### Frontend Architecture
