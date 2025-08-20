@@ -125,24 +125,8 @@ export default function ManufacturerPortal() {
         formData.append("youtubeUrl", data.youtubeUrl);
       }
 
-      // Get JWT token from localStorage
-      const token = localStorage.getItem('jwt_token');
-      
-      const response = await fetch("/api/manufacturer/upload-video", {
-        method: "POST",
-        body: formData,
-        headers: {
-          ...(token && { 'Authorization': `Bearer ${token}` }),
-        },
-        credentials: 'include',
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || errorData.message || `Upload failed (${response.status})`);
-      }
-      
-      return response.json();
+      // Use apiRequest for consistent authentication and FormData handling
+      return await apiRequest("/api/manufacturer/upload-video", "POST", formData);
     },
     onSuccess: () => {
       toast({
