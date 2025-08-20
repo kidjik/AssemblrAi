@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { QrCode, Download, Copy, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -153,6 +153,9 @@ export default function QRCodeManager({ isOpen, onClose, productId, initialText 
             <QrCode className="w-5 h-5" />
             <span>QR Code Manager</span>
           </DialogTitle>
+          <DialogDescription className="text-sm text-gray-600">
+            Generate QR codes for your assembly videos to add to product packaging
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">

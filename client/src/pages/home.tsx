@@ -323,17 +323,17 @@ export default function Home() {
               >
                 <User className="w-4 h-4" />
               </Button>
-              {user && (
+              {user && (user.role === "manufacturer" || user.role === "super-admin" || user.role === "admin") && (
                 <Button
                   variant="ghost"
                   size="sm"
                   className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
                   onClick={() => {
-                    console.log("Manufacturer Panel button clicked - User:", user.email);
+                    console.log("Manufacturer Panel button clicked - User:", user.email, "Role:", user.role);
                     setShowManufacturerPanel(true);
                     setManufacturerInitialTab("upload");
                   }}
-                  title="Upload Assembly Videos"
+                  title="Upload Assembly Videos & Generate QR Codes"
                 >
                   <Upload className="w-4 h-4" />
                 </Button>
