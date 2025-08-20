@@ -18,6 +18,13 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 - **Tier 3**: Unlimited scans + exclusive features (TBD)
 - **Pricing**: To be determined at launch, subject to change
 
+### Business Role AI Scanning Policy
+**Manufacturer, Admin, and Super Admin roles receive enhanced AI scanning privileges:**
+- **Enhanced Business Access**: No subscription limits or scan deductions for business roles
+- **Professional Use Cases**: Support product research, content creation, and quality assurance
+- **Business Rationale**: Manufacturers need unlimited scanning for product analysis and video creation
+- **Implementation**: Role-based bypass in AI identification function with proper logging
+
 ## System Architecture
 
 ### Frontend Architecture
