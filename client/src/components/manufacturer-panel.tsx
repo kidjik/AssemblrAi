@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { X, Upload, BarChart3, Store, User } from "lucide-react";
+import { X, Upload, BarChart3, Store, User, QrCode } from "lucide-react";
 import RetailerBrowser from "./retailer-browser";
 import CopyrightNotice from "./copyright-notice";
 import YouTubeValidator from "./youtube-validator";
+import QRCodeManager from "./qr-code-manager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -37,6 +38,8 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoUploadMode, setVideoUploadMode] = useState<"url" | "file">("url");
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [showQRManager, setShowQRManager] = useState(false);
+  const [lastCreatedProductId, setLastCreatedProductId] = useState<number | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { isAuthenticated } = useAuth();
@@ -60,6 +63,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
     },
     onSuccess: (data) => {
       setUploadProgress(100);
+      setLastCreatedProductId(data.id);
       toast({
         title: "Video uploaded successfully",
         description: "Your assembly video has been added to the platform and is now live!",
@@ -82,10 +86,12 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
     setProductName("");
     setBrand("");
     setCategory("");
+    setQrCode("");
     setVideoUrl("");
     setVideoFile(null);
     setUploadProgress(0);
     setVideoUploadMode("url");
+    setLastCreatedProductId(null);
   };
 
   const handleProductImport = () => {
@@ -445,13 +451,25 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                         )}
                       </div>
                       
-                      <Button
-                        onClick={handleUpload}
-                        disabled={productMutation.isPending}
-                        className="w-full bg-app-primary text-white hover:bg-blue-600 font-medium text-xs h-8"
-                      >
-                        {productMutation.isPending ? "Sharing..." : "Share Video"}
-                      </Button>
+                      <div className="flex space-x-2">
+                        <Button
+                          onClick={handleUpload}
+                          disabled={productMutation.isPending}
+                          className="flex-1 bg-app-primary text-white hover:bg-blue-600 font-medium text-xs h-8"
+                        >
+                          {productMutation.isPending ? "Sharing..." : "Share Video"}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setShowQRManager(true)}
+                          className="px-2 h-8"
+                          title="Generate QR Code"
+                        >
+                          <QrCode className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </CardContent>
                   </Card>
 
@@ -485,6 +503,14 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
           )}
         </div>
       </DialogContent>
+
+      {/* QR Code Manager */}
+      <QRCodeManager
+        isOpen={showQRManager}
+        onClose={() => setShowQRManager(false)}
+        productId={lastCreatedProductId || undefined}
+        initialText={lastCreatedProductId ? "" : `${brand || "BRAND"}-${productName.replace(/\s+/g, '-').toUpperCase() || "PRODUCT"}-${Date.now()}`}
+      />
     </Dialog>
   );
 }
