@@ -1,4 +1,4 @@
-import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle, ArrowRight, BarChart3 } from "lucide-react";
+import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle, ArrowRight, BarChart3, Crown, Building2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -195,11 +195,32 @@ export default function Profile() {
         <Card>
           <CardContent className="p-0">
             <div className="divide-y divide-gray-100">
+              {/* Super Admin Portal */}
               {user?.role === 'super-admin' && (
+                <Link href="/super-admin">
+                  <button className="w-full p-4 flex items-center space-x-3 hover:bg-purple-50 transition-colors">
+                    <Crown className="w-5 h-5 text-purple-600" />
+                    <span className="text-purple-600 font-medium">Super Admin Portal</span>
+                  </button>
+                </Link>
+              )}
+              
+              {/* Admin Analytics (for admin and super-admin) */}
+              {(user?.role === 'admin' || user?.role === 'super-admin') && (
                 <Link href="/admin/scan-analytics">
                   <button className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors">
                     <BarChart3 className="w-5 h-5 text-app-medium" />
                     <span className="text-app-dark font-medium">AI Scan Analytics</span>
+                  </button>
+                </Link>
+              )}
+              
+              {/* Manufacturer Portal */}
+              {(user?.role === 'manufacturer' || user?.role === 'admin' || user?.role === 'super-admin') && (
+                <Link href="/manufacturer">
+                  <button className="w-full p-4 flex items-center space-x-3 hover:bg-blue-50 transition-colors">
+                    <Building2 className="w-5 h-5 text-blue-600" />
+                    <span className="text-blue-600 font-medium">Manufacturer Portal</span>
                   </button>
                 </Link>
               )}

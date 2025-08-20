@@ -189,6 +189,7 @@ export const hasPermission = (userRole: string, requiredRole: string): boolean =
     [USER_ROLES.MANUFACTURER]: 2,
     [USER_ROLES.SPONSOR]: 3,
     [USER_ROLES.ADMIN]: 4,
+    [USER_ROLES.SUPER_ADMIN]: 5,
   };
 
   return (roleHierarchy[userRole as keyof typeof roleHierarchy] || 0) >= 

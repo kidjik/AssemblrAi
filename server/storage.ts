@@ -158,6 +158,14 @@ export interface IStorage {
     topCorrectedProducts: { productName: string; correctionCount: number }[];
   }>;
 
+  // Super Admin user management
+  getAllUsers(): Promise<User[]>;
+  updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
+  deleteUser(id: string): Promise<void>;
+  getAllScanResults(): Promise<AiScanResult[]>;
+  deleteScanResult(id: string): Promise<void>;
+  getAllImageCache(): Promise<any[]>;
+
   // === COMMUNITY FEATURES STORAGE INTERFACE ===
 
   // User Projects operations
@@ -1709,6 +1717,76 @@ export class DatabaseStorage implements IStorage {
       await db.delete(notifications).where(eq(notifications.id, id));
     } catch (error) {
       console.error("Database error in deleteNotification:", error);
+      throw error;
+    }
+  }
+
+  // Super Admin user management
+  async getAllUsers(): Promise<User[]> {
+    try {
+      const allUsers = await db.select().from(users).orderBy(desc(users.createdAt));
+      return allUsers;
+    } catch (error) {
+      console.error("Database error in getAllUsers:", error);
+      throw error;
+    }
+  }
+
+  async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
+    try {
+      const [updatedUser] = await db
+        .update(users)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(users.id, id))
+        .returning();
+      return updatedUser;
+    } catch (error) {
+      console.error("Database error in updateUser:", error);
+      throw error;
+    }
+  }
+
+  async deleteUser(id: string): Promise<void> {
+    try {
+      await db.delete(users).where(eq(users.id, id));
+    } catch (error) {
+      console.error("Database error in deleteUser:", error);
+      throw error;
+    }
+  }
+
+  async getAllScanResults(): Promise<AiScanResult[]> {
+    try {
+      const scans = await db
+        .select()
+        .from(aiScanResults)
+        .orderBy(desc(aiScanResults.scanTimestamp));
+      return scans;
+    } catch (error) {
+      console.error("Database error in getAllScanResults:", error);
+      throw error;
+    }
+  }
+
+  async deleteScanResult(id: string): Promise<void> {
+    try {
+      const numId = parseInt(id);
+      if (isNaN(numId)) {
+        throw new Error("Invalid scan ID");
+      }
+      await db.delete(aiScanResults).where(eq(aiScanResults.id, numId));
+    } catch (error) {
+      console.error("Database error in deleteScanResult:", error);
+      throw error;
+    }
+  }
+
+  async getAllImageCache(): Promise<any[]> {
+    try {
+      const cacheEntries = await db.select().from(imageCache);
+      return cacheEntries;
+    } catch (error) {
+      console.error("Database error in getAllImageCache:", error);
       throw error;
     }
   }
