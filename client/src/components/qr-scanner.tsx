@@ -138,19 +138,35 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
         
         // Set up timeout to prevent infinite loading
         const timeoutId = setTimeout(() => {
+          console.warn("QR Camera: Timeout reached, forcing video ready state");
           setIsLoadingCamera(false);
-          setCameraError("Camera is taking too long to load. Please try again or check permissions.");
-        }, 10000); // 10 second timeout
+          setIsVideoReady(true); // Force ready state after timeout
+        }, 5000); // Reduced to 5 seconds
         
-        video.oncanplay = () => {
-          console.log("QR Camera: Video can play");
+        // Multiple event handlers to catch different ready states
+        const handleVideoReady = () => {
+          console.log("QR Camera: Video ready");
           clearTimeout(timeoutId);
           setIsLoadingCamera(false);
           setIsVideoReady(true);
         };
         
+        video.oncanplay = handleVideoReady;
+        video.oncanplaythrough = handleVideoReady;
+        video.onplaying = handleVideoReady;
+        
         video.onloadedmetadata = () => {
           console.log("QR Camera: Video metadata loaded", video.videoWidth, "x", video.videoHeight);
+          // Try to force ready state if dimensions are available
+          if (video.videoWidth > 0 && video.videoHeight > 0) {
+            setTimeout(handleVideoReady, 100); // Small delay to ensure video is truly ready
+          }
+        };
+        
+        video.onloadeddata = () => {
+          console.log("QR Camera: Video data loaded");
+          // Force ready after data is loaded
+          setTimeout(handleVideoReady, 500);
         };
         
         video.onerror = (error) => {
@@ -163,10 +179,13 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
         try {
           await video.play();
           console.log("QR Camera: Video playing");
-          // Clear timeout on successful play
-          videoRef.current.addEventListener('canplay', () => {
-            clearTimeout(timeoutId);
-          });
+          // Force ready state after play() succeeds
+          setTimeout(() => {
+            if (!isVideoReady) {
+              console.log("QR Camera: Force setting ready after play()");
+              handleVideoReady();
+            }
+          }, 1000);
         } catch (error) {
           console.warn('QR Camera setup error:', error);
           setIsLoadingCamera(false);
@@ -405,6 +424,20 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                   <div className="text-center text-white">
                     <div className="animate-spin w-8 h-8 border-2 border-white border-t-transparent rounded-full mx-auto mb-4"></div>
                     <p className="text-sm">Initializing camera...</p>
+                    <div className="mt-3 space-y-1">
+                      <Button
+                        onClick={() => {
+                          console.log("QR Camera: Force ready button clicked");
+                          setIsVideoReady(true);
+                          setIsLoadingCamera(false);
+                        }}
+                        className="bg-white bg-opacity-20 text-white hover:bg-opacity-30 text-xs px-3 py-1"
+                        size="sm"
+                      >
+                        Start Scanning
+                      </Button>
+                      <p className="text-xs opacity-75">If camera doesn't start automatically</p>
+                    </div>
                   </div>
                 </div>
               )}
