@@ -323,6 +323,21 @@ export default function Home() {
               >
                 <User className="w-4 h-4" />
               </Button>
+              {user && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
+                  onClick={() => {
+                    console.log("Manufacturer Panel button clicked - User:", user.email);
+                    setShowManufacturerPanel(true);
+                    setManufacturerInitialTab("upload");
+                  }}
+                  title="Upload Assembly Videos"
+                >
+                  <Upload className="w-4 h-4" />
+                </Button>
+              )}
               {user &&
                 (user.role === "super-admin" || user.role === "admin") && (
                   <Button
