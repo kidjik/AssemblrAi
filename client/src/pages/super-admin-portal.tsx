@@ -133,6 +133,47 @@ export default function SuperAdminPortal() {
     }
   });
 
+  // Quality flags queries and mutations
+  const { data: qualityFlags = [], isLoading: qualityFlagsLoading } = useQuery({
+    queryKey: ['/api/admin/quality-flags'],
+    queryFn: async () => {
+      const response = await apiRequest('/api/admin/quality-flags?pending=true');
+      return response || [];
+    },
+    enabled: selectedTab === 'quality'
+  });
+
+  const updateQualityFlagMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+      return await apiRequest(`/api/admin/quality-flags/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(data)
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/quality-flags'] });
+      toast({ title: "Quality flag updated successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error updating quality flag", description: error.message, variant: "destructive" });
+    }
+  });
+
+  const deleteQualityFlagMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest(`/api/admin/quality-flags/${id}`, {
+        method: 'DELETE'
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/quality-flags'] });
+      toast({ title: "Quality flag deleted successfully" });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error deleting quality flag", description: error.message, variant: "destructive" });
+    }
+  });
+
   const handleEditUser = (user: User) => {
     setSelectedUser(user);
     setUserFormData({
@@ -188,7 +229,7 @@ export default function SuperAdminPortal() {
 
       <div className="max-w-7xl mx-auto p-6">
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Dashboard
@@ -196,6 +237,10 @@ export default function SuperAdminPortal() {
             <TabsTrigger value="users" className="flex items-center gap-2">
               <Users className="h-4 w-4" />
               Users
+            </TabsTrigger>
+            <TabsTrigger value="quality" className="flex items-center gap-2">
+              <Shield className="h-4 w-4" />
+              Quality Control
             </TabsTrigger>
             <TabsTrigger value="partnerships" className="flex items-center gap-2">
               <Building2 className="h-4 w-4" />
@@ -278,6 +323,128 @@ export default function SuperAdminPortal() {
                 Use this power responsibly to maintain platform integrity and user trust.
               </AlertDescription>
             </Alert>
+          </TabsContent>
+
+          {/* Quality Control Tab */}
+          <TabsContent value="quality" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Shield className="h-5 w-5" />
+                  Quality Control - Flagged Scans for Review
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {qualityFlagsLoading ? (
+                  <div className="text-center py-8">
+                    <div className="animate-pulse">Loading flagged scans...</div>
+                  </div>
+                ) : qualityFlags.length === 0 ? (
+                  <div className="text-center py-8 text-green-600">
+                    <CheckCircle className="h-12 w-12 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium">No Quality Issues Found</h3>
+                    <p className="text-gray-600">All scan results are performing well with positive user feedback.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {qualityFlags.map((flag: any) => (
+                      <div key={flag.id} className="border border-red-200 rounded-lg p-4 bg-red-50">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <AlertTriangle className="h-5 w-5 text-red-600" />
+                              <Badge variant="destructive" className="text-xs">
+                                {flag.flagType?.replace('_', ' ').toUpperCase()}
+                              </Badge>
+                              <span className="text-sm text-gray-500">
+                                {new Date(flag.flaggedAt).toLocaleDateString()}
+                              </span>
+                            </div>
+                            
+                            <div className="mb-3">
+                              <p className="text-sm font-medium text-gray-900 mb-1">Image Hash:</p>
+                              <code className="text-xs bg-gray-100 px-2 py-1 rounded font-mono">
+                                {flag.imageHash}
+                              </code>
+                            </div>
+                            
+                            <div className="mb-3">
+                              <p className="text-sm font-medium text-gray-900 mb-1">Reason:</p>
+                              <p className="text-sm text-gray-700">{flag.flagReason}</p>
+                            </div>
+                            
+                            <div className="flex items-center gap-4 text-sm">
+                              <div className="flex items-center gap-1">
+                                <span className="text-red-600">👎 {flag.negativeVoteCount}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <span className="text-green-600">👍 {flag.positiveVoteCount}</span>
+                              </div>
+                              <div className="text-gray-600">
+                                Total: {flag.totalVoteCount} votes
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-center gap-2 ml-4">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => updateQualityFlagMutation.mutate({
+                                id: flag.id,
+                                data: { 
+                                  reviewStatus: 'approved',
+                                  adminNotes: 'Scan result approved - negative feedback deemed invalid',
+                                  isResolved: true
+                                }
+                              })}
+                              className="text-green-600 hover:text-green-700"
+                              disabled={updateQualityFlagMutation.isPending}
+                            >
+                              <CheckCircle className="h-4 w-4" />
+                              Approve
+                            </Button>
+                            
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => updateQualityFlagMutation.mutate({
+                                id: flag.id,
+                                data: { 
+                                  reviewStatus: 'corrected',
+                                  adminNotes: 'Scan result needs correction - will be improved',
+                                  isResolved: true
+                                }
+                              })}
+                              className="text-blue-600 hover:text-blue-700"
+                              disabled={updateQualityFlagMutation.isPending}
+                            >
+                              <Edit className="h-4 w-4" />
+                              Needs Correction
+                            </Button>
+                            
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                if (confirm('Are you sure you want to delete this flagged scan? This will remove it from the system permanently.')) {
+                                  deleteQualityFlagMutation.mutate(flag.id);
+                                }
+                              }}
+                              className="text-red-600 hover:text-red-700"
+                              disabled={deleteQualityFlagMutation.isPending}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                              Delete
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Users Tab */}

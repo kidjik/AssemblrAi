@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { Clock, Edit, ExternalLink, Package, Star, Camera, ThumbsDown } from 'lucide-react';
+import { Clock, Edit, ExternalLink, Package, Star, Camera, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import type { AiScanResult } from '@shared/schema';
 
@@ -228,21 +228,45 @@ export default function ScanHistory() {
       setUpdateData({});
     },
     onError: (error: any) => {
-      console.error('❌ Mutation error:', error);
-      let errorMessage = "Failed to update scan information.";
-      
-      if (error.message && error.message.includes('401')) {
-        errorMessage = "Authentication required. Please refresh the page and try again.";
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-      
       toast({
-        title: "Update Failed", 
-        description: errorMessage,
+        title: "Update Failed",
+        description: error.message,
         variant: "destructive",
       });
+    }
+  });
+
+  // Feedback mutation for thumbs up/down
+  const submitFeedbackMutation = useMutation({
+    mutationFn: async ({ scanId, feedbackType }: { scanId: number; feedbackType: 'positive' | 'negative' }) => {
+      console.log('🔄 Submitting feedback:', { scanId, feedbackType });
+      
+      try {
+        const result = await apiRequest(`/api/scan-feedback`, 'POST', {
+          scanId,
+          feedbackType,
+          timestamp: new Date().toISOString()
+        });
+        console.log('✅ Feedback submitted:', result);
+        return result;
+      } catch (error: any) {
+        console.error('❌ Feedback failed:', error);
+        throw error;
+      }
     },
+    onSuccess: (data) => {
+      toast({
+        title: "Feedback Submitted",
+        description: "Thank you for your feedback! This helps improve our AI accuracy.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Feedback Failed",
+        description: "Could not submit feedback. Please try again.",
+        variant: "destructive",
+      });
+    }
   });
 
   const handleUpdateScan = (scan: AiScanResult) => {
@@ -418,28 +442,56 @@ export default function ScanHistory() {
                   )}
 
                   {/* Action Buttons */}
-                  <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-700">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleUpdateScan(scan)}
-                      className="flex items-center gap-2 hover:bg-orange-50 hover:border-orange-300 dark:hover:bg-orange-900/20"
-                    >
-                      <ThumbsDown className="h-4 w-4" />
-                      Correct AI
-                    </Button>
-                    
-                    {scan.userFoundProductUrl && (
+                  <div className="space-y-3 pt-4 border-t border-gray-100 dark:border-gray-700">
+                    {/* Feedback Buttons */}
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-gray-600 dark:text-gray-400 mr-2">Rate this scan:</span>
                       <Button
-                        variant="ghost"
+                        variant="outline"
                         size="sm"
-                        onClick={() => scan.userFoundProductUrl && window.open(scan.userFoundProductUrl, '_blank')}
-                        className="flex items-center gap-2 text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                        onClick={() => submitFeedbackMutation.mutate({ scanId: scan.id, feedbackType: 'positive' })}
+                        disabled={submitFeedbackMutation.isPending}
+                        className="flex items-center gap-1 text-green-600 hover:text-green-700 hover:bg-green-50 dark:hover:bg-green-900/20 border-green-300"
                       >
-                        <ExternalLink className="h-4 w-4" />
-                        View Online
+                        <ThumbsUp className="h-3 w-3" />
+                        Accurate
                       </Button>
-                    )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => submitFeedbackMutation.mutate({ scanId: scan.id, feedbackType: 'negative' })}
+                        disabled={submitFeedbackMutation.isPending}
+                        className="flex items-center gap-1 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 border-red-300"
+                      >
+                        <ThumbsDown className="h-3 w-3" />
+                        Inaccurate
+                      </Button>
+                    </div>
+
+                    {/* Other Actions */}
+                    <div className="flex items-center justify-between">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleUpdateScan(scan)}
+                        className="flex items-center gap-2 hover:bg-orange-50 hover:border-orange-300 dark:hover:bg-orange-900/20"
+                      >
+                        <Edit className="h-4 w-4" />
+                        Edit Details
+                      </Button>
+                      
+                      {scan.userFoundProductUrl && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => scan.userFoundProductUrl && window.open(scan.userFoundProductUrl, '_blank')}
+                          className="flex items-center gap-2 text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                          View Online
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </div>
               </CardContent>
