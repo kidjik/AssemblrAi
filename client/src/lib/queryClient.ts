@@ -12,18 +12,23 @@ export async function apiRequest(
   method: string,
   data?: unknown | undefined,
 ): Promise<any> {
-  const headers: Record<string, string> = data ? { "Content-Type": "application/json" } : {};
+  const headers: Record<string, string> = {};
   
-  // Add JWT token if available
-  const token = localStorage.getItem("authToken");
+  // Add JWT token if available (try both possible names)
+  const token = localStorage.getItem("jwt_token") || localStorage.getItem("authToken");
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
+  }
+  
+  // Only add Content-Type for JSON data, not FormData
+  if (data && !(data instanceof FormData)) {
+    headers["Content-Type"] = "application/json";
   }
   
   const res = await fetch(url, {
     method,
     headers,
-    body: data ? JSON.stringify(data) : undefined,
+    body: data instanceof FormData ? data : (data ? JSON.stringify(data) : undefined),
     credentials: "include",
   });
 
@@ -46,8 +51,8 @@ export const getQueryFn: <T>(options: {
   async ({ queryKey }) => {
     const headers: Record<string, string> = {};
     
-    // Add JWT token if available
-    const token = localStorage.getItem("authToken");
+    // Add JWT token if available (try both possible names)
+    const token = localStorage.getItem("jwt_token") || localStorage.getItem("authToken");
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
