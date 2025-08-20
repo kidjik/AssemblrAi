@@ -1,9 +1,9 @@
-import { useState, useRef, useEffect } from "react";
-import { X, QrCode, Camera } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Product } from "@shared/schema";
+import { Button } from "@/components/ui/button";
+import { QrCode, Camera } from "lucide-react";
 import jsQR from "jsqr";
+import { Product } from "@shared/schema";
 
 interface QRScannerProps {
   isOpen: boolean;
@@ -57,7 +57,7 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
       
       // Check if getUserMedia is available
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error("Camera API not supported. Please use HTTPS or a supported browser.");
+        throw new Error("Camera API not supported. This browser doesn't support camera access.");
       }
       
       // Check permissions first
@@ -65,7 +65,7 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
         const permissions = await navigator.permissions.query({ name: 'camera' as PermissionName });
         console.log("QR Scanner: Camera permission state:", permissions.state);
         if (permissions.state === 'denied') {
-          throw new Error("Camera permission denied. Please allow camera access in browser settings.");
+          throw new Error("Camera access blocked. Please click the camera icon in your browser's address bar and select 'Allow'.");
         }
       } catch (permError) {
         console.warn("QR Scanner: Permission check failed:", permError);
@@ -73,98 +73,97 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
       
       // Try different camera constraints for better compatibility
       let mediaStream;
-      
-      try {
-        // First try with back camera (environment)
-        mediaStream = await navigator.mediaDevices.getUserMedia({
+      const constraints = [
+        // Try back camera first (best for QR scanning)
+        {
+          video: {
+            facingMode: { exact: "environment" },
+            width: { ideal: 640, min: 320 },
+            height: { ideal: 480, min: 240 }
+          }
+        },
+        // Fallback to any back camera
+        {
           video: {
             facingMode: "environment",
             width: { ideal: 640, min: 320 },
             height: { ideal: 480, min: 240 }
           }
-        });
-      } catch (envError: any) {
-        console.log("QR Scanner: Back camera failed:", envError.name, envError.message);
+        },
+        // Try front camera
+        {
+          video: {
+            facingMode: "user",
+            width: { ideal: 640, min: 320 },
+            height: { ideal: 480, min: 240 }
+          }
+        },
+        // Basic video constraints as last resort
+        {
+          video: {
+            width: { ideal: 640, min: 320 },
+            height: { ideal: 480, min: 240 }
+          }
+        },
+        // Minimal constraints
+        { video: true }
+      ];
+      
+      for (let i = 0; i < constraints.length; i++) {
         try {
-          // Fallback to front camera (user)
-          mediaStream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: "user",
-              width: { ideal: 640, min: 320 },
-              height: { ideal: 480, min: 240 }
-            }
-          });
-          console.log("QR Scanner: Front camera success");
-        } catch (userError: any) {
-          console.log("QR Scanner: Front camera failed:", userError.name, userError.message);
-          // Final fallback - any available camera
-          mediaStream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              width: { ideal: 640, min: 320 },
-              height: { ideal: 480, min: 240 }
-            }
-          });
-          console.log("QR Scanner: Any camera success");
+          console.log(`QR Scanner: Trying constraint ${i + 1}/${constraints.length}`);
+          mediaStream = await navigator.mediaDevices.getUserMedia(constraints[i]);
+          console.log(`QR Scanner: Camera success with constraint ${i + 1}`);
+          break;
+        } catch (constraintError: any) {
+          console.log(`QR Scanner: Constraint ${i + 1} failed:`, constraintError.name, constraintError.message);
+          if (i === constraints.length - 1) {
+            // All constraints failed
+            throw constraintError;
+          }
         }
       }
       
-      console.log("QR Scanner: Media stream obtained:", {
-        active: mediaStream.active,
-        trackCount: mediaStream.getTracks().length,
-        videoTracks: mediaStream.getVideoTracks().length
-      });
+      if (!mediaStream) {
+        throw new Error("Failed to access camera with any configuration.");
+      }
       
       setStream(mediaStream);
       
       if (videoRef.current) {
+        const video = videoRef.current;
+        video.srcObject = mediaStream;
+        video.playsInline = true;
+        video.muted = true;
+        
+        // Set up timeout to prevent infinite loading
+        const timeoutId = setTimeout(() => {
+          setIsLoadingCamera(false);
+          setCameraError("Camera is taking too long to load. Please try again or check permissions.");
+        }, 10000); // 10 second timeout
+        
+        video.oncanplay = () => {
+          console.log("QR Camera: Video can play");
+          clearTimeout(timeoutId);
+          setIsLoadingCamera(false);
+          setIsVideoReady(true);
+        };
+        
+        video.onloadedmetadata = () => {
+          console.log("QR Camera: Video metadata loaded", video.videoWidth, "x", video.videoHeight);
+        };
+        
+        video.onerror = (error) => {
+          console.error("QR Camera: Video error:", error);
+          clearTimeout(timeoutId);
+          setIsLoadingCamera(false);
+          setCameraError("Video playback failed. Please try again.");
+        };
+        
         try {
-          videoRef.current.srcObject = mediaStream;
-          
-          // Add debugging for video stream state
-          videoRef.current.onloadedmetadata = () => {
-            console.log("QR Video metadata loaded", {
-              videoWidth: videoRef.current?.videoWidth,
-              videoHeight: videoRef.current?.videoHeight,
-              readyState: videoRef.current?.readyState
-            });
-            setIsVideoReady(true);
-            setIsLoadingCamera(false);
-          };
-          
-          videoRef.current.oncanplay = () => {
-            console.log("QR Video can play");
-            setIsVideoReady(true);
-            setIsLoadingCamera(false);
-          };
-          
-          videoRef.current.onerror = (e) => {
-            console.error("QR Video error:", e);
-            setIsLoadingCamera(false);
-            setCameraError("Video stream error. Please try again.");
-          };
-          
-          await videoRef.current.play();
-          console.log("QR Camera started successfully");
-          
-          // Immediate success feedback - sometimes metadata doesn't load properly
-          setTimeout(() => {
-            setIsVideoReady(true);
-            setIsLoadingCamera(false);
-          }, 500);
-          
-          // Fallback timeout to prevent infinite loading
-          const timeoutId = setTimeout(() => {
-            console.warn("QR Video timeout - forcing ready state");
-            if (!isVideoReady) {
-              setIsVideoReady(true);
-              setIsLoadingCamera(false);
-            }
-          }, 2000);
-          
-          // Clear timeout if video loads successfully
-          videoRef.current.addEventListener('loadedmetadata', () => {
-            clearTimeout(timeoutId);
-          });
+          await video.play();
+          console.log("QR Camera: Video playing");
+          // Clear timeout on successful play
           videoRef.current.addEventListener('canplay', () => {
             clearTimeout(timeoutId);
           });
@@ -176,34 +175,33 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
       }
     } catch (error: any) {
       console.error("Camera access error:", error);
+      setIsLoadingCamera(false);
+      
+      let errorMessage = "Camera access failed.";
+      
+      if (error.name === 'NotAllowedError') {
+        errorMessage = "Camera permission denied. Please allow camera access to scan QR codes.";
+      } else if (error.name === 'NotFoundError') {
+        errorMessage = "No camera found. Please connect a camera to use QR scanning.";
+      } else if (error.name === 'NotSupportedError') {
+        errorMessage = "Camera not supported by this browser.";
+      } else if (error.name === 'NotReadableError') {
+        errorMessage = "Camera is being used by another application.";
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      
+      setCameraError(errorMessage);
+      
+      // Debug logging
       console.log("Error details:", {
         name: error.name,
         message: error.message,
         isSecureContext: window.isSecureContext,
         hasMediaDevices: !!navigator.mediaDevices,
-        hasGetUserMedia: !!navigator.mediaDevices?.getUserMedia,
-        location: window.location.protocol + "//" + window.location.host
+        hasGetUserMedia: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+        location: window.location.href
       });
-      
-      let errorMessage = "Camera access denied. ";
-      
-      if (error.name === 'NotAllowedError') {
-        errorMessage += "Please click the camera icon in your browser's address bar and allow camera access, then try again.";
-      } else if (error.name === 'NotFoundError') {
-        errorMessage += "No camera found on this device.";
-      } else if (error.name === 'NotSupportedError') {
-        errorMessage += "Camera is not supported in this browser. Try Chrome, Safari, or Firefox.";
-      } else if (error.name === 'NotReadableError') {
-        errorMessage += "Camera is already in use by another application.";
-      } else if (error.message?.includes('HTTPS') || !window.isSecureContext) {
-        errorMessage += "Camera requires a secure connection (HTTPS). Please access the site via HTTPS.";
-      } else {
-        errorMessage += "Please enable camera access in your browser settings and refresh the page.";
-      }
-      
-      setCameraError(errorMessage);
-      setIsLoadingCamera(false);
-      setIsVideoReady(false);
     }
   };
 
@@ -233,7 +231,6 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
     }
   };
 
-  // Real QR code scanning using jsQR library
   const scanQRCode = async () => {
     if (!videoRef.current || !stream) return;
     
@@ -334,9 +331,12 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                 <Button
                   onClick={() => {
                     // Manual QR code input as fallback
-                    const qrCode = prompt("Enter QR code manually (try: IKEA-HEMNES-DB-001):");
+                    const qrCode = prompt("Enter QR code manually:\n\nTest codes:\n• IKEA-HEMNES-DB-001 (Daybed)\n• IKEA-LACK-COFFEE-TABLE-1753565832445 (Coffee Table)\n• IKEA-KALLAX-SHELF-UNIT-1753660071031 (Shelf)");
                     if (qrCode?.trim()) {
                       console.log("Manual QR input:", qrCode);
+                      setIsScanning(true);
+                      onClose(); // Close scanner dialog first
+                      
                       // Simulate QR scan with manual input
                       fetch(`/api/products/qr/${encodeURIComponent(qrCode)}`)
                         .then(res => res.ok ? res.json() : null)
@@ -344,35 +344,45 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                           if (product) {
                             onScanResult(product);
                           } else {
-                            // Demo fallback - try to find any product for testing
-                            fetch("/api/products")
-                              .then(res => res.json())
-                              .then(products => {
-                                if (products.length > 0) {
-                                  // Find the first product with a QR code or just use the first one
-                                  const productWithQr = products.find((p: Product) => p.qrCode) || products[0];
-                                  onScanResult(productWithQr);
-                                }
-                              });
+                            alert(`QR code "${qrCode}" not found. Try one of the test codes provided.`);
                           }
                         })
-                        .catch(console.error);
+                        .catch(error => {
+                          console.error("QR lookup error:", error);
+                          alert("Error looking up QR code. Please try again.");
+                        })
+                        .finally(() => {
+                          setIsScanning(false);
+                        });
                     }
                   }}
-                  className="bg-white bg-opacity-10 text-white hover:bg-opacity-20 w-full"
+                  className="bg-blue-600 text-white hover:bg-blue-700 w-full"
                   size="sm"
                 >
-                  Enter QR Code Manually
+                  Test with QR Code
                 </Button>
               </div>
-              <div className="mt-4 text-xs opacity-75 text-left">
-                <p className="mb-2"><strong>To enable camera:</strong></p>
-                <p>• Click the camera icon 📷 in your browser's address bar</p>
-                <p>• Select "Allow" for camera access</p>
-                <p>• Refresh the page if needed</p>
-                <p>• Try the "Enter QR Code Manually" option for testing</p>
-                <p>• Sample QR codes: IKEA-HEMNES-DB-001, IKEA-LACK-COFFEE-TABLE-1753565832445</p>
-                <p><strong>Current:</strong> {window.isSecureContext ? 'HTTPS ✓' : 'HTTP ✗'}</p>
+              <div className="mt-4 text-xs opacity-75 text-left space-y-2">
+                <div>
+                  <p className="mb-1 font-semibold">🔧 To enable camera:</p>
+                  <p>1. Click the camera/lock icon 🔒 in your browser's address bar</p>
+                  <p>2. Select "Allow" for camera access</p>
+                  <p>3. Refresh the page and try again</p>
+                </div>
+                <div>
+                  <p className="mb-1 font-semibold">📱 For mobile browsers:</p>
+                  <p>• Make sure you're using HTTPS (secure connection)</p>
+                  <p>• Some browsers require manual permission in Settings</p>
+                  <p>• Try refreshing or reopening the browser</p>
+                </div>
+                <div>
+                  <p className="mb-1 font-semibold">🧪 For testing:</p>
+                  <p>Use "Test with QR Code" button above to try the scanner without camera access</p>
+                </div>
+                <div className="pt-2 border-t border-white border-opacity-20">
+                  <p><strong>Connection:</strong> {window.isSecureContext ? 'Secure (HTTPS) ✓' : 'Insecure (HTTP) ✗'}</p>
+                  <p><strong>Camera API:</strong> {navigator.mediaDevices ? 'Available ✓' : 'Not Available ✗'}</p>
+                </div>
               </div>
             </div>
           ) : stream ? (
@@ -437,23 +447,26 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
             </div>
           ) : (
             <div className="text-center text-white p-6">
-              <div className="animate-spin w-12 h-12 border-2 border-white border-t-transparent rounded-full mx-auto mb-4"></div>
-              <p className="text-base mb-2">Starting camera...</p>
-              <p className="text-xs opacity-75">
-                {window.isSecureContext ? 'Secure connection ✓' : 'Insecure connection - camera may not work'}
-              </p>
-              <div className="mt-4 space-y-2">
-                <Button
-                  onClick={() => {
-                    console.log("Force retry camera");
-                    stopCamera();
-                    setTimeout(() => startCamera(), 500);
-                  }}
-                  className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
-                  size="sm"
-                >
-                  Retry Camera
-                </Button>
+              {isLoadingCamera ? (
+                <div>
+                  <div className="animate-spin w-8 h-8 border-2 border-white border-t-transparent rounded-full mx-auto mb-4"></div>
+                  <p className="text-sm mb-4">Starting camera...</p>
+                  <p className="text-xs opacity-75">This may take a few seconds</p>
+                </div>
+              ) : (
+                <div>
+                  <Camera className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                  <p className="text-sm mb-4">Camera not active</p>
+                  <Button
+                    onClick={startCamera}
+                    className="bg-white bg-opacity-20 text-white hover:bg-opacity-30"
+                    size="sm"
+                  >
+                    Start Camera
+                  </Button>
+                </div>
+              )}
+              <div className="mt-4">
                 <Button
                   onClick={() => {
                     console.log("Skip to manual search");
