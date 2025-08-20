@@ -35,7 +35,7 @@ import rateLimit from 'express-rate-limit';
 // Add security headers
 app.use(helmet());
 app.use(cors({
-  origin: process.env.NODE_ENV === 'production' ? ['your-domain.com'] : true,
+  origin: process.env.NODE_ENV === 'production' ? ['assemblrai.ca', 'www.assemblrai.ca'] : true,
   credentials: true
 }));
 
@@ -200,9 +200,9 @@ app.use('/api', limiter);
 ## 📞 Incident Response
 
 ### Security Contact Information
-- Development Team: [team-email]
-- Security Lead: [security-lead-email]
-- Emergency Hotline: [emergency-contact]
+- Development Team: hello@assemblrai.ca
+- Security Lead: security@assemblrai.ca
+- Emergency Hotline: emergency@assemblrai.ca
 
 ### Incident Response Steps
 1. **Immediate containment**

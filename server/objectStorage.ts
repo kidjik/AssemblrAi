@@ -127,6 +127,45 @@ export class VideoStorageService {
     }
   }
 
+  // Get video file from object storage
+  async getVideoFile(filePath: string): Promise<File> {
+    const bucket = objectStorageClient.bucket(this.bucketId);
+    const filename = filePath.replace('/objects/videos/', '').replace('/public-objects/videos/', '');
+    const file = bucket.file(`public/videos/${filename}`);
+    
+    const [exists] = await file.exists();
+    if (!exists) {
+      throw new Error('Video file not found');
+    }
+    
+    return file;
+  }
+
+  // Download video from object storage
+  async downloadVideo(file: File, res: Response): Promise<void> {
+    try {
+      const [metadata] = await file.getMetadata();
+      
+      res.setHeader('Content-Type', metadata.contentType || 'video/mp4');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      
+      const stream = file.createReadStream();
+      stream.pipe(res);
+      
+      stream.on('error', (error) => {
+        console.error('Stream error:', error);
+        if (!res.headersSent) {
+          res.status(500).json({ error: 'Error streaming video' });
+        }
+      });
+    } catch (error) {
+      console.error('Error downloading video:', error);
+      if (!res.headersSent) {
+        res.status(500).json({ error: 'Error downloading video' });
+      }
+    }
+  }
+
   // Check if video exists
   async videoExists(filename: string): Promise<boolean> {
     try {

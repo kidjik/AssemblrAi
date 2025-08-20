@@ -13,7 +13,7 @@ export function AdminLogin() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [formData, setFormData] = useState({
-    email: 'hvaiapps@gmail.com',
+    email: 'hello@assemblrai.ca',
     password: ''
   });
 

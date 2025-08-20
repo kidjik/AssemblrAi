@@ -48,7 +48,7 @@
 - **Status**: CREATED ✅
 - **Demo Accounts Available**:
   ```
-  Admin: admin@assemblrai.ca / admin123!
+  Admin: hello@assemblrai.ca / admin123!
   Manufacturer: manufacturer@ikea.com / ikea123!
   Sponsor: sponsor@wayfair.com / wayfair123!
   User: user@assemblrai.ca / user123!

@@ -208,7 +208,7 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
                         size="sm" 
                         className="text-green-600 border-green-200 hover:bg-green-50"
                         onClick={() => {
-                          alert('Add New Affiliate Program\n\nCurrently evaluating potential affiliate partnerships.\n\nContact super admin at hvaiapps@gmail.com to explore new affiliate opportunities.');
+                          alert('Add New Affiliate Program\n\nCurrently evaluating potential affiliate partnerships.\n\nContact super admin at hello@assemblrai.ca to explore new affiliate opportunities.');
                         }}
                       >
                         <DollarSign className="w-4 h-4 mr-2" />
@@ -246,7 +246,7 @@ export function BusinessManagementDashboard({ isOpen, onClose }: BusinessManagem
                               size="sm" 
                               className="text-orange-600 hover:bg-orange-100"
                               onClick={() => {
-                                alert('Amazon Canada Affiliate Configuration\n\nAffiliate ID: hvaiapps-20\nCommission Rate: Up to 10% (varies by category)\nBase URL: amazon.ca\nStatus: Active\nProgram: Amazon Associates\n\nConfiguration managed through Amazon Associates dashboard.\nContact: hvaiapps@gmail.com');
+                                alert('Amazon Canada Affiliate Configuration\n\nAffiliate ID: hvaiapps-20\nCommission Rate: Up to 10% (varies by category)\nBase URL: amazon.ca\nStatus: Active\nProgram: Amazon Associates\n\nConfiguration managed through Amazon Associates dashboard.\nContact: hello@assemblrai.ca');
                               }}
                             >
                               Configure
