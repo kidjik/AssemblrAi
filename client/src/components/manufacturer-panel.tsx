@@ -195,37 +195,42 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] max-w-sm mx-auto max-h-[85vh] overflow-y-auto p-4">
-        <DialogHeader className="bg-app-primary text-white p-2 -m-4 mb-3 rounded-t-lg">
-          <DialogTitle className="text-base">User Portal</DialogTitle>
-          <DialogDescription className="text-white/80 text-sm">
+      <DialogContent className="w-[95vw] max-w-lg sm:max-w-5xl max-h-[95vh] overflow-y-auto p-3 sm:p-6">
+        <DialogHeader className="pb-2">
+          <DialogTitle className="text-lg sm:text-xl flex items-center gap-2">
+            <Store className="h-4 w-4 sm:h-5 sm:w-5" />
+            <span className="truncate">Business Portal</span>
+          </DialogTitle>
+          <DialogDescription className="text-sm">
             Share assembly videos and explore products from our retail partners
           </DialogDescription>
         </DialogHeader>
 
         {/* Tab Navigation */}
-        <div className="flex space-x-1 bg-gray-100 p-1 rounded-md mb-3">
+        <div className="flex space-x-1 bg-gray-100 p-1 rounded-md mb-4">
           <Button
             variant={activeTab === "upload" ? "default" : "ghost"}
             size="sm"
             onClick={() => setActiveTab("upload")}
-            className="flex-1 text-xs h-7 px-2"
+            className="flex-1 text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3"
           >
-            <Upload className="w-3 h-3 mr-1" />
-            Share
+            <Upload className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+            <span className="hidden sm:inline">Upload Video</span>
+            <span className="sm:hidden">Upload</span>
           </Button>
           <Button
             variant={activeTab === "browse" ? "default" : "ghost"}
             size="sm"
             onClick={() => setActiveTab("browse")}
-            className="flex-1 text-xs h-7 px-2"
+            className="flex-1 text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3"
           >
-            <Store className="w-3 h-3 mr-1" />
-            Explore
+            <Store className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+            <span className="hidden sm:inline">Browse Products</span>
+            <span className="sm:hidden">Browse</span>
           </Button>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-3 sm:space-y-4">
           {/* Upload Tab */}
           {activeTab === "upload" && (
             <div>

@@ -29,6 +29,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { User } from "@shared/schema";
@@ -56,28 +57,20 @@ export default function SuperAdminPortal() {
   // Fetch all users
   const { data: users = [], isLoading: usersLoading } = useQuery({
     queryKey: ['/api/admin/users'],
-    queryFn: async () => {
-      const response = await apiRequest('/api/admin/users');
-      return response || [];
-    },
+    queryFn: () => apiRequest('/api/admin/users').catch(() => []),
     enabled: true
   });
 
   // Fetch system statistics
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ['/api/admin/system-stats'],
-    queryFn: async () => {
-      return await apiRequest('/api/admin/system-stats');
-    }
+    queryFn: () => apiRequest('/api/admin/system-stats').catch(() => ({}))
   });
 
   // Fetch cache statistics 
   const { data: cacheStats = { totalEntries: 0, totalSize: 0, hitRate: 0 } } = useQuery({
     queryKey: ['/api/cache/statistics'],
-    queryFn: async () => {
-      const response = await apiRequest('/api/cache/statistics');
-      return response || { totalEntries: 0, totalSize: 0, hitRate: 0 };
-    },
+    queryFn: () => apiRequest('/api/cache/statistics').catch(() => ({ totalEntries: 0, totalSize: 0, hitRate: 0 })),
     enabled: true
   });
 
@@ -128,19 +121,13 @@ export default function SuperAdminPortal() {
   // Quality flags queries and mutations
   const { data: qualityFlags = [], isLoading: qualityFlagsLoading } = useQuery({
     queryKey: ['/api/admin/quality-flags'],
-    queryFn: async () => {
-      const response = await apiRequest('/api/admin/quality-flags?pending=true');
-      return response || [];
-    },
+    queryFn: () => apiRequest('/api/admin/quality-flags?pending=true').catch(() => []),
     enabled: selectedTab === 'quality'
   });
 
   const updateQualityFlagMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: any }) => {
-      return await apiRequest(`/api/admin/quality-flags/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify(data)
-      });
+      return await apiRequest(`/api/admin/quality-flags/${id}`, 'PATCH', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/quality-flags'] });
@@ -153,9 +140,7 @@ export default function SuperAdminPortal() {
 
   const deleteQualityFlagMutation = useMutation({
     mutationFn: async (id: number) => {
-      return await apiRequest(`/api/admin/quality-flags/${id}`, {
-        method: 'DELETE'
-      });
+      return await apiRequest(`/api/admin/quality-flags/${id}`, 'DELETE');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/quality-flags'] });
@@ -210,51 +195,57 @@ export default function SuperAdminPortal() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="flex items-center gap-3 mb-4">
-            <Crown className="h-8 w-8" />
-            <h1 className="text-3xl font-bold">Super Admin Portal</h1>
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
+          <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-4">
+            <Crown className="h-6 w-6 sm:h-8 sm:w-8" />
+            <h1 className="text-lg sm:text-3xl font-bold truncate">Super Admin Portal</h1>
           </div>
-          <p className="text-purple-100">Complete system administration and oversight</p>
+          <p className="text-purple-100 text-sm sm:text-base">Complete system administration and oversight</p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto p-6">
+      <div className="max-w-7xl mx-auto p-3 sm:p-6">
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-7">
-            <TabsTrigger value="dashboard" className="flex items-center gap-2">
-              <BarChart3 className="h-4 w-4" />
-              Dashboard
-            </TabsTrigger>
-            <TabsTrigger value="users" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Users
-            </TabsTrigger>
-            <TabsTrigger value="quality" className="flex items-center gap-2">
-              <Shield className="h-4 w-4" />
-              Quality Control
-            </TabsTrigger>
-            <TabsTrigger value="partnerships" className="flex items-center gap-2">
-              <Building2 className="h-4 w-4" />
-              Partnerships
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center gap-2">
-              <Activity className="h-4 w-4" />
-              Analytics
-            </TabsTrigger>
-            <TabsTrigger value="system" className="flex items-center gap-2">
-              <Database className="h-4 w-4" />
-              System
-            </TabsTrigger>
-            <TabsTrigger value="finance" className="flex items-center gap-2">
-              <DollarSign className="h-4 w-4" />
-              Finance
-            </TabsTrigger>
-          </TabsList>
+          {/* Mobile scrollable tab list */}
+          <div className="w-full overflow-x-auto pb-2">
+            <TabsList className="grid grid-cols-7 min-w-[600px] sm:min-w-0 sm:w-full">
+              <TabsTrigger value="dashboard" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
+                <BarChart3 className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">Dashboard</span>
+                <span className="sm:hidden">Dash</span>
+              </TabsTrigger>
+              <TabsTrigger value="users" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
+                <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                Users
+              </TabsTrigger>
+              <TabsTrigger value="quality" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
+                <Shield className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">Quality Control</span>
+                <span className="sm:hidden">Quality</span>
+              </TabsTrigger>
+              <TabsTrigger value="partnerships" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
+                <Building2 className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">Partnerships</span>
+                <span className="sm:hidden">Partners</span>
+              </TabsTrigger>
+              <TabsTrigger value="analytics" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
+                <Activity className="h-3 w-3 sm:h-4 sm:w-4" />
+                Analytics
+              </TabsTrigger>
+              <TabsTrigger value="system" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
+                <Database className="h-3 w-3 sm:h-4 sm:w-4" />
+                System
+              </TabsTrigger>
+              <TabsTrigger value="finance" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
+                <DollarSign className="h-3 w-3 sm:h-4 sm:w-4" />
+                Finance
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
           {/* Dashboard Tab */}
-          <TabsContent value="dashboard" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <TabsContent value="dashboard" className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-sm font-medium">Total Users</CardTitle>
@@ -440,50 +431,55 @@ export default function SuperAdminPortal() {
           </TabsContent>
 
           {/* Users Tab */}
-          <TabsContent value="users" className="space-y-6">
+          <TabsContent value="users" className="space-y-4 sm:space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="h-5 w-5" />
+                <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                  <Users className="h-4 w-4 sm:h-5 sm:w-5" />
                   User Management
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="p-3 sm:p-6">
                 {usersLoading ? (
                   <div className="text-center py-8">Loading users...</div>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="space-y-3 sm:space-y-4">
                     {users.map((user: User) => (
-                      <div key={user.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3">
-                            <div>
-                              <p className="font-medium">{user.firstName} {user.lastName}</p>
-                              <p className="text-sm text-gray-600">{user.email}</p>
+                      <div key={user.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 sm:p-4 border rounded-lg gap-3">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                            <div className="min-w-0 flex-1">
+                              <p className="font-medium text-sm sm:text-base truncate">{user.firstName} {user.lastName}</p>
+                              <p className="text-xs sm:text-sm text-gray-600 truncate">{user.email}</p>
                             </div>
-                            <Badge className={getRoleBadgeColor(user.role)}>
-                              {user.role}
-                            </Badge>
-                            {!user.isActive && (
-                              <Badge variant="secondary">Inactive</Badge>
-                            )}
+                            <div className="flex gap-2 flex-wrap">
+                              <Badge className={`${getRoleBadgeColor(user.role)} text-xs`}>
+                                {user.role}
+                              </Badge>
+                              {!user.isActive && (
+                                <Badge variant="secondary" className="text-xs">Inactive</Badge>
+                              )}
+                            </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 self-end sm:self-center">
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => handleEditUser(user)}
+                            className="text-xs sm:text-sm"
                           >
-                            <Edit className="h-4 w-4" />
+                            <Edit className="h-3 w-3 sm:h-4 sm:w-4" />
+                            <span className="hidden sm:inline ml-1">Edit</span>
                           </Button>
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => handleDeleteUser(user.id)}
-                            className="text-red-600 hover:text-red-700"
+                            className="text-red-600 hover:text-red-700 text-xs sm:text-sm"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-3 w-3 sm:h-4 sm:w-4" />
+                            <span className="hidden sm:inline ml-1">Delete</span>
                           </Button>
                         </div>
                       </div>
