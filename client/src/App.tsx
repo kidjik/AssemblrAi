@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Landing from "@/pages/landing";
+import Login from "@/pages/login";
 import Categories from "@/pages/categories";
 import Reviews from "@/pages/reviews";
 import Profile from "@/pages/profile";
@@ -32,6 +33,7 @@ function Router() {
     <div className="min-h-screen bg-app-light">
       <Switch>
         <Route path="/landing" component={Landing} />
+        <Route path="/login" component={Login} />
         <Route path="/">
           {() => {
             if (isLoading) {

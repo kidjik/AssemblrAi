@@ -12,6 +12,8 @@ type LoginMode = 'simple' | 'email-password' | 'forgot-password';
 export default function LoginPage() {
   const [, setLocation] = useLocation();
   const [loginMode, setLoginMode] = useState<LoginMode>('simple');
+  
+  console.log("Login page - current mode:", loginMode);
   const { isAuthenticated } = useAuth();
 
   // If already authenticated, redirect to home
@@ -110,7 +112,10 @@ export default function LoginPage() {
         {loginMode === 'email-password' && (
           <div className="mb-6">
             <LoginForm
-              onForgotPassword={() => setLoginMode('forgot-password')}
+              onForgotPassword={() => {
+                console.log("Setting login mode to forgot-password");
+                setLoginMode('forgot-password');
+              }}
               onSwitchToRegister={() => setLoginMode('simple')}
             />
           </div>

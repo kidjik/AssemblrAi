@@ -143,7 +143,14 @@ export function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassword }: L
               type="button"
               variant="link"
               className="text-sm text-muted-foreground underline-offset-4"
-              onClick={onForgotPassword}
+              onClick={() => {
+                console.log("Forgot password clicked", onForgotPassword);
+                if (onForgotPassword) {
+                  onForgotPassword();
+                } else {
+                  console.error("onForgotPassword prop not provided");
+                }
+              }}
             >
               Forgot your password?
             </Button>
