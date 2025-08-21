@@ -241,14 +241,12 @@ export default function SubscriptionPlans() {
 
                 <MedianPaymentButton
                   productId={billingCycle === 'monthly' ? plan.monthlyProductId : plan.yearlyProductId}
-                  title={`${plan.name} ${billingCycle === 'monthly' ? 'Monthly' : 'Yearly'}`}
+                  title={`Get ${plan.name} ${billingCycle === 'monthly' ? 'Monthly' : 'Yearly'}`}
                   price={billingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice}
                   description={plan.scans}
                   onPurchaseSuccess={handlePurchaseSuccess}
                   className="w-full"
-                >
-                  Get {plan.name}
-                </MedianPaymentButton>
+                />
               </CardContent>
             </Card>
           ))}
@@ -270,15 +268,12 @@ export default function SubscriptionPlans() {
                 
                 <MedianPaymentButton
                   productId={pack.id}
-                  title={pack.title}
+                  title={`Buy ${pack.title}`}
                   price={pack.price}
                   description={pack.description}
                   onPurchaseSuccess={handlePurchaseSuccess}
                   className="w-full"
-                  variant="outline"
-                >
-                  Buy Scans
-                </MedianPaymentButton>
+                />
               </CardContent>
             </Card>
           ))}
