@@ -438,7 +438,18 @@ Look for model numbers, product tags, or distinctive design elements that match 
           throw new Error('AI service is currently overloaded. Please try again in a few minutes.');
         }
       } else {
-        // Non-retryable error, throw immediately
+        // Non-retryable error - provide user-friendly message
+        if (error instanceof Error) {
+          if (error.message.includes('Could not process image')) {
+            throw new Error('Image could not be processed. Please try a clearer image with better lighting.');
+          } else if (error.message.includes('Image does not match the provided media type')) {
+            throw new Error('Image format issue detected. Please try uploading a different image.');
+          } else if (error.message.includes('invalid_request_error')) {
+            throw new Error('Invalid image format. Please try with a JPEG or PNG image.');
+          } else if (error.message.includes('authentication')) {
+            throw new Error('AI service authentication error. Please contact support.');
+          }
+        }
         throw error;
       }
     }
