@@ -171,17 +171,6 @@ button, a {
   --radius: 0.75rem;
 }
 
-  /* Enhanced app colors with better contrast */
-  --app-primary: hsl(213, 94%, 68%);
-  --app-secondary: hsl(158, 64%, 52%);
-  --app-accent: hsl(48, 96%, 53%);
-  --app-dark: hsl(215, 28%, 17%);
-  --app-medium: hsl(215, 20%, 65%);
-  --app-light: hsl(220, 14%, 96%);
-  --app-surface: hsl(0, 0%, 100%);
-  --app-surface-subtle: hsl(220, 18%, 98%);
-}
-
 .dark {
   --background: hsl(240, 10%, 4%);
   --foreground: hsl(0, 0%, 98%);
