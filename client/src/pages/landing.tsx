@@ -5,12 +5,13 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { QrCode, Camera, Zap, Star, Users, Play, Smartphone, Brain, Mail, ArrowRight } from "lucide-react";
 import { RegisterForm } from "@/components/auth/register-form";
 import { LoginForm } from "@/components/auth/login-form";
+import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 import { useLocation } from "wouter";
 import assemblrLogoPath from "@assets/generated_images/Purple_blue_gradient_AI_logo_8d7862ff.png";
 
 
 export default function Landing() {
-  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authMode, setAuthMode] = useState<"login" | "register" | "forgot-password">("login");
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const [, setLocation] = useLocation();
 
@@ -182,11 +183,16 @@ export default function Landing() {
                   <LoginForm 
                     onSuccess={handleAuthSuccess}
                     onSwitchToRegister={() => setAuthMode("register")}
+                    onForgotPassword={() => setAuthMode("forgot-password")}
                   />
-                ) : (
+                ) : authMode === "register" ? (
                   <RegisterForm 
                     onSuccess={handleAuthSuccess}
                     onSwitchToLogin={() => setAuthMode("login")}
+                  />
+                ) : (
+                  <ForgotPasswordForm
+                    onBackToLogin={() => setAuthMode("login")}
                   />
                 )}
               </DialogContent>
