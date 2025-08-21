@@ -25,6 +25,15 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 - **Business Rationale**: Manufacturers need unlimited scanning for product analysis and video creation
 - **Implementation**: Role-based bypass in AI identification function with proper logging
 
+## Recent Updates - Median.co Integration Complete
+**Date: August 21, 2025**
+- ✅ **Median JavaScript Bridge**: Complete integration with camera, QR scanning, push notifications, and IAP support
+- ✅ **App Store Payment System**: Apple/Google IAP product definitions with tier-based subscriptions and scan add-ons
+- ✅ **Subscription UI**: Complete subscription management interface with platform detection
+- ✅ **Progressive Enhancement**: Native mobile features with web fallbacks
+- ✅ **Hybrid Payment Architecture**: Automatic routing between native IAP and web payments
+- **Status**: Ready for Median.co account creation and mobile app deployment
+
 ## System Architecture
 
 ### Frontend Architecture
@@ -52,7 +61,7 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 - **Category Navigation**: Room-based product organization.
 - **Manufacturer Panel**: Content upload interface for manufacturers with role-based QR generation access.
 - **Retailer Integration**: Browse and import products from major and regional retailers, including smart product search.
-- **Monetization**: Sponsored content and advertisement management.
+- **Monetization**: Sponsored content, advertisement management, and freemium subscription system with Median.co IAP integration.
 - **Partnership Management**: Retailer partnership dashboard.
 - **Copyright Protection**: AI-powered content screening and DMCA compliance.
 - **Authentication**: Supports password-based and Replit accounts, with guest mode for browsing.

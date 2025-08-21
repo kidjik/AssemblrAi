@@ -77,18 +77,18 @@ export default function BottomNav() {
             </Button>
           </Link>
 
-          <Link href="/profile">
+          <Link href="/subscription">
             <Button
               variant="ghost"
               size="sm"
               className={`flex flex-col items-center px-2 py-2 rounded-lg transition-all duration-200 ${
-                isActive("/profile") 
+                isActive("/subscription") 
                   ? "text-app-primary bg-app-primary/10" 
                   : "text-app-medium hover:text-app-primary hover:bg-app-light/50"
               }`}
             >
               <User className="w-5 h-5 mb-0.5" />
-              <span className="text-xs font-semibold leading-none">Profile</span>
+              <span className="text-xs font-semibold leading-none">Plans</span>
             </Button>
           </Link>
         </div>
