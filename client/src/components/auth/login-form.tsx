@@ -69,7 +69,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
         <CardDescription>
-          Sign in to your AssemblrAI account to access your saved guides
+          Sign in to your AssemblrAI account to access app features
         </CardDescription>
       </CardHeader>
       <CardContent>
