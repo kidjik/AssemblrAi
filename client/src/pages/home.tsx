@@ -33,12 +33,17 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Product } from "@shared/schema";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { MedianCameraButton } from "@/components/MedianCameraButton";
+import { MedianQRScanner } from "@/components/MedianQRScanner";
+import { useMedianBridge } from "@/hooks/useMedianBridge";
 
 export default function Home() {
   const { user } = useAuth();
+  const { isMedianApp, deviceInfo, hasCamera, hasQRScanner } = useMedianBridge();
 
-  // Debug logging for user role
+  // Debug logging for user role and app environment
   console.log("Home component - user:", user, "role:", user?.role);
+  console.log("Median app status:", { isMedianApp, deviceInfo, hasCamera, hasQRScanner });
   const [showQRScanner, setShowQRScanner] = useState(false);
   const [showVideoPlayer, setShowVideoPlayer] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
