@@ -47,6 +47,13 @@ interface MedianBridge {
   statusbar: {
     set: (options: { style: 'light' | 'dark' }) => void;
   };
+  
+  // In-App Purchase (IAP)
+  iap: {
+    purchase: (options: { productID: string }) => Promise<any>;
+    info: () => Promise<any>;
+    restore: () => Promise<any>;
+  };
 }
 
 declare global {
