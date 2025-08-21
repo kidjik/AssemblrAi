@@ -13,10 +13,11 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 - **Account Required For**: AI scanner, QR code scanner, upload/share assembly videos
 - **QR Scanner**: Remains free for all users (primary use: accessing assembly videos)
 - **New Users**: Get 5 free AI scans, then require subscription or scan add-ons
-- **Tier 1**: Monthly scan allowance + scan add-ons + all app features
-- **Tier 2**: Double Tier 1 scans + scan add-ons + all features
-- **Tier 3**: Unlimited scans + exclusive features (TBD)
-- **Pricing**: To be determined at launch, subject to change
+- **Tier 1**: $3.99/month for 50 scans + all app features (most popular)
+- **Tier 2**: $7.99/month for 100 scans + enhanced features
+- **Tier 3**: $15.99/month for unlimited scans + exclusive features
+- **Scan Add-ons**: $1.75 for 25 additional scans (affordable top-up option)
+- **Annual Savings**: 20% discount on all yearly subscriptions
 
 ### Business Role AI Scanning Policy
 **Manufacturer, Admin, and Super Admin roles receive enhanced AI scanning privileges:**
@@ -28,10 +29,11 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 ## Recent Updates - Median.co Integration Complete
 **Date: August 21, 2025**
 - ✅ **Median JavaScript Bridge**: Complete integration with camera, QR scanning, push notifications, and IAP support
-- ✅ **App Store Payment System**: Apple/Google IAP product definitions with tier-based subscriptions and scan add-ons
+- ✅ **App Store Payment System**: Apple/Google IAP product definitions with affordable tier-based subscriptions
 - ✅ **Subscription UI**: Complete subscription management interface with platform detection
 - ✅ **Progressive Enhancement**: Native mobile features with web fallbacks
 - ✅ **Hybrid Payment Architecture**: Automatic routing between native IAP and web payments
+- ✅ **Startup-Friendly Pricing**: Tier 1 at $3.99/month, scan add-ons at $1.75 for accessibility
 - **Status**: Ready for Median.co account creation and mobile app deployment
 
 ## System Architecture

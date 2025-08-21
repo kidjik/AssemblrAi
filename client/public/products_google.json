@@ -3,64 +3,50 @@
     {
       "id": "assemblrai_tier1_monthly",
       "title": "Tier 1 Monthly",
-      "description": "Monthly scan allowance + all app features",
-      "price": "$9.99",
+      "description": "50 scans/month + all app features",
+      "price": "$3.99",
       "type": "subscription"
     },
     {
       "id": "assemblrai_tier1_yearly",
       "title": "Tier 1 Yearly", 
       "description": "Annual subscription - save 20%",
-      "price": "$95.99",
+      "price": "$38.99",
       "type": "subscription"
     },
     {
       "id": "assemblrai_tier2_monthly",
       "title": "Tier 2 Monthly",
-      "description": "Double Tier 1 scans + all features", 
-      "price": "$19.99",
+      "description": "100 scans/month + all features", 
+      "price": "$7.99",
       "type": "subscription"
     },
     {
       "id": "assemblrai_tier2_yearly",
       "title": "Tier 2 Yearly",
       "description": "Annual subscription - save 20%",
-      "price": "$191.99",
+      "price": "$76.99",
       "type": "subscription"
     },
     {
       "id": "assemblrai_tier3_monthly",
       "title": "Tier 3 Monthly",
       "description": "Unlimited scans + exclusive features",
-      "price": "$39.99",
+      "price": "$15.99",
       "type": "subscription"
     },
     {
       "id": "assemblrai_tier3_yearly", 
       "title": "Tier 3 Yearly",
       "description": "Annual subscription - save 20%",
-      "price": "$383.99",
+      "price": "$153.99",
       "type": "subscription"
-    },
-    {
-      "id": "assemblrai_scan_pack_10",
-      "title": "10 AI Scans",
-      "description": "Additional scan credits",
-      "price": "$4.99",
-      "type": "consumable"
     },
     {
       "id": "assemblrai_scan_pack_25",
       "title": "25 AI Scans",
-      "description": "Additional scan credits - better value",
-      "price": "$9.99", 
-      "type": "consumable"
-    },
-    {
-      "id": "assemblrai_scan_pack_50",
-      "title": "50 AI Scans",
-      "description": "Additional scan credits - best value",
-      "price": "$19.99",
+      "description": "Additional scan credits",
+      "price": "$1.75", 
       "type": "consumable"
     }
   ]

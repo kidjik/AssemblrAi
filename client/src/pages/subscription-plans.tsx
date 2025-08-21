@@ -25,8 +25,8 @@ const plans: SubscriptionPlan[] = [
     name: 'Tier 1',
     monthlyProductId: 'assemblrai_tier1_monthly',
     yearlyProductId: 'assemblrai_tier1_yearly',
-    monthlyPrice: '$9.99',
-    yearlyPrice: '$95.99',
+    monthlyPrice: '$3.99',
+    yearlyPrice: '$38.99',
     scans: '50 AI scans/month',
     features: [
       'AI product scanning',
@@ -34,15 +34,16 @@ const plans: SubscriptionPlan[] = [
       'Assembly video access', 
       'Product recommendations',
       'Basic support'
-    ]
+    ],
+    popular: true
   },
   {
     id: 'tier2',
     name: 'Tier 2',
     monthlyProductId: 'assemblrai_tier2_monthly',
     yearlyProductId: 'assemblrai_tier2_yearly', 
-    monthlyPrice: '$19.99',
-    yearlyPrice: '$191.99',
+    monthlyPrice: '$7.99',
+    yearlyPrice: '$76.99',
     scans: '100 AI scans/month',
     features: [
       'Everything in Tier 1',
@@ -50,16 +51,15 @@ const plans: SubscriptionPlan[] = [
       'Priority video processing',
       'Advanced product insights',
       'Email support'
-    ],
-    popular: true
+    ]
   },
   {
     id: 'tier3',
     name: 'Tier 3',
     monthlyProductId: 'assemblrai_tier3_monthly',
     yearlyProductId: 'assemblrai_tier3_yearly',
-    monthlyPrice: '$39.99',
-    yearlyPrice: '$383.99', 
+    monthlyPrice: '$15.99',
+    yearlyPrice: '$153.99', 
     scans: 'Unlimited AI scans',
     features: [
       'Everything in Tier 2',
@@ -75,22 +75,10 @@ const plans: SubscriptionPlan[] = [
 
 const scanPacks = [
   {
-    id: 'assemblrai_scan_pack_10',
-    title: '10 AI Scans',
-    price: '$4.99',
-    description: 'Additional scan credits'
-  },
-  {
     id: 'assemblrai_scan_pack_25',
     title: '25 AI Scans', 
-    price: '$9.99',
-    description: 'Better value pack'
-  },
-  {
-    id: 'assemblrai_scan_pack_50',
-    title: '50 AI Scans',
-    price: '$19.99', 
-    description: 'Best value pack'
+    price: '$1.75',
+    description: 'Additional scan credits - great value'
   }
 ];
 
