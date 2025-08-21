@@ -133,13 +133,29 @@ export async function identifyFurniture(
     throw new Error('Invalid base64 image format - contains invalid characters');
   }
   
-  // Test if base64 can be decoded to a buffer
+  // Test if base64 can be decoded to a buffer and detect image format
+  let imageFormat: 'image/jpeg' | 'image/png' | 'image/gif' | 'image/webp' = 'image/jpeg'; // Default
   try {
     const testBuffer = Buffer.from(cleanBase64, 'base64');
     if (testBuffer.length < 50) {
       throw new Error('Decoded buffer too small - likely invalid base64');
     }
+    
+    // Detect image format from magic bytes
+    const header = testBuffer.subarray(0, 12);
+    if (header[0] === 0xFF && header[1] === 0xD8 && header[2] === 0xFF) {
+      imageFormat = 'image/jpeg';
+    } else if (header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4E && header[3] === 0x47) {
+      imageFormat = 'image/png';
+    } else if (header[0] === 0x47 && header[1] === 0x49 && header[2] === 0x46) {
+      imageFormat = 'image/gif';
+    } else if (header[8] === 0x57 && header[9] === 0x45 && header[10] === 0x42 && header[11] === 0x50) {
+      imageFormat = 'image/webp';
+    }
+    
     console.log('✅ Base64 validation passed - decoded to', testBuffer.length, 'bytes');
+    console.log('🔍 Detected image format:', imageFormat);
+    console.log('📊 Image header bytes:', Array.from(header.subarray(0, 8)).map(b => '0x' + b.toString(16).padStart(2, '0')).join(' '));
   } catch (decodeError) {
     console.error('❌ Base64 decode test failed:', decodeError);
     throw new Error('Invalid base64 data - failed to decode');
@@ -325,7 +341,7 @@ Look for model numbers, product tags, or distinctive design elements that match 
             type: "image",
             source: {
               type: "base64",
-              media_type: "image/jpeg",
+              media_type: imageFormat,
               data: cleanBase64
             }
           }
