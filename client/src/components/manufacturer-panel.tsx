@@ -195,24 +195,24 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] max-w-lg sm:max-w-5xl max-h-[95vh] overflow-y-auto p-3 sm:p-6">
-        <DialogHeader className="pb-2">
-          <DialogTitle className="text-lg sm:text-xl flex items-center gap-2">
+      <DialogContent className="w-[98vw] max-w-lg sm:max-w-5xl h-[85vh] sm:max-h-[95vh] flex flex-col p-2 sm:p-6">
+        <DialogHeader className="pb-2 flex-shrink-0">
+          <DialogTitle className="text-base sm:text-xl flex items-center gap-2">
             <Store className="h-4 w-4 sm:h-5 sm:w-5" />
             <span className="truncate">Business Portal</span>
           </DialogTitle>
-          <DialogDescription className="text-sm">
+          <DialogDescription className="text-xs sm:text-sm">
             Share assembly videos and explore products from our retail partners
           </DialogDescription>
         </DialogHeader>
 
         {/* Tab Navigation */}
-        <div className="flex space-x-1 bg-gray-100 p-1 rounded-md mb-4">
+        <div className="flex space-x-1 bg-gray-100 p-1 rounded-md mb-2 sm:mb-4 flex-shrink-0">
           <Button
             variant={activeTab === "upload" ? "default" : "ghost"}
             size="sm"
             onClick={() => setActiveTab("upload")}
-            className="flex-1 text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3"
+            className="flex-1 text-xs sm:text-sm h-7 sm:h-9 px-2 sm:px-3"
           >
             <Upload className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
             <span className="hidden sm:inline">Upload Video</span>
@@ -222,7 +222,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
             variant={activeTab === "browse" ? "default" : "ghost"}
             size="sm"
             onClick={() => setActiveTab("browse")}
-            className="flex-1 text-xs sm:text-sm h-8 sm:h-9 px-2 sm:px-3"
+            className="flex-1 text-xs sm:text-sm h-7 sm:h-9 px-2 sm:px-3"
           >
             <Store className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
             <span className="hidden sm:inline">Browse Products</span>
@@ -230,8 +230,9 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
           </Button>
         </div>
 
-        <div className="space-y-3 sm:space-y-4">
-          {/* Upload Tab */}
+        <div className="flex-1 overflow-y-auto min-h-0">
+          <div className="space-y-2 sm:space-y-4 pb-4">
+            {/* Upload Tab */}
           {activeTab === "upload" && (
             <div>
               {!isAuthenticated ? (
@@ -267,43 +268,45 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                   </CardContent>
                 </Card>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-2 sm:space-y-3">
                   <Card>
-                    <CardContent className="p-2 space-y-2">
-                      <h3 className="font-semibold text-app-dark mb-2 text-xs">Share Assembly Video</h3>
+                    <CardContent className="p-3 sm:p-4 space-y-2 sm:space-y-3">
+                      <h3 className="font-semibold text-app-dark mb-2 text-sm sm:text-base">Share Assembly Video</h3>
                       
                       <CopyrightNotice context="upload" />
                       
-                      <div>
-                        <label className="block text-xs font-medium text-app-dark mb-1">
-                          Product Name *
-                        </label>
-                        <Input
-                          value={productName}
-                          onChange={(e) => setProductName(e.target.value)}
-                          placeholder="e.g., BEKANT Office Desk"
-                          className="focus:ring-app-primary focus:border-app-primary text-xs h-8"
-                        />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+                        <div>
+                          <label className="block text-xs sm:text-sm font-medium text-app-dark mb-1">
+                            Product Name *
+                          </label>
+                          <Input
+                            value={productName}
+                            onChange={(e) => setProductName(e.target.value)}
+                            placeholder="e.g., BEKANT Office Desk"
+                            className="focus:ring-app-primary focus:border-app-primary text-xs sm:text-sm h-8 sm:h-10"
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="block text-xs sm:text-sm font-medium text-app-dark mb-1">
+                            Brand *
+                          </label>
+                          <Input
+                            value={brand}
+                            onChange={(e) => setBrand(e.target.value)}
+                            placeholder="e.g., IKEA"
+                            className="focus:ring-app-primary focus:border-app-primary text-xs sm:text-sm h-8 sm:h-10"
+                          />
+                        </div>
                       </div>
                       
                       <div>
-                        <label className="block text-xs font-medium text-app-dark mb-1">
-                          Brand *
-                        </label>
-                        <Input
-                          value={brand}
-                          onChange={(e) => setBrand(e.target.value)}
-                          placeholder="e.g., IKEA"
-                          className="focus:ring-app-primary focus:border-app-primary text-xs h-8"
-                        />
-                      </div>
-                      
-                      <div>
-                        <label className="block text-xs font-medium text-app-dark mb-1">
+                        <label className="block text-xs sm:text-sm font-medium text-app-dark mb-1">
                           Room Category *
                         </label>
                         <Select value={category} onValueChange={setCategory}>
-                          <SelectTrigger className="focus:ring-app-primary focus:border-app-primary h-8 text-xs">
+                          <SelectTrigger className="focus:ring-app-primary focus:border-app-primary h-8 sm:h-10 text-xs sm:text-sm">
                             <SelectValue placeholder="Select category" />
                           </SelectTrigger>
                           <SelectContent>
@@ -508,6 +511,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
           {activeTab === "browse" && (
             <RetailerBrowser />
           )}
+          </div>
         </div>
       </DialogContent>
 
