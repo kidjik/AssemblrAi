@@ -69,7 +69,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
         <CardDescription>
-          Sign in to your IBuildIt account to access your saved guides
+          Sign in to your AssemblrAI account to access your saved guides
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -137,7 +137,20 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
             )}
           </Button>
 
-          <div className="text-center">
+          <div className="text-center space-y-2">
+            <Button
+              type="button"
+              variant="link"
+              className="text-sm text-muted-foreground underline-offset-4"
+              onClick={() => {
+                toast({
+                  title: "Password Reset",
+                  description: "Password reset feature coming soon. Contact support for assistance.",
+                });
+              }}
+            >
+              Forgot your password?
+            </Button>
             <p className="text-sm text-muted-foreground">
               Don't have an account?{" "}
               <Button
