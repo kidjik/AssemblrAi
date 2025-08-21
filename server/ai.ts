@@ -103,19 +103,50 @@ export async function identifyFurniture(
     }
   }
   
-  // Validate base64 image data
-  if (!base64Image || base64Image.length < 100) {
-    throw new Error('Invalid or empty image data provided');
+  // Enhanced base64 validation with detailed logging
+  console.log('🔍 Validating base64 image data...');
+  console.log('📊 Base64 validation details:', {
+    exists: !!base64Image,
+    type: typeof base64Image,
+    length: base64Image?.length || 0,
+    firstChars: base64Image?.substring(0, 50) || 'N/A',
+    lastChars: base64Image?.substring(-10) || 'N/A'
+  });
+  
+  if (!base64Image || typeof base64Image !== 'string') {
+    throw new Error('Invalid or missing image data - expected base64 string');
   }
+  
+  if (base64Image.length < 100) {
+    throw new Error(`Image data too short - received ${base64Image.length} characters, expected at least 100`);
+  }
+  
+  // Clean the base64 string - remove any whitespace or newlines
+  const cleanBase64 = base64Image.replace(/\s/g, '');
+  console.log('🧹 Cleaned base64 length:', cleanBase64.length);
   
   // Check if it's a valid base64 string (should contain only valid base64 characters)
   const base64Regex = /^[A-Za-z0-9+/]*={0,2}$/;
-  if (!base64Regex.test(base64Image)) {
-    throw new Error('Invalid base64 image format');
+  if (!base64Regex.test(cleanBase64)) {
+    console.error('❌ Invalid base64 characters detected');
+    console.error('First 100 chars:', cleanBase64.substring(0, 100));
+    throw new Error('Invalid base64 image format - contains invalid characters');
   }
   
-  // Convert base64 to buffer for caching
-  const imageBuffer = Buffer.from(base64Image, 'base64');
+  // Test if base64 can be decoded to a buffer
+  try {
+    const testBuffer = Buffer.from(cleanBase64, 'base64');
+    if (testBuffer.length < 50) {
+      throw new Error('Decoded buffer too small - likely invalid base64');
+    }
+    console.log('✅ Base64 validation passed - decoded to', testBuffer.length, 'bytes');
+  } catch (decodeError) {
+    console.error('❌ Base64 decode test failed:', decodeError);
+    throw new Error('Invalid base64 data - failed to decode');
+  }
+  
+  // Convert base64 to buffer for caching (use cleaned base64)
+  const imageBuffer = Buffer.from(cleanBase64, 'base64');
   const imageData: CacheableImageData = {
     buffer: imageBuffer,
     width: undefined,
@@ -152,7 +183,7 @@ export async function identifyFurniture(
 
 CRITICAL USER CORRECTIONS - MUST FOLLOW THESE:
 The user has provided explicit corrections that you MUST respect:
-${feedback.map((fb, index) => {
+${feedback.map((fb: any, index: number) => {
           const tags = fb.userSubmittedTags ? (Array.isArray(fb.userSubmittedTags) ? fb.userSubmittedTags : JSON.parse(fb.userSubmittedTags || '[]')) : [];
           return `${index + 1}. WRONG: AI said "${fb.aiPredictedName}"${fb.aiPredictedBrand ? ` by ${fb.aiPredictedBrand}` : ''}
    CORRECT: User says it's actually "${fb.userCorrectedCategory}"${fb.userCorrectedName ? ` - ${fb.userCorrectedName}` : ''}
@@ -295,7 +326,7 @@ Look for model numbers, product tags, or distinctive design elements that match 
             source: {
               type: "base64",
               media_type: "image/jpeg",
-              data: base64Image
+              data: cleanBase64
             }
           }
         ]
