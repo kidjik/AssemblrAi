@@ -4,8 +4,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LogIn, Building2 } from "lucide-react";
-import { LoginForm } from "@/components/LoginForm";
-import { ForgotPasswordForm } from "@/components/ForgotPasswordForm";
+import { LoginForm } from "@/components/auth/login-form";
+import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 
 type LoginMode = 'simple' | 'email-password' | 'forgot-password';
 
@@ -111,7 +111,7 @@ export default function LoginPage() {
           <div className="mb-6">
             <LoginForm
               onForgotPassword={() => setLoginMode('forgot-password')}
-              onSwitchToReplit={() => setLoginMode('simple')}
+              onSwitchToRegister={() => setLoginMode('simple')}
             />
           </div>
         )}

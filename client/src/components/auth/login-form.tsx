@@ -12,9 +12,10 @@ import type { LoginData } from "@shared/schema";
 interface LoginFormProps {
   onSuccess?: (data: { user: any; token: string }) => void;
   onSwitchToRegister?: () => void;
+  onForgotPassword?: () => void;
 }
 
-export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
+export function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassword }: LoginFormProps) {
   const [formData, setFormData] = useState<LoginData>({
     email: "",
     password: "",
@@ -142,12 +143,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister }: LoginFormProps) {
               type="button"
               variant="link"
               className="text-sm text-muted-foreground underline-offset-4"
-              onClick={() => {
-                toast({
-                  title: "Password Reset",
-                  description: "Password reset feature coming soon. Contact support for assistance.",
-                });
-              }}
+              onClick={onForgotPassword}
             >
               Forgot your password?
             </Button>
