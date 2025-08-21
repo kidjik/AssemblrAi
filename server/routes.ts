@@ -231,8 +231,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // In a real app, you would send an email here
-      console.log(`Password reset requested for ${email}. Token: ${token}`);
-      console.log(`Reset URL would be: http://localhost:5000/reset-password?token=${token}`);
+      console.log(`🔗 PASSWORD RESET LINK FOR ${email}:`);
+      console.log(`🔗 http://localhost:5000/reset-password?token=${token}`);
+      console.log(`🔗 Token expires in 1 hour: ${expiresAt}`);
 
       res.json({ message: "If that email is registered, you'll receive a reset link." });
     } catch (error) {
