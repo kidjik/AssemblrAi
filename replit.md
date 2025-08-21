@@ -46,10 +46,11 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 ### Core Features
 - **AI-Powered Product Scanning**: Identifies household items via camera, provides purchase links, and assembly videos. Includes tag/serial number detection, geolocation services, and location-based retailer prioritization. Features an active learning feedback system for AI correction.
 - **QR Code Scanning**: Simulated QR scanner for product identification.
+- **QR Code Generation**: Business-only feature restricted to manufacturers, admins, and super admins for creating product QR codes.
 - **Video Player**: Custom video player with fullscreen support and streaming optimization.
 - **Review System**: Star ratings, difficulty assessment, and defect reporting.
 - **Category Navigation**: Room-based product organization.
-- **Manufacturer Panel**: Content upload interface for manufacturers.
+- **Manufacturer Panel**: Content upload interface for manufacturers with role-based QR generation access.
 - **Retailer Integration**: Browse and import products from major and regional retailers, including smart product search.
 - **Monetization**: Sponsored content and advertisement management.
 - **Partnership Management**: Retailer partnership dashboard.
