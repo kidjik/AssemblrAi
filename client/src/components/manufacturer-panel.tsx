@@ -42,7 +42,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
   const [lastCreatedProductId, setLastCreatedProductId] = useState<number | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   const productMutation = useMutation({
     mutationFn: async (product: InsertProduct) => {
@@ -455,20 +455,22 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                         <Button
                           onClick={handleUpload}
                           disabled={productMutation.isPending}
-                          className="flex-1 bg-app-primary text-white hover:bg-blue-600 font-medium text-xs h-8"
+                          className={`${user?.role && ['manufacturer', 'admin', 'super_admin'].includes(user.role) ? 'flex-1' : 'w-full'} bg-app-primary text-white hover:bg-blue-600 font-medium text-xs h-8`}
                         >
                           {productMutation.isPending ? "Sharing..." : "Share Video"}
                         </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setShowQRManager(true)}
-                          className="px-2 h-8"
-                          title="Generate QR Code"
-                        >
-                          <QrCode className="w-4 h-4" />
-                        </Button>
+                        {user?.role && ['manufacturer', 'admin', 'super_admin'].includes(user.role) && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setShowQRManager(true)}
+                            className="px-2 h-8"
+                            title="Generate QR Code"
+                          >
+                            <QrCode className="w-4 h-4" />
+                          </Button>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
@@ -504,13 +506,15 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
         </div>
       </DialogContent>
 
-      {/* QR Code Manager */}
-      <QRCodeManager
-        isOpen={showQRManager}
-        onClose={() => setShowQRManager(false)}
-        productId={lastCreatedProductId || undefined}
-        initialText={lastCreatedProductId ? "" : `${brand || "BRAND"}-${productName.replace(/\s+/g, '-').toUpperCase() || "PRODUCT"}-${Date.now()}`}
-      />
+      {/* QR Code Manager - Only for manufacturers, admins, and super admins */}
+      {user?.role && ['manufacturer', 'admin', 'super_admin'].includes(user.role) && (
+        <QRCodeManager
+          isOpen={showQRManager}
+          onClose={() => setShowQRManager(false)}
+          productId={lastCreatedProductId || undefined}
+          initialText={lastCreatedProductId ? "" : `${brand || "BRAND"}-${productName.replace(/\s+/g, '-').toUpperCase() || "PRODUCT"}-${Date.now()}`}
+        />
+      )}
     </Dialog>
   );
 }
