@@ -26,7 +26,7 @@ import { setupAuth } from "./replitAuth";
 import { authenticate, authorize, hashPassword, verifyPassword, generateToken, verifyToken, USER_ROLES, isAuthenticated } from "./auth";
 import jwt from 'jsonwebtoken';
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
-import { searchWebForAssemblyVideos, searchTrendingFurniture } from "./webSearch.js";
+import { searchWebForAssemblyVideos, searchTrendingFurniture, clearTrendingFurnitureCache, FURNITURE_RETAILERS } from "./webSearch.js";
 import { initializeAffiliatePrograms } from "./affiliate.js";
 import { performanceMonitor, getMemoryUsage } from "./performance.js";
 import { ImageCacheService } from "./imageCache.js";
@@ -666,6 +666,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
         retailerCount: 1,
         totalProducts: 1
       });
+    }
+  });
+
+  // Clear trending furniture cache (for refreshing data)
+  app.post("/api/trending-furniture/clear-cache", async (req, res) => {
+    try {
+      clearTrendingFurnitureCache();
+      console.log('🧹 Cache cleared by user request - next request will fetch fresh data');
+      res.json({
+        success: true,
+        message: 'Trending furniture cache cleared successfully',
+        timestamp: new Date()
+      });
+    } catch (error) {
+      console.error('Error clearing cache:', error);
+      res.status(500).json({ success: false, message: 'Failed to clear cache' });
+    }
+  });
+
+  // Get comprehensive furniture retailer directory
+  app.get("/api/furniture-retailers", (req, res) => {
+    try {
+      const { country, category } = req.query;
+      
+      let filteredRetailers = FURNITURE_RETAILERS;
+      
+      if (country) {
+        filteredRetailers = filteredRetailers.filter(r => 
+          r.country === country || r.country === 'Both'
+        );
+      }
+      
+      if (category) {
+        filteredRetailers = filteredRetailers.filter(r => r.category === category);
+      }
+      
+      res.json({
+        retailers: filteredRetailers,
+        totalCount: filteredRetailers.length,
+        countries: ['Canada', 'USA', 'Both'],
+        categories: ['Premium', 'Mid-Range', 'Budget', 'Luxury'],
+        lastUpdated: new Date()
+      });
+    } catch (error) {
+      console.error('Error fetching retailers:', error);
+      res.status(500).json({ message: 'Failed to fetch retailers' });
     }
   });
 

@@ -45,6 +45,175 @@ interface TrendingProduct {
 
 // Remove old cache - now using centralized cache system
 
+// Comprehensive American and Canadian furniture retailers list
+export interface FurnitureRetailer {
+  name: string;
+  country: 'Canada' | 'USA' | 'Both';
+  website: string;
+  category: 'Premium' | 'Mid-Range' | 'Budget' | 'Luxury';
+  specialties: string[];
+}
+
+export const FURNITURE_RETAILERS: FurnitureRetailer[] = [
+  // Canadian Retailers
+  {
+    name: 'Structube',
+    country: 'Canada',
+    website: 'https://www.structube.com/ca/en/',
+    category: 'Mid-Range',
+    specialties: ['Modern', 'Contemporary', 'Curvy Sofas', 'Limoges Collection']
+  },
+  {
+    name: 'Article',
+    country: 'Both',
+    website: 'https://article.com/ca/',
+    category: 'Premium',
+    specialties: ['Beta Chairs', 'Sculptural Seating', 'Modern Design', 'Bouclé Fabric']
+  },
+  {
+    name: 'EQ3',
+    country: 'Canada',
+    website: 'https://www.eq3.com/ca/en/',
+    category: 'Premium',
+    specialties: ['Bento Bed Frames', 'Canadian Made', 'Japandi Style', 'Custom Furniture']
+  },
+  {
+    name: 'Crate & Barrel Canada',
+    country: 'Canada',
+    website: 'https://www.crateandbarrel.ca/',
+    category: 'Premium',
+    specialties: ['Travertine Tables', 'Natural Materials', 'Modern Classic']
+  },
+  {
+    name: 'West Elm Canada',
+    country: 'Canada',
+    website: 'https://www.westelm.ca/',
+    category: 'Mid-Range',
+    specialties: ['Fluted Wood', 'Stone Furniture', 'Dark Wood Collections']
+  },
+  {
+    name: 'IKEA Canada',
+    country: 'Canada',
+    website: 'https://www.ikea.com/ca/en/',
+    category: 'Budget',
+    specialties: ['Affordable Design', 'Scandinavian Style', 'Flat-Pack']
+  },
+  {
+    name: 'Wayfair Canada',
+    country: 'Canada',
+    website: 'https://www.wayfair.ca/',
+    category: 'Mid-Range',
+    specialties: ['Storage Solutions', 'Media Furniture', 'Wide Selection']
+  },
+  {
+    name: 'The Brick',
+    country: 'Canada',
+    website: 'https://www.thebrick.com/',
+    category: 'Budget',
+    specialties: ['Value Furniture', 'Complete Room Sets', 'Canadian Chain']
+  },
+  {
+    name: 'Urban Barn',
+    country: 'Canada',
+    website: 'https://www.urbanbarn.com/',
+    category: 'Mid-Range',
+    specialties: ['Eclectic Style', 'Unique Finds', 'Rustic Modern']
+  },
+  {
+    name: 'Mobilia',
+    country: 'Canada',
+    website: 'https://www.mobilia.ca/',
+    category: 'Premium',
+    specialties: ['Italian Design', 'European Furniture', 'Luxury Pieces']
+  },
+  
+  // American Retailers
+  {
+    name: 'CB2',
+    country: 'USA',
+    website: 'https://www.cb2.com/',
+    category: 'Premium',
+    specialties: ['Casta Fluted Credenza', 'New Art Deco', 'Modern Design', 'Travertine']
+  },
+  {
+    name: 'Crate & Barrel',
+    country: 'USA',
+    website: 'https://www.crateandbarrel.com/',
+    category: 'Premium',
+    specialties: ['Natural Stone', 'Classic Modern', 'Home Essentials']
+  },
+  {
+    name: 'West Elm',
+    country: 'USA',
+    website: 'https://www.westelm.com/',
+    category: 'Mid-Range',
+    specialties: ['Mid-Century Modern', 'Sustainable Materials', 'Trendy Design']
+  },
+  {
+    name: 'Pottery Barn',
+    country: 'USA',
+    website: 'https://www.potterybarn.com/',
+    category: 'Premium',
+    specialties: ['Classic American', 'Quality Craftsmanship', 'Timeless Design']
+  },
+  {
+    name: 'Restoration Hardware',
+    country: 'USA',
+    website: 'https://rh.com/',
+    category: 'Luxury',
+    specialties: ['High-End Design', 'Architectural Elements', 'Luxury Living']
+  },
+  {
+    name: 'IKEA USA',
+    country: 'USA',
+    website: 'https://www.ikea.com/us/en/',
+    category: 'Budget',
+    specialties: ['Affordable Design', 'Scandinavian Style', 'Space Solutions']
+  },
+  {
+    name: 'Wayfair',
+    country: 'USA',
+    website: 'https://www.wayfair.com/',
+    category: 'Mid-Range',
+    specialties: ['Online Marketplace', 'Vast Selection', 'Home Decor']
+  },
+  {
+    name: 'Target Home',
+    country: 'USA',
+    website: 'https://www.target.com/c/furniture/-/N-5xsxe',
+    category: 'Budget',
+    specialties: ['Affordable Style', 'Trendy Pieces', 'Designer Collaborations']
+  },
+  {
+    name: 'HomeGoods',
+    country: 'USA',
+    website: 'https://www.homegoods.com/',
+    category: 'Budget',
+    specialties: ['Discount Designer', 'Unique Finds', 'Treasure Hunt Shopping']
+  },
+  {
+    name: 'Room & Board',
+    country: 'USA',
+    website: 'https://www.roomandboard.com/',
+    category: 'Premium',
+    specialties: ['American Made', 'Modern Design', 'Quality Construction']
+  },
+  {
+    name: 'AllModern',
+    country: 'USA',
+    website: 'https://www.allmodern.com/',
+    category: 'Mid-Range',
+    specialties: ['Contemporary Design', 'Modern Classics', 'Clean Lines']
+  },
+  {
+    name: 'Design Within Reach',
+    country: 'USA',
+    website: 'https://www.dwr.com/',
+    category: 'Luxury',
+    specialties: ['Authentic Designer', 'Iconic Pieces', 'Modern Classics']
+  }
+];
+
 // Major furniture retailers for What's Hot searches
 const MAJOR_FURNITURE_RETAILERS = [
   { name: 'IKEA', searchQuery: 'site:ikea.com best selling furniture 2025' },
@@ -457,119 +626,159 @@ function getTrendSpecificImage(title: string, retailer: string): string {
 // Get curated 2025 trending furniture data
 function getCurated2025TrendingFurniture(): TrendingProduct[] {
   return [
-    // 1. Curvy Silhouettes & Sculptural Forms
+    // 1. Curvy Sofas (like Limoges Sofa from Structube)
     {
-      title: "Structube Modern Sofa Collection",
+      title: "Limoges Curved Sofa",
       price: "CAD $1,299 - $1,499",
       url: "https://www.structube.com/ca/en/",
       retailer: "Structube", 
       rating: 4.6,
       thumbnail: "WILL_BE_GENERATED",
-      description: "Modern sofa featuring soft, curved silhouettes and organic shapes that define 2025's sculptural furniture trend. Perfect centerpiece for contemporary living spaces.",
+      description: "Modern curved sofa featuring soft, organic silhouettes and plush seating. The Limoges collection showcases 2025's sculptural furniture trend with sophisticated comfort.",
       lastUpdated: new Date()
     },
     {
-      title: "Article Sculptural Seating Collection",
-      price: "CAD $1,699",
+      title: "Article Curvy Sofa Collection",
+      price: "CAD $1,699 - $2,299",
       url: "https://article.com/ca/",
       retailer: "Article",
       rating: 4.7,
       thumbnail: "WILL_BE_GENERATED", 
-      description: "Sculptural loveseat combining curvy silhouettes with luxurious bouclé texture. Showcases the 2025 trend of organic forms in premium upholstery.",
+      description: "Sculptural curved sofa combining organic shapes with premium upholstery. Similar to Structube's Limoges with Article's signature modern aesthetic.",
       lastUpdated: new Date()
     },
-    // 2. Textured Fabrics (Especially Bouclé)
     {
-      title: "Article Bouclé Accent Chairs",
-      price: "CAD $899",
+      title: "West Elm Curved Sectional",
+      price: "CAD $1,899 - $2,499",
+      url: "https://www.westelm.ca/",
+      retailer: "West Elm",
+      rating: 4.5,
+      thumbnail: "WILL_BE_GENERATED", 
+      description: "Contemporary curved sectional sofa featuring flowing lines and luxurious fabric options. West Elm's take on the curvy sofa trend.",
+      lastUpdated: new Date()
+    },
+    // 2. Accent Chairs (like Beta Chair from Article)
+    {
+      title: "Beta Accent Chair",
+      price: "CAD $899 - $1,199",
       url: "https://article.com/ca/",
       retailer: "Article",
       rating: 4.8,
       thumbnail: "WILL_BE_GENERATED",
-      description: "Iconic bouclé accent chair featuring the signature looped, nubby texture that's dominating 2025 interiors. Comfortable and visually striking statement piece.",
+      description: "Iconic Beta chair featuring distinctive curved backrest and premium materials. Article's signature piece that defined modern accent chair design trends.",
       lastUpdated: new Date()
     },
     {
-      title: "EQ3 Custom Furniture Collection",
-      price: "CAD $2,199 - $2,899",
+      title: "CB2 Modern Accent Chairs",
+      price: "CAD $799 - $999",
+      url: "https://www.cb2.com/",
+      retailer: "CB2",
+      rating: 4.6,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Contemporary accent chair collection featuring sculptural forms and rich textures. CB2's answer to Article's Beta with unique design elements.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "EQ3 Statement Chairs",
+      price: "CAD $1,299 - $1,599",
       url: "https://www.eq3.com/ca/en/",
       retailer: "EQ3",
-      rating: 4.5,
+      rating: 4.7,
       thumbnail: "WILL_BE_GENERATED",
-      description: "Customizable sofa featuring premium bouclé upholstery options. Represents the pinnacle of 2025's textured fabric trend with Canadian craftsmanship.",
+      description: "Premium accent chairs with Canadian craftsmanship and contemporary design. EQ3's sophisticated take on statement seating similar to Article's Beta.",
       lastUpdated: new Date()
     },
-    // 3. Natural Materials (Especially Travertine)
+    // 3. Travertine Coffee Tables (like Crate & Barrel)
     {
-      title: "Crate & Barrel Coffee Tables",
+      title: "Travertine Coffee Table",
       price: "CAD $899 - $1,299",
       url: "https://www.crateandbarrel.ca/",
       retailer: "Crate & Barrel",
       rating: 4.6,
       thumbnail: "WILL_BE_GENERATED",
-      description: "Natural travertine stone coffee table showcasing warm, earthy tones. Embodies 2025's natural materials trend with sophisticated modern styling.",
+      description: "Natural travertine stone coffee table showcasing warm, earthy tones and unique veining. Crate & Barrel's premium natural stone collection.",
       lastUpdated: new Date()
     },
     {
-      title: "West Elm Stone Furniture Collection",
-      price: "CAD $699",
+      title: "West Elm Stone Collection",
+      price: "CAD $699 - $899",
       url: "https://www.westelm.ca/",
       retailer: "West Elm",
       rating: 4.4,
       thumbnail: "WILL_BE_GENERATED",
-      description: "Minimalist travertine side table from premium natural stone collection. Perfect accent piece highlighting 2025's emphasis on authentic materials.",
+      description: "Minimalist travertine coffee tables from premium natural stone collection. West Elm's sophisticated approach to stone furniture similar to Crate & Barrel.",
       lastUpdated: new Date()
     },
     {
-      title: "IKEA Natural Materials Collection",
-      price: "CAD $599",
-      url: "https://www.ikea.com/ca/en/",
-      retailer: "IKEA",
-      rating: 4.3,
-      thumbnail: "WILL_BE_GENERATED", 
-      description: "Contemporary console table in natural travertine stone. Affordable entry into 2025's natural materials trend with accessible pricing.",
-      lastUpdated: new Date()
-    },
-    // 4. The New Art Deco (Fluted Details)
-    {
-      title: "Wayfair Storage & Media Furniture",
-      price: "CAD $799 - $1,199",
-      url: "https://www.wayfair.ca/",
-      retailer: "Wayfair Canada",
+      title: "CB2 Travertine Tables",
+      price: "CAD $999 - $1,499",
+      url: "https://www.cb2.com/",
+      retailer: "CB2",
       rating: 4.5,
       thumbnail: "WILL_BE_GENERATED",
-      description: "Modern media console featuring vertical fluted details. Represents 2025's New Art Deco trend with contemporary glamour and sophisticated texture.",
+      description: "Modern travertine coffee and side tables featuring clean lines and natural stone beauty. CB2's premium stone furniture collection.",
       lastUpdated: new Date()
     },
+    // 4. Fluted Cabinets (like Casta Fluted Credenza from CB2)
     {
-      title: "West Elm Fluted Wood Collection",
+      title: "Casta Fluted Credenza",
       price: "CAD $1,699 - $2,199", 
-      url: "https://www.westelm.ca/",
-      retailer: "West Elm",
+      url: "https://www.cb2.com/",
+      retailer: "CB2",
       rating: 4.7,
       thumbnail: "WILL_BE_GENERATED",
-      description: "Premium sideboard with signature fluted wood detailing. Showcases the New Art Deco revival with modern functionality and refined aesthetics.",
+      description: "Premium sideboard with signature fluted wood detailing. The Casta collection showcases CB2's mastery of New Art Deco revival with modern functionality.",
       lastUpdated: new Date()
     },
-    // 5. Japandi & Cozy Minimalism (Dark Woods)
     {
-      title: "West Elm Dark Wood Collection",
-      price: "CAD $2,299 - $3,499",
+      title: "West Elm Fluted Media Console",
+      price: "CAD $1,299 - $1,799",
       url: "https://www.westelm.ca/",
       retailer: "West Elm",
+      rating: 4.6,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Contemporary media console featuring vertical fluted details and ample storage. West Elm's take on the fluted cabinet trend similar to CB2's Casta.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Article Fluted Storage",
+      price: "CAD $1,499 - $1,999",
+      url: "https://article.com/ca/",
+      retailer: "Article",
+      rating: 4.5,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Modern storage cabinet with distinctive fluted facade and premium hardware. Article's sophisticated approach to textured wood furniture.",
+      lastUpdated: new Date()
+    },
+    // 5. Dark Wood Japandi Pieces (like Bento Bed Frame from EQ3)
+    {
+      title: "Bento Bed Frame",
+      price: "CAD $1,899 - $2,599",
+      url: "https://www.eq3.com/ca/en/",
+      retailer: "EQ3",
       rating: 4.8,
       thumbnail: "WILL_BE_GENERATED",
-      description: "Statement dining table in rich dark burl wood. Epitomizes 2025's shift towards darker wood tones in Japandi-inspired minimalist design.",
+      description: "Japanese-inspired bed frame in rich dark walnut finish. The Bento collection epitomizes EQ3's mastery of Japandi design with premium Canadian craftsmanship.",
       lastUpdated: new Date()
     },
     {
       title: "Article Dark Wood Furniture",
-      price: "CAD $1,899 - $2,599",
+      price: "CAD $1,699 - $2,299",
       url: "https://article.com/ca/",
       retailer: "Article",
       rating: 4.6,
       thumbnail: "WILL_BE_GENERATED",
-      description: "Japanese-inspired bed frame in rich dark walnut finish. Perfect example of 2025's Japandi trend combining cozy minimalism with premium dark woods.",
+      description: "Minimalist dark wood furniture collection featuring clean lines and rich walnut tones. Article's interpretation of Japandi style similar to EQ3's Bento.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "West Elm Dark Wood Collection",
+      price: "CAD $1,299 - $1,899",
+      url: "https://www.westelm.ca/",
+      retailer: "West Elm",
+      rating: 4.4,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Contemporary dark wood furniture featuring warm walnut and oak finishes. West Elm's approach to cozy minimalism and Japandi aesthetics.",
       lastUpdated: new Date()
     }
   ];
@@ -662,6 +871,13 @@ Focus on finding working URLs from these Canadian retailers. If exact product no
       lastUpdated: new Date()
     }));
   }
+}
+
+// Clear trending furniture cache - called when refreshing data
+export function clearTrendingFurnitureCache(): void {
+  const cacheKey = 'trending_furniture_2025_openai_enhanced';
+  cache.delete(cacheKey);
+  console.log('🗑️ Cleared trending furniture cache - ready for fresh data');
 }
 
 // Search for daily trending furniture from major retailers  
