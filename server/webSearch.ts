@@ -648,13 +648,13 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "West Elm Andes Sectional",
-      price: "CAD $1,899 - $2,499",
-      url: "https://www.westelm.ca/search/?words=andes+sectional",
-      retailer: "West Elm",
+      title: "Amazon Rivet Modern Curved Sectional",
+      price: "CAD $1,799 - $2,399",
+      url: "https://www.amazon.ca/s?k=sectional+sofa&ref=nb_sb_noss",
+      retailer: "Amazon",
       rating: 4.5,
       thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3", 
-      description: "Contemporary curved sectional sofa featuring flowing lines and luxurious fabric options. West Elm's popular Andes collection.",
+      description: "Contemporary curved sectional sofa featuring flowing lines and luxurious fabric options. Amazon's modern furniture collection with fast shipping.",
       lastUpdated: new Date()
     },
     // 2. Accent Chairs (like Beta Chair from Article)
@@ -700,13 +700,13 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "West Elm Travertine Oval Table",
-      price: "CAD $699 - $899",
-      url: "https://www.westelm.ca/search/?words=travertine+coffee+table",
-      retailer: "West Elm",
+      title: "Amazon Stone Beam Travertine Table",
+      price: "CAD $599 - $799",
+      url: "https://www.amazon.ca/s?k=travertine+coffee+table&ref=nb_sb_noss",
+      retailer: "Amazon",
       rating: 4.4,
       thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Minimalist travertine coffee tables from premium natural stone collection. West Elm's sophisticated oval design in natural stone.",
+      description: "Minimalist travertine coffee tables from premium natural stone collection. Amazon's Stone Beam sophisticated oval design in natural stone.",
       lastUpdated: new Date()
     },
     {
@@ -731,13 +731,13 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "West Elm Penelope Media Console",
-      price: "CAD $1,299 - $1,799",
-      url: "https://www.westelm.ca/search/?words=fluted+media+console",
-      retailer: "West Elm",
+      title: "Amazon Brand Fluted Media Console",
+      price: "CAD $1,199 - $1,699",
+      url: "https://www.amazon.ca/s?k=fluted+media+console&ref=nb_sb_noss",
+      retailer: "Amazon",
       rating: 4.6,
       thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Contemporary media console featuring vertical fluted details and ample storage. West Elm's Penelope collection with sophisticated texture.",
+      description: "Contemporary media console featuring vertical fluted details and ample storage. Amazon's modern furniture collection with sophisticated texture.",
       lastUpdated: new Date()
     },
     {
@@ -772,13 +772,13 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "West Elm Anton Solid Wood Bed",
-      price: "CAD $1,299 - $1,899",
-      url: "https://www.westelm.ca/search/?words=anton+solid+wood+bed",
-      retailer: "West Elm",
+      title: "Amazon Basics Solid Wood Platform Bed",
+      price: "CAD $1,199 - $1,799",
+      url: "https://www.amazon.ca/s?k=solid+wood+platform+bed&ref=nb_sb_noss",
+      retailer: "Amazon",
       rating: 4.4,
       thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Contemporary dark wood bed featuring warm walnut finish. West Elm's Anton collection with cozy minimalism and Japandi aesthetics.",
+      description: "Contemporary dark wood bed featuring warm walnut finish. Amazon's modern furniture collection with cozy minimalism and Japandi aesthetics.",
       lastUpdated: new Date()
     }
   ];
