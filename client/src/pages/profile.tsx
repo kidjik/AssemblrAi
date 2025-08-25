@@ -1,10 +1,13 @@
-import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle, ArrowRight, BarChart3, Crown, Building2 } from "lucide-react";
+import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle, ArrowRight, BarChart3, Crown, Building2, Moon, Sun, Monitor, Bell, Scan, Eye, Volume2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/hooks/useTheme";
 import { RegisterForm } from "@/components/auth/register-form";
 import { LoginForm } from "@/components/auth/login-form";
 
@@ -12,11 +15,18 @@ import { useState } from "react";
 
 export default function Profile() {
   const { user, isLoading } = useAuth();
+  const { theme, setTheme } = useTheme();
   const [showSettings, setShowSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const [, setLocation] = useLocation();
+
+  // Settings state
+  const [notifications, setNotifications] = useState(true);
+  const [soundEffects, setSoundEffects] = useState(true);
+  const [autoScan, setAutoScan] = useState(false);
+  const [highQualityImages, setHighQualityImages] = useState(true);
 
   const isAuthenticated = !!user;
 
@@ -55,7 +65,7 @@ export default function Profile() {
                 <ArrowLeft className="w-5 h-5" />
               </Button>
             </Link>
-            <h1 className="text-xl font-bold text-app-dark">Profile</h1>
+            <h1 className="text-xl font-bold text-foreground">Profile</h1>
             <div></div>
           </div>
         </header>
@@ -151,14 +161,14 @@ export default function Profile() {
   return (
     <div className="pb-nav">
       {/* Header */}
-      <header className="bg-white shadow-sm sticky top-0 z-40">
+      <header className="bg-card shadow-sm sticky top-0 z-40">
         <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
           <Link href="/">
             <Button variant="ghost" size="sm">
               <ArrowLeft className="w-5 h-5" />
             </Button>
           </Link>
-          <h1 className="text-xl font-bold text-app-dark">Profile</h1>
+          <h1 className="text-xl font-bold text-foreground">Profile</h1>
           <div></div>
         </div>
       </header>
@@ -179,10 +189,10 @@ export default function Profile() {
                 <User className="w-10 h-10 text-white" />
               )}
             </div>
-            <h2 className="text-xl font-semibold text-app-dark mb-1">
+            <h2 className="text-xl font-semibold text-foreground mb-1">
               {user?.firstName || user?.email || 'User'}
             </h2>
-            <p className="text-app-medium">{user?.email}</p>
+            <p className="text-muted-foreground">{user?.email}</p>
             {user?.role && (
               <span className="inline-block px-2 py-1 rounded-full text-xs bg-app-primary text-white mt-2">
                 {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
@@ -210,7 +220,7 @@ export default function Profile() {
                 <Link href="/admin/scan-analytics">
                   <button className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors">
                     <BarChart3 className="w-5 h-5 text-app-medium" />
-                    <span className="text-app-dark font-medium">AI Scan Analytics</span>
+                    <span className="text-foreground font-medium">AI Scan Analytics</span>
                   </button>
                 </Link>
               )}
@@ -229,14 +239,14 @@ export default function Profile() {
                 className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors"
               >
                 <Settings className="w-5 h-5 text-app-medium" />
-                <span className="text-app-dark font-medium">Settings</span>
+                <span className="text-foreground font-medium">Settings</span>
               </button>
               <button 
                 onClick={() => setShowHelp(true)}
                 className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors"
               >
                 <HelpCircle className="w-5 h-5 text-app-medium" />
-                <span className="text-app-dark font-medium">Help & Support</span>
+                <span className="text-foreground font-medium">Help & Support</span>
               </button>
               
 
@@ -270,19 +280,170 @@ export default function Profile() {
       {/* Settings Modal */}
       {showSettings && (
         <Dialog open={true} onOpenChange={() => setShowSettings(false)}>
-          <DialogContent className="max-w-md mx-auto">
+          <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-app-dark">Settings</DialogTitle>
+              <DialogTitle className="text-foreground">Settings</DialogTitle>
             </DialogHeader>
             
-            <div className="space-y-4">
-              <div className="text-center py-8">
-                <Settings className="w-16 h-16 text-app-medium mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-app-dark mb-2">Settings Coming Soon</h3>
-                <p className="text-app-medium text-sm">
-                  We're working on user preferences, notifications, and customization options. 
-                  Check back in future updates!
-                </p>
+            <div className="space-y-6">
+              {/* Appearance Settings */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-foreground">Appearance</h3>
+                
+                {/* Theme Selection */}
+                <div className="space-y-3">
+                  <Label className="text-sm font-medium text-foreground">Theme</Label>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      onClick={() => setTheme('light')}
+                      className={`flex flex-col items-center gap-2 p-3 rounded-lg border-2 transition-colors ${
+                        theme === 'light' 
+                          ? 'border-primary bg-primary/10' 
+                          : 'border-border hover:border-border/80'
+                      }`}
+                    >
+                      <Sun className="w-5 h-5" />
+                      <span className="text-xs font-medium">Light</span>
+                    </button>
+                    <button
+                      onClick={() => setTheme('dark')}
+                      className={`flex flex-col items-center gap-2 p-3 rounded-lg border-2 transition-colors ${
+                        theme === 'dark' 
+                          ? 'border-primary bg-primary/10' 
+                          : 'border-border hover:border-border/80'
+                      }`}
+                    >
+                      <Moon className="w-5 h-5" />
+                      <span className="text-xs font-medium">Dark</span>
+                    </button>
+                    <button
+                      onClick={() => setTheme('system')}
+                      className={`flex flex-col items-center gap-2 p-3 rounded-lg border-2 transition-colors ${
+                        theme === 'system' 
+                          ? 'border-primary bg-primary/10' 
+                          : 'border-border hover:border-border/80'
+                      }`}
+                    >
+                      <Monitor className="w-5 h-5" />
+                      <span className="text-xs font-medium">System</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* App Preferences */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-foreground">App Preferences</h3>
+                
+                <div className="space-y-4">
+                  {/* Notifications */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <Bell className="w-5 h-5 text-muted-foreground" />
+                      <div>
+                        <Label className="text-sm font-medium text-foreground">Push Notifications</Label>
+                        <p className="text-xs text-muted-foreground">Get alerts for scan results and updates</p>
+                      </div>
+                    </div>
+                    <Switch 
+                      checked={notifications} 
+                      onCheckedChange={setNotifications}
+                    />
+                  </div>
+
+                  {/* Sound Effects */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <Volume2 className="w-5 h-5 text-muted-foreground" />
+                      <div>
+                        <Label className="text-sm font-medium text-foreground">Sound Effects</Label>
+                        <p className="text-xs text-muted-foreground">Audio feedback for actions and scans</p>
+                      </div>
+                    </div>
+                    <Switch 
+                      checked={soundEffects} 
+                      onCheckedChange={setSoundEffects}
+                    />
+                  </div>
+
+                  {/* Auto Scan */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <Scan className="w-5 h-5 text-muted-foreground" />
+                      <div>
+                        <Label className="text-sm font-medium text-foreground">Auto-Focus Scanning</Label>
+                        <p className="text-xs text-muted-foreground">Automatically scan when object is detected</p>
+                      </div>
+                    </div>
+                    <Switch 
+                      checked={autoScan} 
+                      onCheckedChange={setAutoScan}
+                    />
+                  </div>
+
+                  {/* High Quality Images */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <Eye className="w-5 h-5 text-muted-foreground" />
+                      <div>
+                        <Label className="text-sm font-medium text-foreground">High Quality Images</Label>
+                        <p className="text-xs text-muted-foreground">Better image quality, uses more data</p>
+                      </div>
+                    </div>
+                    <Switch 
+                      checked={highQualityImages} 
+                      onCheckedChange={setHighQualityImages}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* Account Information */}
+              <div className="space-y-3">
+                <h3 className="text-lg font-semibold text-foreground">Account</h3>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Subscription:</span>
+                    <span className="text-foreground capitalize">
+                      {user?.subscriptionTier || 'Free'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">AI Scans Used:</span>
+                    <span className="text-foreground">
+                      {user?.aiScansUsed || 0} / {user?.aiScansLimit || 5}
+                    </span>
+                  </div>
+                  {user?.scanAddOnsRemaining && user.scanAddOnsRemaining > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Bonus Scans:</span>
+                      <span className="text-foreground">
+                        {user.scanAddOnsRemaining}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <Separator />
+
+              {/* App Information */}
+              <div className="space-y-2 text-sm">
+                <h3 className="text-lg font-semibold text-foreground">About</h3>
+                <div className="space-y-1 text-muted-foreground">
+                  <p>AssemblrAI v1.0.0</p>
+                  <p className="font-medium">
+                    <span className="text-purple-600">Scan</span>
+                    <span className="mx-1">•</span>
+                    <span className="text-blue-600">Shop</span>
+                    <span className="mx-1">•</span>
+                    <span className="text-green-600">Build</span>
+                  </p>
+                </div>
               </div>
             </div>
           </DialogContent>
