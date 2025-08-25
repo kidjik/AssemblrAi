@@ -638,7 +638,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "Article Sven Cascade Sofa",
+      title: "Sven Cascade Sofa",
       price: "CAD $1,699 - $2,299",
       url: "https://article.com/ca/search?q=sven+sofa",
       retailer: "Article",
@@ -648,7 +648,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "Amazon Rivet Modern Curved Sectional",
+      title: "Rivet Modern Curved Sectional",
       price: "CAD $1,799 - $2,399",
       url: "https://www.amazon.ca/s?k=curved+sectional+sofa",
       retailer: "Amazon",
@@ -669,7 +669,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "CB2 Form Swivel Chair",
+      title: "Form Swivel Chair",
       price: "CAD $799 - $999",
       url: "https://www.cb2.com/furniture/seating/accent-chairs",
       retailer: "CB2",
@@ -679,7 +679,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "EQ3 Circuit Lounge Chair",
+      title: "Circuit Lounge Chair",
       price: "CAD $1,299 - $1,599",
       url: "https://www.eq3.com/ca/en/seating/accent-chairs",
       retailer: "EQ3",
@@ -700,7 +700,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "Amazon Stone Beam Travertine Table",
+      title: "Stone Beam Travertine Table",
       price: "CAD $599 - $799",
       url: "https://www.amazon.ca/s?k=travertine+coffee+table",
       retailer: "Amazon",
@@ -710,7 +710,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "CB2 Darbuka Travertine Table",
+      title: "Darbuka Travertine Table",
       price: "CAD $999 - $1,499",
       url: "https://www.cb2.com/furniture/tables/coffee-tables",
       retailer: "CB2",
@@ -731,7 +731,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "Amazon Brand Fluted Media Console",
+      title: "Fluted Media Console",
       price: "CAD $1,199 - $1,699",
       url: "https://www.amazon.ca/s?k=fluted+media+console",
       retailer: "Amazon",
@@ -741,7 +741,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "Article Tambour Storage Cabinet",
+      title: "Tambour Storage Cabinet",
       price: "CAD $1,499 - $1,999",
       url: "https://article.com/ca/search?q=storage+cabinet",
       retailer: "Article",
@@ -762,7 +762,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "Article Oscuro Dining Table",
+      title: "Oscuro Dining Table",
       price: "CAD $1,699 - $2,299",
       url: "https://article.com/ca/search?q=dining+table",
       retailer: "Article",
@@ -772,7 +772,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "Amazon Basics Solid Wood Platform Bed",
+      title: "Solid Wood Platform Bed",
       price: "CAD $1,199 - $1,799",
       url: "https://www.amazon.ca/s?k=platform+bed+frame",
       retailer: "Amazon",
