@@ -71,10 +71,16 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
     const getRetailerDomain = (retailer: string) => {
       switch (retailer.toLowerCase()) {
         case 'ikea': return 'https://www.ikea.com/ca/en/';
-        case 'wayfair': return 'https://www.wayfair.ca/';
+        case 'wayfair': 
+        case 'wayfair canada': return 'https://www.wayfair.ca/';
         case 'west elm': return 'https://www.westelm.ca/';
         case 'cb2': return 'https://www.cb2.com/';
         case 'article': return 'https://article.com/ca/';
+        case 'structube': return 'https://www.structube.com/ca/en/';
+        case 'eq3': return 'https://www.eq3.com/ca/en/';
+        case 'crate & barrel': return 'https://www.crateandbarrel.ca/';
+        case 'eternity modern': return 'https://www.eternitymodern.ca/';
+        case 'zara home': return 'https://www.zara.com/ca/en/';
         case 'home depot': return 'https://www.homedepot.ca/';
         case 'costco': return 'https://www.costco.ca/';
         default: return 'https://www.google.ca/search?q=';
@@ -133,6 +139,30 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
           return 'https://cb2.scene7.com/is/image/CB2/AvecSofaPeacockS86Qe1/$width_478/230209_7945_dans_avec_peacock_sofa.jpg';
         } else if (title.includes('desk') || title.includes('table')) {
           return 'https://cb2.scene7.com/is/image/CB2/SuspendMediaConsoleAV1Q3/$width_478/190924_7536_dans_suspend_media_console.jpg';
+        }
+      } else if (retailerLower === 'structube') {
+        if (title.includes('limoges')) {
+          return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+        } else if (title.includes('sofa') || title.includes('couch')) {
+          return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+        }
+      } else if (retailerLower === 'eq3') {
+        if (title.includes('bento') && title.includes('bed')) {
+          return 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+        } else if (title.includes('reverie') && title.includes('sofa')) {
+          return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+        }
+      } else if (retailerLower === 'crate & barrel') {
+        if (title.includes('travertine')) {
+          return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+        }
+      } else if (retailerLower === 'eternity modern') {
+        if (title.includes('travertine')) {
+          return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+        }
+      } else if (retailerLower === 'zara home') {
+        if (title.includes('travertine')) {
+          return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
         }
       }
       
@@ -243,8 +273,16 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
         bookcase: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3'
       };
 
-      // Smart category detection with retailer preference
-      if (title.includes('sofa') || title.includes('couch') || title.includes('sectional')) {
+      // Smart category detection with 2025 trend-specific images
+      if (title.includes('boucle') || title.includes('bouclé')) {
+        return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+      } else if (title.includes('travertine') || title.includes('stone')) {
+        return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+      } else if (title.includes('fluted') || title.includes('reeded')) {
+        return reliableImages.storage;
+      } else if (title.includes('walnut') || title.includes('dark wood') || title.includes('burl')) {
+        return 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+      } else if (title.includes('sofa') || title.includes('couch') || title.includes('sectional')) {
         return reliableImages.sofa;
       } else if (title.includes('chair') || title.includes('seat') || title.includes('armchair')) {
         return reliableImages.chair;
@@ -389,46 +427,190 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
   }
 }
 
-// Search for daily trending furniture from major retailers
+// Get trend-specific images for 2025 products
+function getTrendSpecificImage(title: string, retailer: string): string {
+  const titleLower = title.toLowerCase();
+  const retailerLower = retailer.toLowerCase();
+  
+  // 2025 trend-specific images
+  if (titleLower.includes('boucle') || titleLower.includes('bouclé')) {
+    return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+  } else if (titleLower.includes('travertine') || titleLower.includes('stone')) {
+    return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+  } else if (titleLower.includes('fluted') || titleLower.includes('reeded')) {
+    return 'https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+  } else if (titleLower.includes('walnut') || titleLower.includes('dark wood') || titleLower.includes('burl')) {
+    return 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+  } else if (titleLower.includes('sofa') || titleLower.includes('couch') || titleLower.includes('sectional')) {
+    return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+  } else if (titleLower.includes('chair') || titleLower.includes('seat')) {
+    return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+  } else if (titleLower.includes('table') || titleLower.includes('console')) {
+    return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+  } else if (titleLower.includes('bed') || titleLower.includes('frame')) {
+    return 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+  }
+  
+  // Default to modern furniture image
+  return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
+}
+
+// Get curated 2025 trending furniture data
+function getCurated2025TrendingFurniture(): TrendingProduct[] {
+  return [
+    // 1. Curvy Silhouettes & Sculptural Forms
+    {
+      title: "Structube Limoges Sofa",
+      price: "CAD $1,299 - $1,499",
+      url: "https://www.structube.com/ca/en/search?q=limoges+sofa",
+      retailer: "Structube", 
+      rating: 4.6,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Modern sofa featuring soft, curved silhouettes and organic shapes that define 2025's sculptural furniture trend. Perfect centerpiece for contemporary living spaces.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Article Gabriola Loveseat in Ivory Bouclé",
+      price: "CAD $1,699",
+      url: "https://article.com/ca/search?q=gabriola+loveseat+boucle",
+      retailer: "Article",
+      rating: 4.7,
+      thumbnail: "WILL_BE_GENERATED", 
+      description: "Sculptural loveseat combining curvy silhouettes with luxurious bouclé texture. Showcases the 2025 trend of organic forms in premium upholstery.",
+      lastUpdated: new Date()
+    },
+    // 2. Textured Fabrics (Especially Bouclé)
+    {
+      title: "Article Beta Quartz White Bouclé Chair",
+      price: "CAD $899",
+      url: "https://article.com/ca/search?q=beta+chair+boucle",
+      retailer: "Article",
+      rating: 4.8,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Iconic bouclé accent chair featuring the signature looped, nubby texture that's dominating 2025 interiors. Comfortable and visually striking statement piece.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "EQ3 Reverie Sofa with Custom Bouclé",
+      price: "CAD $2,199 - $2,899",
+      url: "https://www.eq3.com/ca/en/search?q=reverie+sofa",
+      retailer: "EQ3",
+      rating: 4.5,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Customizable sofa featuring premium bouclé upholstery options. Represents the pinnacle of 2025's textured fabric trend with Canadian craftsmanship.",
+      lastUpdated: new Date()
+    },
+    // 3. Natural Materials (Especially Travertine)
+    {
+      title: "Crate & Barrel Travertine Coffee Table",
+      price: "CAD $899 - $1,299",
+      url: "https://www.crateandbarrel.ca/search?q=travertine+coffee+table",
+      retailer: "Crate & Barrel",
+      rating: 4.6,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Natural travertine stone coffee table showcasing warm, earthy tones. Embodies 2025's natural materials trend with sophisticated modern styling.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Eternity Modern Travertine Side Table",
+      price: "CAD $699",
+      url: "https://www.eternitymodern.ca/search?q=travertine+side+table",
+      retailer: "Eternity Modern",
+      rating: 4.4,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Minimalist travertine side table from premium natural stone collection. Perfect accent piece highlighting 2025's emphasis on authentic materials.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Zara Home Travertine Console Table",
+      price: "CAD $599",
+      url: "https://www.zara.com/ca/en/search?q=travertine+console",
+      retailer: "Zara Home",
+      rating: 4.3,
+      thumbnail: "WILL_BE_GENERATED", 
+      description: "Contemporary console table in natural travertine stone. Affordable entry into 2025's natural materials trend with Zara's signature style.",
+      lastUpdated: new Date()
+    },
+    // 4. The New Art Deco (Fluted Details)
+    {
+      title: "Wayfair Fluted Media Console",
+      price: "CAD $799 - $1,199",
+      url: "https://www.wayfair.ca/keyword.php?keyword=fluted+media+console",
+      retailer: "Wayfair Canada",
+      rating: 4.5,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Modern media console featuring vertical fluted details. Represents 2025's New Art Deco trend with contemporary glamour and sophisticated texture.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "CB2 Fluted Walnut Sideboard",
+      price: "CAD $1,699 - $2,199", 
+      url: "https://www.cb2.com/search?query=fluted+sideboard",
+      retailer: "CB2",
+      rating: 4.7,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Premium sideboard with signature fluted wood detailing. Showcases the New Art Deco revival with modern functionality and refined aesthetics.",
+      lastUpdated: new Date()
+    },
+    // 5. Japandi & Cozy Minimalism (Dark Woods)
+    {
+      title: "CB2 Aqua Virgo Dark Burl Wood Dining Table",
+      price: "CAD $2,299 - $3,499",
+      url: "https://www.cb2.com/search?query=aqua+virgo+dining+table",
+      retailer: "CB2",
+      rating: 4.8,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Statement dining table in rich dark burl wood. Epitomizes 2025's shift towards darker wood tones in Japandi-inspired minimalist design.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "EQ3 Bento Bed Frame in Dark Walnut",
+      price: "CAD $1,899 - $2,599",
+      url: "https://www.eq3.com/ca/en/search?q=bento+bed+walnut",
+      retailer: "EQ3",
+      rating: 4.6,
+      thumbnail: "WILL_BE_GENERATED",
+      description: "Japanese-inspired bed frame in rich dark walnut finish. Perfect example of 2025's Japandi trend combining cozy minimalism with premium dark woods.",
+      lastUpdated: new Date()
+    }
+  ];
+}
+
+// Search for daily trending furniture from major retailers  
 export async function searchTrendingFurniture(): Promise<TrendingProduct[]> {
-  const cacheKey = 'trending_furniture_monthly';
+  const cacheKey = 'trending_furniture_2025_curated';
   
   // Check cache first - only fetch fresh data if cache is empty
   const cached = cache.get<TrendingProduct[]>(cacheKey);
   if (cached && cached.length > 0) {
-    console.log(`✅ Returning ${cached.length} cached trending furniture (OpenAI data cached for 30 days)`);
+    console.log(`✅ Returning ${cached.length} cached curated 2025 trending furniture`);
     return cached;
   }
   
-  console.log('🔄 No cached data found - fetching fresh trending furniture from OpenAI...');
+  console.log('🔄 Loading curated 2025 trending furniture data...');
+  console.log('🎯 Using curated 2025 trends with specific Canadian retailer products');
   
   try {
-    console.log('🤖 Making OpenAI calls for fresh trending furniture data...');
+    // Get curated 2025 trends data
+    const allProducts = getCurated2025TrendingFurniture();
     
-    // Call OpenAI for trending products from major retailers
-    const retailers = ['IKEA', 'Wayfair', 'West Elm', 'Article', 'CB2'];
-    const allProducts: TrendingProduct[] = [];
-    
-    for (const retailer of retailers) {
-      console.log(`📊 Fetching trending products from ${retailer}...`);
-      const products = await searchTrendingProductsWithAI(retailer, `trending ${retailer} furniture 2025`);
-      allProducts.push(...products);
-      
-      // Small delay between API calls to avoid rate limits
-      await new Promise(resolve => setTimeout(resolve, 1000));
+    // Apply specific thumbnails - URLs are already set in curated data
+    for (const product of allProducts) {
+      product.thumbnail = getTrendSpecificImage(product.title, product.retailer);
+      // URL is already set in the curated data
     }
     
     if (allProducts.length > 0) {
-      // Cache the fresh data for 30 days
+      // Cache the curated data for 30 days
       cache.set(cacheKey, allProducts, 30 * 24 * 60 * 60 * 1000);
-      console.log(`✅ OpenAI found ${allProducts.length} trending products - cached for 30 days`);
+      console.log(`✅ Loaded ${allProducts.length} curated 2025 trending products - cached for 30 days`);
       return allProducts;
     } else {
-      throw new Error('No products returned from OpenAI');
+      throw new Error('No curated products available');
     }
     
   } catch (error) {
-    console.error('❌ OpenAI API failed, using fallback data:', error);
+    console.error('❌ Error loading curated trending data, using fallback:', error);
     
     // Use fallback data if OpenAI fails
     const fallbackProducts = getDemoTrendingData();
