@@ -226,8 +226,8 @@ export default function Home() {
 
   if (currentView === "whats-hot") {
     return (
-      <div className="pb-nav bg-app-surface-subtle min-h-screen">
-        <header className="bg-app-surface shadow-sm sticky top-0 z-40 border-b border-gray-200/60">
+      <div className="pb-nav bg-background min-h-screen">
+        <header className="bg-card shadow-sm sticky top-0 z-40 border-b border-border/60">
           <div className="container-safe py-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
@@ -240,10 +240,10 @@ export default function Home() {
                   ← Back
                 </Button>
                 <div>
-                  <h1 className="text-lg font-bold text-app-dark">
+                  <h1 className="text-lg font-bold text-foreground">
                     What's Hot 🔥
                   </h1>
-                  <p className="text-xs text-app-medium">
+                  <p className="text-xs text-muted-foreground">
                     2025 Trending Furniture
                   </p>
                 </div>
@@ -263,9 +263,9 @@ export default function Home() {
   }
 
   return (
-    <div className="pb-nav bg-app-surface-subtle min-h-screen">
+    <div className="pb-nav bg-background min-h-screen">
       {/* Header */}
-      <header className="bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-100 shadow-sm sticky top-0 z-40 border-b border-purple-200/60">
+      <header className="bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-100 dark:from-purple-900/20 dark:via-blue-900/20 dark:to-indigo-900/20 shadow-sm sticky top-0 z-40 border-b border-purple-200/60 dark:border-purple-800/60">
         <div className="container-safe py-2">
           <div className="flex items-center justify-between">
             {/* Compact Logo and Title */}
@@ -276,11 +276,11 @@ export default function Home() {
                   <h1 className="text-sm font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
                     AssemblrAi
                   </h1>
-                  <div className="flex text-xs text-gray-500 items-center space-x-1 -mt-1">
+                  <div className="flex text-xs text-muted-foreground items-center space-x-1 -mt-1">
                     <span className="text-purple-600 font-medium">Scan</span>
-                    <span className="text-gray-400">•</span>
+                    <span className="text-muted-foreground/50">•</span>
                     <span className="text-blue-600 font-medium">Shop</span>
-                    <span className="text-gray-400">•</span>
+                    <span className="text-muted-foreground/50">•</span>
                     <span className="text-green-600 font-medium">Build</span>
                   </div>
                 </div>
@@ -587,14 +587,14 @@ export default function Home() {
       {/* Copyright Footer */}
       <footer className="container-safe pb-24">
         <CopyrightNotice context="footer" />
-        <div className="text-center mt-4 text-xs text-gray-500 space-y-3">
+        <div className="text-center mt-4 text-xs text-muted-foreground space-y-3">
           {/* Social Media Links */}
           <div className="flex justify-center items-center space-x-6 mb-2">
             <a 
               href="https://www.facebook.com/profile.php?id=61578889063697"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-400 hover:text-blue-600 transition-colors duration-200"
+              className="text-muted-foreground hover:text-blue-600 transition-colors duration-200"
               title="Follow AssemblrAI on Facebook"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
