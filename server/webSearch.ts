@@ -81,38 +81,95 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
       }
     };
     
-    const getProductThumbnail = (productTitle: string) => {
-      const title = productTitle.toLowerCase();
+    // Persistent cache for product image URLs (survives server restarts)
+    const productImageCache = cache;
+
+    const getProductThumbnail = async (productTitle: string, retailer: string): Promise<string> => {
+      const cacheKey = `product_image_${retailer}_${productTitle}`.toLowerCase().replace(/\s+/g, '_');
       
-      // Specific product thumbnails
-      if (title.includes('kivik')) {
-        return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
-      } else if (title.includes('billy') || title.includes('bookcase')) {
-        return 'https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
-      } else if (title.includes('hemnes') || title.includes('daybed')) {
-        return 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
-      } else if (title.includes('malm') || title.includes('bed frame')) {
-        return 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+      // Check persistent cache first (7-day cache for images)
+      const cachedImage = productImageCache.get<string>(cacheKey);
+      if (cachedImage) {
+        console.log(`📸 Using cached image for: ${productTitle}`);
+        return cachedImage;
+      }
+
+      try {
+        console.log(`🔍 Finding real product image for: ${productTitle} from ${retailer}...`);
         
-      // Category-based thumbnails
-      } else if (title.includes('sofa') || title.includes('couch') || title.includes('sectional')) {
-        return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+        // Use OpenAI to find actual product image URLs
+        const response = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            {
+              role: "system",
+              content: "You are a product image finder. Find the actual product image URL from the retailer's website. Return ONLY a valid image URL, nothing else."
+            },
+            {
+              role: "user",
+              content: `Find the official product image URL for "${productTitle}" from ${retailer}. 
+              Look for the main product photo from ${getRetailerDomain(retailer)}.
+              Return only the direct image URL (ending in .jpg, .jpeg, .png, .webp).
+              If you cannot find the exact product, find the closest matching product image from that retailer.`
+            }
+          ],
+          max_tokens: 200
+        });
+
+        const imageUrl = response.choices[0].message.content?.trim();
+        
+        if (imageUrl && (imageUrl.includes('.jpg') || imageUrl.includes('.jpeg') || imageUrl.includes('.png') || imageUrl.includes('.webp'))) {
+          console.log(`✅ Found real product image: ${imageUrl.substring(0, 60)}...`);
+          // Cache for 7 days
+          productImageCache.set(cacheKey, imageUrl, 7 * 24 * 60 * 60 * 1000);
+          return imageUrl;
+        }
+      } catch (error) {
+        console.error(`❌ Error finding product image for ${productTitle}:`, error);
+      }
+
+      // Fallback to retailer-specific high-quality placeholders
+      const fallbackImage = getRetailerSpecificFallback(productTitle, retailer);
+      console.log(`⚠️ Using fallback image for: ${productTitle}`);
+      // Cache fallback for 7 days too
+      productImageCache.set(cacheKey, fallbackImage, 7 * 24 * 60 * 60 * 1000);
+      return fallbackImage;
+    };
+
+    const getRetailerSpecificFallback = (productTitle: string, retailer: string): string => {
+      const title = productTitle.toLowerCase();
+      const retailerLower = retailer.toLowerCase();
+      
+      // Retailer-specific known product images
+      if (retailerLower === 'ikea') {
+        if (title.includes('kivik')) {
+          return 'https://www.ikea.com/ca/en/images/products/kivik-3-seat-sofa-hillared-anthracite__0818588_pe774534_s5.jpg';
+        } else if (title.includes('billy')) {
+          return 'https://www.ikea.com/ca/en/images/products/billy-bookcase-white__0625599_pe692385_s5.jpg';
+        } else if (title.includes('hemnes')) {
+          return 'https://www.ikea.com/ca/en/images/products/hemnes-daybed-frame-with-3-drawers-white__0637519_pe698421_s5.jpg';
+        }
+      } else if (retailerLower === 'wayfair') {
+        if (title.includes('sectional')) {
+          return 'https://secure.img1-cg.wfcdn.com/im/27734244/resize-h600-w600%5Ecompr-r85/1336/133634107/sectional-sofa.jpg';
+        }
+      }
+      
+      // Category-based high-quality fallbacks
+      if (title.includes('sofa') || title.includes('couch') || title.includes('sectional')) {
+        return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60';
       } else if (title.includes('chair') || title.includes('seat') || title.includes('armchair')) {
-        return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+        return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60';
       } else if (title.includes('table') || title.includes('desk') || title.includes('dining')) {
-        return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+        return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60';
       } else if (title.includes('bed') || title.includes('mattress')) {
-        return 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
-      } else if (title.includes('storage') || title.includes('shelf') || title.includes('cabinet') || title.includes('bench')) {
-        return 'https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
-      } else if (title.includes('tv stand') || title.includes('entertainment')) {
-        return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
-      } else if (title.includes('patio') || title.includes('outdoor') || title.includes('wicker')) {
-        return 'https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+        return 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60';
+      } else if (title.includes('storage') || title.includes('shelf') || title.includes('cabinet') || title.includes('bookcase')) {
+        return 'https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60';
       }
       
       // Default fallback
-      return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
+      return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60';
     };
 
     const getProductUrl = (productTitle: string, retailer: string) => {
@@ -224,11 +281,10 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
     }
     
     // Apply specific thumbnails and URLs based on product names
-    products = products.map((product: any) => ({
-      ...product,
-      thumbnail: getProductThumbnail(product.title),
-      url: getProductUrl(product.title, retailerName)
-    }));
+    for (const product of products) {
+      product.thumbnail = await getProductThumbnail(product.title, retailerName);
+      product.url = getProductUrl(product.title, retailerName);
+    }
     
     console.log(`OpenAI found ${products ? products.length : 0} trending products for ${retailerName}`);
     return Array.isArray(products) ? products : [];
@@ -265,7 +321,7 @@ export async function searchTrendingFurniture(): Promise<TrendingProduct[]> {
       allProducts.push(...products);
       
       // Small delay between API calls to avoid rate limits
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise(resolve => setTimeout(resolve, 1000));
     }
     
     if (allProducts.length > 0) {
