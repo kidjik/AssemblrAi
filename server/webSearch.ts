@@ -241,26 +241,54 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
 
 // Search for daily trending furniture from major retailers
 export async function searchTrendingFurniture(): Promise<TrendingProduct[]> {
-  // Check cache first to prevent OpenAI quota exhaustion - cache for 30 days
   const cacheKey = 'trending_furniture_monthly';
+  
+  // Check cache first - only fetch fresh data if cache is empty
   const cached = cache.get<TrendingProduct[]>(cacheKey);
   if (cached && cached.length > 0) {
-    console.log(`✅ Returning ${cached.length} cached trending furniture (avoiding OpenAI quota usage)`);
+    console.log(`✅ Returning ${cached.length} cached trending furniture (OpenAI data cached for 30 days)`);
     return cached;
   }
-
-  console.log('⚠️ No cached trending furniture found - would use OpenAI API');
-  console.log('💡 To avoid quota issues, using fallback static trending data');
   
-  // Use fallback data instead of making OpenAI calls to prevent quota exhaustion
-  const fallbackProducts = getDemoTrendingData();
+  console.log('🔄 No cached data found - fetching fresh trending furniture from OpenAI...');
   
-  // Cache for 30 days to prevent frequent checks
-  cache.set(cacheKey, fallbackProducts, 30 * 24 * 60 * 60 * 1000);
-  
-  console.log(`✅ Using fallback trending data (${fallbackProducts.length} products) - cached for 30 days`);
-  return fallbackProducts;
-
+  try {
+    console.log('🤖 Making OpenAI calls for fresh trending furniture data...');
+    
+    // Call OpenAI for trending products from major retailers
+    const retailers = ['IKEA', 'Wayfair', 'West Elm', 'Article', 'CB2'];
+    const allProducts: TrendingProduct[] = [];
+    
+    for (const retailer of retailers) {
+      console.log(`📊 Fetching trending products from ${retailer}...`);
+      const products = await searchTrendingProductsWithAI(retailer, `trending ${retailer} furniture 2025`);
+      allProducts.push(...products);
+      
+      // Small delay between API calls to avoid rate limits
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    
+    if (allProducts.length > 0) {
+      // Cache the fresh data for 30 days
+      cache.set(cacheKey, allProducts, 30 * 24 * 60 * 60 * 1000);
+      console.log(`✅ OpenAI found ${allProducts.length} trending products - cached for 30 days`);
+      return allProducts;
+    } else {
+      throw new Error('No products returned from OpenAI');
+    }
+    
+  } catch (error) {
+    console.error('❌ OpenAI API failed, using fallback data:', error);
+    
+    // Use fallback data if OpenAI fails
+    const fallbackProducts = getDemoTrendingData();
+    
+    // Cache fallback for 30 days
+    cache.set(cacheKey, fallbackProducts, 30 * 24 * 60 * 60 * 1000);
+    
+    console.log(`✅ Using fallback trending data (${fallbackProducts.length} products) - cached for 30 days`);
+    return fallbackProducts;
+  }
 }
 
 // Demo trending data when OpenAI quota is exceeded  
