@@ -124,7 +124,7 @@ export default function TrendingFurniture({
             <CardContent className="p-4">
               <div className="flex justify-between items-start mb-2">
                 <div className="flex-1">
-                  <h3 className="font-semibold text-sm mb-1 line-clamp-2">{product.title}</h3>
+                  <h3 className="font-semibold text-sm mb-1 line-clamp-2 text-foreground">{product.title}</h3>
                   <p className="text-xs text-muted-foreground">{product.retailer}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
