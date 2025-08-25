@@ -98,7 +98,7 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
       <Star
         key={i}
         className={`w-3 h-3 ${
-          i < rating ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+          i < rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/50"
         }`}
       />
     ));
@@ -109,7 +109,7 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
       {/* What's Hot Section */}
       <div className="mb-6">
         <Card 
-          className="cursor-pointer transition-all duration-200 hover:shadow-lg border-0 bg-gradient-to-r from-orange-50 to-red-50 shadow-sm"
+          className="cursor-pointer transition-all duration-200 hover:shadow-lg border-0 bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 shadow-sm"
           onClick={() => onCategorySelect ? onCategorySelect('whats-hot') : handleTrendingClick()}
         >
           <CardContent className="p-4">
@@ -119,13 +119,13 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
                   <TrendingUp className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-gray-900">What's Hot 🔥</h3>
-                  <p className="text-sm text-gray-600">2025 Trending Furniture</p>
+                  <h3 className="font-bold text-lg text-foreground">What's Hot 🔥</h3>
+                  <p className="text-sm text-muted-foreground">2025 Trending Furniture</p>
                 </div>
               </div>
               <Badge className="bg-orange-500 text-white">AI-Powered</Badge>
             </div>
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-muted-foreground">
               Discover trending furniture and design insights powered by AI analysis of current market data
             </p>
           </CardContent>
@@ -134,13 +134,13 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
 
       {/* Featured Products Section */}
       <div className="mb-8">
-        <h2 className="text-xl font-bold text-app-dark mb-5 tracking-tight">Featured Products</h2>
-        <div className="text-center py-8 bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl border-2 border-dashed border-gray-300">
+        <h2 className="text-xl font-bold text-foreground mb-5 tracking-tight">Featured Products</h2>
+        <div className="text-center py-8 bg-gradient-to-br from-muted/30 to-blue-50 dark:to-blue-900/20 rounded-xl border-2 border-dashed border-border">
           <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
             <Star className="w-6 h-6 text-orange-600" />
           </div>
-          <h3 className="text-base font-semibold text-gray-800 mb-2">Premium Content Coming Soon</h3>
-          <p className="text-gray-600 text-sm max-w-xs mx-auto mb-3">
+          <h3 className="text-base font-semibold text-foreground mb-2">Premium Content Coming Soon</h3>
+          <p className="text-muted-foreground text-sm max-w-xs mx-auto mb-3">
             This section will showcase curated product highlights and sponsored content from future retail collaborations.
           </p>
           <div className="text-sm text-orange-600 font-semibold bg-orange-50 px-3 py-1 rounded-full inline-block">
@@ -152,7 +152,7 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
       {/* Room Categories Section */}
       <div>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-app-dark tracking-tight">Browse by Room</h2>
+          <h2 className="text-xl font-bold text-foreground tracking-tight">Browse by Room</h2>
           {onViewAll && (
             <button
               onClick={onViewAll}
@@ -175,7 +175,7 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
                 alt={CATEGORY_NAMES[category]}
                 className="w-full h-20 object-cover rounded-xl mb-3 shadow-sm"
               />
-              <p className="text-sm font-bold text-app-dark">
+              <p className="text-sm font-bold text-foreground">
                 {CATEGORY_NAMES[category]}
               </p>
             </div>
