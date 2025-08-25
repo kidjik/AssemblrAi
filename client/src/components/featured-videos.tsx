@@ -42,7 +42,7 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
       <Star
         key={i}
         className={`w-3 h-3 ${
-          i < rating ? "text-app-accent fill-current" : "text-gray-300"
+          i < rating ? "text-app-accent fill-current" : "text-muted-foreground"
         }`}
       />
     ));
@@ -78,7 +78,7 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
     return (
       <section className="container-safe pb-8">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-app-dark tracking-tight">Popular Instructions</h2>
+          <h2 className="text-xl font-bold text-foreground tracking-tight">Popular Instructions</h2>
         </div>
         <div className="space-y-4">
           {[...Array(2)].map((_, i) => (
@@ -98,7 +98,7 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
   return (
     <section className="container-safe pb-8">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-app-dark tracking-tight">Popular Instructions</h2>
+        <h2 className="text-xl font-bold text-foreground tracking-tight">Popular Instructions</h2>
         <button 
           className="text-app-primary text-sm font-semibold hover:text-app-primary/80 transition-colors"
           onClick={() => {
@@ -208,7 +208,7 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
 
                 <div className="p-4">
                   <div className="flex items-start justify-between mb-2">
-                    <h3 className="font-bold text-app-dark text-sm leading-tight">
+                    <h3 className="font-bold text-foreground text-sm leading-tight">
                       {product.name}
                     </h3>
                     <span className={`text-xs px-2 py-1 rounded-full font-medium ${DIFFICULTY_COLORS[difficulty]}`}>
