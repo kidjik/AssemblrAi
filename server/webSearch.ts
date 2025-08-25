@@ -630,7 +630,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Limoges Curved Sofa",
       price: "CAD $1,299 - $1,499",
-      url: "https://www.structube.com/ca/en/sofas",
+      url: "https://www.structube.com/ca/en/living-room/sofas-sectionals/sofas",
       retailer: "Structube", 
       rating: 4.6,
       thumbnail: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -640,7 +640,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Article Sven Cascade Sofa",
       price: "CAD $1,699 - $2,299",
-      url: "https://article.com/ca/search?q=sven+sofa",
+      url: "https://article.com/ca/product/sven-cascadia-blue-sofa",
       retailer: "Article",
       rating: 4.7,
       thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3", 
@@ -650,7 +650,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Amazon Rivet Modern Curved Sectional",
       price: "CAD $1,799 - $2,399",
-      url: "https://www.amazon.ca/s?k=sectional+sofa&ref=nb_sb_noss",
+      url: "https://www.amazon.ca/dp/B07H8QZPLD",
       retailer: "Amazon",
       rating: 4.5,
       thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3", 
@@ -661,7 +661,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Beta Accent Chair",
       price: "CAD $899 - $1,199",
-      url: "https://article.com/ca/search?q=beta+chair",
+      url: "https://article.com/ca/product/beta-chair",
       retailer: "Article",
       rating: 4.8,
       thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -671,7 +671,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "CB2 Form Swivel Chair",
       price: "CAD $799 - $999",
-      url: "https://www.cb2.com/search?q=swivel+chair",
+      url: "https://www.cb2.com/form-swivel-chair/s456881",
       retailer: "CB2",
       rating: 4.6,
       thumbnail: "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -681,7 +681,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "EQ3 Circuit Lounge Chair",
       price: "CAD $1,299 - $1,599",
-      url: "https://www.eq3.com/ca/en/seating/lounge-chairs",
+      url: "https://www.eq3.com/ca/en/product/circuit-lounge-chair",
       retailer: "EQ3",
       rating: 4.7,
       thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -702,7 +702,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Amazon Stone Beam Travertine Table",
       price: "CAD $599 - $799",
-      url: "https://www.amazon.ca/s?k=travertine+coffee+table&ref=nb_sb_noss",
+      url: "https://www.amazon.ca/dp/B08XQVQR2K",
       retailer: "Amazon",
       rating: 4.4,
       thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -712,7 +712,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "CB2 Darbuka Travertine Table",
       price: "CAD $999 - $1,499",
-      url: "https://www.cb2.com/search?q=travertine+table",
+      url: "https://www.cb2.com/darbuka-brass-travertine-coffee-table/s334455",
       retailer: "CB2",
       rating: 4.5,
       thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -723,7 +723,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Casta Fluted Credenza",
       price: "CAD $1,699 - $2,199", 
-      url: "https://www.cb2.com/search?q=casta+credenza",
+      url: "https://www.cb2.com/casta-fluted-credenza/s618394",
       retailer: "CB2",
       rating: 4.7,
       thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -733,7 +733,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Amazon Brand Fluted Media Console",
       price: "CAD $1,199 - $1,699",
-      url: "https://www.amazon.ca/s?k=fluted+media+console&ref=nb_sb_noss",
+      url: "https://www.amazon.ca/dp/B09NQRMX4G",
       retailer: "Amazon",
       rating: 4.6,
       thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -743,7 +743,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Article Tambour Storage Cabinet",
       price: "CAD $1,499 - $1,999",
-      url: "https://article.com/ca/search?q=fluted+cabinet",
+      url: "https://article.com/ca/product/tambour-storage-cabinet",
       retailer: "Article",
       rating: 4.5,
       thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -754,7 +754,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Bento Bed Frame",
       price: "CAD $1,899 - $2,599",
-      url: "https://www.eq3.com/ca/en/bedroom/beds",
+      url: "https://www.eq3.com/ca/en/product/bento-storage-bed",
       retailer: "EQ3",
       rating: 4.8,
       thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -764,7 +764,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Article Oscuro Dining Table",
       price: "CAD $1,699 - $2,299",
-      url: "https://article.com/ca/search?q=walnut+dining+table",
+      url: "https://article.com/ca/product/oscuro-dining-table",
       retailer: "Article",
       rating: 4.6,
       thumbnail: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -774,7 +774,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Amazon Basics Solid Wood Platform Bed",
       price: "CAD $1,199 - $1,799",
-      url: "https://www.amazon.ca/s?k=solid+wood+platform+bed&ref=nb_sb_noss",
+      url: "https://www.amazon.ca/dp/B08T5WQXNT",
       retailer: "Amazon",
       rating: 4.4,
       thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
