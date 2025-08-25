@@ -643,10 +643,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         products: trendingProducts,
         lastUpdated: trendingProducts.length > 0 ? trendingProducts[0].lastUpdated : new Date(),
-        source: 'Monthly cached OpenAI data (quota preserved)',
         retailerCount: Array.from(new Set(trendingProducts.map(p => p.retailer))).length,
-        totalProducts: trendingProducts.length,
-        updateFrequency: 'Monthly OpenAI updates with 30-day cache'
+        totalProducts: trendingProducts.length
       });
     } catch (error) {
       console.error("Error fetching trending furniture:", error);
@@ -665,10 +663,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         ],
         lastUpdated: new Date(),
-        source: 'Emergency fallback data',
         retailerCount: 1,
-        totalProducts: 1,
-        updateFrequency: 'Emergency mode'
+        totalProducts: 1
       });
     }
   });
