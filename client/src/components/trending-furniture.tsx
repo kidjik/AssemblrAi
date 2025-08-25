@@ -106,9 +106,6 @@ export default function TrendingFurniture({
       <div className="flex items-center gap-2 mb-4">
         <Flame className="w-5 h-5 text-orange-500" />
         <h2 className="text-lg font-semibold text-foreground">What's Hot - Trending Furniture</h2>
-        <Badge variant="secondary" className="text-xs">
-          {trendingData?.source || 'Internet Search'}
-        </Badge>
       </div>
 
       {trendingData?.lastUpdated && (
