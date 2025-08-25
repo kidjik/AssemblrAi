@@ -640,7 +640,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Sven Cascade Sofa",
       price: "CAD $1,699 - $2,299",
-      url: "https://article.com/ca/search?q=sven+sofa",
+      url: "https://article.com/ca/furniture/seating/sofas",
       retailer: "Article",
       rating: 4.7,
       thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3", 
@@ -661,7 +661,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Beta Accent Chair",
       price: "CAD $899 - $1,199",
-      url: "https://article.com/ca/search?q=accent+chair",
+      url: "https://article.com/ca/furniture/seating/accent-chairs",
       retailer: "Article",
       rating: 4.8,
       thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -743,7 +743,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Tambour Storage Cabinet",
       price: "CAD $1,499 - $1,999",
-      url: "https://article.com/ca/search?q=storage+cabinet",
+      url: "https://article.com/ca/furniture/storage",
       retailer: "Article",
       rating: 4.5,
       thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
@@ -764,7 +764,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Oscuro Dining Table",
       price: "CAD $1,699 - $2,299",
-      url: "https://article.com/ca/search?q=dining+table",
+      url: "https://article.com/ca/furniture/tables/dining-tables",
       retailer: "Article",
       rating: 4.6,
       thumbnail: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
