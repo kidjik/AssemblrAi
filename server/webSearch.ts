@@ -623,162 +623,187 @@ function getTrendSpecificImage(title: string, retailer: string): string {
   return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3';
 }
 
-// Get curated 2025 trending furniture data
+// Get curated 2025 trending furniture data - Direct product links
 function getCurated2025TrendingFurniture(): TrendingProduct[] {
   return [
-    // 1. Curvy Sofas (like Limoges Sofa from Structube)
     {
-      title: "Limoges Curved Sofa",
-      price: "CAD $1,299 - $1,499",
-      url: "https://www.structube.com/ca/en/search?q=Limoges+Curved+Sofa",
+      title: "Limoges Sofa",
+      price: "CAD $1,699",
+      url: "https://www.structube.com/en_ca/limoges-sofa-17-29-75?pid=51943",
       retailer: "Structube", 
-      rating: 4.6,
-      thumbnail: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Modern curved sofa featuring soft, organic silhouettes and plush seating. The Limoges collection showcases 2025's sculptural furniture trend with sophisticated comfort.",
-      lastUpdated: new Date()
-    },
-    {
-      title: "Sven Cascade Sofa",
-      price: "CAD $1,699 - $2,299",
-      url: "https://article.com/ca/search?q=Sven+Cascade+Sofa",
-      retailer: "Article",
-      rating: 4.7,
-      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3", 
-      description: "Sculptural curved sofa combining organic shapes with premium upholstery. Article's signature Sven collection with modern aesthetic.",
-      lastUpdated: new Date()
-    },
-    {
-      title: "Rivet Modern Curved Sectional",
-      price: "CAD $1,799 - $2,399",
-      url: "https://www.amazon.ca/s?k=Rivet+Modern+Curved+Sectional",
-      retailer: "Amazon",
-      rating: 4.5,
-      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3", 
-      description: "Contemporary curved sectional sofa featuring flowing lines and luxurious fabric options. Amazon's modern furniture collection with fast shipping.",
-      lastUpdated: new Date()
-    },
-    // 2. Accent Chairs (like Beta Chair from Article)
-    {
-      title: "Beta Accent Chair",
-      price: "CAD $899 - $1,199",
-      url: "https://article.com/ca/search?q=Beta+Accent+Chair",
-      retailer: "Article",
       rating: 4.8,
-      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Iconic Beta chair featuring distinctive curved backrest and premium materials. Article's signature piece that defined modern accent chair design trends.",
+      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "Modern curved sofa featuring soft, organic silhouettes and plush seating. Showcases 2025's sculptural furniture trend with sophisticated comfort.",
       lastUpdated: new Date()
     },
     {
-      title: "Form Swivel Chair",
-      price: "CAD $799 - $999",
-      url: "https://www.cb2.com/search?query=Form+Swivel+Chair",
-      retailer: "CB2",
-      rating: 4.6,
-      thumbnail: "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Contemporary accent chair featuring sculptural forms and rich textures. CB2's modern take on statement seating with premium upholstery.",
-      lastUpdated: new Date()
-    },
-    {
-      title: "Circuit Lounge Chair",
-      price: "CAD $1,299 - $1,599",
-      url: "https://www.eq3.com/ca/en/search?q=Circuit+Lounge+Chair",
-      retailer: "EQ3",
+      title: "Keane Weathered Natural King Bed",
+      price: "CAD $1,299",
+      url: "https://www.crateandbarrel.com/keane-weathered-natural-solid-wood-king-bed/s306872",
+      retailer: "Crate & Barrel",
       rating: 4.7,
-      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Premium accent chairs with Canadian craftsmanship and contemporary design. EQ3's sophisticated Circuit collection with modern aesthetic.",
+      thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "Solid wood king bed frame with weathered natural finish. Premium craftsmanship meets contemporary design for modern bedrooms.",
       lastUpdated: new Date()
     },
-    // 3. Travertine Coffee Tables (like Crate & Barrel)
     {
-      title: "Travertine Coffee Table",
-      price: "CAD $899 - $1,299",
-      url: "https://www.crateandbarrel.ca/search?query=travertine+coffee+table",
+      title: "Lounge Deep 83 Sofa",
+      price: "CAD $2,199",
+      url: "https://www.crateandbarrel.com/lounge-deep-83-sofa/s321881",
       retailer: "Crate & Barrel",
       rating: 4.6,
+      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "Deep seating sofa perfect for relaxation. Modern comfort with classic design elements for contemporary living spaces.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Basque Weathered Light Brown Dining Table",
+      price: "CAD $1,899",
+      url: "https://www.crateandbarrel.com/basque-65-weathered-light-brown-solid-wood-dining-table/s599723",
+      retailer: "Crate & Barrel",
+      rating: 4.8,
       thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Natural travertine stone coffee table showcasing warm, earthy tones and unique veining. Crate & Barrel's premium natural stone collection.",
+      description: "65-inch solid wood dining table with weathered light brown finish. Rustic elegance meets modern functionality.",
       lastUpdated: new Date()
     },
     {
-      title: "Stone Beam Travertine Table",
-      price: "CAD $599 - $799",
-      url: "https://www.amazon.ca/s?k=Stone+Beam+Travertine+Table",
-      retailer: "Amazon",
-      rating: 4.4,
-      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Minimalist travertine coffee tables from premium natural stone collection. Amazon's Stone Beam sophisticated oval design in natural stone.",
-      lastUpdated: new Date()
-    },
-    {
-      title: "Darbuka Travertine Table",
-      price: "CAD $999 - $1,499",
-      url: "https://www.cb2.com/search?query=Darbuka+Travertine+Table",
-      retailer: "CB2",
-      rating: 4.5,
-      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Modern travertine coffee and side tables featuring clean lines and natural stone beauty. CB2's premium Darbuka collection.",
-      lastUpdated: new Date()
-    },
-    // 4. Fluted Cabinets (like Casta Fluted Credenza from CB2)
-    {
-      title: "Casta Fluted Credenza",
-      price: "CAD $1,699 - $2,199", 
-      url: "https://www.cb2.com/search?query=Casta+Fluted+Credenza",
-      retailer: "CB2",
-      rating: 4.7,
-      thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Premium sideboard with signature fluted wood detailing. The Casta collection showcases CB2's mastery of New Art Deco revival with modern functionality.",
-      lastUpdated: new Date()
-    },
-    {
-      title: "Fluted Media Console",
-      price: "CAD $1,199 - $1,699",
-      url: "https://www.amazon.ca/s?k=Fluted+Media+Console",
-      retailer: "Amazon",
-      rating: 4.6,
-      thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Contemporary media console featuring vertical fluted details and ample storage. Amazon's modern furniture collection with sophisticated texture.",
-      lastUpdated: new Date()
-    },
-    {
-      title: "Tambour Storage Cabinet",
-      price: "CAD $1,499 - $1,999",
-      url: "https://article.com/ca/search?q=Tambour+Storage+Cabinet",
+      title: "Basi Queen Bed Frame Oak",
+      price: "CAD $1,199",
+      url: "https://www.article.com/product/25638/basi-queen-bed-frame-oak?queryID=048b2347c433c97a2c5a43118d61b55b&index=production_product",
       retailer: "Article",
-      rating: 4.5,
-      thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Modern storage cabinet with distinctive fluted facade and premium hardware. Article's sophisticated Tambour collection.",
+      rating: 4.7,
+      thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "Minimalist oak bed frame with clean lines. Scandinavian-inspired design with premium oak construction.",
       lastUpdated: new Date()
     },
-    // 5. Dark Wood Japandi Pieces (like Bento Bed Frame from EQ3)
     {
-      title: "Bento Bed Frame",
-      price: "CAD $1,899 - $2,599",
-      url: "https://www.eq3.com/ca/en/search?q=Bento+Bed+Frame",
+      title: "Timber 90 Sofa Olio Green",
+      price: "CAD $2,399",
+      url: "https://www.article.com/product/22557/timber-90-sofa-olio-green?queryID=af07a4d39d8edd7fbcdd4bfbd9043f61&index=production_product",
+      retailer: "Article",
+      rating: 4.8,
+      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "90-inch sofa in rich olio green upholstery. Contemporary comfort with sophisticated color palette.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "The Dinner Party Pro Bundle",
+      price: "CAD $3,499",
+      url: "https://www.article.com/furniture-bundles/276/the-dinner-party-pro-bundle?queryID=0517484af146d8af71df6b0915356edf&index=production_product",
+      retailer: "Article",
+      rating: 4.9,
+      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "Complete dining room bundle with table and chairs. Curated set for modern entertaining and dining experiences.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Replay Sofa 91 Fabric",
+      price: "CAD $2,699",
+      url: "https://www.eq3.com/ca/en/product/ck3f096rd252j017892bs1l4t/living/seating/sofas/replay-sofa-91-fabric-hs019-black-sand?ck3f07yha250h0178fgpsggm1=ck3f07yhr250i0178poe5yko4&ck2z141ol02vu0142r91cvx91=ck2z141oy02vv0142awk4g8am&ck2z141ol02vu0142r91cvx91%7CPrimaryColour=K0765&ck2z141ol02vu0142r91cvx91%7CBaseLeg=HS020",
+      retailer: "EQ3",
+      rating: 4.7,
+      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "91-inch sofa in black sand fabric. Canadian craftsmanship with contemporary design and premium materials.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Hugger Curved Boucle Sofa",
+      price: "CAD $2,899",
+      url: "https://www.crateandbarrel.ca/hugger-curved-boucle-sofa-by-leanne-ford/s357525",
+      retailer: "Crate & Barrel",
+      rating: 4.8,
+      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "Curved boucle sofa designed by Leanne Ford. Luxurious texture meets contemporary curved silhouette.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Kali Dining Table Isla Sunset",
+      price: "CAD $1,599",
+      url: "https://www.urbanbarn.com/en/product/kali-dining-table--isla-sunset-213258.html",
+      retailer: "Urban Barn",
+      rating: 4.6,
+      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "Dining table in warm isla sunset finish. Modern coastal style with natural wood elements.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Laval Contemporary Dining Chair",
+      price: "CAD $299",
+      url: "https://www.structube.com/en_ca/laval-contemporary-dining-chair-45-89-55?pid=41399",
+      retailer: "Structube",
+      rating: 4.5,
+      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "Contemporary dining chair with clean lines. Modern comfort meets minimalist design aesthetic.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Sharon Velvet Dining Armchair",
+      price: "CAD $449",
+      url: "https://www.structube.com/en_ca/sharon-velvet-dining-armchair-56-43-55?pid=24852",
+      retailer: "Structube",
+      rating: 4.7,
+      thumbnail: "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "Velvet upholstered dining armchair with sophisticated styling. Luxury comfort for modern dining spaces.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Modern Sectional Sofa Lamb Velvet",
+      price: "CAD $1,899",
+      url: "https://www.wayfair.ca/furniture/pdp/mercer41-80-modern-sectional-sofa-soft-curved-backrest-lamb-velvet-comfy-cloud-couch-with-2-pillows-deep-seat-for-living-room-furniture-sets-apartment-all-foam-sofa-no-frame-c112862609.html?piid=516248",
+      retailer: "Wayfair",
+      rating: 4.4,
+      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "80-inch modern sectional in soft lamb velvet. Cloud-like comfort with curved backrest and deep seating.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Euclid Velvet Accent Chair",
+      price: "CAD $599",
+      url: "https://www.wayfair.com/furniture/pdp/etta-avenue-euclid-velvet-accent-chair-with-tufted-back-w008357522.html?piid=841884787",
+      retailer: "Wayfair",
+      rating: 4.5,
+      thumbnail: "https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "Velvet accent chair with tufted back detail. Elegant seating with contemporary styling and rich texture.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Bento Bed",
+      price: "CAD $1,899",
+      url: "https://www.eq3.com/ca/en/product/ckkmwpo2g000g3b5wy6jpsgeh/bedroom/beds/upholstered-beds/bento-bed?ckkmw8rut018f0162s8yttvn3=ckkmw7r1g00063b5we6b6czsk&ckkh3zxgu0i5q0186gj0cociu=ckkh3xnom000j3b5w9w9inymn&ckkh38t1i0cwr0178yfsqi9qs=ckkh3718k00093b5wl68l0g21&ckkh38t1i0cwr0178yfsqi9qs%7CPrimaryColour=K0765&ckkh38t1i0cwu0178205vqs05=ckkh37i9p000b3b5wcfuklucs&ckjkcwtq13q7v0174e128c5zg=ckjkcuf0o00243a5wjs9lta7w&ckjkcwtq13q7v0174e128c5zg%7CPrimaryColour=K0765&ckjkcwtq13q7v0174e128c5zg%7CBaseLeg=HU293&ckjkcwtq13q7v0174e128c5zg%7CLegFrameKit=JI481&ckkh38t1j0cx90178rsf55rgt=ckkh37w78000c3b5wfg1rn1zn&cjv5lcz9j05t80186xkxjov3k=cjv5lcz9n05t90186t6kwm34j",
       retailer: "EQ3",
       rating: 4.8,
       thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Japanese-inspired bed frame in rich dark walnut finish. The Bento collection epitomizes EQ3's mastery of Japandi design with premium Canadian craftsmanship.",
+      description: "Upholstered bed with minimalist design. Japanese-inspired styling with Canadian craftsmanship.",
       lastUpdated: new Date()
     },
     {
-      title: "Oscuro Dining Table",
-      price: "CAD $1,699 - $2,299",
-      url: "https://article.com/ca/search?q=Oscuro+Dining+Table",
-      retailer: "Article",
+      title: "Rafael Black Fluted Credenza",
+      price: "CAD $2,199",
+      url: "https://dwellhomemarket.com/products/rafael-black-fluted-credenza",
+      retailer: "Dwell Home",
+      rating: 4.7,
+      thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "Black fluted credenza with contemporary styling. Premium storage solution with sophisticated texture details.",
+      lastUpdated: new Date()
+    },
+    {
+      title: "Carve Travertine Cocktail Tables",
+      price: "CAD $1,399",
+      url: "https://www.cb2.ca/carve-travertine-cocktail-tables/f23165",
+      retailer: "CB2",
       rating: 4.6,
-      thumbnail: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Minimalist dark wood dining table featuring clean lines and rich walnut tones. Article's Oscuro collection embodies Japandi design principles.",
+      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "Carved travertine cocktail tables with organic forms. Natural stone beauty meets contemporary design.",
       lastUpdated: new Date()
     },
     {
-      title: "Solid Wood Platform Bed",
-      price: "CAD $1,199 - $1,799",
-      url: "https://www.amazon.ca/s?k=Solid+Wood+Platform+Bed",
-      retailer: "Amazon",
+      title: "Modern Travertine Coffee Table",
+      price: "CAD $899",
+      url: "https://www.wayfair.ca/furniture/pdp/latitude-run-42-modern-travertine-textured-coffee-table-rectangular-wabi-sabi-stone-top-natural-rubberwood-legs-minimalist-centre-coffee-table-for-living-rooms-c113161512",
+      retailer: "Wayfair",
       rating: 4.4,
-      thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
-      description: "Contemporary dark wood bed featuring warm walnut finish. Amazon's modern furniture collection with cozy minimalism and Japandi aesthetics.",
+      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      description: "42-inch modern travertine coffee table with natural rubberwood legs. Wabi-sabi aesthetic with minimalist design.",
       lastUpdated: new Date()
     }
   ];
@@ -891,23 +916,20 @@ export async function searchTrendingFurniture(): Promise<TrendingProduct[]> {
     return cached;
   }
   
-  console.log('🔄 Loading and enhancing curated 2025 trending furniture data...');
-  console.log('🎯 Using OpenAI to find working links and better thumbnails for curated products');
+  console.log('🔄 Loading curated 2025 trending furniture data...');
+  console.log('🎯 Using curated product data (OpenAI-free)');
   
   try {
     // Get curated 2025 trends data
     const curatedProducts = getCurated2025TrendingFurniture();
     
-    // Enhance with OpenAI for better links and thumbnails
-    const enhancedProducts = await enhanceCuratedDataWithOpenAI(curatedProducts);
-    
-    if (enhancedProducts.length > 0) {
-      // Cache the enhanced data for 30 days
-      cache.set(cacheKey, enhancedProducts, 30 * 24 * 60 * 60 * 1000);
-      console.log(`✅ Cached ${enhancedProducts.length} OpenAI-enhanced 2025 trending products for 30 days`);
-      return enhancedProducts;
+    if (curatedProducts.length > 0) {
+      // Cache the curated data for 30 days
+      cache.set(cacheKey, curatedProducts, 30 * 24 * 60 * 60 * 1000);
+      console.log(`✅ Cached ${curatedProducts.length} curated 2025 trending products for 30 days (OpenAI-free)`);
+      return curatedProducts;
     } else {
-      throw new Error('No enhanced products available');
+      throw new Error('No curated products available');
     }
     
   } catch (error) {
