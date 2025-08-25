@@ -68,15 +68,15 @@ export default function TrendingFurniture({
       <div className="space-y-4">
         <div className="flex items-center gap-2 mb-4">
           <Flame className="w-5 h-5 text-orange-500" />
-          <h2 className="text-lg font-semibold text-gray-800">What's Hot - Trending Furniture</h2>
+          <h2 className="text-lg font-semibold text-foreground">What's Hot - Trending Furniture</h2>
           <Badge className="bg-blue-100 text-blue-800 text-xs">Monthly Updates</Badge>
         </div>
         <div className="grid gap-4">
           {[1, 2, 3].map((i) => (
             <Card key={i} className="animate-pulse">
               <CardContent className="p-4">
-                <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                <div className="h-4 bg-muted rounded mb-2"></div>
+                <div className="h-3 bg-muted rounded w-3/4"></div>
               </CardContent>
             </Card>
           ))}
@@ -90,10 +90,10 @@ export default function TrendingFurniture({
       <div className="space-y-4">
         <div className="flex items-center gap-2 mb-4">
           <Flame className="w-5 h-5 text-orange-500" />
-          <h2 className="text-lg font-semibold text-gray-800">What's Hot - Trending Furniture</h2>
+          <h2 className="text-lg font-semibold text-foreground">What's Hot - Trending Furniture</h2>
           <Badge className="bg-red-100 text-red-800 text-xs">Error</Badge>
         </div>
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-muted-foreground">
           <p>Unable to load trending furniture data</p>
           <p className="text-xs mt-1">OpenAI API quota exceeded - Add credits to enable real trending data</p>
         </div>
@@ -105,14 +105,14 @@ export default function TrendingFurniture({
     <div className="space-y-4">
       <div className="flex items-center gap-2 mb-4">
         <Flame className="w-5 h-5 text-orange-500" />
-        <h2 className="text-lg font-semibold text-gray-800">What's Hot - Trending Furniture</h2>
+        <h2 className="text-lg font-semibold text-foreground">What's Hot - Trending Furniture</h2>
         <Badge variant="secondary" className="text-xs">
           {trendingData?.source || 'Internet Search'}
         </Badge>
       </div>
 
       {trendingData?.lastUpdated && (
-        <div className="text-xs text-gray-500 mb-3">
+        <div className="text-xs text-muted-foreground mb-3">
           Last updated: {new Date(trendingData.lastUpdated).toLocaleDateString()} • 
           {trendingData.totalProducts} products from {trendingData.retailerCount} retailers
         </div>
@@ -125,7 +125,7 @@ export default function TrendingFurniture({
               <div className="flex justify-between items-start mb-2">
                 <div className="flex-1">
                   <h3 className="font-semibold text-sm mb-1 line-clamp-2">{product.title}</h3>
-                  <p className="text-xs text-gray-600">{product.retailer}</p>
+                  <p className="text-xs text-muted-foreground">{product.retailer}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <Badge className="bg-orange-100 text-orange-800 text-xs">
@@ -174,14 +174,14 @@ export default function TrendingFurniture({
                     {product.price}
                   </span>
                 </div>
-                <div className="flex items-center gap-1 text-xs text-gray-500">
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
                   <TrendingUp className="w-3 h-3" />
                   {product.retailer}
                 </div>
               </div>
 
               <div className="mb-3">
-                <p className="text-xs text-gray-600 line-clamp-2">
+                <p className="text-xs text-muted-foreground line-clamp-2">
                   {product.description}
                 </p>
               </div>
@@ -205,7 +205,7 @@ export default function TrendingFurniture({
 
       {/* Pagination Controls */}
       {showPagination && totalPages > 1 && (
-        <div className="flex justify-center items-center space-x-4 mt-6 pt-4 border-t border-gray-200">
+        <div className="flex justify-center items-center space-x-4 mt-6 pt-4 border-t border-border">
           <Button
             variant="outline"
             size="sm"
@@ -218,7 +218,7 @@ export default function TrendingFurniture({
           </Button>
           
           <div className="flex items-center space-x-2">
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-muted-foreground">
               Page {currentPage} of {totalPages}
             </span>
             <Badge variant="secondary" className="text-xs">
@@ -242,14 +242,14 @@ export default function TrendingFurniture({
       {/* Product count information */}
       {showPagination && (
         <div className="text-center mt-4">
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-muted-foreground">
             Showing {startIndex + 1}-{Math.min(endIndex, totalProducts)} of {totalProducts} trending products
           </p>
         </div>
       )}
 
       {trendingProducts.length === 0 && !isLoading && (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-muted-foreground">
           <p>No trending furniture data available</p>
           <p className="text-xs mt-1">OpenAI API quota exceeded - Add credits to your account</p>
           <p className="text-xs mt-1">Visit platform.openai.com to add billing credits</p>
