@@ -632,7 +632,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       url: "https://www.structube.com/en_ca/limoges-sofa-17-29-75?pid=51943",
       retailer: "Structube", 
       rating: 4.8,
-      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      thumbnail: getTrendSpecificImage("Limoges Sofa", "Structube"),
       description: "Modern curved sofa featuring soft, organic silhouettes and plush seating. Showcases 2025's sculptural furniture trend with sophisticated comfort.",
       lastUpdated: new Date()
     },
@@ -642,7 +642,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       url: "https://www.crateandbarrel.com/keane-weathered-natural-solid-wood-king-bed/s306872",
       retailer: "Crate & Barrel",
       rating: 4.7,
-      thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      thumbnail: getTrendSpecificImage("Keane Weathered Natural King Bed", "Crate & Barrel"),
       description: "Solid wood king bed frame with weathered natural finish. Premium craftsmanship meets contemporary design for modern bedrooms.",
       lastUpdated: new Date()
     },
@@ -652,7 +652,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       url: "https://www.crateandbarrel.com/lounge-deep-83-sofa/s321881",
       retailer: "Crate & Barrel",
       rating: 4.6,
-      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      thumbnail: getTrendSpecificImage("Lounge Deep 83 Sofa", "Crate & Barrel"),
       description: "Deep seating sofa perfect for relaxation. Modern comfort with classic design elements for contemporary living spaces.",
       lastUpdated: new Date()
     },
@@ -662,7 +662,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       url: "https://www.crateandbarrel.com/basque-65-weathered-light-brown-solid-wood-dining-table/s599723",
       retailer: "Crate & Barrel",
       rating: 4.8,
-      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      thumbnail: getTrendSpecificImage("Basque Weathered Light Brown Dining Table", "Crate & Barrel"),
       description: "65-inch solid wood dining table with weathered light brown finish. Rustic elegance meets modern functionality.",
       lastUpdated: new Date()
     },
@@ -672,7 +672,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       url: "https://www.article.com/product/25638/basi-queen-bed-frame-oak?queryID=048b2347c433c97a2c5a43118d61b55b&index=production_product",
       retailer: "Article",
       rating: 4.7,
-      thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      thumbnail: getTrendSpecificImage("Basi Queen Bed Frame Oak", "Article"),
       description: "Minimalist oak bed frame with clean lines. Scandinavian-inspired design with premium oak construction.",
       lastUpdated: new Date()
     },
@@ -682,7 +682,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       url: "https://www.article.com/product/22557/timber-90-sofa-olio-green?queryID=af07a4d39d8edd7fbcdd4bfbd9043f61&index=production_product",
       retailer: "Article",
       rating: 4.8,
-      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      thumbnail: getTrendSpecificImage("Timber 90 Sofa Olio Green", "Article"),
       description: "90-inch sofa in rich olio green upholstery. Contemporary comfort with sophisticated color palette.",
       lastUpdated: new Date()
     },
@@ -692,7 +692,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       url: "https://www.article.com/furniture-bundles/276/the-dinner-party-pro-bundle?queryID=0517484af146d8af71df6b0915356edf&index=production_product",
       retailer: "Article",
       rating: 4.9,
-      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      thumbnail: getTrendSpecificImage("The Dinner Party Pro Bundle", "Article"),
       description: "Complete dining room bundle with table and chairs. Curated set for modern entertaining and dining experiences.",
       lastUpdated: new Date()
     },
@@ -702,7 +702,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       url: "https://www.eq3.com/ca/en/product/ck3f096rd252j017892bs1l4t/living/seating/sofas/replay-sofa-91-fabric-hs019-black-sand?ck3f07yha250h0178fgpsggm1=ck3f07yhr250i0178poe5yko4&ck2z141ol02vu0142r91cvx91=ck2z141oy02vv0142awk4g8am&ck2z141ol02vu0142r91cvx91%7CPrimaryColour=K0765&ck2z141ol02vu0142r91cvx91%7CBaseLeg=HS020",
       retailer: "EQ3",
       rating: 4.7,
-      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      thumbnail: getTrendSpecificImage("Replay Sofa 91 Fabric", "EQ3"),
       description: "91-inch sofa in black sand fabric. Canadian craftsmanship with contemporary design and premium materials.",
       lastUpdated: new Date()
     },
@@ -732,7 +732,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       url: "https://www.structube.com/en_ca/laval-contemporary-dining-chair-45-89-55?pid=41399",
       retailer: "Structube",
       rating: 4.5,
-      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      thumbnail: getTrendSpecificImage("Laval Contemporary Dining Chair", "Structube"),
       description: "Contemporary dining chair with clean lines. Modern comfort meets minimalist design aesthetic.",
       lastUpdated: new Date()
     },
@@ -752,7 +752,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       url: "https://www.wayfair.ca/furniture/pdp/mercer41-80-modern-sectional-sofa-soft-curved-backrest-lamb-velvet-comfy-cloud-couch-with-2-pillows-deep-seat-for-living-room-furniture-sets-apartment-all-foam-sofa-no-frame-c112862609.html?piid=516248",
       retailer: "Wayfair",
       rating: 4.4,
-      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      thumbnail: getTrendSpecificImage("Modern Sectional Sofa Lamb Velvet", "Wayfair"),
       description: "80-inch modern sectional in soft lamb velvet. Cloud-like comfort with curved backrest and deep seating.",
       lastUpdated: new Date()
     },
@@ -769,10 +769,10 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     {
       title: "Bento Bed",
       price: "CAD $1,899",
-      url: "https://www.eq3.com/ca/en/product/ckkmwpo2g000g3b5wy6jpsgeh/bedroom/beds/upholstered-beds/bento-bed?ckkmw8rut018f0162s8yttvn3=ckkmw7r1g00063b5we6b6czsk&ckkh3zxgu0i5q0186gj0cociu=ckkh3xnom000j3b5w9w9inymn&ckkh38t1i0cwr0178yfsqi9qs=ckkh3718k00093b5wl68l0g21&ckkh38t1i0cwr0178yfsqi9qs%7CPrimaryColour=K0765&ckkh38t1i0cwu0178205vqs05=ckkh37i9p000b3b5wcfuklucs&ckjkcwtq13q7v0174e128c5zg=ckjkcuf0o00243a5wjs9lta7w&ckjkcwtq13q7v0174e128c5zg%7CPrimaryColour=K0765&ckjkcwtq13q7v0174e128c5zg%7CBaseLeg=HU293&ckjkcwtq13q7v0174e128c5zg%7CLegFrameKit=JI481&ckkh38t1j0cx90178rsf55rgt=ckkh37w78000c3b5wfg1rn1zn&cjv5lcz9j05t80186xkxjov3k=cjv5lcz9n05t90186t6kwm34j",
+      url: "https://www.eq3.com/ca/en/product/ckkmwpo2g000g3b5wy6jpsgeh/bedroom/beds/upholstered-beds/bento-bed?ckkmw8rut018f0162s8yttvn3=ckkmw7r1g00063b5we6b6czsk&ckkh3zxgu0i5q0186gj0cociu=ckkh3xnom000j3b5w9w9inymn&ckkh38t1i0cwr0178yfsqi9qs=ckkh3718k00093b5wl68l0g21&ckkh38t1i0cwr0178yfsqi9qs%7CPrimaryColour=K0765&ckkh38t1i0cwu0178205vqs05=ckkh37i9p000b3b5wcfuklucs&ckjkcwtq13q7v0174e128c5zg=ckjkcuf0o00243a5wjs9lta7w&ckjkcwtq13q7v0174e128c5zg%7CPrimaryColour=K0765&ckjkcwtq13q7v0174e128c5zg%7CBaseLeg=HU293&ckjkcwtq13q7v0174e128c5zg%7CLegFrameKit=JI481&ckkh38t1j0cx90178rsf55rgt=ckkh37w78000c3b5wfg1rn1zn&cjv5lcz9j05t90186xkxjov3k=cjv5lcz9n05t90186t6kwm34j",
       retailer: "EQ3",
       rating: 4.8,
-      thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3",
+      thumbnail: getTrendSpecificImage("Bento Bed", "EQ3"),
       description: "Upholstered bed with minimalist design. Japanese-inspired styling with Canadian craftsmanship.",
       lastUpdated: new Date()
     },
