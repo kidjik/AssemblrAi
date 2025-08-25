@@ -290,7 +290,7 @@ function getDemoTrendingData(): TrendingProduct[] {
     {
       title: "West Elm Mid-Century Coffee Table",
       price: "$299 - $399",
-      url: "https://www.westelm.ca/products/mid-century-coffee-table/",
+      url: "https://www.westelm.ca/search/?words=mid-century+coffee+table",
       retailer: "West Elm",
       rating: 4.4,
       thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
@@ -300,7 +300,7 @@ function getDemoTrendingData(): TrendingProduct[] {
     {
       title: "CB2 Peekaboo Acrylic Coffee Table",
       price: "$399",
-      url: "https://www.cb2.com/acrylic-coffee-tables",
+      url: "https://www.cb2.com/search?q=acrylic+coffee+table",
       retailer: "CB2",
       rating: 4.5,
       thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
@@ -310,7 +310,7 @@ function getDemoTrendingData(): TrendingProduct[] {
     {
       title: "Article Sven Charme Tan Sofa",
       price: "$1,999",
-      url: "https://article.com/ca/product/1698/sven-charme-tan-sofa",
+      url: "https://article.com/ca/search?q=sven+leather+sofa",
       retailer: "Article",
       rating: 4.7,
       thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60",
@@ -330,7 +330,7 @@ function getDemoTrendingData(): TrendingProduct[] {
     {
       title: "Costco Northridge Home Logan Dining Set",
       price: "$899",
-      url: "https://www.costco.ca/furniture",
+      url: "https://www.costco.ca/CatalogSearch?keyword=dining+set",
       retailer: "Costco",
       rating: 4.4,
       thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
@@ -340,7 +340,7 @@ function getDemoTrendingData(): TrendingProduct[] {
     {
       title: "Home Depot StyleWell Barnstead TV Stand",
       price: "$179",
-      url: "https://www.homedepot.ca/product/tv-stands",
+      url: "https://www.homedepot.ca/search?q=tv+stand",
       retailer: "Home Depot",
       rating: 4.1,
       thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
@@ -360,7 +360,7 @@ function getDemoTrendingData(): TrendingProduct[] {
     {
       title: "West Elm Andes Sectional Sofa",
       price: "$1,599 - $2,299",
-      url: "https://www.westelm.ca/products/andes-sectional-sofa/",
+      url: "https://www.westelm.ca/search/?words=andes+sectional+sofa",
       retailer: "West Elm",
       rating: 4.6,
       thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60",
@@ -380,7 +380,7 @@ function getDemoTrendingData(): TrendingProduct[] {
     {
       title: "Article Timber Charme Chocolate Dining Chair",
       price: "$279",
-      url: "https://article.com/ca/product/dining-chairs",
+      url: "https://article.com/ca/search?q=timber+dining+chair",
       retailer: "Article",
       rating: 4.8,
       thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60",
