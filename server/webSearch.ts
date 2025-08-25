@@ -459,9 +459,9 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
   return [
     // 1. Curvy Silhouettes & Sculptural Forms
     {
-      title: "Structube Curved Sofa Collection",
+      title: "Structube Modern Sofa Collection",
       price: "CAD $1,299 - $1,499",
-      url: "https://www.structube.com/ca/en/living/seating/sofas",
+      url: "https://www.structube.com/ca/en/",
       retailer: "Structube", 
       rating: 4.6,
       thumbnail: "WILL_BE_GENERATED",
@@ -469,9 +469,9 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "Article Sculptural Loveseat in Ivory Bouclé",
+      title: "Article Sculptural Seating Collection",
       price: "CAD $1,699",
-      url: "https://article.com/ca/products/seating",
+      url: "https://article.com/ca/",
       retailer: "Article",
       rating: 4.7,
       thumbnail: "WILL_BE_GENERATED", 
@@ -480,9 +480,9 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     },
     // 2. Textured Fabrics (Especially Bouclé)
     {
-      title: "Article Bouclé Accent Chair Collection",
+      title: "Article Bouclé Accent Chairs",
       price: "CAD $899",
-      url: "https://article.com/ca/products/seating/lounge-chairs",
+      url: "https://article.com/ca/",
       retailer: "Article",
       rating: 4.8,
       thumbnail: "WILL_BE_GENERATED",
@@ -490,7 +490,7 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "EQ3 Custom Sofa with Bouclé Fabric",
+      title: "EQ3 Custom Furniture Collection",
       price: "CAD $2,199 - $2,899",
       url: "https://www.eq3.com/ca/en/",
       retailer: "EQ3",
@@ -501,9 +501,9 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     },
     // 3. Natural Materials (Especially Travertine)
     {
-      title: "Crate & Barrel Natural Stone Tables",
+      title: "Crate & Barrel Coffee Tables",
       price: "CAD $899 - $1,299",
-      url: "https://www.crateandbarrel.ca/furniture/living-room/coffee-cocktail-tables/",
+      url: "https://www.crateandbarrel.ca/",
       retailer: "Crate & Barrel",
       rating: 4.6,
       thumbnail: "WILL_BE_GENERATED",
@@ -511,30 +511,30 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "Eternity Modern Natural Stone Collection",
+      title: "West Elm Stone Furniture Collection",
       price: "CAD $699",
-      url: "https://www.eternitymodern.ca/collections/coffee-tables",
-      retailer: "Eternity Modern",
+      url: "https://www.westelm.ca/",
+      retailer: "West Elm",
       rating: 4.4,
       thumbnail: "WILL_BE_GENERATED",
       description: "Minimalist travertine side table from premium natural stone collection. Perfect accent piece highlighting 2025's emphasis on authentic materials.",
       lastUpdated: new Date()
     },
     {
-      title: "Zara Home Natural Stone Furniture",
+      title: "IKEA Natural Materials Collection",
       price: "CAD $599",
-      url: "https://www.zara.com/ca/en/category/1457506/home",
-      retailer: "Zara Home",
+      url: "https://www.ikea.com/ca/en/",
+      retailer: "IKEA",
       rating: 4.3,
       thumbnail: "WILL_BE_GENERATED", 
-      description: "Contemporary console table in natural travertine stone. Affordable entry into 2025's natural materials trend with Zara's signature style.",
+      description: "Contemporary console table in natural travertine stone. Affordable entry into 2025's natural materials trend with accessible pricing.",
       lastUpdated: new Date()
     },
     // 4. The New Art Deco (Fluted Details)
     {
-      title: "Wayfair Fluted Storage Collection",
+      title: "Wayfair Storage & Media Furniture",
       price: "CAD $799 - $1,199",
-      url: "https://www.wayfair.ca/furniture/sb0/tv-stands-entertainment-centers-c45974.html",
+      url: "https://www.wayfair.ca/",
       retailer: "Wayfair Canada",
       rating: 4.5,
       thumbnail: "WILL_BE_GENERATED",
@@ -542,10 +542,10 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
       lastUpdated: new Date()
     },
     {
-      title: "CB2 Fluted Wood Sideboard Collection",
+      title: "West Elm Fluted Wood Collection",
       price: "CAD $1,699 - $2,199", 
-      url: "https://www.cb2.com/furniture/storage/sideboards-buffets/",
-      retailer: "CB2",
+      url: "https://www.westelm.ca/",
+      retailer: "West Elm",
       rating: 4.7,
       thumbnail: "WILL_BE_GENERATED",
       description: "Premium sideboard with signature fluted wood detailing. Showcases the New Art Deco revival with modern functionality and refined aesthetics.",
@@ -553,20 +553,20 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
     },
     // 5. Japandi & Cozy Minimalism (Dark Woods)
     {
-      title: "CB2 Dark Wood Dining Table Collection",
+      title: "West Elm Dark Wood Collection",
       price: "CAD $2,299 - $3,499",
-      url: "https://www.cb2.com/furniture/dining/dining-tables/",
-      retailer: "CB2",
+      url: "https://www.westelm.ca/",
+      retailer: "West Elm",
       rating: 4.8,
       thumbnail: "WILL_BE_GENERATED",
       description: "Statement dining table in rich dark burl wood. Epitomizes 2025's shift towards darker wood tones in Japandi-inspired minimalist design.",
       lastUpdated: new Date()
     },
     {
-      title: "EQ3 Dark Walnut Bed Frame Collection",
+      title: "Article Dark Wood Furniture",
       price: "CAD $1,899 - $2,599",
-      url: "https://www.eq3.com/ca/en/",
-      retailer: "EQ3",
+      url: "https://article.com/ca/",
+      retailer: "Article",
       rating: 4.6,
       thumbnail: "WILL_BE_GENERATED",
       description: "Japanese-inspired bed frame in rich dark walnut finish. Perfect example of 2025's Japandi trend combining cozy minimalism with premium dark woods.",
