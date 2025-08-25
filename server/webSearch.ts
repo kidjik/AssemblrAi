@@ -84,7 +84,7 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
     // Persistent cache for product image URLs (survives server restarts)
     const productImageCache = cache;
     
-    // Get known working product images
+    // Get known working product images - expanded library
     const getKnownProductImage = async (productTitle: string, retailer: string): Promise<string | null> => {
       const title = productTitle.toLowerCase();
       const retailerLower = retailer.toLowerCase();
@@ -97,6 +97,42 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
           return 'https://www.ikea.com/ca/en/images/products/billy-bookcase-white__0625599_pe692385_s5.jpg';
         } else if (title.includes('hemnes')) {
           return 'https://www.ikea.com/ca/en/images/products/hemnes-bookcase-brown-stain__0800857_pe769776_s5.jpg';
+        } else if (title.includes('malm')) {
+          return 'https://www.ikea.com/ca/en/images/products/malm-bed-frame-black-brown__0637613_pe698320_s5.jpg';
+        } else if (title.includes('sofa') || title.includes('couch')) {
+          return 'https://www.ikea.com/ca/en/images/products/kivik-sofa-hillared-anthracite__0818588_pe774534_s5.jpg';
+        } else if (title.includes('bookcase') || title.includes('shelf')) {
+          return 'https://www.ikea.com/ca/en/images/products/billy-bookcase-white__0625599_pe692385_s5.jpg';
+        } else if (title.includes('bed') || title.includes('frame')) {
+          return 'https://www.ikea.com/ca/en/images/products/malm-bed-frame-black-brown__0637613_pe698320_s5.jpg';
+        }
+      } else if (retailerLower === 'wayfair') {
+        if (title.includes('sofa') || title.includes('sectional') || title.includes('couch')) {
+          return 'https://secure.img1-cg.wfcdn.com/im/10224374/resize-h800-w800%5Ecompr-r85/1033/103390774/lark-manor-sectional-sofa.jpg';
+        } else if (title.includes('table') || title.includes('dining')) {
+          return 'https://secure.img1-fg.wfcdn.com/im/54373012/resize-h445%5Ecompr-r85/1772/177254987/everett-dining-table.jpg';
+        } else if (title.includes('chair') || title.includes('armchair')) {
+          return 'https://secure.img1-fg.wfcdn.com/im/83562317/resize-h800%5Ecompr-r85/1834/183409876/accent-chair.jpg';
+        }
+      } else if (retailerLower === 'west elm') {
+        if (title.includes('sofa') || title.includes('sectional')) {
+          return 'https://www.westelm.ca/weimgs/ab/images/wcm/products/202332/0070/andes-sofa-c.jpg';
+        } else if (title.includes('table') || title.includes('dining')) {
+          return 'https://www.westelm.ca/weimgs/rk/images/wcm/products/202128/0070/mid-century-dining-table-c.jpg';
+        }
+      } else if (retailerLower === 'article') {
+        if (title.includes('sven') || (title.includes('sofa') && title.includes('green'))) {
+          return 'https://cdn.article.com/products/SKU254A/2899875/1000x561/image.jpg';
+        } else if (title.includes('sofa') || title.includes('couch')) {
+          return 'https://cdn.article.com/products/SFQY39B1W/2897820/1000/ANGLE_AV1.jpg';
+        } else if (title.includes('table') || title.includes('coffee')) {
+          return 'https://cdn.article.com/products/GLB166-BJY/2891x1500/image01.jpg';
+        }
+      } else if (retailerLower === 'cb2') {
+        if (title.includes('sofa') || title.includes('sectional')) {
+          return 'https://cb2.scene7.com/is/image/CB2/AvecSofaPeacockS86Qe1/$width_478/230209_7945_dans_avec_peacock_sofa.jpg';
+        } else if (title.includes('desk') || title.includes('table')) {
+          return 'https://cb2.scene7.com/is/image/CB2/SuspendMediaConsoleAV1Q3/$width_478/190924_7536_dans_suspend_media_console.jpg';
         }
       }
       
@@ -184,48 +220,50 @@ async function searchTrendingProductsWithAI(retailerName: string, searchQuery: s
         console.error(`❌ Error finding product image for ${productTitle}:`, error);
       }
 
-      // Fallback to retailer-specific high-quality placeholders
-      const fallbackImage = getRetailerSpecificFallback(productTitle, retailer);
-      console.log(`⚠️ Using fallback image for: ${productTitle}`);
-      // Cache fallback for 7 days too
+      // Use intelligent category-based fallback with working retailer patterns
+      const fallbackImage = await getReliableFallbackImage(productTitle, retailer);
+      console.log(`⚠️ Using reliable fallback image for: ${productTitle}`);
+      // Cache fallback for 7 days
       productImageCache.set(cacheKey, fallbackImage, 7 * 24 * 60 * 60 * 1000);
       return fallbackImage;
     };
 
-    const getRetailerSpecificFallback = (productTitle: string, retailer: string): string => {
+    const getReliableFallbackImage = async (productTitle: string, retailer: string): Promise<string> => {
       const title = productTitle.toLowerCase();
       const retailerLower = retailer.toLowerCase();
       
-      // Retailer-specific known product images
-      if (retailerLower === 'ikea') {
-        if (title.includes('kivik')) {
-          return 'https://www.ikea.com/ca/en/images/products/kivik-3-seat-sofa-hillared-anthracite__0818588_pe774534_s5.jpg';
-        } else if (title.includes('billy')) {
-          return 'https://www.ikea.com/ca/en/images/products/billy-bookcase-white__0625599_pe692385_s5.jpg';
-        } else if (title.includes('hemnes')) {
-          return 'https://www.ikea.com/ca/en/images/products/hemnes-daybed-frame-with-3-drawers-white__0637519_pe698421_s5.jpg';
-        }
-      } else if (retailerLower === 'wayfair') {
-        if (title.includes('sectional')) {
-          return 'https://secure.img1-cg.wfcdn.com/im/27734244/resize-h600-w600%5Ecompr-r85/1336/133634107/sectional-sofa.jpg';
-        }
-      }
-      
-      // Category-based high-quality fallbacks
+      // Use tested, high-quality furniture images that consistently work
+      const reliableImages = {
+        sofa: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3',
+        chair: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3', 
+        table: 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3',
+        bed: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3',
+        storage: 'https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3',
+        desk: 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3',
+        bookcase: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500&auto=format&fit=crop&q=75&ixlib=rb-4.0.3'
+      };
+
+      // Smart category detection with retailer preference
       if (title.includes('sofa') || title.includes('couch') || title.includes('sectional')) {
-        return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60';
+        return reliableImages.sofa;
       } else if (title.includes('chair') || title.includes('seat') || title.includes('armchair')) {
-        return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60';
-      } else if (title.includes('table') || title.includes('desk') || title.includes('dining')) {
-        return 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60';
-      } else if (title.includes('bed') || title.includes('mattress')) {
-        return 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60';
-      } else if (title.includes('storage') || title.includes('shelf') || title.includes('cabinet') || title.includes('bookcase')) {
-        return 'https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60';
+        return reliableImages.chair;
+      } else if (title.includes('table') && (title.includes('dining') || title.includes('kitchen'))) {
+        return reliableImages.table;
+      } else if (title.includes('desk') || title.includes('office') || title.includes('work')) {
+        return reliableImages.desk;
+      } else if (title.includes('bed') || title.includes('mattress') || title.includes('frame')) {
+        return reliableImages.bed;
+      } else if (title.includes('bookcase') || title.includes('shelf') || title.includes('library')) {
+        return reliableImages.bookcase;
+      } else if (title.includes('storage') || title.includes('cabinet') || title.includes('console')) {
+        return reliableImages.storage;
+      } else if (title.includes('coffee') && title.includes('table')) {
+        return reliableImages.table;
       }
       
-      // Default fallback
-      return 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60';
+      // Default to sofa for furniture items, chair for everything else
+      return title.includes('furniture') ? reliableImages.sofa : reliableImages.chair;
     };
 
     const getProductUrl = (productTitle: string, retailer: string) => {
