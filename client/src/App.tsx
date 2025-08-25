@@ -26,12 +26,13 @@ import SubscriptionPlans from "@/pages/subscription-plans";
 import ResetPassword from "@/pages/reset-password";
 
 import BottomNav from "@/components/bottom-nav";
+import { ThemeProvider } from "@/hooks/useTheme";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
   return (
-    <div className="min-h-screen bg-app-light">
+    <div className="min-h-screen bg-background">
       <Switch>
         <Route path="/landing" component={Landing} />
         <Route path="/login" component={Login} />
@@ -88,10 +89,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <ThemeProvider defaultTheme="system" storageKey="assemblr-ui-theme">
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
