@@ -29,10 +29,8 @@ export default function LanguageSelector({
     // Store language preference
     localStorage.setItem('assemblrai-language', newLanguage);
     
-    // Trigger page reload for now (will be replaced with i18n later)
-    if (typeof window !== 'undefined') {
-      window.location.reload();
-    }
+    // Update the language context immediately
+    window.dispatchEvent(new CustomEvent('languageChange', { detail: newLanguage }));
   };
 
   const languages = [

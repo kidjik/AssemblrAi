@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Product, ROOM_CATEGORIES } from "@shared/schema";
 import { TrendingUp, Star } from "lucide-react";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface RoomCategoriesProps {
   onProductSelect: (product: Product) => void;
@@ -36,6 +37,7 @@ const CATEGORY_NAMES = {
 };
 
 export default function RoomCategories({ onProductSelect, onCategorySelect, onViewAll }: RoomCategoriesProps) {
+  const { t } = useLanguage();
   const { data: products = [] } = useQuery({
     queryKey: ["/api/products"],
     queryFn: async () => {
@@ -119,14 +121,14 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
                   <TrendingUp className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-foreground">What's Hot 🔥</h3>
-                  <p className="text-sm text-muted-foreground">2025 Trending Furniture</p>
+                  <h3 className="font-bold text-lg text-foreground">{t('home.whatsHot')} 🔥</h3>
+                  <p className="text-sm text-muted-foreground">{t('home.trending')}</p>
                 </div>
               </div>
-              <Badge className="bg-orange-500 text-white">AI-Powered</Badge>
+              <Badge className="bg-orange-500 text-white">{t('home.aiPowered')}</Badge>
             </div>
             <p className="text-sm text-muted-foreground">
-              Discover trending furniture and design insights powered by AI analysis of current market data
+              {t('home.discoverTrending')}
             </p>
           </CardContent>
         </Card>

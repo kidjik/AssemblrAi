@@ -36,10 +36,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { MedianCameraButton } from "@/components/MedianCameraButton";
 import { MedianQRScanner } from "@/components/MedianQRScanner";
 import { useMedianBridge } from "@/hooks/useMedianBridge";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function Home() {
   const { user } = useAuth();
   const { isMedianApp, deviceInfo, hasCamera, hasQRScanner } = useMedianBridge();
+  const { t } = useLanguage();
 
   // Debug logging for user role and app environment
   console.log("Home component - user:", user, "role:", user?.role);
@@ -241,10 +243,10 @@ export default function Home() {
                 </Button>
                 <div>
                   <h1 className="text-lg font-bold text-foreground">
-                    What's Hot 🔥
+                    {t('home.whatsHot')} 🔥
                   </h1>
                   <p className="text-xs text-muted-foreground">
-                    2025 Trending Furniture
+                    {t('home.trending')}
                   </p>
                 </div>
               </div>
@@ -277,11 +279,11 @@ export default function Home() {
                     AssemblrAi
                   </h1>
                   <div className="flex text-xs text-muted-foreground items-center space-x-1 -mt-1">
-                    <span className="text-purple-600 font-medium">Scan</span>
+                    <span className="text-purple-600 font-medium">{t('app.tagline').split('.')[0]}</span>
                     <span className="text-muted-foreground/50">•</span>
-                    <span className="text-blue-600 font-medium">Shop</span>
+                    <span className="text-blue-600 font-medium">{t('app.tagline').split('.')[1].trim()}</span>
                     <span className="text-muted-foreground/50">•</span>
-                    <span className="text-green-600 font-medium">Build</span>
+                    <span className="text-green-600 font-medium">{t('app.tagline').split('.')[2].trim()}</span>
                   </div>
                 </div>
               </div>

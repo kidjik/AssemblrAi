@@ -71,6 +71,10 @@ const translations = {
     'home.scanProduct': 'Scan Product',
     'home.browseCategories': 'Browse Categories',
     'home.viewHistory': 'View History',
+    'home.whatsHot': 'What\'s Hot',
+    'home.trending': '2025 Trending Furniture',
+    'home.discoverTrending': 'Discover trending furniture and design insights powered by AI',
+    'home.aiPowered': 'AI-Powered',
     
     // Scanner
     'scanner.title': 'AI Product Scanner',
@@ -211,6 +215,10 @@ const translations = {
     'home.scanProduct': 'Scanner un produit',
     'home.browseCategories': 'Parcourir les catégories',
     'home.viewHistory': 'Voir l\'historique',
+    'home.whatsHot': 'Tendances',
+    'home.trending': 'Mobilier tendance 2025',
+    'home.discoverTrending': 'Découvrez les tendances en mobilier et design alimentées par l\'IA',
+    'home.aiPowered': 'Alimenté par l\'IA',
     
     // Scanner
     'scanner.title': 'Scanner de produits IA',
@@ -313,11 +321,28 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     } else if (isQuebecUser()) {
       setLanguageState('fr');
     }
+
+    // Listen for language change events
+    const handleLanguageChange = (event: CustomEvent) => {
+      const newLang = event.detail as Language;
+      if (['en', 'fr'].includes(newLang)) {
+        setLanguageState(newLang);
+      }
+    };
+
+    window.addEventListener('languageChange', handleLanguageChange as EventListener);
+    
+    return () => {
+      window.removeEventListener('languageChange', handleLanguageChange as EventListener);
+    };
   }, []);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
     localStorage.setItem('assemblrai-language', lang);
+    
+    // Dispatch custom event for real-time updates
+    window.dispatchEvent(new CustomEvent('languageChange', { detail: lang }));
   };
 
   const t = (key: string): string => {
