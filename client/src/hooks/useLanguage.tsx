@@ -10,7 +10,7 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-// Basic translations for Bill 96 compliance
+// Complete French Canadian translations for Bill 96 compliance
 const translations = {
   en: {
     // Navigation
@@ -36,20 +36,121 @@ const translations = {
     'button.login': 'Login',
     'button.logout': 'Logout',
     'button.signup': 'Sign Up',
+    'button.getStarted': 'Get Started',
+    'button.tryAgain': 'Try Again',
+    'button.close': 'Close',
+    'button.viewAll': 'View All',
     
     // App branding
     'app.name': 'AssemblrAI',
     'app.tagline': 'Scan. Shop. Build.',
     'app.description': 'AI-powered assembly video tutorials',
+    'app.welcome': 'Welcome to AssemblrAI',
+    'app.subtitle': 'Your AI-powered assembly assistant',
     
-    // Bill 96 compliance notice
-    'bill96.notice': 'This app complies with Quebec\'s French Language Charter (Bill 96)',
-    'bill96.switchToFrench': 'Passer au français',
+    // Authentication
+    'auth.login': 'Login to AssemblrAI',
+    'auth.signup': 'Create Account',
+    'auth.email': 'Email',
+    'auth.password': 'Password',
+    'auth.firstName': 'First Name',
+    'auth.lastName': 'Last Name',
+    'auth.forgotPassword': 'Forgot Password?',
+    'auth.resetPassword': 'Reset Password',
+    'auth.rememberMe': 'Remember me',
+    'auth.alreadyHaveAccount': 'Already have an account?',
+    'auth.dontHaveAccount': 'Don\'t have an account?',
+    'auth.loginWith': 'Login with',
+    'auth.orContinueWith': 'Or continue with',
+    
+    // Home page
+    'home.featuredProducts': 'Featured Products',
+    'home.recentlyScanned': 'Recently Scanned',
+    'home.popularCategories': 'Popular Categories',
+    'home.quickActions': 'Quick Actions',
+    'home.scanProduct': 'Scan Product',
+    'home.browseCategories': 'Browse Categories',
+    'home.viewHistory': 'View History',
+    
+    // Scanner
+    'scanner.title': 'AI Product Scanner',
+    'scanner.subtitle': 'Point your camera at any product',
+    'scanner.scanning': 'Scanning...',
+    'scanner.analyzing': 'Analyzing product...',
+    'scanner.tryAgain': 'Try scanning again',
+    'scanner.uploadImage': 'Upload Image',
+    'scanner.takePhoto': 'Take Photo',
+    'scanner.permissions': 'Camera permissions required',
+    'scanner.noCamera': 'Camera not available',
+    
+    // Products
+    'product.details': 'Product Details',
+    'product.description': 'Description',
+    'product.specifications': 'Specifications',
+    'product.reviews': 'Reviews',
+    'product.assembly': 'Assembly Video',
+    'product.purchaseLinks': 'Where to Buy',
+    'product.difficulty': 'Difficulty Level',
+    'product.timeRequired': 'Assembly Time',
+    'product.tools': 'Tools Required',
+    'product.addReview': 'Add Review',
+    
+    // Categories
+    'category.furniture': 'Furniture',
+    'category.electronics': 'Electronics',
+    'category.appliances': 'Appliances',
+    'category.homeDecor': 'Home Decor',
+    'category.outdoor': 'Outdoor',
+    'category.tools': 'Tools',
+    'category.storage': 'Storage',
+    'category.lighting': 'Lighting',
+    
+    // Reviews
+    'review.rating': 'Rating',
+    'review.difficulty': 'Difficulty',
+    'review.helpful': 'Helpful',
+    'review.writeReview': 'Write a Review',
+    'review.yourRating': 'Your Rating',
+    'review.yourReview': 'Your Review',
+    'review.optional': 'Optional',
     
     // Subscription
     'subscription.tier1': 'Starter Plan',
     'subscription.tier2': 'Professional Plan', 
     'subscription.tier3': 'Enterprise Plan',
+    'subscription.monthly': 'Monthly',
+    'subscription.annual': 'Annual',
+    'subscription.save20': 'Save 20%',
+    'subscription.freeTrial': 'Free Trial',
+    'subscription.upgrade': 'Upgrade Plan',
+    'subscription.current': 'Current Plan',
+    'subscription.scansRemaining': 'scans remaining',
+    'subscription.unlimited': 'Unlimited scans',
+    
+    // Profile
+    'profile.myAccount': 'My Account',
+    'profile.scanHistory': 'Scan History',
+    'profile.myReviews': 'My Reviews',
+    'profile.settings': 'Settings',
+    'profile.language': 'Language',
+    'profile.notifications': 'Notifications',
+    'profile.privacy': 'Privacy',
+    'profile.subscription': 'Subscription',
+    
+    // Bill 96 compliance notice
+    'bill96.notice': 'This app complies with Quebec\'s French Language Charter (Bill 96)',
+    'bill96.switchToFrench': 'Passer au français',
+    
+    // Error messages
+    'error.generic': 'Something went wrong. Please try again.',
+    'error.network': 'Network error. Check your connection.',
+    'error.upload': 'Failed to upload image.',
+    'error.scan': 'Scanning failed. Please try again.',
+    'error.login': 'Login failed. Check your credentials.',
+    'error.signup': 'Account creation failed.',
+    'error.required': 'This field is required',
+    'error.emailInvalid': 'Please enter a valid email address',
+    'error.passwordTooShort': 'Password must be at least 8 characters',
   },
   fr: {
     // Navigation  
@@ -75,20 +176,121 @@ const translations = {
     'button.login': 'Connexion',
     'button.logout': 'Déconnexion',
     'button.signup': 'S\'inscrire',
+    'button.getStarted': 'Commencer',
+    'button.tryAgain': 'Réessayer',
+    'button.close': 'Fermer',
+    'button.viewAll': 'Voir tout',
     
     // App branding
     'app.name': 'AssemblrAI',
     'app.tagline': 'Scanner. Acheter. Construire.',
     'app.description': 'Tutoriels vidéo d\'assemblage alimentés par l\'IA',
+    'app.welcome': 'Bienvenue sur AssemblrAI',
+    'app.subtitle': 'Votre assistant d\'assemblage alimenté par l\'IA',
     
-    // Bill 96 compliance notice
-    'bill96.notice': 'Cette application respecte la Charte de la langue française du Québec (Loi 96)',
-    'bill96.switchToFrench': 'Switch to English',
+    // Authentication
+    'auth.login': 'Connexion à AssemblrAI',
+    'auth.signup': 'Créer un compte',
+    'auth.email': 'Courriel',
+    'auth.password': 'Mot de passe',
+    'auth.firstName': 'Prénom',
+    'auth.lastName': 'Nom de famille',
+    'auth.forgotPassword': 'Mot de passe oublié?',
+    'auth.resetPassword': 'Réinitialiser le mot de passe',
+    'auth.rememberMe': 'Se souvenir de moi',
+    'auth.alreadyHaveAccount': 'Vous avez déjà un compte?',
+    'auth.dontHaveAccount': 'Vous n\'avez pas de compte?',
+    'auth.loginWith': 'Se connecter avec',
+    'auth.orContinueWith': 'Ou continuer avec',
+    
+    // Home page
+    'home.featuredProducts': 'Produits en vedette',
+    'home.recentlyScanned': 'Récemment scannés',
+    'home.popularCategories': 'Catégories populaires',
+    'home.quickActions': 'Actions rapides',
+    'home.scanProduct': 'Scanner un produit',
+    'home.browseCategories': 'Parcourir les catégories',
+    'home.viewHistory': 'Voir l\'historique',
+    
+    // Scanner
+    'scanner.title': 'Scanner de produits IA',
+    'scanner.subtitle': 'Pointez votre caméra vers n\'importe quel produit',
+    'scanner.scanning': 'Numérisation en cours...',
+    'scanner.analyzing': 'Analyse du produit...',
+    'scanner.tryAgain': 'Réessayer le scan',
+    'scanner.uploadImage': 'Télécharger une image',
+    'scanner.takePhoto': 'Prendre une photo',
+    'scanner.permissions': 'Permissions de caméra requises',
+    'scanner.noCamera': 'Caméra non disponible',
+    
+    // Products
+    'product.details': 'Détails du produit',
+    'product.description': 'Description',
+    'product.specifications': 'Spécifications',
+    'product.reviews': 'Avis',
+    'product.assembly': 'Vidéo d\'assemblage',
+    'product.purchaseLinks': 'Où acheter',
+    'product.difficulty': 'Niveau de difficulté',
+    'product.timeRequired': 'Temps d\'assemblage',
+    'product.tools': 'Outils requis',
+    'product.addReview': 'Ajouter un avis',
+    
+    // Categories
+    'category.furniture': 'Mobilier',
+    'category.electronics': 'Électronique',
+    'category.appliances': 'Électroménagers',
+    'category.homeDecor': 'Décoration',
+    'category.outdoor': 'Extérieur',
+    'category.tools': 'Outils',
+    'category.storage': 'Rangement',
+    'category.lighting': 'Éclairage',
+    
+    // Reviews
+    'review.rating': 'Évaluation',
+    'review.difficulty': 'Difficulté',
+    'review.helpful': 'Utile',
+    'review.writeReview': 'Écrire un avis',
+    'review.yourRating': 'Votre évaluation',
+    'review.yourReview': 'Votre avis',
+    'review.optional': 'Facultatif',
     
     // Subscription
     'subscription.tier1': 'Plan de démarrage',
     'subscription.tier2': 'Plan professionnel',
     'subscription.tier3': 'Plan entreprise',
+    'subscription.monthly': 'Mensuel',
+    'subscription.annual': 'Annuel',
+    'subscription.save20': 'Économisez 20%',
+    'subscription.freeTrial': 'Essai gratuit',
+    'subscription.upgrade': 'Améliorer le plan',
+    'subscription.current': 'Plan actuel',
+    'subscription.scansRemaining': 'scans restants',
+    'subscription.unlimited': 'Scans illimités',
+    
+    // Profile
+    'profile.myAccount': 'Mon compte',
+    'profile.scanHistory': 'Historique des scans',
+    'profile.myReviews': 'Mes avis',
+    'profile.settings': 'Paramètres',
+    'profile.language': 'Langue',
+    'profile.notifications': 'Notifications',
+    'profile.privacy': 'Confidentialité',
+    'profile.subscription': 'Abonnement',
+    
+    // Bill 96 compliance notice
+    'bill96.notice': 'Cette application respecte la Charte de la langue française du Québec (Loi 96)',
+    'bill96.switchToFrench': 'Switch to English',
+    
+    // Error messages
+    'error.generic': 'Une erreur s\'est produite. Veuillez réessayer.',
+    'error.network': 'Erreur réseau. Vérifiez votre connexion.',
+    'error.upload': 'Échec du téléchargement de l\'image.',
+    'error.scan': 'Échec du scan. Veuillez réessayer.',
+    'error.login': 'Connexion échouée. Vérifiez vos identifiants.',
+    'error.signup': 'Création de compte échouée.',
+    'error.required': 'Ce champ est obligatoire',
+    'error.emailInvalid': 'Veuillez entrer une adresse courriel valide',
+    'error.passwordTooShort': 'Le mot de passe doit contenir au moins 8 caractères',
   }
 };
 

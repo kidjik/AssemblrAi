@@ -15,6 +15,7 @@ import CopyrightPolicy from "@/pages/copyright-policy";
 import TermsOfService from "@/pages/terms-of-service";
 import PrivacyPolicy from "@/pages/privacy-policy";
 import ConditionsUtilisation from "@/pages/conditions-utilisation";
+import PolitiqueConfidentialite from "@/pages/politique-confidentialite";
 import AllCategories from "@/pages/all-categories";
 import AdminScanAnalytics from "@/pages/admin-scan-analytics";
 import { AdminLogin } from "@/pages/admin-login";
@@ -68,6 +69,7 @@ function Router() {
         <Route path="/terms-of-service" component={TermsOfService} />
         <Route path="/privacy-policy" component={PrivacyPolicy} />
         <Route path="/conditions-utilisation" component={ConditionsUtilisation} />
+        <Route path="/politique-confidentialite" component={PolitiqueConfidentialite} />
         <Route path="/all-categories">
           {() => <AllCategories onBack={() => window.history.back()} onCategorySelect={(cat) => window.location.href = `/categories?category=${cat}`} />}
         </Route>
