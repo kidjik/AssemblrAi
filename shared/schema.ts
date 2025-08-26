@@ -67,7 +67,7 @@ export const products = pgTable("products", {
   brand: text("brand").notNull(),
   category: text("category").notNull(),
   qrCode: text("qr_code").unique().notNull(),
-  videoUrl: text("video_url").notNull(),
+  videoUrl: text("video_url"), // Made nullable for copyright protection
   videoDuration: integer("video_duration"), // in seconds
   thumbnailUrl: text("thumbnail_url"),
   // Retailer integration fields

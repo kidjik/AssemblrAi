@@ -142,9 +142,30 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
     return null;
   }
   
-  if (!product.videoUrl) {
-    console.log('Video player: Product missing videoUrl, not rendering');
-    return null;
+  if (!product.videoUrl || product.videoUrl.includes('placeholder-video-removed-for-copyright')) {
+    console.log('Video player: No video available or video removed for copyright protection');
+    return (
+      <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+        <DialogContent className="max-w-md mx-auto p-6">
+          <DialogHeader className="mb-4">
+            <DialogTitle className="text-app-dark">{product.name}</DialogTitle>
+          </DialogHeader>
+          <div className="text-center py-8 space-y-4">
+            <div className="text-gray-500">
+              <svg className="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">Video Not Available</h3>
+              <p className="text-gray-600 text-sm">
+                Assembly video for this product is currently unavailable.
+                <br />Check the product page or manufacturer website for assembly instructions.
+              </p>
+            </div>
+            <Button onClick={onClose} className="mt-4">Close</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
   }
 
   return (
