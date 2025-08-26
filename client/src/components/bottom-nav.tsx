@@ -3,10 +3,12 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import QRScanner from "./qr-scanner";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function BottomNav() {
   const [location] = useLocation();
   const [showQRScanner, setShowQRScanner] = useState(false);
+  const { t } = useLanguage();
 
   const isActive = (path: string) => {
     if (path === "/" && location === "/") return true;
@@ -33,7 +35,7 @@ export default function BottomNav() {
               }`}
             >
               <Home className="w-5 h-5 mb-0.5" />
-              <span className="text-xs font-semibold leading-none">Home</span>
+              <span className="text-xs font-semibold leading-none">{t('nav.home')}</span>
             </Button>
           </Link>
 
@@ -48,7 +50,7 @@ export default function BottomNav() {
               }`}
             >
               <Grid3X3 className="w-5 h-5 mb-0.5" />
-              <span className="text-xs font-semibold leading-none">Categories</span>
+              <span className="text-xs font-semibold leading-none">{t('nav.categories')}</span>
             </Button>
           </Link>
 
@@ -59,7 +61,7 @@ export default function BottomNav() {
             onClick={handleQRScan}
           >
             <QrCode className="w-5 h-5 mb-0.5" />
-            <span className="text-xs font-semibold leading-none">Scan</span>
+            <span className="text-xs font-semibold leading-none">{t('nav.scan')}</span>
           </Button>
 
           <Link href="/community">
@@ -73,7 +75,7 @@ export default function BottomNav() {
               }`}
             >
               <Users className="w-5 h-5 mb-0.5" />
-              <span className="text-xs font-semibold leading-none">Community</span>
+              <span className="text-xs font-semibold leading-none">{t('nav.community')}</span>
             </Button>
           </Link>
 
@@ -88,7 +90,7 @@ export default function BottomNav() {
               }`}
             >
               <User className="w-5 h-5 mb-0.5" />
-              <span className="text-xs font-semibold leading-none">Plans</span>
+              <span className="text-xs font-semibold leading-none">{t('nav.profile')}</span>
             </Button>
           </Link>
         </div>
