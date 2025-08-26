@@ -843,7 +843,7 @@ export const postReplies = pgTable("post_replies", {
   id: serial("id").primaryKey(),
   postId: integer("post_id").references(() => communityPosts.id).notNull(),
   userId: varchar("user_id").references(() => users.id).notNull(),
-  parentReplyId: integer("parent_reply_id").references(() => postReplies.id), // For threaded replies
+  parentReplyId: integer("parent_reply_id"), // Self-reference will be added after table definition
   content: text("content").notNull(),
   // Engagement
   likeCount: integer("like_count").default(0),
