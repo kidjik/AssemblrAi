@@ -1,4 +1,4 @@
-import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle, ArrowRight, BarChart3, Crown, Building2, Moon, Sun, Monitor, Bell, Scan, Eye, Volume2 } from "lucide-react";
+import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle, ArrowRight, BarChart3, Crown, Building2, Moon, Sun, Monitor, Bell, Scan, Eye, Volume2, Languages } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
+import { useLanguage } from "@/hooks/useLanguage";
 import { RegisterForm } from "@/components/auth/register-form";
 import { LoginForm } from "@/components/auth/login-form";
 
@@ -16,6 +17,7 @@ import { useState } from "react";
 export default function Profile() {
   const { user, isLoading } = useAuth();
   const { theme, setTheme } = useTheme();
+  const { t, language, setLanguage } = useLanguage();
   const [showSettings, setShowSettings] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
@@ -282,17 +284,46 @@ export default function Profile() {
         <Dialog open={true} onOpenChange={() => setShowSettings(false)}>
           <DialogContent className="max-w-md mx-auto max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-foreground">Settings</DialogTitle>
+              <DialogTitle className="text-foreground">{t('profile.settings')}</DialogTitle>
             </DialogHeader>
             
             <div className="space-y-6">
               {/* Appearance Settings */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-foreground">Appearance</h3>
+                <h3 className="text-lg font-semibold text-foreground">{t('profile.appearance')}</h3>
+                
+                {/* Language Selection */}
+                <div className="space-y-3">
+                  <Label className="text-sm font-medium text-foreground">{t('profile.language')}</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => setLanguage('en')}
+                      className={`flex items-center justify-center gap-2 p-3 rounded-lg border-2 transition-colors ${
+                        language === 'en' 
+                          ? 'border-primary bg-primary/10' 
+                          : 'border-border hover:border-border/80'
+                      }`}
+                    >
+                      <Languages className="w-4 h-4" />
+                      <span className="text-sm font-medium">English</span>
+                    </button>
+                    <button
+                      onClick={() => setLanguage('fr')}
+                      className={`flex items-center justify-center gap-2 p-3 rounded-lg border-2 transition-colors ${
+                        language === 'fr' 
+                          ? 'border-primary bg-primary/10' 
+                          : 'border-border hover:border-border/80'
+                      }`}
+                    >
+                      <Languages className="w-4 h-4" />
+                      <span className="text-sm font-medium">Français</span>
+                    </button>
+                  </div>
+                </div>
                 
                 {/* Theme Selection */}
                 <div className="space-y-3">
-                  <Label className="text-sm font-medium text-foreground">Theme</Label>
+                  <Label className="text-sm font-medium text-foreground">{t('profile.theme')}</Label>
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       onClick={() => setTheme('light')}
@@ -303,7 +334,7 @@ export default function Profile() {
                       }`}
                     >
                       <Sun className="w-5 h-5" />
-                      <span className="text-xs font-medium">Light</span>
+                      <span className="text-xs font-medium">{t('profile.light')}</span>
                     </button>
                     <button
                       onClick={() => setTheme('dark')}
@@ -314,7 +345,7 @@ export default function Profile() {
                       }`}
                     >
                       <Moon className="w-5 h-5" />
-                      <span className="text-xs font-medium">Dark</span>
+                      <span className="text-xs font-medium">{t('profile.dark')}</span>
                     </button>
                     <button
                       onClick={() => setTheme('system')}
@@ -325,7 +356,7 @@ export default function Profile() {
                       }`}
                     >
                       <Monitor className="w-5 h-5" />
-                      <span className="text-xs font-medium">System</span>
+                      <span className="text-xs font-medium">{t('profile.system')}</span>
                     </button>
                   </div>
                 </div>
@@ -335,7 +366,7 @@ export default function Profile() {
 
               {/* App Preferences */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-foreground">App Preferences</h3>
+                <h3 className="text-lg font-semibold text-foreground">{t('profile.appPreferences')}</h3>
                 
                 <div className="space-y-4">
                   {/* Notifications */}
@@ -343,8 +374,8 @@ export default function Profile() {
                     <div className="flex items-center space-x-3">
                       <Bell className="w-5 h-5 text-muted-foreground" />
                       <div>
-                        <Label className="text-sm font-medium text-foreground">Push Notifications</Label>
-                        <p className="text-xs text-muted-foreground">Get alerts for scan results and updates</p>
+                        <Label className="text-sm font-medium text-foreground">{t('profile.notifications')}</Label>
+                        <p className="text-xs text-muted-foreground">{t('profile.notificationDesc')}</p>
                       </div>
                     </div>
                     <Switch 
@@ -358,8 +389,8 @@ export default function Profile() {
                     <div className="flex items-center space-x-3">
                       <Volume2 className="w-5 h-5 text-muted-foreground" />
                       <div>
-                        <Label className="text-sm font-medium text-foreground">Sound Effects</Label>
-                        <p className="text-xs text-muted-foreground">Audio feedback for actions and scans</p>
+                        <Label className="text-sm font-medium text-foreground">{t('profile.soundEffects')}</Label>
+                        <p className="text-xs text-muted-foreground">{t('profile.soundDesc')}</p>
                       </div>
                     </div>
                     <Switch 
@@ -373,8 +404,8 @@ export default function Profile() {
                     <div className="flex items-center space-x-3">
                       <Scan className="w-5 h-5 text-muted-foreground" />
                       <div>
-                        <Label className="text-sm font-medium text-foreground">Auto-Focus Scanning</Label>
-                        <p className="text-xs text-muted-foreground">Automatically scan when object is detected</p>
+                        <Label className="text-sm font-medium text-foreground">{t('profile.autoScan')}</Label>
+                        <p className="text-xs text-muted-foreground">{t('profile.autoScanDesc')}</p>
                       </div>
                     </div>
                     <Switch 
@@ -388,8 +419,8 @@ export default function Profile() {
                     <div className="flex items-center space-x-3">
                       <Eye className="w-5 h-5 text-muted-foreground" />
                       <div>
-                        <Label className="text-sm font-medium text-foreground">High Quality Images</Label>
-                        <p className="text-xs text-muted-foreground">Better image quality, uses more data</p>
+                        <Label className="text-sm font-medium text-foreground">{t('profile.highQuality')}</Label>
+                        <p className="text-xs text-muted-foreground">{t('profile.highQualityDesc')}</p>
                       </div>
                     </div>
                     <Switch 
@@ -404,7 +435,7 @@ export default function Profile() {
 
               {/* Account Information */}
               <div className="space-y-3">
-                <h3 className="text-lg font-semibold text-foreground">Account</h3>
+                <h3 className="text-lg font-semibold text-foreground">{t('profile.account')}</h3>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Subscription:</span>
@@ -433,7 +464,7 @@ export default function Profile() {
 
               {/* App Information */}
               <div className="space-y-2 text-sm">
-                <h3 className="text-lg font-semibold text-foreground">About</h3>
+                <h3 className="text-lg font-semibold text-foreground">{t('profile.about')}</h3>
                 <div className="space-y-1 text-muted-foreground">
                   <p>AssemblrAI v1.0.0</p>
                   <p className="font-medium">
