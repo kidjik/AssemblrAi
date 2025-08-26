@@ -26,13 +26,14 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 - **Business Rationale**: Manufacturers need unlimited scanning for product analysis and video creation
 - **Implementation**: Role-based bypass in AI identification function with proper logging
 
-## Recent Updates - Copyright Protection Complete
+## Recent Updates - French Language Compliance (Bill 96)
 **Date: August 26, 2025**
-- ✅ **Copyright Protection Implemented**: Removed all 10 YouTube videos from database to prevent copyright infringement
-- ✅ **Database Schema Updated**: Made video_url field nullable for future flexibility
-- ✅ **Frontend Protection**: Video player handles missing videos gracefully with user-friendly messaging
-- ✅ **Safe Placeholder System**: Replaced YouTube URLs with copyright-safe placeholder references
-- ✅ **Legal Risk Reduced**: Application now copyright-compliant for production deployment
+- ✅ **Legal Documentation Updated**: Comprehensive Terms of Service implemented with Quebec consumer protections
+- ✅ **French Language Support**: French Terms of Service (Conditions d'utilisation) created for Bill 96 compliance
+- ✅ **Language Infrastructure**: Language selector component and translation system implemented
+- ✅ **Quebec Detection**: Auto-detection for Quebec users with French as default language
+- ✅ **Bilingual Legal Pages**: Both English and French versions of legal documentation available
+- ✅ **Copyright Protection Complete**: All YouTube videos removed, application copyright-compliant
 
 **Previous Updates - AI Scanner & Median.co Integration**
 - ✅ **AI Scanner Fully Operational**: Fixed image format detection and validation issues

@@ -8,6 +8,8 @@ import { LoginForm } from "@/components/auth/login-form";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 import { useLocation } from "wouter";
 import assemblrLogoPath from "@assets/generated_images/Purple_blue_gradient_AI_logo_8d7862ff.png";
+import Bill96Banner from "@/components/bill96-banner";
+import LanguageSelector from "@/components/language-selector";
 
 
 export default function Landing() {
@@ -31,6 +33,7 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 overflow-x-hidden">
+      <Bill96Banner />
       <div className="container mx-auto px-3 py-4 max-w-sm">
         {/* Header */}
         <div className="text-center mb-6">

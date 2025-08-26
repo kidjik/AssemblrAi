@@ -14,6 +14,7 @@ import Profile from "@/pages/profile";
 import CopyrightPolicy from "@/pages/copyright-policy";
 import TermsOfService from "@/pages/terms-of-service";
 import PrivacyPolicy from "@/pages/privacy-policy";
+import ConditionsUtilisation from "@/pages/conditions-utilisation";
 import AllCategories from "@/pages/all-categories";
 import AdminScanAnalytics from "@/pages/admin-scan-analytics";
 import { AdminLogin } from "@/pages/admin-login";
@@ -27,6 +28,7 @@ import ResetPassword from "@/pages/reset-password";
 
 import BottomNav from "@/components/bottom-nav";
 import { ThemeProvider } from "@/hooks/useTheme";
+import { LanguageProvider } from "@/hooks/useLanguage";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -65,6 +67,7 @@ function Router() {
         <Route path="/copyright-policy" component={CopyrightPolicy} />
         <Route path="/terms-of-service" component={TermsOfService} />
         <Route path="/privacy-policy" component={PrivacyPolicy} />
+        <Route path="/conditions-utilisation" component={ConditionsUtilisation} />
         <Route path="/all-categories">
           {() => <AllCategories onBack={() => window.history.back()} onCategorySelect={(cat) => window.location.href = `/categories?category=${cat}`} />}
         </Route>
@@ -89,12 +92,14 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="system" storageKey="assemblr-ui-theme">
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
-      </ThemeProvider>
+      <LanguageProvider>
+        <ThemeProvider defaultTheme="system" storageKey="assemblr-ui-theme">
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </ThemeProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }
