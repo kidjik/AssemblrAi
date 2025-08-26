@@ -213,7 +213,7 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
               
               <div className="flex flex-col gap-3 w-full max-w-xs">
                 <Button
-                  onClick={() => window.open(product.videoUrl, '_blank')}
+                  onClick={() => product.videoUrl && window.open(product.videoUrl, '_blank')}
                   className="bg-red-600 hover:bg-red-700 text-white py-3 text-lg font-medium"
                   size="lg"
                 >
@@ -314,7 +314,7 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
                   <h3 className="text-xl font-semibold mb-2">Video Temporarily Unavailable</h3>
                   <p className="text-gray-300 mb-4 text-center">The video file may not be available in the deployed environment.</p>
                   <Button
-                    onClick={() => window.open(product.videoUrl, '_blank')}
+                    onClick={() => product.videoUrl && window.open(product.videoUrl, '_blank')}
                     className="bg-blue-600 hover:bg-blue-700 text-white"
                     size="lg"
                   >
