@@ -512,25 +512,23 @@ export default function Profile() {
                 <h3 className="text-lg font-semibold text-foreground">{t('profile.account')}</h3>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Subscription:</span>
-                    <span className="text-foreground capitalize">
-                      {user?.subscriptionTier || 'Free'}
+                    <span className="text-muted-foreground">Email:</span>
+                    <span className="text-foreground">
+                      {user?.email || 'Not provided'}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">AI Scans Used:</span>
-                    <span className="text-foreground">
-                      {user?.aiScansUsed || 0} / {user?.aiScansLimit || 5}
+                    <span className="text-muted-foreground">Role:</span>
+                    <span className="text-foreground capitalize">
+                      {user?.role || 'User'}
                     </span>
                   </div>
-                  {user?.scanAddOnsRemaining && user.scanAddOnsRemaining > 0 && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Bonus Scans:</span>
-                      <span className="text-foreground">
-                        {user.scanAddOnsRemaining}
-                      </span>
-                    </div>
-                  )}
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Auth Provider:</span>
+                    <span className="text-foreground capitalize">
+                      {user?.authProvider || 'Local'}
+                    </span>
+                  </div>
                 </div>
               </div>
 
