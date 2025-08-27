@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Eye, EyeOff, Mail, Lock, LogIn } from "lucide-react";
 import type { LoginData } from "@shared/schema";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface LoginFormProps {
   onSuccess?: (data: { user: any; token: string }) => void;
@@ -16,6 +17,7 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassword }: LoginFormProps) {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState<LoginData>({
     email: "",
     password: "",
@@ -34,8 +36,8 @@ export function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassword }: L
       localStorage.setItem("user", JSON.stringify(data.user));
       
       toast({
-        title: "Welcome back!",
-        description: "You've been signed in successfully.",
+        title: t('auth.welcomeBack'),
+        description: t('auth.signInSuccess'),
       });
       
       // Redirect to main app
@@ -47,8 +49,8 @@ export function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassword }: L
     },
     onError: (error: Error) => {
       toast({
-        title: "Sign in failed",
-        description: error.message || "Invalid email or password. Please try again.",
+        title: t('auth.signInFailed'),
+        description: error.message || t('auth.invalidCredentials'),
         variant: "destructive",
       });
     },
@@ -68,15 +70,15 @@ export function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassword }: L
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
+        <CardTitle className="text-2xl font-bold">{t('auth.welcomeBack')}</CardTitle>
         <CardDescription>
-          Sign in to your AssemblrAI account to access app features
+          {t('auth.signInDescription')}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t('auth.email')}</Label>
             <div className="relative">
               <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
@@ -92,7 +94,7 @@ export function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassword }: L
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t('auth.password')}</Label>
             <div className="relative">
               <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
@@ -128,12 +130,12 @@ export function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassword }: L
             {loginMutation.isPending ? (
               <>
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-r-transparent mr-2" />
-                Signing In...
+                {t('auth.signingIn')}
               </>
             ) : (
               <>
                 <LogIn className="h-4 w-4 mr-2" />
-                Sign In
+                {t('auth.signIn')}
               </>
             )}
           </Button>
@@ -145,17 +147,17 @@ export function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassword }: L
               className="text-sm text-muted-foreground underline-offset-4"
               onClick={onForgotPassword}
             >
-              Forgot your password?
+              {t('auth.forgotPassword')}
             </Button>
             <p className="text-sm text-muted-foreground">
-              Don't have an account?{" "}
+              {t('auth.dontHaveAccount')}{" "}
               <Button
                 type="button"
                 variant="link"
                 className="p-0 h-auto font-normal"
                 onClick={onSwitchToRegister}
               >
-                Create one
+                {t('auth.createOne')}
               </Button>
             </p>
           </div>
