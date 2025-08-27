@@ -141,23 +141,23 @@ export default function Landing() {
               <div className="w-10 h-10 bg-gradient-to-r from-purple-100 to-blue-100 rounded-lg flex items-center justify-center mx-auto mb-2">
                 <Zap className="w-5 h-5 text-purple-600" />
               </div>
-              <h3 className="font-bold text-gray-900 text-sm">AI-Powered Product Discovery</h3>
+              <h3 className="font-bold text-gray-900 text-sm">{t('landing.aiPoweredDiscovery')}</h3>
             </div>
             
             <div className="space-y-2 text-xs text-gray-700">
               <div className="bg-purple-50 rounded-lg p-2.5">
-                <p className="font-medium text-purple-800 mb-1">💜 "I love that coffee table!"</p>
-                <p className="text-purple-700">Scan it → Find where to buy → Get assembly videos → Build it at home</p>
+                <p className="font-medium text-purple-800 mb-1">💜 {t('landing.scenario1.title')}</p>
+                <p className="text-purple-700">{t('landing.scenario1.description')}</p>
               </div>
               
               <div className="bg-blue-50 rounded-lg p-2.5">
-                <p className="font-medium text-blue-800 mb-1">🏡 House flipping made easy</p>
-                <p className="text-blue-700">Scan furniture at staged homes → Source identical pieces → DIY assembly to save costs</p>
+                <p className="font-medium text-blue-800 mb-1">🏡 {t('landing.scenario2.title')}</p>
+                <p className="text-blue-700">{t('landing.scenario2.description')}</p>
               </div>
               
               <div className="bg-green-50 rounded-lg p-2.5">
-                <p className="font-medium text-green-800 mb-1">🛠️ "These paper instructions are impossible!"</p>
-                <p className="text-green-700">Scan any product → Skip confusing diagrams → Watch clear video instructions instead</p>
+                <p className="font-medium text-green-800 mb-1">🛠️ {t('landing.scenario3.title')}</p>
+                <p className="text-green-700">{t('landing.scenario3.description')}</p>
               </div>
             </div>
           </CardContent>
@@ -168,7 +168,7 @@ export default function Landing() {
           <CardHeader className="text-center pb-3">
             <CardTitle className="text-lg">{t('landing.getStarted')}</CardTitle>
             <CardDescription className="text-gray-600 text-sm">
-              {t('auth.welcomeBack')}
+              {t('landing.chooseMethod')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -183,7 +183,7 @@ export default function Landing() {
                   size="sm"
                 >
                   <Mail className="w-4 h-4 mr-2" />
-                  Sign In with Email
+                  {t('landing.signInEmail')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-md">
@@ -212,7 +212,7 @@ export default function Landing() {
               className="w-full border-blue-200 hover:bg-blue-50 text-blue-700 py-2.5 text-sm"
               size="sm"
             >
-              Sign In with Replit
+              {t('landing.signInReplit')}
             </Button>
             
 
@@ -227,25 +227,25 @@ export default function Landing() {
               size="sm"
             >
               <ArrowRight className="w-4 h-4 mr-2" />
-              Continue as Guest
+              {t('landing.continueGuest')}
             </Button>
             
             <div className="bg-gray-50 rounded-lg p-3">
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <p className="font-medium text-gray-700 mb-1">Guest:</p>
+                  <p className="font-medium text-gray-700 mb-1">{t('landing.guest')}</p>
                   <ul className="text-gray-600 space-y-0.5">
-                    <li>• Browse Videos</li>
-                    <li>• QR Code Scanner</li>
-                    <li>• View Reviews</li>
+                    <li>• {t('landing.browseVideos')}</li>
+                    <li>• {t('landing.qrScanner')}</li>
+                    <li>• {t('landing.viewReviews')}</li>
                   </ul>
                 </div>
                 <div>
-                  <p className="font-medium text-gray-700 mb-1">Account:</p>
+                  <p className="font-medium text-gray-700 mb-1">{t('landing.account')}</p>
                   <ul className="text-gray-600 space-y-0.5">
-                    <li>• AI Product Scanner</li>
-                    <li>• Upload & Share Videos</li>
-                    <li>• Write Reviews</li>
+                    <li>• {t('landing.aiProductScanner')}</li>
+                    <li>• {t('landing.uploadShare')}</li>
+                    <li>• {t('landing.writeReviews')}</li>
                   </ul>
                 </div>
               </div>
@@ -260,10 +260,10 @@ export default function Landing() {
           {/* Beta Disclaimer */}
           <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mb-3">
             <p className="text-orange-800 font-medium text-xs">
-              🚧 AssemblrAi is currently in <strong>Beta Phase</strong>
+              🚧 {t('footer.betaPhase')}
             </p>
             <p className="text-orange-700 text-xs mt-1">
-              We're actively improving features and functionality. Thank you for your patience!
+              {t('footer.betaMessage')}
             </p>
           </div>
           
@@ -305,9 +305,9 @@ export default function Landing() {
           </div>
           
           <div className="flex justify-center space-x-4">
-            <a href="/terms-of-service" className="hover:text-blue-600 hover:underline">Terms of Service</a>
-            <a href="/privacy-policy" className="hover:text-blue-600 hover:underline">Privacy Policy</a>
-            <a href="/copyright-policy" className="hover:text-blue-600 hover:underline">Copyright Policy</a>
+            <a href="/terms-of-service" className="hover:text-blue-600 hover:underline">{t('footer.termsOfService')}</a>
+            <a href="/privacy-policy" className="hover:text-blue-600 hover:underline">{t('footer.privacyPolicy')}</a>
+            <a href="/copyright-policy" className="hover:text-blue-600 hover:underline">{t('footer.copyrightPolicy')}</a>
           </div>
 
         </div>
