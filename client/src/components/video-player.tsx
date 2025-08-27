@@ -4,6 +4,7 @@ import { X, Maximize, Star, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Product } from "@shared/schema";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface VideoPlayerProps {
   isOpen: boolean;
@@ -14,6 +15,7 @@ interface VideoPlayerProps {
 
 export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: VideoPlayerProps) {
   console.log('VideoPlayer component props:', { isOpen, productName: product?.name, productUrl: product?.videoUrl });
+  const { t } = useLanguage();
   const [rating, setRating] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [iframeError, setIframeError] = useState(false);
@@ -155,10 +157,10 @@ export default function VideoPlayer({ isOpen, onClose, product, onReviewOpen }: 
               <svg className="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Video Not Available</h3>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">{t('video.comingSoon')}</h3>
               <p className="text-gray-600 text-sm">
-                Assembly video for this product is currently unavailable.
-                <br />Check the product page or manufacturer website for assembly instructions.
+                {t('video.comingSoonMessage')}
+                <br />{t('video.exampleNote')}
               </p>
             </div>
             <Button onClick={onClose} className="mt-4">Close</Button>

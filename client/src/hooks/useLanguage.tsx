@@ -112,6 +112,11 @@ const translations = {
     'product.tools': 'Tools Required',
     'product.addReview': 'Add Review',
     
+    // Video Player
+    'video.comingSoon': 'Coming Soon',
+    'video.comingSoonMessage': 'AssemblrAI and community assembly videos coming soon!',
+    'video.exampleNote': 'These are just examples. Check the product page or manufacturer website for current assembly instructions.',
+    
     // Categories
     'category.furniture': 'Furniture',
     'category.electronics': 'Electronics',
@@ -445,6 +450,11 @@ const translations = {
     'product.timeRequired': 'Temps d\'assemblage',
     'product.tools': 'Outils requis',
     'product.addReview': 'Ajouter un avis',
+    
+    // Video Player
+    'video.comingSoon': 'Bientôt disponible',
+    'video.comingSoonMessage': 'Vidéos d\'assemblage AssemblrAI et communauté bientôt disponibles!',
+    'video.exampleNote': 'Ces exemples sont temporaires. Consultez la page produit ou le site du fabricant pour les instructions d\'assemblage actuelles.',
     
     // Categories
     'category.furniture': 'Mobilier',
