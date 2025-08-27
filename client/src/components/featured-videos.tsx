@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Play, Star } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Product } from "@shared/schema";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface FeaturedVideosProps {
   onProductSelect: (product: Product) => void;
@@ -15,6 +16,7 @@ const DIFFICULTY_COLORS = {
 };
 
 export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedVideosProps) {
+  const { t } = useLanguage();
   const { data: products = [], isLoading } = useQuery({
     queryKey: ["/api/products"],
     queryFn: async () => {
@@ -78,7 +80,7 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
     return (
       <section className="container-safe pb-8">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold text-foreground tracking-tight">Popular Instructions</h2>
+          <h2 className="text-xl font-bold text-foreground tracking-tight">{t('home.popularInstructions')}</h2>
         </div>
         <div className="space-y-4">
           {[...Array(2)].map((_, i) => (
@@ -98,7 +100,7 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
   return (
     <section className="container-safe pb-8">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-foreground tracking-tight">Popular Instructions</h2>
+        <h2 className="text-xl font-bold text-foreground tracking-tight">{t('home.popularInstructions')}</h2>
         <button 
           className="text-app-primary text-sm font-semibold hover:text-app-primary/80 transition-colors"
           onClick={() => {
@@ -112,7 +114,7 @@ export default function FeaturedVideos({ onProductSelect, onViewAll }: FeaturedV
             }
           }}
         >
-          View All
+{t('button.viewAll')}
         </button>
       </div>
       

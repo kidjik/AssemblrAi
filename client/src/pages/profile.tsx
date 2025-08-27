@@ -212,7 +212,7 @@ export default function Profile() {
                 <Link href="/super-admin">
                   <button className="w-full p-4 flex items-center space-x-3 hover:bg-purple-50 transition-colors">
                     <Crown className="w-5 h-5 text-purple-600" />
-                    <span className="text-purple-600 font-medium">Super Admin Portal</span>
+                    <span className="text-purple-600 font-medium">{t('profile.superAdminPortal')}</span>
                   </button>
                 </Link>
               )}
@@ -222,7 +222,7 @@ export default function Profile() {
                 <Link href="/admin/scan-analytics">
                   <button className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors">
                     <BarChart3 className="w-5 h-5 text-app-medium" />
-                    <span className="text-foreground font-medium">AI Scan Analytics</span>
+                    <span className="text-foreground font-medium">{t('profile.aiScanAnalytics')}</span>
                   </button>
                 </Link>
               )}
@@ -232,7 +232,7 @@ export default function Profile() {
                 <Link href="/manufacturer">
                   <button className="w-full p-4 flex items-center space-x-3 hover:bg-blue-50 transition-colors">
                     <Building2 className="w-5 h-5 text-blue-600" />
-                    <span className="text-blue-600 font-medium">Manufacturer Portal</span>
+                    <span className="text-blue-600 font-medium">{t('profile.manufacturerPortal')}</span>
                   </button>
                 </Link>
               )}
@@ -241,14 +241,14 @@ export default function Profile() {
                 className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors"
               >
                 <Settings className="w-5 h-5 text-app-medium" />
-                <span className="text-foreground font-medium">Settings</span>
+                <span className="text-foreground font-medium">{t('profile.settings')}</span>
               </button>
               <button 
                 onClick={() => setShowHelp(true)}
                 className="w-full p-4 flex items-center space-x-3 hover:bg-gray-50 transition-colors"
               >
                 <HelpCircle className="w-5 h-5 text-app-medium" />
-                <span className="text-foreground font-medium">Help & Support</span>
+                <span className="text-foreground font-medium">{t('profile.helpSupport')}</span>
               </button>
               
 
@@ -258,7 +258,7 @@ export default function Profile() {
                 className="w-full p-4 flex items-center space-x-3 hover:bg-red-50 transition-colors text-red-600"
               >
                 <LogOut className="w-5 h-5" />
-                <span className="font-medium">Sign Out</span>
+                <span className="font-medium">{t('profile.signOut')}</span>
               </button>
             </div>
           </CardContent>

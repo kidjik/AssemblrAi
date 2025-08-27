@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Review } from "@shared/schema";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface EnrichedReview extends Review {
   productName: string;
@@ -21,6 +22,7 @@ const DIFFICULTY_COLORS = {
 };
 
 export default function RecentReviews() {
+  const { t } = useLanguage();
   const [selectedReview, setSelectedReview] = useState<EnrichedReview | null>(null);
   const { data: reviews = [], isLoading } = useQuery({
     queryKey: ["/api/reviews", "recent"],
@@ -58,7 +60,7 @@ export default function RecentReviews() {
   if (isLoading) {
     return (
       <section className="container-safe pb-8">
-        <h2 className="text-xl font-bold text-app-dark mb-6 tracking-tight">Recent Reviews</h2>
+        <h2 className="text-xl font-bold text-app-dark mb-6 tracking-tight">{t('home.recentReviews')}</h2>
         <div className="space-y-4">
           {[...Array(3)].map((_, i) => (
             <div key={i} className="card-elevated p-5 animate-pulse">
@@ -79,7 +81,7 @@ export default function RecentReviews() {
 
   return (
     <section className="container-safe pb-8">
-      <h2 className="text-xl font-bold text-app-dark mb-6 tracking-tight">Recent Reviews</h2>
+      <h2 className="text-xl font-bold text-app-dark mb-6 tracking-tight">{t('home.recentReviews')}</h2>
       
       <div className="space-y-4">
         {reviews.slice(0, 3).map((review, index) => (
