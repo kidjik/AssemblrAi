@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/hooks/useLanguage";
 import { InsertProduct, ROOM_CATEGORIES } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -29,6 +30,7 @@ const CATEGORY_OPTIONS = ROOM_CATEGORIES.map(category => ({
 }));
 
 export default function ManufacturerPanel({ isOpen, onClose, initialTab = "upload" }: ManufacturerPanelProps) {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"upload" | "browse">(initialTab);
   const [productName, setProductName] = useState("");
   const [brand, setBrand] = useState("");
@@ -199,10 +201,10 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
         <DialogHeader className="pb-2 flex-shrink-0">
           <DialogTitle className="text-base sm:text-xl flex items-center gap-2">
             <Store className="h-4 w-4 sm:h-5 sm:w-5" />
-            <span className="truncate">Business Portal</span>
+            <span className="truncate">{t('business.title')}</span>
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm">
-            Share assembly videos and explore products from our retail partners
+            {t('business.description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -215,8 +217,8 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
             className="flex-1 text-xs sm:text-sm h-7 sm:h-9 px-2 sm:px-3"
           >
             <Upload className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-            <span className="hidden sm:inline">Upload Video</span>
-            <span className="sm:hidden">Upload</span>
+            <span className="hidden sm:inline">{t('business.shareVideo')}</span>
+            <span className="sm:hidden">{t('business.upload')}</span>
           </Button>
           <Button
             variant={activeTab === "browse" ? "default" : "ghost"}
@@ -225,8 +227,8 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
             className="flex-1 text-xs sm:text-sm h-7 sm:h-9 px-2 sm:px-3"
           >
             <Store className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
-            <span className="hidden sm:inline">Browse Products</span>
-            <span className="sm:hidden">Browse</span>
+            <span className="hidden sm:inline">{t('retailer.browseRetailers')}</span>
+            <span className="sm:hidden">{t('business.browse')}</span>
           </Button>
         </div>
 
@@ -271,14 +273,14 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                 <div className="space-y-2 sm:space-y-3">
                   <Card>
                     <CardContent className="p-3 sm:p-4 space-y-2 sm:space-y-3">
-                      <h3 className="font-semibold text-app-dark mb-2 text-sm sm:text-base">Share Assembly Video</h3>
+                      <h3 className="font-semibold text-app-dark mb-2 text-sm sm:text-base">{t('business.shareVideo')}</h3>
                       
                       <CopyrightNotice context="upload" />
                       
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                         <div>
                           <label className="block text-xs sm:text-sm font-medium text-app-dark mb-1">
-                            Product Name *
+                            {t('business.productName')} *
                           </label>
                           <Input
                             value={productName}
@@ -290,7 +292,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                         
                         <div>
                           <label className="block text-xs sm:text-sm font-medium text-app-dark mb-1">
-                            Brand *
+                            {t('business.brand')} *
                           </label>
                           <Input
                             value={brand}
@@ -303,11 +305,11 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                       
                       <div>
                         <label className="block text-xs sm:text-sm font-medium text-app-dark mb-1">
-                          Room Category *
+                          {t('business.roomCategory')} *
                         </label>
                         <Select value={category} onValueChange={setCategory}>
                           <SelectTrigger className="focus:ring-app-primary focus:border-app-primary h-8 sm:h-10 text-xs sm:text-sm">
-                            <SelectValue placeholder="Select category" />
+                            <SelectValue placeholder={t('business.selectCategory')} />
                           </SelectTrigger>
                           <SelectContent>
                             {CATEGORY_OPTIONS.map((option) => (
@@ -321,7 +323,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                       
                       <div>
                         <label className="block text-xs font-medium text-app-dark mb-2">
-                          Assembly Video *
+                          {t('business.assemblyVideo')} *
                         </label>
                         
                         <div className="flex space-x-1 mb-2">
@@ -332,7 +334,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                             onClick={() => setVideoUploadMode("url")}
                             className="flex-1 text-xs h-6"
                           >
-                            YouTube URL
+{t('business.youtubeUrl')}
                           </Button>
                           <Button
                             type="button"
@@ -341,7 +343,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                             onClick={() => setVideoUploadMode("file")}
                             className="flex-1 text-xs h-6"
                           >
-                            Upload File
+{t('business.uploadFile')}
                           </Button>
                         </div>
 

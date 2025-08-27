@@ -769,10 +769,10 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         <DialogHeader>
           <DialogTitle className="text-app-dark flex items-center gap-2">
             <Search className="w-5 h-5" />
-            AI Product Scanner
+            {t('aiScanner.title')}
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
-            Take a photo of furniture, appliances, home products, or QR codes to find assembly videos and purchase options
+            {t('aiScanner.description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -781,7 +781,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
             <div className="space-y-4">
               <div className="text-center space-y-3">
                 <p className="text-sm text-app-medium">
-                  Take a photo of furniture, appliances, home products, or QR codes to find assembly videos and purchase options
+                  {t('aiScanner.description')}
                 </p>
                 
                 {/* Location Status Display */}
@@ -848,13 +848,13 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                 </div>
                 
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-left">
-                  <h4 className="font-medium text-blue-900 text-sm mb-2">📸 For Best Results:</h4>
+                  <h4 className="font-medium text-blue-900 text-sm mb-2">📸 {t('aiScanner.forBestResults')}</h4>
                   <ul className="text-xs text-blue-800 space-y-1">
-                    <li>• <strong>Good lighting</strong> - Use natural light or bright indoor lighting</li>
-                    <li>• <strong>Hold steady</strong> - Keep camera stable to avoid blurry images</li>
-                    <li>• <strong>Fill the frame</strong> - Make sure the item takes up most of the photo</li>
-                    <li>• <strong>Product tags/stickers</strong> - Look under seats, on the back, or bottom</li>
-                    <li>• <strong>Brand logos</strong> - Check for any visible brand markings</li>
+                    <li>• <strong>{t('aiScanner.goodLighting').split(' - ')[0]}</strong> - {t('aiScanner.goodLighting').split(' - ')[1]}</li>
+                    <li>• <strong>{t('aiScanner.holdSteady').split(' - ')[0]}</strong> - {t('aiScanner.holdSteady').split(' - ')[1]}</li>
+                    <li>• <strong>{t('aiScanner.fillFrame').split(' - ')[0]}</strong> - {t('aiScanner.fillFrame').split(' - ')[1]}</li>
+                    <li>• <strong>{t('aiScanner.productTags').split(' - ')[0]}</strong> - {t('aiScanner.productTags').split(' - ')[1]}</li>
+                    <li>• <strong>{t('aiScanner.brandLogos').split(' - ')[0]}</strong> - {t('aiScanner.brandLogos').split(' - ')[1]}</li>
                     {locationError && locationError.includes('denied') && (
                       <li>• <strong>Enable location</strong> - Click the lock icon in your browser's address bar to allow location for local store results</li>
                     )}
@@ -870,7 +870,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                   type="button"
                 >
                   <Upload className="w-6 h-6" />
-                  <span className="text-sm">Choose Image</span>
+                  <span className="text-sm">{t('aiScanner.chooseImage')}</span>
                 </Button>
                 
                 <Button
@@ -880,7 +880,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                   type="button"
                 >
                   <Camera className="w-6 h-6" />
-                  <span className="text-sm">Take Photo</span>
+                  <span className="text-sm">{t('aiScanner.takePhoto')}</span>
                 </Button>
               </div>
 
