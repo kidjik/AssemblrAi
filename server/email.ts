@@ -26,8 +26,10 @@ interface PasswordResetEmailOptions {
 export async function sendEmail(options: EmailOptions): Promise<boolean> {
   console.log('🔧 SendGrid Configuration Check:');
   console.log('  API Key exists:', !!process.env.SENDGRID_API_KEY);
+  console.log('  API Key first 10 chars:', process.env.SENDGRID_API_KEY?.substring(0, 10));
   console.log('  From email exists:', !!process.env.SENDGRID_FROM_EMAIL);
   console.log('  From email value:', process.env.SENDGRID_FROM_EMAIL);
+  console.log('  Recipient:', options.to);
 
   if (!process.env.SENDGRID_API_KEY) {
     console.log('📧 Email would be sent to:', options.to);
