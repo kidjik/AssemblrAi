@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Eye, EyeOff, User, Mail, Lock, UserPlus } from "lucide-react";
 import type { RegisterData } from "@shared/schema";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface RegisterFormProps {
   onSuccess?: (data: { user: any; token: string }) => void;
