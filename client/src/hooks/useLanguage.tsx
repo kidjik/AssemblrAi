@@ -160,7 +160,30 @@ const translations = {
     'bill96.notice': 'This app complies with Quebec\'s French Language Charter (Bill 96)',
     'bill96.switchToFrench': 'Passer au français',
     
-    // Scanner interface
+    // Landing page
+    'landing.withAssemblrAI': 'with AssemblrAI',
+    'landing.aboutTitle': 'About AssemblrAI',
+    'landing.aboutDescription1': 'AssemblrAI is an innovative mobile app that uses advanced AI scanning through your phone\'s camera to identify household goods. Whether it\'s furniture, appliances, or fixtures, the app can recognize the item, provide links to where you can purchase it, and most importantly, provide step-by-step video instructions for assembly or installation.',
+    'landing.aboutDescription2': 'It\'s designed for anyone looking to simplify home decorating, renovations, or just needs a hand building new furniture, embodying the slogan: "Scan. Shop. Build."',
+    'landing.perfectFor': 'Perfect For:',
+    'landing.homeBuilders.title': 'Home Builders & Renovators:',
+    'landing.homeBuilders.description': 'Scan furniture at showrooms, get purchase links and assembly videos',
+    'landing.productDiscovery.title': 'Product Discovery:',
+    'landing.productDiscovery.description': 'Love something at a friend\'s house? Scan it, buy the same piece, build it yourself',
+    'landing.designers.title': 'Designers & House Flippers:',
+    'landing.designers.description': 'Instantly identify and source any furniture, appliance, or even fixtures',
+    'landing.diyEnthusiasts.title': 'DIY Enthusiasts:',
+    'landing.diyEnthusiasts.description': 'Skip confusing paper instructions with clear video tutorials',
+    'landing.howItWorks': 'How It Works',
+    'landing.scan.title': '1. Scan',
+    'landing.scan.description': 'Take a photo of any furniture or home product',
+    'landing.shop.title': '2. Shop',
+    'landing.shop.description': 'Get purchase links from major retailers',
+    'landing.build.title': '3. Build',
+    'landing.build.description': 'Follow step-by-step video assembly guides',
+    'landing.getStarted': 'Get Started',
+    
+    // Scanner interface (removed duplicates)
     'scanner.title': 'AI Product Scanner',
     'scanner.uploadPhoto': 'Upload Photo',
     'scanner.scanWithCamera': 'Scan with Camera',
@@ -399,6 +422,29 @@ const translations = {
     // Bill 96 compliance notice
     'bill96.notice': 'Cette application respecte la Charte de la langue française du Québec (Loi 96)',
     'bill96.switchToFrench': 'Switch to English',
+    
+    // Landing page
+    'landing.withAssemblrAI': 'avec AssemblrAI',
+    'landing.aboutTitle': 'À propos d\'AssemblrAI',
+    'landing.aboutDescription1': 'AssemblrAI est une application mobile innovante qui utilise la numérisation IA avancée par l\'appareil photo de votre téléphone pour identifier les articles ménagers. Qu\'il s\'agisse de meubles, d\'électroménagers ou d\'accessoires, l\'application peut reconnaître l\'article, fournir des liens d\'achat et surtout, offrir des instructions vidéo étape par étape pour l\'assemblage ou l\'installation.',
+    'landing.aboutDescription2': 'Elle est conçue pour quiconque cherche à simplifier la décoration intérieure, les rénovations, ou a simplement besoin d\'aide pour assembler de nouveaux meubles, incarnant le slogan : "Scanner. Acheter. Construire."',
+    'landing.perfectFor': 'Parfait pour :',
+    'landing.homeBuilders.title': 'Constructeurs et rénovateurs :',
+    'landing.homeBuilders.description': 'Scannez les meubles en magasin, obtenez des liens d\'achat et des vidéos d\'assemblage',
+    'landing.productDiscovery.title': 'Découverte de produits :',
+    'landing.productDiscovery.description': 'Vous aimez quelque chose chez un ami ? Scannez-le, achetez le même article, assemblez-le vous-même',
+    'landing.designers.title': 'Designers et rénovateurs :',
+    'landing.designers.description': 'Identifiez et sourcez instantanément tout meuble, électroménager ou accessoire',
+    'landing.diyEnthusiasts.title': 'Passionnés de bricolage :',
+    'landing.diyEnthusiasts.description': 'Évitez les instructions papier confuses avec des tutoriels vidéo clairs',
+    'landing.howItWorks': 'Comment ça marche',
+    'landing.scan.title': '1. Scanner',
+    'landing.scan.description': 'Prenez une photo de n\'importe quel meuble ou produit domestique',
+    'landing.shop.title': '2. Acheter',
+    'landing.shop.description': 'Obtenez des liens d\'achat des grands détaillants',
+    'landing.build.title': '3. Construire',
+    'landing.build.description': 'Suivez les guides vidéo d\'assemblage étape par étape',
+    'landing.getStarted': 'Commencer',
     
     // Scanner interface
     'scanner.title': 'Scanner de produits IA',
