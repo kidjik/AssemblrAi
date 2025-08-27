@@ -406,8 +406,8 @@ export default function Home() {
           {/* QR Scanner */}
           <div className="gradient-primary rounded-xl p-3 text-white shadow-sm animate-fade-in-up">
             <QrCode className="w-6 h-6 mb-2" />
-            <h3 className="font-bold text-xs mb-1">{t('home.scanQr')}</h3>
-            <p className="text-blue-100 text-xs mb-2 leading-relaxed">
+            <h3 className="font-bold text-xs mb-1 truncate">{t('home.scanQr')}</h3>
+            <p className="text-blue-100 text-xs mb-2 leading-relaxed line-clamp-2">
               {t('home.quickAccess')}
             </p>
             <Button
@@ -426,8 +426,8 @@ export default function Home() {
             style={{ animationDelay: "0.05s" }}
           >
             <Camera className="w-6 h-6 mb-2" />
-            <h3 className="font-bold text-xs mb-1">{t('home.aiScan')}</h3>
-            <p className="text-purple-100 text-xs mb-2 leading-relaxed">
+            <h3 className="font-bold text-xs mb-1 truncate">{t('home.aiScan')}</h3>
+            <p className="text-purple-100 text-xs mb-2 leading-relaxed line-clamp-2">
               {t('home.smartScanning')}
             </p>
             <Button
@@ -455,8 +455,8 @@ export default function Home() {
             style={{ animationDelay: "0.1s" }}
           >
             <Upload className="w-6 h-6 mb-2" />
-            <h3 className="font-bold text-xs mb-1">{t('home.share')}</h3>
-            <p className="text-green-100 text-xs mb-2 leading-relaxed">
+            <h3 className="font-bold text-xs mb-1 truncate">{t('home.share')}</h3>
+            <p className="text-green-100 text-xs mb-2 leading-relaxed line-clamp-2">
               {t('home.uploadVideo')}
             </p>
             <Button
