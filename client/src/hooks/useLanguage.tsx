@@ -367,9 +367,9 @@ const translations = {
   fr: {
     // Navigation  
     'nav.home': 'Accueil',
-    'nav.categories': 'Catégories',
+    'nav.categories': 'Cat.',
     'nav.scan': 'Scanner',
-    'nav.community': 'Communauté',
+    'nav.community': 'Comm.',
     'nav.profile': 'Profil',
     
     // Legal pages
@@ -423,7 +423,7 @@ const translations = {
     'home.aiScan': 'Scan IA',
     'home.smartScanning': 'Scan intelligent',
     'home.share': 'Partager',
-    'home.uploadVideo': 'Télécharger vidéo',
+    'home.uploadVideo': 'Vidéo',
     'home.premiumContentComingSoon': 'Contenu premium bientôt disponible',
     'home.comingSoon': 'Bientôt disponible',
     'home.premiumDescription': 'Cette section présentera des produits sélectionnés et du contenu sponsorisé de futures collaborations commerciales.',
