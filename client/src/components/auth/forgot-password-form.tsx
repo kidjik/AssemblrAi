@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Mail, ArrowLeft, CheckCircle } from "lucide-react";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface ForgotPasswordFormProps {
   onBackToLogin?: () => void;
@@ -16,23 +17,26 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
   const [email, setEmail] = useState("");
   const [success, setSuccess] = useState(false);
   const { toast } = useToast();
+  const { t, language } = useLanguage();
 
-  const forgotPasswordMutation = useMutation<{ message: string }, Error, { email: string }>({
-    mutationFn: async (data: { email: string }) => {
+  const forgotPasswordMutation = useMutation<{ message: string }, Error, { email: string; language: 'en' | 'fr' }>({
+    mutationFn: async (data: { email: string; language: 'en' | 'fr' }) => {
       const response = await apiRequest("/api/auth/forgot-password", "POST", data);
       return response as { message: string };
     },
     onSuccess: (data) => {
       setSuccess(true);
       toast({
-        title: "Reset link sent",
+        title: t('auth.resetLinkSentTitle'),
         description: data.message,
       });
     },
     onError: (error: Error) => {
       toast({
-        title: "Error",
-        description: error.message || "Failed to send reset link. Please try again.",
+        title: language === 'fr' ? 'Erreur' : 'Error',
+        description: error.message || (language === 'fr' 
+          ? 'Échec de l\'envoi du lien de réinitialisation. Veuillez réessayer.'
+          : 'Failed to send reset link. Please try again.'),
         variant: "destructive",
       });
     },
@@ -42,13 +46,13 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
     e.preventDefault();
     if (!email.trim()) {
       toast({
-        title: "Email required",
-        description: "Please enter your email address.",
+        title: language === 'fr' ? 'Email requis' : 'Email required',
+        description: t('auth.emailRequired'),
         variant: "destructive",
       });
       return;
     }
-    forgotPasswordMutation.mutate({ email: email.trim() });
+    forgotPasswordMutation.mutate({ email: email.trim(), language });
   };
 
   if (success) {
@@ -59,16 +63,19 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
             <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
           </div>
           <CardTitle className="text-2xl font-bold text-green-700 dark:text-green-300">
-            Check Your Email
+            {t('auth.checkEmail')}
           </CardTitle>
           <CardDescription>
-            If an account with that email exists, we've sent you a password reset link.
+            {t('auth.resetLinkSent')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="text-center space-y-4">
             <p className="text-sm text-muted-foreground">
-              Didn't receive the email? Check your spam folder or try again with a different email address.
+              {language === 'fr' 
+                ? "Vous n'avez pas reçu l'email ? Vérifiez votre dossier spam ou réessayez avec une autre adresse email."
+                : "Didn't receive the email? Check your spam folder or try again with a different email address."
+              }
             </p>
             <div className="flex flex-col gap-2">
               <Button
@@ -79,7 +86,7 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
                 }}
                 className="w-full"
               >
-                Try Again
+                {language === 'fr' ? 'Réessayer' : 'Try Again'}
               </Button>
               <Button
                 variant="ghost"
@@ -87,7 +94,7 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
                 className="w-full"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Sign In
+                {t('auth.backToSignIn')}
               </Button>
             </div>
           </div>
@@ -99,15 +106,15 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold">Reset Password</CardTitle>
+        <CardTitle className="text-2xl font-bold">{language === 'fr' ? 'Réinitialiser le mot de passe' : 'Reset Password'}</CardTitle>
         <CardDescription>
-          Enter your email address and we'll send you a link to reset your password.
+          {t('auth.enterEmail')}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="reset-email">Email</Label>
+            <Label htmlFor="reset-email">{t('auth.email')}</Label>
             <div className="relative">
               <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
@@ -130,12 +137,12 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
             {forgotPasswordMutation.isPending ? (
               <>
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-r-transparent mr-2" />
-                Sending Reset Link...
+                {language === 'fr' ? 'Envoi du lien...' : 'Sending Reset Link...'}
               </>
             ) : (
               <>
                 <Mail className="h-4 w-4 mr-2" />
-                Send Reset Link
+                {language === 'fr' ? 'Envoyer le lien de réinitialisation' : 'Send Reset Link'}
               </>
             )}
           </Button>
@@ -148,7 +155,7 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
               onClick={onBackToLogin}
             >
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Sign In
+              {language === 'fr' ? 'Retour à la connexion' : 'Back to Sign In'}
             </Button>
           </div>
         </form>
