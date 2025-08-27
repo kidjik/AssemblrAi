@@ -244,6 +244,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userLanguage = language || (user.email?.includes('.quebec') || user.email?.includes('.qc') ? 'fr' : 'en');
       
       console.log('🔄 Attempting to send password reset email...');
+      console.log('📧 Email details:', { email, userLanguage, resetLink });
       try {
         const emailSent = await sendPasswordResetEmail({
           to: email,
