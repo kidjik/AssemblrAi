@@ -10,9 +10,11 @@ import { useLocation } from "wouter";
 import assemblrLogoPath from "@assets/generated_images/Purple_blue_gradient_AI_logo_8d7862ff.png";
 import Bill96Banner from "@/components/bill96-banner";
 import LanguageSelector from "@/components/language-selector";
+import { useLanguage } from "@/hooks/useLanguage";
 
 
 export default function Landing() {
+  const { t } = useLanguage();
   const [authMode, setAuthMode] = useState<"login" | "register" | "forgot-password">("login");
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const [, setLocation] = useLocation();
@@ -44,48 +46,48 @@ export default function Landing() {
             <img src={assemblrLogoPath} alt="AssemblrAi Logo" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-3">
-            AssemblrAi
+            {t('app.name')}
           </h1>
           <div className="mb-4">
             <p className="text-lg font-bold text-gray-800 leading-tight">
-              <span className="text-purple-600">Scan</span>
+              <span className="text-purple-600">{t('app.tagline').split('.')[0]}</span>
               <span className="text-gray-400 mx-1">.</span>
-              <span className="text-blue-600">Shop</span>
+              <span className="text-blue-600">{t('app.tagline').split('.')[1].trim()}</span>
               <span className="text-gray-400 mx-1">.</span>
-              <span className="text-green-600">Build</span>
+              <span className="text-green-600">{t('app.tagline').split('.')[2].trim()}</span>
               <span className="text-gray-400 mx-1">.</span>
             </p>
             <p className="text-sm text-gray-600 font-medium mt-1">
-              with AssemblrAi
+              {t('landing.withAssemblrAI')}
             </p>
           </div>
           
           {/* App Introduction */}
           <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 mb-4 text-left">
-            <h2 className="text-sm font-bold text-gray-800 mb-3 text-center">About AssemblrAi</h2>
+            <h2 className="text-sm font-bold text-gray-800 mb-3 text-center">{t('landing.aboutTitle')}</h2>
             <div className="text-xs text-gray-700 leading-relaxed mb-3">
-              <p className="mb-2">AssemblrAi is an innovative mobile app that uses advanced AI scanning through your phone's camera to identify household goods. Whether it's furniture, appliances, or fixtures, the app can recognize the item, provide links to where you can purchase it, and most importantly, provide step-by-step video instructions for assembly or installation.</p>
+              <p className="mb-2">{t('landing.aboutDescription1')}</p>
               
-              <p>It's designed for anyone looking to simplify home decorating, renovations, or just needs a hand building new furniture, embodying the slogan: "Scan. Shop. Build."</p>
+              <p>{t('landing.aboutDescription2')}</p>
             </div>
             
-            <h3 className="text-xs font-bold text-gray-800 mb-2">Perfect For:</h3>
+            <h3 className="text-xs font-bold text-gray-800 mb-2">{t('landing.perfectFor')}</h3>
             <div className="space-y-2 text-xs text-gray-700">
               <div className="flex items-start space-x-2">
                 <span className="text-purple-600 font-bold">🏠</span>
-                <p><strong>Home Builders & Renovators:</strong> Scan furniture at showrooms, get purchase links and assembly videos</p>
+                <p><strong>{t('landing.homeBuilders.title')}</strong> {t('landing.homeBuilders.description')}</p>
               </div>
               <div className="flex items-start space-x-2">
                 <span className="text-blue-600 font-bold">💡</span>
-                <p><strong>Product Discovery:</strong> Love something at a friend's house? Scan it, buy the same piece, build it yourself</p>
+                <p><strong>{t('landing.productDiscovery.title')}</strong> {t('landing.productDiscovery.description')}</p>
               </div>
               <div className="flex items-start space-x-2">
                 <span className="text-green-600 font-bold">🔧</span>
-                <p><strong>Designers & House Flippers:</strong> Instantly identify and source any furniture, appliance, or even fixtures</p>
+                <p><strong>{t('landing.designers.title')}</strong> {t('landing.designers.description')}</p>
               </div>
               <div className="flex items-start space-x-2">
                 <span className="text-orange-600 font-bold">📱</span>
-                <p><strong>DIY Enthusiasts:</strong> Skip confusing paper instructions with clear video tutorials</p>
+                <p><strong>{t('landing.diyEnthusiasts.title')}</strong> {t('landing.diyEnthusiasts.description')}</p>
               </div>
             </div>
           </div>
@@ -93,7 +95,7 @@ export default function Landing() {
 
         {/* How It Works */}
         <div className="space-y-3 mb-6">
-          <h3 className="text-center font-bold text-gray-800 text-sm mb-3">How It Works</h3>
+          <h3 className="text-center font-bold text-gray-800 text-sm mb-3">{t('landing.howItWorks')}</h3>
           
           <Card className="border-0 shadow-md bg-gradient-to-r from-purple-500 to-purple-600 text-white">
             <CardContent className="p-3 flex items-center space-x-3">
@@ -101,8 +103,8 @@ export default function Landing() {
                 <Camera className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-xs">1. Scan </h4>
-                <p className="text-xs opacity-90">Take a photo of any furniture or home product</p>
+                <h4 className="font-semibold text-xs">{t('landing.scan.title')}</h4>
+                <p className="text-xs opacity-90">{t('landing.scan.description')}</p>
               </div>
             </CardContent>
           </Card>
@@ -113,8 +115,8 @@ export default function Landing() {
                 <Smartphone className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-xs">2. Shop </h4>
-                <p className="text-xs opacity-90">Get purchase links from major retailers</p>
+                <h4 className="font-semibold text-xs">{t('landing.shop.title')}</h4>
+                <p className="text-xs opacity-90">{t('landing.shop.description')}</p>
               </div>
             </CardContent>
           </Card>
@@ -125,8 +127,8 @@ export default function Landing() {
                 <Play className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-xs">3. Build </h4>
-                <p className="text-xs opacity-90">Skip confusing paper instructions - watch assembly videos</p>
+                <h4 className="font-semibold text-xs">{t('landing.build.title')}</h4>
+                <p className="text-xs opacity-90">{t('landing.build.description')}</p>
               </div>
             </CardContent>
           </Card>
@@ -164,9 +166,9 @@ export default function Landing() {
         {/* Login Section */}
         <Card className="border-0 shadow-lg bg-white">
           <CardHeader className="text-center pb-3">
-            <CardTitle className="text-lg">Get Started</CardTitle>
+            <CardTitle className="text-lg">{t('landing.getStarted')}</CardTitle>
             <CardDescription className="text-gray-600 text-sm">
-              Choose your preferred access method
+              {t('auth.welcomeBack')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
