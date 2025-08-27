@@ -2,6 +2,7 @@ import { Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useMedianBridge } from '@/hooks/useMedianBridge';
+import { useLanguage } from '@/hooks/useLanguage';
 import { useState } from 'react';
 
 interface MedianCameraButtonProps {
@@ -17,6 +18,7 @@ interface MedianCameraButtonProps {
 export function MedianCameraButton({ onImageCapture, disabled, className }: MedianCameraButtonProps) {
   const { takePicture, hasCamera, isMedianApp } = useMedianBridge();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [isCapturing, setIsCapturing] = useState(false);
 
   const handleCameraClick = async () => {
@@ -34,8 +36,8 @@ export function MedianCameraButton({ onImageCapture, disabled, className }: Medi
         onImageCapture(imageUrl);
         
         toast({
-          title: "Photo captured!",
-          description: "Processing image for AI scanning..."
+          title: t('camera.photoCaptured'),
+          description: t('scanner.processing')
         });
       } else {
         // Fallback to web file input
@@ -61,10 +63,10 @@ export function MedianCameraButton({ onImageCapture, disabled, className }: Medi
     } catch (error) {
       console.error('Camera capture error:', error);
       toast({
-        title: "Camera Error",
+        title: t('camera.error'),
         description: isMedianApp 
-          ? "Could not access camera. Please check permissions." 
-          : "Could not capture image. Please try again.",
+          ? t('camera.permissionDenied')
+          : t('camera.captureError'),
         variant: "destructive"
       });
     } finally {
@@ -80,7 +82,7 @@ export function MedianCameraButton({ onImageCapture, disabled, className }: Medi
       size="lg"
     >
       <Camera className="w-5 h-5 mr-2" />
-      {isCapturing ? 'Capturing...' : (isMedianApp ? 'Scan with Camera' : 'Upload Photo')}
+      {isCapturing ? t('scanner.capturing') : (isMedianApp ? t('scanner.scanWithCamera') : t('scanner.uploadPhoto'))}
     </Button>
   );
 }
