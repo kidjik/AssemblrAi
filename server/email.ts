@@ -32,10 +32,13 @@ export async function sendEmail(options: EmailOptions): Promise<boolean> {
   }
 
   try {
+    // Use a verified sender email - this needs to be verified in SendGrid
+    const fromEmail = process.env.SENDGRID_FROM_EMAIL || 'mchabot02@gmail.com'; // Use your verified email temporarily
+    
     const msg = {
       to: options.to,
       from: {
-        email: 'noreply@assembrlrai.com', // Replace with your verified sender
+        email: fromEmail,
         name: 'AssemblrAI'
       },
       subject: options.subject,
@@ -43,11 +46,20 @@ export async function sendEmail(options: EmailOptions): Promise<boolean> {
       html: options.html,
     };
 
-    await mailService.send(msg);
+    console.log('📧 Attempting to send email:');
+    console.log('  To:', options.to);
+    console.log('  From:', msg.from.email);
+    console.log('  Subject:', options.subject);
+
+    const response = await mailService.send(msg);
     console.log('✅ Email sent successfully to:', options.to);
+    console.log('📧 SendGrid Response:', response[0].statusCode);
     return true;
   } catch (error) {
     console.error('❌ SendGrid email error:', error);
+    if (error.response && error.response.body) {
+      console.error('❌ SendGrid error details:', JSON.stringify(error.response.body, null, 2));
+    }
     return false;
   }
 }
