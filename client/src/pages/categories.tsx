@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useLanguage } from "@/hooks/useLanguage";
 import { Product, ROOM_CATEGORIES } from "@shared/schema";
 
 const CATEGORY_IMAGES = {
@@ -18,19 +19,10 @@ const CATEGORY_IMAGES = {
   miscellaneous: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
 };
 
-const CATEGORY_NAMES = {
-  kitchen: "Kitchen",
-  "living-room": "Living Room",
-  bedroom: "Bedroom",
-  bathroom: "Bathroom", 
-  office: "Office",
-  nursery: "Nursery",
-  garage: "Garage",
-  patio: "Patio",
-  miscellaneous: "Miscellaneous",
-};
+// Categories will be translated via the useLanguage hook
 
 export default function Categories() {
+  const { t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const { data: products = [], isLoading } = useQuery({
@@ -48,7 +40,18 @@ export default function Categories() {
   });
 
   const formatCategoryName = (category: string) => {
-    return CATEGORY_NAMES[category as keyof typeof CATEGORY_NAMES] || category;
+    const categoryMap: Record<string, string> = {
+      'kitchen': t('categories.kitchen'),
+      'living-room': t('categories.livingRoom'),
+      'bedroom': t('categories.bedroom'),
+      'bathroom': t('categories.bathroom'),
+      'office': t('categories.office'),
+      'nursery': t('categories.nursery'),
+      'garage': t('categories.garage'),
+      'patio': t('categories.patio'),
+      'miscellaneous': t('categories.miscellaneous')
+    };
+    return categoryMap[category] || category;
   };
 
   if (selectedCategory) {
@@ -86,7 +89,7 @@ export default function Categories() {
           ) : products.length === 0 ? (
             <Card>
               <CardContent className="p-6 text-center">
-                <p className="text-app-medium">No products found in this category.</p>
+                <p className="text-app-medium">{t('categories.noProducts')}</p>
               </CardContent>
             </Card>
           ) : (
@@ -127,7 +130,7 @@ export default function Categories() {
               <ArrowLeft className="w-5 h-5" />
             </Button>
           </Link>
-          <h1 className="text-xl font-bold text-app-dark">Categories</h1>
+          <h1 className="text-xl font-bold text-app-dark">{t('categories.title')}</h1>
           <div></div>
         </div>
       </header>

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { useLanguage } from '@/hooks/useLanguage';
 import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin, ThumbsUp, ThumbsDown, Edit } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -48,6 +49,7 @@ interface AIProductScannerProps {
 
 export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProductScannerProps) {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [isScanning, setIsScanning] = useState(false);
   const [isCheckingQuality, setIsCheckingQuality] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
