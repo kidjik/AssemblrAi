@@ -39,6 +39,7 @@ import QRCode from 'qrcode';
 const imageCache = new ImageCacheService();
 
 import { VideoStorageService } from './objectStorage';
+import { sendPasswordResetEmail } from './email.js';
 
 // Configure multer for video uploads (using memory storage for object storage)
 const storage_memory = multer.memoryStorage();
@@ -208,14 +209,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Forgot password endpoint
   app.post('/api/auth/forgot-password', async (req, res) => {
     try {
-      const { email } = z.object({
-        email: z.string().email()
+      const { email, language } = z.object({
+        email: z.string().email(),
+        language: z.enum(['en', 'fr']).optional().default('en')
       }).parse(req.body);
 
       const user = await storage.getUserByEmail(email);
       if (!user || user.authProvider !== "local") {
-        // Don't reveal whether the email exists for security
-        return res.json({ message: "If that email is registered, you'll receive a reset link." });
+        // Don't reveal whether the email exists for security - respond in requested language
+        const message = language === 'fr' 
+          ? "Si cette adresse email est enregistrée, vous recevrez un lien de réinitialisation."
+          : "If that email is registered, you'll receive a reset link.";
+        return res.json({ message });
       }
 
       // Generate a secure token
@@ -230,12 +235,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
         used: false
       });
 
-      // In a real app, you would send an email here
-      console.log(`🔗 PASSWORD RESET LINK FOR ${email}:`);
-      console.log(`🔗 http://localhost:5000/reset-password?token=${token}`);
-      console.log(`🔗 Token expires in 1 hour: ${expiresAt}`);
+      // Create reset link - determine host dynamically
+      const host = req.get('host') || 'localhost:5000';
+      const protocol = req.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
+      const resetLink = `${protocol}://${host}/reset-password?token=${token}`;
 
-      res.json({ message: "If that email is registered, you'll receive a reset link." });
+      // Send bilingual email based on user preference or Quebec detection
+      const userLanguage = language || (user.email?.includes('.quebec') || user.email?.includes('.qc') ? 'fr' : 'en');
+      
+      try {
+        const emailSent = await sendPasswordResetEmail({
+          to: email,
+          resetLink,
+          userName: user.firstName || user.username || undefined,
+          language: userLanguage
+        });
+
+        if (emailSent) {
+          console.log(`✅ Password reset email sent to ${email} in ${userLanguage}`);
+        } else {
+          console.log(`⚠️ Password reset email logging (SendGrid not configured):`);
+          console.log(`📧 To: ${email}`);
+          console.log(`📧 Language: ${userLanguage}`);
+          console.log(`🔗 Reset Link: ${resetLink}`);
+          console.log(`⏰ Expires: ${expiresAt}`);
+        }
+      } catch (emailError) {
+        console.error('Email sending failed:', emailError);
+        // Continue anyway - don't reveal email sending failure
+      }
+
+      const message = userLanguage === 'fr'
+        ? "Si cette adresse email est enregistrée, vous recevrez un lien de réinitialisation."
+        : "If that email is registered, you'll receive a reset link.";
+      
+      res.json({ message });
     } catch (error) {
       console.error('Forgot password error:', error);
       if (error instanceof z.ZodError) {

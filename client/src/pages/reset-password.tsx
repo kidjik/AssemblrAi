@@ -1,133 +1,247 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ResetPasswordForm } from "@/components/ResetPasswordForm";
-import { AlertCircle, CheckCircle, ArrowLeft } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AlertCircle, CheckCircle, Eye, EyeOff } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function ResetPasswordPage() {
   const [, setLocation] = useLocation();
-  const [token, setToken] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const [token, setToken] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const { toast } = useToast();
+  const { t, language } = useLanguage();
 
   useEffect(() => {
-    // Get token from URL parameters
+    // Extract token from URL parameters
     const urlParams = new URLSearchParams(window.location.search);
-    const tokenFromUrl = urlParams.get("token");
-    
-    if (tokenFromUrl) {
-      setToken(tokenFromUrl);
+    const urlToken = urlParams.get('token');
+    if (urlToken) {
+      setToken(urlToken);
+    } else {
+      // No token provided, redirect to forgot password
+      setLocation('/profile?tab=forgot-password');
     }
-  }, []);
+  }, [setLocation]);
 
-  const handleSuccess = () => {
-    setSuccess(true);
-    // Redirect to login page after 3 seconds
-    setTimeout(() => {
-      setLocation("/login");
-    }, 3000);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!token) {
+      toast({
+        title: language === 'fr' ? "Erreur" : "Error",
+        description: language === 'fr' 
+          ? "Lien de réinitialisation invalide" 
+          : "Invalid reset link",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      toast({
+        title: language === 'fr' ? "Erreur" : "Error", 
+        description: language === 'fr'
+          ? "Les mots de passe ne correspondent pas"
+          : "Passwords do not match",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      toast({
+        title: language === 'fr' ? "Erreur" : "Error",
+        description: language === 'fr'
+          ? "Le mot de passe doit contenir au moins 6 caractères"
+          : "Password must be at least 6 characters",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          token,
+          newPassword,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setIsSuccess(true);
+        toast({
+          title: language === 'fr' ? "Succès" : "Success",
+          description: language === 'fr'
+            ? "Votre mot de passe a été réinitialisé avec succès"
+            : "Your password has been reset successfully",
+        });
+        
+        // Redirect to login after 3 seconds
+        setTimeout(() => {
+          setLocation('/profile?tab=login');
+        }, 3000);
+      } else {
+        toast({
+          title: language === 'fr' ? "Erreur" : "Error",
+          description: data.message || (language === 'fr' 
+            ? "Échec de la réinitialisation du mot de passe"
+            : "Failed to reset password"),
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: language === 'fr' ? "Erreur" : "Error",
+        description: language === 'fr'
+          ? "Une erreur est survenue. Veuillez réessayer."
+          : "An error occurred. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  if (success) {
+  if (isSuccess) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex flex-col justify-center py-8 px-4">
-        <div className="max-w-md mx-auto w-full space-y-4">
-          <Card className="border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800">
-            <CardHeader className="text-center">
-              <CardTitle className="flex items-center justify-center gap-2 text-green-700 dark:text-green-300">
-                <CheckCircle className="w-6 h-6" />
-                Password Updated Successfully!
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center space-y-4">
-              <p className="text-green-600 dark:text-green-400">
-                Your password has been reset successfully. You can now sign in with your new password.
-              </p>
-              <p className="text-sm text-gray-600 dark:text-gray-300">
-                You'll be redirected to the sign in page in a few seconds...
-              </p>
-              <Button
-                onClick={() => setLocation("/login")}
-                className="w-full bg-green-600 hover:bg-green-700 text-white"
-              >
-                Sign In Now
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    );
-  }
-
-  if (!token) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex flex-col justify-center py-8 px-4">
-        <div className="max-w-md mx-auto w-full space-y-4">
-          <Card className="border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800">
-            <CardHeader className="text-center">
-              <CardTitle className="flex items-center justify-center gap-2 text-red-700 dark:text-red-300">
-                <AlertCircle className="w-6 h-6" />
-                Invalid Reset Link
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center space-y-4">
-              <p className="text-red-600 dark:text-red-400">
-                This password reset link is invalid or has expired. Please request a new one.
-              </p>
-              <div className="space-y-2">
-                <Button
-                  onClick={() => setLocation("/login")}
-                  className="w-full"
-                  variant="outline"
-                >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to Sign In
-                </Button>
-                <Button
-                  onClick={() => {
-                    setLocation("/login");
-                    // Note: This would ideally directly trigger the forgot password flow
-                  }}
-                  className="w-full"
-                >
-                  Request New Reset Link
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+      <div className="min-h-screen bg-app-light flex items-center justify-center p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="w-8 h-8 text-green-600" />
+            </div>
+            <CardTitle className="text-green-800">
+              {language === 'fr' ? 'Mot de passe réinitialisé' : 'Password Reset'}
+            </CardTitle>
+            <CardDescription>
+              {language === 'fr' 
+                ? 'Votre mot de passe a été mis à jour avec succès. Vous allez être redirigé vers la page de connexion.'
+                : 'Your password has been updated successfully. You will be redirected to the login page.'}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-center">
+            <Button 
+              onClick={() => setLocation('/profile?tab=login')}
+              className="w-full bg-app-primary hover:bg-app-primary/90"
+            >
+              {language === 'fr' ? 'Aller à la connexion' : 'Go to Login'}
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex flex-col justify-center py-8 px-4">
-      <div className="max-w-md mx-auto w-full space-y-6">
-        {/* Header */}
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            AssemblrAI
-          </h1>
-          <p className="text-gray-600 dark:text-gray-300 text-sm">
-            Scan. Shop. Build.
-          </p>
-        </div>
+    <div className="min-h-screen bg-app-light flex items-center justify-center p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle className="text-center text-app-dark">
+            {language === 'fr' ? 'Réinitialiser le mot de passe' : 'Reset Password'}
+          </CardTitle>
+          <CardDescription className="text-center">
+            {language === 'fr' 
+              ? 'Entrez votre nouveau mot de passe ci-dessous.'
+              : 'Enter your new password below.'}
+          </CardDescription>
+        </CardHeader>
+        
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-app-dark mb-1">
+                {language === 'fr' ? 'Nouveau mot de passe' : 'New Password'}
+              </label>
+              <div className="relative">
+                <Input
+                  type={showPassword ? "text" : "password"}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder={language === 'fr' ? 'Entrez le nouveau mot de passe' : 'Enter new password'}
+                  required
+                  minLength={6}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
 
-        {/* Reset Password Form */}
-        <ResetPasswordForm token={token} onSuccess={handleSuccess} />
+            <div>
+              <label className="block text-sm font-medium text-app-dark mb-1">
+                {language === 'fr' ? 'Confirmer le mot de passe' : 'Confirm Password'}
+              </label>
+              <div className="relative">
+                <Input
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder={language === 'fr' ? 'Confirmez le nouveau mot de passe' : 'Confirm new password'}
+                  required
+                  minLength={6}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                >
+                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
 
-        {/* Back to Sign In */}
-        <div className="text-center">
-          <Button
-            variant="link"
-            onClick={() => setLocation("/login")}
-            className="text-sm"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1" />
-            Back to Sign In
-          </Button>
-        </div>
-      </div>
+            {newPassword && confirmPassword && newPassword !== confirmPassword && (
+              <div className="flex items-center gap-2 text-red-600 text-sm">
+                <AlertCircle className="h-4 w-4" />
+                {language === 'fr' ? 'Les mots de passe ne correspondent pas' : 'Passwords do not match'}
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              disabled={isLoading || !newPassword || !confirmPassword || newPassword !== confirmPassword}
+              className="w-full bg-app-primary hover:bg-app-primary/90 disabled:opacity-50"
+            >
+              {isLoading 
+                ? (language === 'fr' ? 'Réinitialisation...' : 'Resetting...')
+                : (language === 'fr' ? 'Réinitialiser le mot de passe' : 'Reset Password')
+              }
+            </Button>
+          </form>
+
+          <div className="mt-6 text-center">
+            <Button
+              variant="ghost"
+              onClick={() => setLocation('/profile?tab=login')}
+              className="text-app-primary hover:text-app-primary/80"
+            >
+              {language === 'fr' ? 'Retour à la connexion' : 'Back to Login'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
