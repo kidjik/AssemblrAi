@@ -153,6 +153,80 @@ export default function Profile() {
               </p>
             </CardContent>
           </Card>
+
+          {/* Guest Settings - Language and Theme */}
+          <Card className="mt-6">
+            <CardContent className="p-6">
+              <h3 className="text-lg font-semibold text-app-dark mb-4 flex items-center">
+                <Settings className="w-5 h-5 mr-2" />
+                {t('profile.settings')}
+              </h3>
+              
+              <div className="space-y-4">
+                {/* Language Setting */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <Languages className="w-5 h-5 text-app-medium" />
+                    <span className="text-foreground font-medium">{t('profile.language')}</span>
+                  </div>
+                  <div className="flex space-x-2">
+                    <Button
+                      variant={language === 'en' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setLanguage('en')}
+                      className="text-xs"
+                    >
+                      EN
+                    </Button>
+                    <Button
+                      variant={language === 'fr' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setLanguage('fr')}
+                      className="text-xs"
+                    >
+                      FR
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Theme Setting */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    {theme === 'light' && <Sun className="w-5 h-5 text-app-medium" />}
+                    {theme === 'dark' && <Moon className="w-5 h-5 text-app-medium" />}
+                    {theme === 'system' && <Monitor className="w-5 h-5 text-app-medium" />}
+                    <span className="text-foreground font-medium">{t('profile.theme')}</span>
+                  </div>
+                  <div className="flex space-x-1">
+                    <Button
+                      variant={theme === 'light' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setTheme('light')}
+                      className="p-1.5"
+                    >
+                      <Sun className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      variant={theme === 'dark' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setTheme('dark')}
+                      className="p-1.5"
+                    >
+                      <Moon className="w-3 h-3" />
+                    </Button>
+                    <Button
+                      variant={theme === 'system' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setTheme('system')}
+                      className="p-1.5"
+                    >
+                      <Monitor className="w-3 h-3" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
         
 
