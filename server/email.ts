@@ -55,7 +55,7 @@ export async function sendEmail(options: EmailOptions): Promise<boolean> {
     console.log('✅ Email sent successfully to:', options.to);
     console.log('📧 SendGrid Response:', response[0].statusCode);
     return true;
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ SendGrid email error:', error);
     if (error.response && error.response.body) {
       console.error('❌ SendGrid error details:', JSON.stringify(error.response.body, null, 2));
