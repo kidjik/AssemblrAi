@@ -65,6 +65,9 @@ const translations = {
     
     // Home page
     'home.featuredProducts': 'Featured Products',
+    'home.recentReviews': 'Recent Reviews',
+    'home.browseByRoom': 'Browse by Room', 
+    'home.popularInstructions': 'Popular Instructions',
     'home.recentlyScanned': 'Recently Scanned',
     'home.popularCategories': 'Popular Categories',
     'home.quickActions': 'Quick Actions',
@@ -75,6 +78,16 @@ const translations = {
     'home.trending': '2025 Trending Furniture',
     'home.discoverTrending': 'Discover trending furniture and design insights powered by AI',
     'home.aiPowered': 'AI-Powered',
+    'home.scanQr': 'Scan QR',
+    'home.quickAccess': 'Quick access',
+    'home.scan': 'Scan',
+    'home.aiScan': 'AI Scan',
+    'home.smartScanning': 'Smart scanning',
+    'home.share': 'Share',
+    'home.uploadVideo': 'Upload video',
+    'home.premiumContentComingSoon': 'Premium Content Coming Soon',
+    'home.comingSoon': 'Coming Soon',
+    'home.premiumDescription': 'This section will showcase curated product highlights and sponsored content from future retail collaborations.',
     
     // Scanner
     'scanner.title': 'AI Product Scanner',
@@ -209,13 +222,11 @@ const translations = {
     'footer.privacyPolicy': 'Privacy Policy',
     'footer.copyrightPolicy': 'Copyright Policy',
     
-    // Scanner interface (removed duplicates)
-    'scanner.title': 'AI Product Scanner',
+    // Scanner interface
     'scanner.uploadPhoto': 'Upload Photo',
     'scanner.scanWithCamera': 'Scan with Camera',
     'scanner.capturing': 'Capturing...',
     'scanner.processing': 'Processing image for AI scanning...',
-    'scanner.analyzing': 'Analyzing image...',
     'scanner.results': 'Scan Results',
     'scanner.confidence': 'Confidence',
     'scanner.feedback': 'Was this scan accurate?',
@@ -248,30 +259,17 @@ const translations = {
     'categories.viewAssembly': 'View Assembly Video',
     'categories.noProducts': 'No products found in this category',
     
-    // Authentication
-    'auth.login': 'Sign In to AssemblrAI',
-    'auth.signup': 'Create Account',
-    'auth.email': 'Email Address',
-    'auth.password': 'Password',
-    'auth.firstName': 'First Name',
-    'auth.lastName': 'Last Name',
+    // Additional authentication fields
     'auth.confirmPassword': 'Confirm Password',
-    'auth.forgotPassword': 'Forgot your password?',
     'auth.signInWithReplit': 'Sign In with Replit',
     'auth.welcomeBack': 'Welcome Back',
     'auth.createAccount': 'Create Your Account',
-    'auth.signInSuccess': 'You\'ve been signed in successfully.',
     'auth.signInFailed': 'Sign in failed',
     'auth.invalidCredentials': 'Invalid email or password. Please try again.',
-    'auth.dontHaveAccount': 'Don\'t have an account?',
     'auth.createOne': 'Create one',
-    'auth.alreadyHaveAccount': 'Already have an account?',
     'auth.signInHere': 'Sign in here',
-    'auth.signIn': 'Sign In',
     'auth.signingIn': 'Signing in...',
-    'auth.signInSuccess': 'You\'ve been signed in successfully.',
     'auth.signInDescription': 'Sign in to your AssemblrAI account to access app features',
-    'auth.resetPassword': 'Reset Your Password',
     'auth.enterEmail': 'Enter your email address and we\'ll send you a link to reset your password.',
     'auth.sendResetLink': 'Send Reset Link',
     'auth.checkEmail': 'Check Your Email',
@@ -358,6 +356,9 @@ const translations = {
     
     // Home page
     'home.featuredProducts': 'Produits en vedette',
+    'home.recentReviews': 'Avis récents',
+    'home.browseByRoom': 'Parcourir par pièce',
+    'home.popularInstructions': 'Instructions populaires',
     'home.recentlyScanned': 'Récemment scannés',
     'home.popularCategories': 'Catégories populaires',
     'home.quickActions': 'Actions rapides',
@@ -368,6 +369,16 @@ const translations = {
     'home.trending': 'Mobilier tendance 2025',
     'home.discoverTrending': 'Découvrez les tendances en mobilier et design alimentées par l\'IA',
     'home.aiPowered': 'Alimenté par l\'IA',
+    'home.scanQr': 'Scanner QR',
+    'home.quickAccess': 'Accès rapide',
+    'home.scan': 'Scanner',
+    'home.aiScan': 'Scan IA',
+    'home.smartScanning': 'Scan intelligent',
+    'home.share': 'Partager',
+    'home.uploadVideo': 'Télécharger vidéo',
+    'home.premiumContentComingSoon': 'Contenu premium bientôt disponible',
+    'home.comingSoon': 'Bientôt disponible',
+    'home.premiumDescription': 'Cette section présentera des produits sélectionnés et du contenu sponsorisé de futures collaborations commerciales.',
     
     // Scanner
     'scanner.title': 'Scanner de produits IA',
@@ -448,6 +459,11 @@ const translations = {
     'profile.soundDesc': 'Retour audio pour les actions et scans',
     'profile.autoScanDesc': 'Scanner automatiquement lorsqu\'un objet est détecté',
     'profile.highQualityDesc': 'Meilleure qualité d\'image, utilise plus de données',
+    'profile.superAdminPortal': 'Portail super administrateur',
+    'profile.aiScanAnalytics': 'Analyses de scan IA',
+    'profile.manufacturerPortal': 'Portail fabricant',
+    'profile.helpSupport': 'Aide et support',
+    'profile.signOut': 'Déconnexion',
     
     // Bill 96 compliance notice
     'bill96.notice': 'Cette application respecte la Charte de la langue française du Québec (Loi 96)',
@@ -502,13 +518,11 @@ const translations = {
     'footer.privacyPolicy': 'Politique de confidentialité',
     'footer.copyrightPolicy': 'Politique de droits d\'auteur',
     
-    // Scanner interface
-    'scanner.title': 'Scanner de produits IA',
+    // Scanner interface French
     'scanner.uploadPhoto': 'Télécharger une photo',
     'scanner.scanWithCamera': 'Scanner avec l\'appareil photo',
     'scanner.capturing': 'Capture en cours...',
     'scanner.processing': 'Traitement de l\'image pour scan IA...',
-    'scanner.analyzing': 'Analyse de l\'image...',
     'scanner.results': 'Résultats du scan',
     'scanner.confidence': 'Confiance',
     'scanner.feedback': 'Ce scan était-il précis?',
@@ -562,9 +576,7 @@ const translations = {
     'auth.signInHere': 'Connectez-vous ici',
     'auth.signIn': 'Se connecter',
     'auth.signingIn': 'Connexion en cours...',
-    'auth.signInSuccess': 'Vous vous êtes connecté avec succès.',
     'auth.signInDescription': 'Connectez-vous à votre compte AssemblrAI pour accéder aux fonctionnalités de l\'application',
-    'auth.resetPassword': 'Réinitialiser votre mot de passe',
     'auth.enterEmail': 'Entrez votre adresse courriel et nous vous enverrons un lien pour réinitialiser votre mot de passe.',
     'auth.sendResetLink': 'Envoyer le lien de réinitialisation',
     'auth.checkEmail': 'Vérifiez votre courriel',

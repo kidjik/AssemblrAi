@@ -25,16 +25,7 @@ const CATEGORY_IMAGES = {
   miscellaneous: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=120",
 };
 
-const CATEGORY_NAMES = {
-  "whats-hot": "What's Hot 🔥",
-  kitchen: "Kitchen",
-  "living-room": "Living Room", 
-  bedroom: "Bedroom",
-  bathroom: "Bathroom",
-  office: "Office",
-  nursery: "Nursery",
-  miscellaneous: "Miscellaneous",
-};
+// Category names will be handled by translations
 
 export default function RoomCategories({ onProductSelect, onCategorySelect, onViewAll }: RoomCategoriesProps) {
   const { t } = useLanguage();
@@ -136,17 +127,17 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
 
       {/* Featured Products Section */}
       <div className="mb-8">
-        <h2 className="text-xl font-bold text-foreground mb-5 tracking-tight">Featured Products</h2>
+        <h2 className="text-xl font-bold text-foreground mb-5 tracking-tight">{t('home.featuredProducts')}</h2>
         <div className="text-center py-8 bg-gradient-to-br from-muted/30 to-blue-50 dark:to-blue-900/20 rounded-xl border-2 border-dashed border-border">
           <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
             <Star className="w-6 h-6 text-orange-600" />
           </div>
-          <h3 className="text-base font-semibold text-foreground mb-2">Premium Content Coming Soon</h3>
+          <h3 className="text-base font-semibold text-foreground mb-2">{t('home.premiumContentComingSoon')}</h3>
           <p className="text-muted-foreground text-sm max-w-xs mx-auto mb-3">
-            This section will showcase curated product highlights and sponsored content from future retail collaborations.
+            {t('home.premiumDescription')}
           </p>
           <div className="text-sm text-orange-600 font-semibold bg-orange-50 px-3 py-1 rounded-full inline-block">
-            Coming Soon
+            {t('home.comingSoon')}
           </div>
         </div>
       </div>
@@ -154,13 +145,13 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
       {/* Room Categories Section */}
       <div>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-foreground tracking-tight">Browse by Room</h2>
+          <h2 className="text-xl font-bold text-foreground tracking-tight">{t('home.browseByRoom')}</h2>
           {onViewAll && (
             <button
               onClick={onViewAll}
               className="text-app-primary text-sm font-semibold hover:text-app-primary/80 transition-colors"
             >
-              View All
+{t('button.viewAll')}
             </button>
           )}
         </div>
@@ -174,11 +165,11 @@ export default function RoomCategories({ onProductSelect, onCategorySelect, onVi
             >
               <img
                 src={CATEGORY_IMAGES[category]}
-                alt={CATEGORY_NAMES[category]}
+                alt={t(`categories.${category}`)}
                 className="w-full h-20 object-cover rounded-xl mb-3 shadow-sm"
               />
               <p className="text-sm font-bold text-foreground">
-                {CATEGORY_NAMES[category]}
+                {t(`categories.${category}`)}
               </p>
             </div>
           ))}

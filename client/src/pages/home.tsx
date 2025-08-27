@@ -406,9 +406,9 @@ export default function Home() {
           {/* QR Scanner */}
           <div className="gradient-primary rounded-xl p-3 text-white shadow-sm animate-fade-in-up">
             <QrCode className="w-6 h-6 mb-2" />
-            <h3 className="font-bold text-xs mb-1">Scan QR</h3>
+            <h3 className="font-bold text-xs mb-1">{t('home.scanQr')}</h3>
             <p className="text-blue-100 text-xs mb-2 leading-relaxed">
-              Quick access
+              {t('home.quickAccess')}
             </p>
             <Button
               onClick={() => setShowQRScanner(true)}
@@ -416,7 +416,7 @@ export default function Home() {
               className="bg-white text-app-primary hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
             >
               <QrCode className="w-3 h-3 mr-1" />
-              Scan
+              {t('home.scan')}
             </Button>
           </div>
 
@@ -426,9 +426,9 @@ export default function Home() {
             style={{ animationDelay: "0.05s" }}
           >
             <Camera className="w-6 h-6 mb-2" />
-            <h3 className="font-bold text-xs mb-1">AI Scan</h3>
+            <h3 className="font-bold text-xs mb-1">{t('home.aiScan')}</h3>
             <p className="text-purple-100 text-xs mb-2 leading-relaxed">
-              Smart scanning
+              {t('home.smartScanning')}
             </p>
             <Button
               onClick={() => {
@@ -445,7 +445,7 @@ export default function Home() {
               className="bg-white text-purple-600 hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
             >
               <Camera className="w-3 h-3 mr-1" />
-              Scan
+              {t('home.scan')}
             </Button>
           </div>
 
@@ -455,9 +455,9 @@ export default function Home() {
             style={{ animationDelay: "0.1s" }}
           >
             <Upload className="w-6 h-6 mb-2" />
-            <h3 className="font-bold text-xs mb-1">Share</h3>
+            <h3 className="font-bold text-xs mb-1">{t('home.share')}</h3>
             <p className="text-green-100 text-xs mb-2 leading-relaxed">
-              Upload video
+              {t('home.uploadVideo')}
             </p>
             <Button
               onClick={() => {
@@ -468,7 +468,7 @@ export default function Home() {
               className="bg-white text-app-secondary hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
             >
               <Upload className="w-3 h-3 mr-1" />
-              Share
+              {t('home.share')}
             </Button>
           </div>
         </div>
