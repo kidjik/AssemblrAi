@@ -24,6 +24,11 @@ interface PasswordResetEmailOptions {
 }
 
 export async function sendEmail(options: EmailOptions): Promise<boolean> {
+  console.log('🔧 SendGrid Configuration Check:');
+  console.log('  API Key exists:', !!process.env.SENDGRID_API_KEY);
+  console.log('  From email exists:', !!process.env.SENDGRID_FROM_EMAIL);
+  console.log('  From email value:', process.env.SENDGRID_FROM_EMAIL);
+
   if (!process.env.SENDGRID_API_KEY) {
     console.log('📧 Email would be sent to:', options.to);
     console.log('📧 Subject:', options.subject);
@@ -33,7 +38,7 @@ export async function sendEmail(options: EmailOptions): Promise<boolean> {
 
   try {
     // Use a verified sender email - this needs to be verified in SendGrid
-    const fromEmail = process.env.SENDGRID_FROM_EMAIL || 'mchabot02@gmail.com'; // Use your verified email temporarily
+    const fromEmail = process.env.SENDGRID_FROM_EMAIL || 'mchabot02@gmail.com';
     
     const msg = {
       to: options.to,
@@ -50,15 +55,22 @@ export async function sendEmail(options: EmailOptions): Promise<boolean> {
     console.log('  To:', options.to);
     console.log('  From:', msg.from.email);
     console.log('  Subject:', options.subject);
+    console.log('  API Key prefix:', process.env.SENDGRID_API_KEY?.substring(0, 10) + '...');
 
     const response = await mailService.send(msg);
     console.log('✅ Email sent successfully to:', options.to);
-    console.log('📧 SendGrid Response:', response[0].statusCode);
+    console.log('📧 SendGrid Response Status:', response[0].statusCode);
+    console.log('📧 SendGrid Response Headers:', response[0].headers);
     return true;
   } catch (error: any) {
     console.error('❌ SendGrid email error:', error);
-    if (error.response && error.response.body) {
-      console.error('❌ SendGrid error details:', JSON.stringify(error.response.body, null, 2));
+    console.error('❌ Error message:', error.message);
+    if (error.response) {
+      console.error('❌ Response status:', error.response.status);
+      console.error('❌ Response headers:', error.response.headers);
+      if (error.response.body) {
+        console.error('❌ SendGrid error details:', JSON.stringify(error.response.body, null, 2));
+      }
     }
     return false;
   }
@@ -239,6 +251,17 @@ The AssemblrAI Team
 }
 
 export async function sendPasswordResetEmail(options: PasswordResetEmailOptions): Promise<boolean> {
+  console.log('🚀 sendPasswordResetEmail called with:', {
+    to: options.to,
+    language: options.language,
+    userName: options.userName
+  });
+  
   const emailContent = generatePasswordResetEmail(options);
-  return await sendEmail(emailContent);
+  console.log('📧 Generated email content, calling sendEmail...');
+  
+  const result = await sendEmail(emailContent);
+  console.log('📧 sendEmail returned:', result);
+  
+  return result;
 }

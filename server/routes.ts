@@ -243,6 +243,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Send bilingual email based on user preference or Quebec detection
       const userLanguage = language || (user.email?.includes('.quebec') || user.email?.includes('.qc') ? 'fr' : 'en');
       
+      console.log('🔄 Attempting to send password reset email...');
       try {
         const emailSent = await sendPasswordResetEmail({
           to: email,
@@ -252,16 +253,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
 
         if (emailSent) {
-          console.log(`✅ Password reset email sent to ${email} in ${userLanguage}`);
+          console.log(`✅ Password reset email sent successfully to ${email} in ${userLanguage}`);
         } else {
-          console.log(`⚠️ Password reset email logging (SendGrid not configured):`);
+          console.log(`⚠️ Password reset email sending failed (returned false):`);
           console.log(`📧 To: ${email}`);
           console.log(`📧 Language: ${userLanguage}`);
           console.log(`🔗 Reset Link: ${resetLink}`);
           console.log(`⏰ Expires: ${expiresAt}`);
         }
       } catch (emailError) {
-        console.error('Email sending failed:', emailError);
+        console.error('❌ Email sending exception occurred:', emailError);
+        console.error('❌ Email error details:', JSON.stringify(emailError, null, 2));
         // Continue anyway - don't reveal email sending failure
       }
 
