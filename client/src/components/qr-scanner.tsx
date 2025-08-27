@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { QrCode, Camera } from "lucide-react";
 import jsQR from "jsqr";
 import { Product } from "@shared/schema";
+import { useLanguage } from "@/hooks/useLanguage";
 
 interface QRScannerProps {
   isOpen: boolean;
@@ -12,6 +13,7 @@ interface QRScannerProps {
 }
 
 export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerProps) {
+  const { t } = useLanguage();
   const [isScanning, setIsScanning] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -342,9 +344,9 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md mx-auto p-0 overflow-hidden">
         <DialogHeader className="p-4 border-b">
-          <DialogTitle className="text-app-dark">Scan QR Code</DialogTitle>
+          <DialogTitle className="text-app-dark">{t('qrScanner.title')}</DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
-            Point your camera at a QR code to scan it automatically
+            {t('qrScanner.description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -360,7 +362,7 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                   className="bg-white bg-opacity-20 text-white hover:bg-opacity-30 w-full"
                   size="sm"
                 >
-                  Try Camera Again
+{t('qrScanner.tryAgain')}
                 </Button>
                 <Button
                   onClick={() => {
@@ -393,7 +395,7 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                   className="bg-blue-600 text-white hover:bg-blue-700 w-full"
                   size="sm"
                 >
-                  Test with QR Code
+{t('qrScanner.testCode')}
                 </Button>
               </div>
               <div className="mt-4 text-xs opacity-75 text-left space-y-2">
@@ -603,13 +605,13 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
 
         {/* Manual Search Option */}
         <div className="p-4 text-center border-t">
-          <p className="text-sm text-app-medium mb-3">Can't find QR code?</p>
+          <p className="text-sm text-app-medium mb-3">{t('qrScanner.cantFind')}</p>
           <Button
             variant="link"
             onClick={handleManualSearch}
             className="text-app-primary font-medium"
           >
-            Search manually instead
+{t('qrScanner.manualSearch')}
           </Button>
         </div>
       </DialogContent>

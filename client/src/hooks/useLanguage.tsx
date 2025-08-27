@@ -315,6 +315,49 @@ const translations = {
     'error.required': 'This field is required',
     'error.emailInvalid': 'Please enter a valid email address',
     'error.passwordTooShort': 'Password must be at least 8 characters',
+    
+    // QR Scanner
+    'qrScanner.title': 'Scan QR Code',
+    'qrScanner.description': 'Point your camera at a QR code to scan it automatically',
+    'qrScanner.tryAgain': 'Try Camera Again',
+    'qrScanner.testCode': 'Test with QR Code',
+    'qrScanner.manualSearch': 'Search manually instead',
+    'qrScanner.cantFind': 'Can\'t find QR code?',
+    
+    // Retailer Browser
+    'retailer.browseRetailers': 'Browse Retailers',
+    'retailer.searchExplore': 'Search and explore furniture from major retailers',
+    'retailer.independentNote': 'Note: These are independent retailers. Official partnerships coming soon.',
+    'retailer.searchCatalog': 'Search',
+    'retailer.forProducts': 'catalog for products',
+    'retailer.independentRetailer': 'Independent retailer',
+    'retailer.visitStore': 'Visit Store',
+    
+    // AI Scanner
+    'aiScanner.title': 'AI Product Scanner',
+    'aiScanner.description': 'Take a photo of furniture, appliances, home products, or QR codes to find assembly videos and purchase options',
+    'aiScanner.forBestResults': 'For Best Results:',
+    'aiScanner.goodLighting': 'Good lighting - Use natural light or bright indoor lighting',
+    'aiScanner.holdSteady': 'Hold steady - Keep camera stable to avoid blurry images',
+    'aiScanner.fillFrame': 'Fill the frame - Make sure the item takes up most of the photo',
+    'aiScanner.productTags': 'Product tags/stickers - Look under seats, on the back, or bottom',
+    'aiScanner.brandLogos': 'Brand logos - Check for any visible brand markings',
+    'aiScanner.chooseImage': 'Choose Image',
+    'aiScanner.takePhoto': 'Take Photo',
+    
+    // Business Portal
+    'business.title': 'Business Portal',
+    'business.description': 'Share assembly videos and explore products from our partner retailers',
+    'business.upload': 'Upload',
+    'business.browse': 'Browse',
+    'business.productName': 'Product Name',
+    'business.brand': 'Brand',
+    'business.roomCategory': 'Room Category',
+    'business.selectCategory': 'Select category',
+    'business.assemblyVideo': 'Assembly Video',
+    'business.youtubeUrl': 'YouTube URL',
+    'business.uploadFile': 'Upload File',
+    'business.shareVideo': 'Share Video',
   },
   fr: {
     // Navigation  
@@ -464,6 +507,49 @@ const translations = {
     'profile.manufacturerPortal': 'Portail fabricant',
     'profile.helpSupport': 'Aide et support',
     'profile.signOut': 'Déconnexion',
+    
+    // QR Scanner
+    'qrScanner.title': 'Scanner code QR',
+    'qrScanner.description': 'Pointez votre caméra vers un code QR pour le scanner automatiquement',
+    'qrScanner.tryAgain': 'Réessayer la caméra',
+    'qrScanner.testCode': 'Tester avec code QR',
+    'qrScanner.manualSearch': 'Rechercher manuellement',
+    'qrScanner.cantFind': 'Code QR introuvable ?',
+    
+    // Retailer Browser
+    'retailer.browseRetailers': 'Parcourir les détaillants',
+    'retailer.searchExplore': 'Rechercher et explorer les meubles des grands détaillants',
+    'retailer.independentNote': 'Note : Ce sont des détaillants indépendants. Partenariats officiels à venir.',
+    'retailer.searchCatalog': 'Rechercher dans le catalogue',
+    'retailer.forProducts': 'des produits',
+    'retailer.independentRetailer': 'Détaillant indépendant',
+    'retailer.visitStore': 'Visiter le magasin',
+    
+    // AI Scanner
+    'aiScanner.title': 'Scanner de produits IA',
+    'aiScanner.description': 'Prenez une photo de meubles, électroménagers, produits domestiques ou codes QR pour trouver des vidéos d\'assemblage et options d\'achat',
+    'aiScanner.forBestResults': 'Pour de meilleurs résultats :',
+    'aiScanner.goodLighting': 'Bon éclairage - Utilisez la lumière naturelle ou un éclairage intérieur vif',
+    'aiScanner.holdSteady': 'Tenez fermement - Gardez l\'appareil photo stable pour éviter les images floues',
+    'aiScanner.fillFrame': 'Remplir le cadre - Assurez-vous que l\'objet occupe la majeure partie de la photo',
+    'aiScanner.productTags': 'Étiquettes produit/autocollants - Regardez sous les sièges, à l\'arrière ou en dessous',
+    'aiScanner.brandLogos': 'Logos de marque - Vérifiez les marques visibles',
+    'aiScanner.chooseImage': 'Choisir image',
+    'aiScanner.takePhoto': 'Prendre photo',
+    
+    // Business Portal
+    'business.title': 'Portail entreprise',
+    'business.description': 'Partagez des vidéos d\'assemblage et explorez les produits de nos partenaires détaillants',
+    'business.upload': 'Télécharger',
+    'business.browse': 'Parcourir',
+    'business.productName': 'Nom du produit',
+    'business.brand': 'Marque',
+    'business.roomCategory': 'Catégorie de pièce',
+    'business.selectCategory': 'Sélectionner catégorie',
+    'business.assemblyVideo': 'Vidéo d\'assemblage',
+    'business.youtubeUrl': 'URL YouTube',
+    'business.uploadFile': 'Télécharger fichier',
+    'business.shareVideo': 'Partager vidéo',
     
     // Bill 96 compliance notice
     'bill96.notice': 'Cette application respecte la Charte de la langue française du Québec (Loi 96)',
