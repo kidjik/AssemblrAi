@@ -811,6 +811,15 @@ function getCurated2025TrendingFurniture(): TrendingProduct[] {
 
 // Enhance curated data with OpenAI for better links and thumbnails
 async function enhanceCuratedDataWithOpenAI(products: TrendingProduct[]): Promise<TrendingProduct[]> {
+  // Temporarily disable OpenAI enhancement to ensure proper image URLs
+  console.log('🎯 Using curated data with proper HTTP image URLs (OpenAI enhancement disabled)');
+  return products.map(p => ({
+    ...p,
+    thumbnail: p.thumbnail || getTrendSpecificImage(p.title, p.retailer),
+    lastUpdated: new Date()
+  }));
+
+  /* Disabled OpenAI enhancement - was causing base64 images
   if (!process.env.OPENAI_API_KEY) {
     console.log('⚠️ No OpenAI API key found - using basic curated data');
     return products;
@@ -861,10 +870,18 @@ Focus on finding working URLs from these Canadian retailers. If exact product no
 
         const enhancement = JSON.parse(response.choices[0].message.content || '{}');
         
+        // Ensure we use HTTP/HTTPS URLs, not base64 data URLs
+        let thumbnailUrl = product.thumbnail; // Use original curated thumbnail as default
+        if (enhancement.imageUrl && enhancement.imageUrl.startsWith('http')) {
+          thumbnailUrl = enhancement.imageUrl;
+        } else if (!thumbnailUrl || !thumbnailUrl.startsWith('http')) {
+          thumbnailUrl = getTrendSpecificImage(product.title, product.retailer);
+        }
+        
         const enhancedProduct: TrendingProduct = {
           ...product,
           url: enhancement.productUrl || product.url,
-          thumbnail: enhancement.imageUrl || getTrendSpecificImage(product.title, product.retailer),
+          thumbnail: thumbnailUrl,
           title: enhancement.actualTitle || product.title,
           lastUpdated: new Date()
         };
@@ -896,18 +913,19 @@ Focus on finding working URLs from these Canadian retailers. If exact product no
       lastUpdated: new Date()
     }));
   }
+  */
 }
 
 // Clear trending furniture cache - called when refreshing data
 export function clearTrendingFurnitureCache(): void {
-  const cacheKey = 'trending_furniture_2025_openai_enhanced';
+  const cacheKey = 'trending_furniture_2025_http_images_fixed';
   cache.delete(cacheKey);
   console.log('🗑️ Cleared trending furniture cache - ready for fresh data');
 }
 
 // Search for daily trending furniture from major retailers  
 export async function searchTrendingFurniture(): Promise<TrendingProduct[]> {
-  const cacheKey = 'trending_furniture_2025_openai_enhanced';
+  const cacheKey = 'trending_furniture_2025_http_images_fixed';
   
   // Check cache first - only fetch fresh data if cache is empty
   const cached = cache.get<TrendingProduct[]>(cacheKey);
@@ -917,17 +935,20 @@ export async function searchTrendingFurniture(): Promise<TrendingProduct[]> {
   }
   
   console.log('🔄 Loading curated 2025 trending furniture data...');
-  console.log('🎯 Using curated product data (OpenAI-free)');
+  console.log('🎯 Using curated product data with proper image URLs');
   
   try {
     // Get curated 2025 trends data
     const curatedProducts = getCurated2025TrendingFurniture();
     
     if (curatedProducts.length > 0) {
-      // Cache the curated data for 30 days
-      cache.set(cacheKey, curatedProducts, 30 * 24 * 60 * 60 * 1000);
-      console.log(`✅ Cached ${curatedProducts.length} curated 2025 trending products for 30 days (OpenAI-free)`);
-      return curatedProducts;
+      // Enhance with OpenAI if available, but ensure we keep proper image URLs
+      const enhancedProducts = await enhanceCuratedDataWithOpenAI(curatedProducts);
+      
+      // Cache the enhanced data for 30 days
+      cache.set(cacheKey, enhancedProducts, 30 * 24 * 60 * 60 * 1000);
+      console.log(`✅ Cached ${enhancedProducts.length} enhanced 2025 trending products for 30 days`);
+      return enhancedProducts;
     } else {
       throw new Error('No curated products available');
     }
