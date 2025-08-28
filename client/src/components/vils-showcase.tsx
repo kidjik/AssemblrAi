@@ -2,42 +2,42 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Monitor, Smartphone, Package, Truck, Zap, ArrowRight, Brain, Network, Building2 } from "lucide-react";
+import { Monitor, Smartphone, Package, Truck, Zap, ArrowRight, Brain, Network, Building2, Wrench, Clock, Users } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function VILSShowcase() {
   const { user } = useAuth();
-  const [activeDemo, setActiveDemo] = useState<'scan' | 'inventory' | 'logistics'>('scan');
+  const [activeDemo, setActiveDemo] = useState<'mechanic' | 'inventory' | 'logistics'>('mechanic');
 
   const demoScenarios = {
-    scan: {
-      title: "Mobile-AI PC Communication",
-      description: "Your phone identifies products, AI PC processes the data instantly",
+    mechanic: {
+      title: "Auto Mechanic Real-World Example",
+      description: "Mechanic scans part → AI PC checks inventory → Sources from suppliers → Informs mechanic & manager in seconds",
       steps: [
-        { icon: Smartphone, text: "Scan product with mobile app", color: "bg-blue-500" },
-        { icon: Network, text: "Request sent to nearest AI PC", color: "bg-purple-500" },
-        { icon: Brain, text: "AI PC processes & identifies product", color: "bg-green-500" },
-        { icon: ArrowRight, text: "Results delivered to mobile app", color: "bg-orange-500" }
+        { icon: Wrench, text: "Mechanic scans replacement part", color: "bg-blue-500" },
+        { icon: Brain, text: "AI PC identifies & checks local stock", color: "bg-purple-500" },
+        { icon: Network, text: "Sources from multiple suppliers if needed", color: "bg-green-500" },
+        { icon: Users, text: "Notifies mechanic & manager instantly", color: "bg-orange-500" }
       ]
     },
     inventory: {
-      title: "Real-Time Inventory Tracking",
-      description: "AI PCs monitor stock levels and trigger automatic reorders",
+      title: "Smart Inventory Management",
+      description: "AI PCs continuously monitor stock levels and trigger automatic reorders across all locations",
       steps: [
-        { icon: Package, text: "AI PC tracks inventory levels", color: "bg-blue-500" },
-        { icon: Monitor, text: "Low stock alerts generated", color: "bg-red-500" },
-        { icon: Truck, text: "Automatic sourcing triggered", color: "bg-green-500" },
-        { icon: Building2, text: "Supply orders processed", color: "bg-purple-500" }
+        { icon: Package, text: "Monitor inventory in real-time", color: "bg-blue-500" },
+        { icon: Monitor, text: "Generate low stock alerts", color: "bg-red-500" },
+        { icon: Truck, text: "Trigger automatic sourcing", color: "bg-green-500" },
+        { icon: Building2, text: "Process supply orders instantly", color: "bg-purple-500" }
       ]
     },
     logistics: {
-      title: "Automated Supply Chain",
-      description: "VILS coordinates multiple locations for optimal logistics",
+      title: "Multi-Location Coordination", 
+      description: "VILS connects all business locations for optimal supply chain efficiency and cost reduction",
       steps: [
-        { icon: Network, text: "Multiple AI PCs connected", color: "bg-blue-500" },
-        { icon: Brain, text: "Intelligent routing decisions", color: "bg-purple-500" },
-        { icon: Truck, text: "Optimized delivery routes", color: "bg-green-500" },
-        { icon: Zap, text: "Real-time logistics updates", color: "bg-orange-500" }
+        { icon: Network, text: "Connect multiple AI PC locations", color: "bg-blue-500" },
+        { icon: Brain, text: "Make intelligent routing decisions", color: "bg-purple-500" },
+        { icon: Truck, text: "Optimize delivery routes & costs", color: "bg-green-500" },
+        { icon: Clock, text: "Provide real-time status updates", color: "bg-orange-500" }
       ]
     }
   };
@@ -71,7 +71,7 @@ export default function VILSShowcase() {
             onClick={() => setActiveDemo(key as keyof typeof demoScenarios)}
             className="transition-all duration-200"
           >
-            {scenario.title}
+            {key === 'mechanic' ? 'Auto Shop Example' : scenario.title}
           </Button>
         ))}
       </div>
@@ -103,25 +103,25 @@ export default function VILSShowcase() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
           <CardContent className="p-4 text-center">
-            <Zap className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-            <h3 className="font-semibold text-blue-900 mb-1">Lightning Fast</h3>
-            <p className="text-sm text-blue-700">Instant product identification and inventory updates</p>
+            <Clock className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+            <h3 className="font-semibold text-blue-900 mb-1">Seconds Not Minutes</h3>
+            <p className="text-sm text-blue-700">Complete workflow from scan to decision in seconds</p>
           </CardContent>
         </Card>
         
         <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
           <CardContent className="p-4 text-center">
             <Brain className="w-8 h-8 text-purple-600 mx-auto mb-2" />
-            <h3 className="font-semibold text-purple-900 mb-1">AI-Powered</h3>
-            <p className="text-sm text-purple-700">Advanced machine learning for smart logistics</p>
+            <h3 className="font-semibold text-purple-900 mb-1">Mobile Eyes, AI Brain</h3>
+            <p className="text-sm text-purple-700">Phone as scanner, AI PC as intelligent processor</p>
           </CardContent>
         </Card>
         
         <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
           <CardContent className="p-4 text-center">
             <Network className="w-8 h-8 text-green-600 mx-auto mb-2" />
-            <h3 className="font-semibold text-green-900 mb-1">Connected</h3>
-            <p className="text-sm text-green-700">Seamless integration across all business locations</p>
+            <h3 className="font-semibold text-green-900 mb-1">Business Efficiency</h3>
+            <p className="text-sm text-green-700">Managers and staff informed simultaneously</p>
           </CardContent>
         </Card>
       </div>
@@ -149,10 +149,11 @@ export default function VILSShowcase() {
 
       {/* Future Vision */}
       <div className="text-center p-6 bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl border border-slate-200">
-        <h3 className="text-lg font-bold text-slate-800 mb-2">The Future of Assembly & Logistics</h3>
+        <h3 className="text-lg font-bold text-slate-800 mb-2">Revolutionary Business Intelligence</h3>
         <p className="text-slate-600 text-sm max-w-3xl mx-auto">
-          VILS represents the next evolution of AssemblrAI - where intelligent mobile apps work seamlessly with distributed AI computing 
-          to create the most advanced product identification and logistics system ever built. Welcome to the future of smart manufacturing.
+          VILS transforms how businesses operate by making mobile devices the eyes and AI PCs the brain of your operation. 
+          From auto shops to furniture stores, manufacturing to retail - any business can achieve instant product identification, 
+          real-time inventory management, and intelligent supply chain coordination. Welcome to the future of business efficiency.
         </p>
       </div>
     </div>
