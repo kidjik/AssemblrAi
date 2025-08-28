@@ -60,7 +60,7 @@ export default function VILSShowcase() {
           </Badge>
         </div>
         <p className="text-app-medium text-center max-w-2xl mx-auto">
-          Preview the future of AssemblrAI - Visual Intelligence & Logistics System will revolutionize how businesses operate through mobile-AI PC integration
+          Preview the future of AssemblrAI - <strong>Visual Intelligence & Logistics System</strong> will revolutionize how businesses operate through mobile-AI PC integration
         </p>
       </div>
 
