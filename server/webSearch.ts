@@ -956,7 +956,7 @@ function getDemoTrendingData(): TrendingProduct[] {
       url: "https://www.ikea.com/ca/en/search/products/?q=kivik+sofa",
       retailer: "IKEA",
       rating: 4.3,
-      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60",
+      thumbnail: "https://www.ikea.com/ca/en/images/products/kivik-sofa-hillared-anthracite__0818588_pe774534_s5.jpg",
       description: "3-seat corner sofa-bed with storage. Perfect for small spaces and entertaining.",
       lastUpdated: now
     },
@@ -966,7 +966,7 @@ function getDemoTrendingData(): TrendingProduct[] {
       url: "https://www.wayfair.ca/furniture/sb0/dining-chairs-c45974.html",
       retailer: "Wayfair",
       rating: 4.6,
-      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60",
+      thumbnail: "https://secure.img1-fg.wfcdn.com/im/83562317/resize-h800%5Ecompr-r85/1834/183409876/accent-chair.jpg",
       description: "Modern upholstered dining chair in neutral fabric, set of 2.",
       lastUpdated: now
     },
@@ -976,7 +976,7 @@ function getDemoTrendingData(): TrendingProduct[] {
       url: "https://www.westelm.ca/search/?words=mid-century+coffee+table",
       retailer: "West Elm",
       rating: 4.4,
-      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
+      thumbnail: "https://www.westelm.ca/weimgs/rk/images/wcm/products/202128/0070/mid-century-dining-table-c.jpg",
       description: "Walnut wood coffee table with hairpin legs, mid-century modern design.",
       lastUpdated: now
     },
@@ -986,7 +986,7 @@ function getDemoTrendingData(): TrendingProduct[] {
       url: "https://www.cb2.com/search?q=acrylic+coffee+table",
       retailer: "CB2",
       rating: 4.5,
-      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
+      thumbnail: "https://cb2.scene7.com/is/image/CB2/SuspendMediaConsoleAV1Q3/$width_478/190924_7536_dans_suspend_media_console.jpg",
       description: "Clear acrylic coffee table that creates the illusion of more space.",
       lastUpdated: now
     },
@@ -996,7 +996,7 @@ function getDemoTrendingData(): TrendingProduct[] {
       url: "https://article.com/ca/search?q=sven+leather+sofa",
       retailer: "Article",
       rating: 4.7,
-      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60",
+      thumbnail: "https://cdn.article.com/products/SKU254A/2899875/1000x561/image.jpg",
       description: "Premium leather sofa with tufted cushions and mid-century design.",
       lastUpdated: now
     },
@@ -1006,7 +1006,7 @@ function getDemoTrendingData(): TrendingProduct[] {
       url: "https://www.ikea.com/ca/en/search/products/?q=hemnes+daybed",
       retailer: "IKEA",
       rating: 4.2,
-      thumbnail: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&auto=format&fit=crop&q=60",
+      thumbnail: "https://www.ikea.com/ca/en/images/products/hemnes-bookcase-brown-stain__0800857_pe769776_s5.jpg",
       description: "White daybed that extends to a double bed, with storage drawers.",
       lastUpdated: now
     },
@@ -1016,7 +1016,7 @@ function getDemoTrendingData(): TrendingProduct[] {
       url: "https://www.costco.ca/CatalogSearch?keyword=dining+set",
       retailer: "Costco",
       rating: 4.4,
-      thumbnail: "https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&auto=format&fit=crop&q=60",
+      thumbnail: "https://secure.img1-fg.wfcdn.com/im/54373012/resize-h445%5Ecompr-r85/1772/177254987/everett-dining-table.jpg",
       description: "7-piece dining set with extendable table and upholstered chairs.",
       lastUpdated: now
     },
@@ -1036,7 +1036,7 @@ function getDemoTrendingData(): TrendingProduct[] {
       url: "https://www.wayfair.ca/furniture/sb0/bookcases-c46031.html",
       retailer: "Wayfair",
       rating: 4.3,
-      thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60",
+      thumbnail: "https://secure.img1-cg.wfcdn.com/im/10224374/resize-h800-w800%5Ecompr-r85/1033/103390774/lark-manor-sectional-sofa.jpg",
       description: "5-tier ladder bookshelf in weathered oak finish.",
       lastUpdated: now
     },
@@ -1046,7 +1046,7 @@ function getDemoTrendingData(): TrendingProduct[] {
       url: "https://www.westelm.ca/search/?words=andes+sectional+sofa",
       retailer: "West Elm",
       rating: 4.6,
-      thumbnail: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&auto=format&fit=crop&q=60",
+      thumbnail: "https://www.westelm.ca/weimgs/ab/images/wcm/products/202332/0070/andes-sofa-c.jpg",
       description: "Modular sectional with deep seats and performance fabric options.",
       lastUpdated: now
     },
@@ -1056,7 +1056,7 @@ function getDemoTrendingData(): TrendingProduct[] {
       url: "https://www.ikea.com/ca/en/search/products/?q=billy+bookcase",
       retailer: "IKEA",
       rating: 4.0,
-      thumbnail: "https://images.unsplash.com/photo-1586582829365-a35b1b44b30e?w=400&auto=format&fit=crop&q=60",
+      thumbnail: "https://www.ikea.com/ca/en/images/products/billy-bookcase-white__0625599_pe692385_s5.jpg",
       description: "Classic bookcase in various sizes and finishes. Adjustable shelves.",
       lastUpdated: now
     },
@@ -1066,7 +1066,7 @@ function getDemoTrendingData(): TrendingProduct[] {
       url: "https://article.com/ca/search?q=timber+dining+chair",
       retailer: "Article",
       rating: 4.8,
-      thumbnail: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&auto=format&fit=crop&q=60",
+      thumbnail: "https://cdn.article.com/products/SFQY39B1W/2897820/1000/ANGLE_AV1.jpg",
       description: "Full-grain leather dining chair with solid walnut frame.",
       lastUpdated: now
     },
