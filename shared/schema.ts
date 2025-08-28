@@ -114,6 +114,93 @@ export const sponsors = pgTable("sponsors", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// VILS (Visual Intelligence & Logistics System) tables
+
+// AI PC Systems - represents registered AI PCs for business inventory management
+export const aiPcSystems = pgTable("ai_pc_systems", {
+  id: serial("id").primaryKey(),
+  systemName: text("system_name").notNull(),
+  businessId: varchar("business_id").notNull(), // Links to business/user account
+  apiKey: varchar("api_key").notNull().unique(), // Secure API key for mobile-PC communication
+  isActive: boolean("is_active").default(true),
+  lastHeartbeat: timestamp("last_heartbeat").defaultNow(), // Track AI PC connectivity
+  systemSpecs: jsonb("system_specs"), // Store AI PC hardware/software info
+  location: text("location"), // Physical location (warehouse, store, etc.)
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Local Inventory - tracks inventory managed by AI PC systems
+export const localInventory = pgTable("local_inventory", {
+  id: serial("id").primaryKey(),
+  aiPcSystemId: integer("ai_pc_system_id").notNull().references(() => aiPcSystems.id, { onDelete: "cascade" }),
+  productId: integer("product_id").references(() => products.id), // May be null for unrecognized items
+  sku: text("sku"), // Business-specific SKU
+  productName: text("product_name").notNull(),
+  brand: text("brand"),
+  category: text("category"),
+  quantityOnHand: integer("quantity_on_hand").default(0),
+  quantityReserved: integer("quantity_reserved").default(0), // Reserved for orders
+  reorderPoint: integer("reorder_point").default(0), // Trigger reorder when stock hits this level
+  maxStockLevel: integer("max_stock_level"),
+  costPrice: decimal("cost_price", { precision: 10, scale: 2 }),
+  sellPrice: decimal("sell_price", { precision: 10, scale: 2 }),
+  currency: text("currency").default("USD"),
+  location: text("location"), // Shelf, bin, warehouse location
+  lastCountDate: timestamp("last_count_date"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// VILS Scan Requests - communication between mobile app and AI PC
+export const vilsScanRequests = pgTable("vils_scan_requests", {
+  id: serial("id").primaryKey(),
+  mobileUserId: varchar("mobile_user_id").notNull().references(() => users.id),
+  aiPcSystemId: integer("ai_pc_system_id").notNull().references(() => aiPcSystems.id),
+  scannedProductId: integer("scanned_product_id").references(() => products.id),
+  scanImageUrl: text("scan_image_url"), // AI-processed image from mobile scan
+  requestType: text("request_type").notNull(), // "inventory_check", "sourcing_request", "reorder_trigger"
+  requestData: jsonb("request_data"), // Additional request parameters
+  status: text("status").notNull().default("pending"), // pending, processing, completed, failed
+  response: jsonb("response"), // AI PC response with inventory/sourcing data
+  processingStarted: timestamp("processing_started"),
+  processingCompleted: timestamp("processing_completed"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Product Sourcing Rules - AI PC sourcing logic and supplier preferences
+export const productSourcingRules = pgTable("product_sourcing_rules", {
+  id: serial("id").primaryKey(),
+  aiPcSystemId: integer("ai_pc_system_id").notNull().references(() => aiPcSystems.id),
+  productCategory: text("product_category"), // Apply rule to specific category
+  supplierName: text("supplier_name").notNull(),
+  supplierApiEndpoint: text("supplier_api_endpoint"),
+  supplierApiKey: text("supplier_api_key"), // Encrypted supplier API credentials
+  priority: integer("priority").default(1), // 1 = highest priority supplier
+  minimumOrderQuantity: integer("minimum_order_quantity"),
+  leadTimeDays: integer("lead_time_days"),
+  costMarkup: decimal("cost_markup", { precision: 5, scale: 2 }), // Percentage markup
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Supply Orders - tracks AI PC generated supply orders
+export const supplyOrders = pgTable("supply_orders", {
+  id: serial("id").primaryKey(),
+  aiPcSystemId: integer("ai_pc_system_id").notNull().references(() => aiPcSystems.id),
+  vilsScanRequestId: integer("vils_scan_request_id").references(() => vilsScanRequests.id),
+  supplierName: text("supplier_name").notNull(),
+  orderNumber: text("order_number"),
+  orderStatus: text("order_status").default("pending"), // pending, ordered, shipped, delivered, cancelled
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }),
+  currency: text("currency").default("USD"),
+  expectedDelivery: timestamp("expected_delivery"),
+  trackingNumber: text("tracking_number"),
+  orderItems: jsonb("order_items"), // Array of ordered products with quantities
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const advertisements = pgTable("advertisements", {
   id: serial("id").primaryKey(),
   sponsorId: integer("sponsor_id").notNull(),
@@ -253,6 +340,70 @@ export type Sponsor = typeof sponsors.$inferSelect;
 
 export type InsertAdvertisement = z.infer<typeof insertAdvertisementSchema>;
 export type Advertisement = typeof advertisements.$inferSelect;
+
+// VILS Schema Types and Validation
+export const insertAiPcSystemSchema = createInsertSchema(aiPcSystems).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertLocalInventorySchema = createInsertSchema(localInventory).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertVilsScanRequestSchema = createInsertSchema(vilsScanRequests).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertProductSourcingRuleSchema = createInsertSchema(productSourcingRules).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSupplyOrderSchema = createInsertSchema(supplyOrders).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertAiPcSystem = z.infer<typeof insertAiPcSystemSchema>;
+export type AiPcSystem = typeof aiPcSystems.$inferSelect;
+
+export type InsertLocalInventory = z.infer<typeof insertLocalInventorySchema>;
+export type LocalInventory = typeof localInventory.$inferSelect;
+
+export type InsertVilsScanRequest = z.infer<typeof insertVilsScanRequestSchema>;
+export type VilsScanRequest = typeof vilsScanRequests.$inferSelect;
+
+export type InsertProductSourcingRule = z.infer<typeof insertProductSourcingRuleSchema>;
+export type ProductSourcingRule = typeof productSourcingRules.$inferSelect;
+
+export type InsertSupplyOrder = z.infer<typeof insertSupplyOrderSchema>;
+export type SupplyOrder = typeof supplyOrders.$inferSelect;
+
+// VILS Request Types
+export const VILS_REQUEST_TYPES = [
+  "inventory_check",
+  "sourcing_request", 
+  "reorder_trigger",
+  "stock_count_update"
+] as const;
+
+export type VilsRequestType = typeof VILS_REQUEST_TYPES[number];
+
+export const VILS_REQUEST_STATUS = [
+  "pending",
+  "processing",
+  "completed",
+  "failed",
+  "timeout"
+] as const;
+
+export type VilsRequestStatus = typeof VILS_REQUEST_STATUS[number];
 
 // Room categories
 export const ROOM_CATEGORIES = [

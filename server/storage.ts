@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, aiPcSystems, localInventory, vilsScanRequests, productSourcingRules, supplyOrders, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken, type AiPcSystem, type InsertAiPcSystem, type LocalInventory, type InsertLocalInventory, type VilsScanRequest, type InsertVilsScanRequest, type ProductSourcingRule, type InsertProductSourcingRule, type SupplyOrder, type InsertSupplyOrder } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql, isNotNull } from "drizzle-orm";
@@ -223,6 +223,49 @@ export interface IStorage {
   getUserInteraction(userId: string, targetType: string, targetId: number, interactionType: string): Promise<UserInteraction | undefined>;
   createUserInteraction(interaction: InsertUserInteraction): Promise<UserInteraction>;
   deleteUserInteraction(userId: string, targetType: string, targetId: number, interactionType: string): Promise<void>;
+  
+  // === VILS (Visual Intelligence & Logistics System) OPERATIONS ===
+  
+  // AI PC System management
+  getAiPcSystem(id: number): Promise<AiPcSystem | undefined>;
+  getAiPcSystemByApiKey(apiKey: string): Promise<AiPcSystem | undefined>;
+  getAiPcSystemsByBusiness(businessId: string): Promise<AiPcSystem[]>;
+  createAiPcSystem(system: InsertAiPcSystem): Promise<AiPcSystem>;
+  updateAiPcSystem(id: number, updates: Partial<AiPcSystem>): Promise<AiPcSystem | undefined>;
+  updateAiPcHeartbeat(id: number): Promise<void>;
+  
+  // Local Inventory management
+  getLocalInventory(id: number): Promise<LocalInventory | undefined>;
+  getInventoryByAiPcSystem(aiPcSystemId: number): Promise<LocalInventory[]>;
+  getInventoryByProduct(productId: number): Promise<LocalInventory[]>;
+  getInventoryBySku(aiPcSystemId: number, sku: string): Promise<LocalInventory | undefined>;
+  createLocalInventory(inventory: InsertLocalInventory): Promise<LocalInventory>;
+  updateLocalInventory(id: number, updates: Partial<LocalInventory>): Promise<LocalInventory | undefined>;
+  updateInventoryQuantity(id: number, quantityChange: number): Promise<LocalInventory | undefined>;
+  getLowStockItems(aiPcSystemId: number): Promise<LocalInventory[]>;
+  
+  // VILS Scan Request management
+  getVilsScanRequest(id: number): Promise<VilsScanRequest | undefined>;
+  getVilsScanRequestsByUser(userId: string): Promise<VilsScanRequest[]>;
+  getVilsScanRequestsByAiPc(aiPcSystemId: number): Promise<VilsScanRequest[]>;
+  getPendingVilsRequests(aiPcSystemId: number): Promise<VilsScanRequest[]>;
+  createVilsScanRequest(request: InsertVilsScanRequest): Promise<VilsScanRequest>;
+  updateVilsScanRequest(id: number, updates: Partial<VilsScanRequest>): Promise<VilsScanRequest | undefined>;
+  completeVilsScanRequest(id: number, response: any): Promise<VilsScanRequest | undefined>;
+  
+  // Product Sourcing Rules management
+  getProductSourcingRule(id: number): Promise<ProductSourcingRule | undefined>;
+  getSourcingRulesByAiPc(aiPcSystemId: number): Promise<ProductSourcingRule[]>;
+  getSourcingRulesByCategory(aiPcSystemId: number, category: string): Promise<ProductSourcingRule[]>;
+  createProductSourcingRule(rule: InsertProductSourcingRule): Promise<ProductSourcingRule>;
+  updateProductSourcingRule(id: number, updates: Partial<ProductSourcingRule>): Promise<ProductSourcingRule | undefined>;
+  
+  // Supply Order management
+  getSupplyOrder(id: number): Promise<SupplyOrder | undefined>;
+  getSupplyOrdersByAiPc(aiPcSystemId: number): Promise<SupplyOrder[]>;
+  getSupplyOrdersByStatus(aiPcSystemId: number, status: string): Promise<SupplyOrder[]>;
+  createSupplyOrder(order: InsertSupplyOrder): Promise<SupplyOrder>;
+  updateSupplyOrder(id: number, updates: Partial<SupplyOrder>): Promise<SupplyOrder | undefined>;
   getInteractionCounts(targetType: string, targetId: number): Promise<{ [key: string]: number }>;
 
   // AI Training Data operations
@@ -2001,6 +2044,221 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(passwordResetTokens)
       .where(sql`${passwordResetTokens.expiresAt} <= NOW()`);
+  }
+
+  // === VILS (Visual Intelligence & Logistics System) IMPLEMENTATIONS ===
+  
+  // AI PC System management
+  async getAiPcSystem(id: number): Promise<AiPcSystem | undefined> {
+    const [system] = await db.select().from(aiPcSystems).where(eq(aiPcSystems.id, id));
+    return system;
+  }
+
+  async getAiPcSystemByApiKey(apiKey: string): Promise<AiPcSystem | undefined> {
+    const [system] = await db.select().from(aiPcSystems).where(eq(aiPcSystems.apiKey, apiKey));
+    return system;
+  }
+
+  async getAiPcSystemsByBusiness(businessId: string): Promise<AiPcSystem[]> {
+    return await db.select().from(aiPcSystems).where(eq(aiPcSystems.businessId, businessId));
+  }
+
+  async createAiPcSystem(system: InsertAiPcSystem): Promise<AiPcSystem> {
+    const [newSystem] = await db.insert(aiPcSystems).values(system).returning();
+    return newSystem;
+  }
+
+  async updateAiPcSystem(id: number, updates: Partial<AiPcSystem>): Promise<AiPcSystem | undefined> {
+    const [updatedSystem] = await db
+      .update(aiPcSystems)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(aiPcSystems.id, id))
+      .returning();
+    return updatedSystem;
+  }
+
+  async updateAiPcHeartbeat(id: number): Promise<void> {
+    await db
+      .update(aiPcSystems)
+      .set({ lastHeartbeat: new Date() })
+      .where(eq(aiPcSystems.id, id));
+  }
+
+  // Local Inventory management
+  async getLocalInventory(id: number): Promise<LocalInventory | undefined> {
+    const [inventory] = await db.select().from(localInventory).where(eq(localInventory.id, id));
+    return inventory;
+  }
+
+  async getInventoryByAiPcSystem(aiPcSystemId: number): Promise<LocalInventory[]> {
+    return await db.select().from(localInventory).where(eq(localInventory.aiPcSystemId, aiPcSystemId));
+  }
+
+  async getInventoryByProduct(productId: number): Promise<LocalInventory[]> {
+    return await db.select().from(localInventory).where(eq(localInventory.productId, productId));
+  }
+
+  async getInventoryBySku(aiPcSystemId: number, sku: string): Promise<LocalInventory | undefined> {
+    const [inventory] = await db
+      .select()
+      .from(localInventory)
+      .where(and(eq(localInventory.aiPcSystemId, aiPcSystemId), eq(localInventory.sku, sku)));
+    return inventory;
+  }
+
+  async createLocalInventory(inventory: InsertLocalInventory): Promise<LocalInventory> {
+    const [newInventory] = await db.insert(localInventory).values(inventory).returning();
+    return newInventory;
+  }
+
+  async updateLocalInventory(id: number, updates: Partial<LocalInventory>): Promise<LocalInventory | undefined> {
+    const [updatedInventory] = await db
+      .update(localInventory)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(localInventory.id, id))
+      .returning();
+    return updatedInventory;
+  }
+
+  async updateInventoryQuantity(id: number, quantityChange: number): Promise<LocalInventory | undefined> {
+    const [updatedInventory] = await db
+      .update(localInventory)
+      .set({ 
+        quantityOnHand: sql`${localInventory.quantityOnHand} + ${quantityChange}`,
+        updatedAt: new Date()
+      })
+      .where(eq(localInventory.id, id))
+      .returning();
+    return updatedInventory;
+  }
+
+  async getLowStockItems(aiPcSystemId: number): Promise<LocalInventory[]> {
+    return await db
+      .select()
+      .from(localInventory)
+      .where(and(
+        eq(localInventory.aiPcSystemId, aiPcSystemId),
+        sql`${localInventory.quantityOnHand} <= ${localInventory.reorderPoint}`
+      ));
+  }
+
+  // VILS Scan Request management
+  async getVilsScanRequest(id: number): Promise<VilsScanRequest | undefined> {
+    const [request] = await db.select().from(vilsScanRequests).where(eq(vilsScanRequests.id, id));
+    return request;
+  }
+
+  async getVilsScanRequestsByUser(userId: string): Promise<VilsScanRequest[]> {
+    return await db.select().from(vilsScanRequests).where(eq(vilsScanRequests.mobileUserId, userId));
+  }
+
+  async getVilsScanRequestsByAiPc(aiPcSystemId: number): Promise<VilsScanRequest[]> {
+    return await db.select().from(vilsScanRequests).where(eq(vilsScanRequests.aiPcSystemId, aiPcSystemId));
+  }
+
+  async getPendingVilsRequests(aiPcSystemId: number): Promise<VilsScanRequest[]> {
+    return await db
+      .select()
+      .from(vilsScanRequests)
+      .where(and(
+        eq(vilsScanRequests.aiPcSystemId, aiPcSystemId),
+        eq(vilsScanRequests.status, 'pending')
+      ));
+  }
+
+  async createVilsScanRequest(request: InsertVilsScanRequest): Promise<VilsScanRequest> {
+    const [newRequest] = await db.insert(vilsScanRequests).values(request).returning();
+    return newRequest;
+  }
+
+  async updateVilsScanRequest(id: number, updates: Partial<VilsScanRequest>): Promise<VilsScanRequest | undefined> {
+    const [updatedRequest] = await db
+      .update(vilsScanRequests)
+      .set(updates)
+      .where(eq(vilsScanRequests.id, id))
+      .returning();
+    return updatedRequest;
+  }
+
+  async completeVilsScanRequest(id: number, response: any): Promise<VilsScanRequest | undefined> {
+    const [completedRequest] = await db
+      .update(vilsScanRequests)
+      .set({
+        status: 'completed',
+        response: response,
+        processingCompleted: new Date()
+      })
+      .where(eq(vilsScanRequests.id, id))
+      .returning();
+    return completedRequest;
+  }
+
+  // Product Sourcing Rules management
+  async getProductSourcingRule(id: number): Promise<ProductSourcingRule | undefined> {
+    const [rule] = await db.select().from(productSourcingRules).where(eq(productSourcingRules.id, id));
+    return rule;
+  }
+
+  async getSourcingRulesByAiPc(aiPcSystemId: number): Promise<ProductSourcingRule[]> {
+    return await db.select().from(productSourcingRules).where(eq(productSourcingRules.aiPcSystemId, aiPcSystemId));
+  }
+
+  async getSourcingRulesByCategory(aiPcSystemId: number, category: string): Promise<ProductSourcingRule[]> {
+    return await db
+      .select()
+      .from(productSourcingRules)
+      .where(and(
+        eq(productSourcingRules.aiPcSystemId, aiPcSystemId),
+        eq(productSourcingRules.productCategory, category)
+      ));
+  }
+
+  async createProductSourcingRule(rule: InsertProductSourcingRule): Promise<ProductSourcingRule> {
+    const [newRule] = await db.insert(productSourcingRules).values(rule).returning();
+    return newRule;
+  }
+
+  async updateProductSourcingRule(id: number, updates: Partial<ProductSourcingRule>): Promise<ProductSourcingRule | undefined> {
+    const [updatedRule] = await db
+      .update(productSourcingRules)
+      .set(updates)
+      .where(eq(productSourcingRules.id, id))
+      .returning();
+    return updatedRule;
+  }
+
+  // Supply Order management
+  async getSupplyOrder(id: number): Promise<SupplyOrder | undefined> {
+    const [order] = await db.select().from(supplyOrders).where(eq(supplyOrders.id, id));
+    return order;
+  }
+
+  async getSupplyOrdersByAiPc(aiPcSystemId: number): Promise<SupplyOrder[]> {
+    return await db.select().from(supplyOrders).where(eq(supplyOrders.aiPcSystemId, aiPcSystemId));
+  }
+
+  async getSupplyOrdersByStatus(aiPcSystemId: number, status: string): Promise<SupplyOrder[]> {
+    return await db
+      .select()
+      .from(supplyOrders)
+      .where(and(
+        eq(supplyOrders.aiPcSystemId, aiPcSystemId),
+        eq(supplyOrders.orderStatus, status)
+      ));
+  }
+
+  async createSupplyOrder(order: InsertSupplyOrder): Promise<SupplyOrder> {
+    const [newOrder] = await db.insert(supplyOrders).values(order).returning();
+    return newOrder;
+  }
+
+  async updateSupplyOrder(id: number, updates: Partial<SupplyOrder>): Promise<SupplyOrder | undefined> {
+    const [updatedOrder] = await db
+      .update(supplyOrders)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(supplyOrders.id, id))
+      .returning();
+    return updatedOrder;
   }
 
 }

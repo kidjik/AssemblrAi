@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { X, Upload, BarChart3, Store, User, QrCode } from "lucide-react";
+import { X, Upload, BarChart3, Store, User, QrCode, Monitor } from "lucide-react";
 import RetailerBrowser from "./retailer-browser";
 import CopyrightNotice from "./copyright-notice";
 import YouTubeValidator from "./youtube-validator";
@@ -207,6 +207,23 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
             {t('business.description')}
           </DialogDescription>
         </DialogHeader>
+
+        {/* VILS Dashboard Link - For business users */}
+        {isAuthenticated && user?.role && ['manufacturer', 'admin', 'super_admin'].includes(user.role) && (
+          <div className="mb-2 sm:mb-4">
+            <Button
+              onClick={() => {
+                onClose();
+                window.location.href = '/vils';
+              }}
+              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+              size="sm"
+            >
+              <Monitor className="w-3 h-3 sm:w-4 sm:h-4 mr-2" />
+              <span className="text-xs sm:text-sm">VILS Dashboard - AI PC & Inventory Management</span>
+            </Button>
+          </div>
+        )}
 
         {/* Tab Navigation */}
         <div className="flex space-x-1 bg-gray-100 p-1 rounded-md mb-2 sm:mb-4 flex-shrink-0">
