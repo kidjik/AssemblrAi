@@ -1163,31 +1163,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // AI Scan Results operations  
-  async createAiScanResult(scanResultData: InsertAiScanResult): Promise<AiScanResult> {
-    try {
-      const [newScanResult] = await db
-        .insert(aiScanResults)
-        .values(scanResultData)
-        .returning();
-      return newScanResult;
-    } catch (error) {
-      console.error("Database error in createAiScanResult:", error);
-      throw error;
-    }
-  }
-
-  async getAiScanResultsByUser(userId: string): Promise<AiScanResult[]> {
-    try {
-      return await db
-        .select()
-        .from(aiScanResults)
-        .where(eq(aiScanResults.userId, userId))
-        .orderBy(desc(aiScanResults.createdAt));
-    } catch (error) {
-      console.error("Database error in getAiScanResultsByUser:", error);
-      throw error;
-    }
-  }
+  // Removed duplicate AI scan result methods - already implemented above
 
   // Scan History operations (legacy support)
   async createScanHistory(scanHistoryData: InsertScanHistory): Promise<ScanHistory> {
@@ -1231,19 +1207,21 @@ export class DatabaseStorage implements IStorage {
 
   async getUserProjects(userId: string, options?: { category?: string; difficulty?: string; isPublic?: boolean }): Promise<UserProject[]> {
     try {
-      let query = db.select().from(userProjects).where(eq(userProjects.userId, userId));
+      const conditions = [eq(userProjects.userId, userId)];
       
       if (options?.category) {
-        query = query.where(eq(userProjects.category, options.category));
+        conditions.push(eq(userProjects.category, options.category));
       }
       if (options?.difficulty) {
-        query = query.where(eq(userProjects.difficulty, options.difficulty));
+        conditions.push(eq(userProjects.difficulty, options.difficulty));
       }
       if (options?.isPublic !== undefined) {
-        query = query.where(eq(userProjects.isPublic, options.isPublic));
+        conditions.push(eq(userProjects.isPublic, options.isPublic));
       }
 
-      return await query.orderBy(desc(userProjects.createdAt));
+      return await db.select().from(userProjects)
+        .where(and(...conditions))
+        .orderBy(desc(userProjects.createdAt));
     } catch (error) {
       console.error("Database error in getUserProjects:", error);
       throw error;
@@ -1268,20 +1246,24 @@ export class DatabaseStorage implements IStorage {
       const limit = options?.limit || 20;
       const offset = (page - 1) * limit;
 
-      let query = db.select().from(userProjects).where(eq(userProjects.isPublic, true));
+      const conditions = [eq(userProjects.isPublic, true)];
       
       if (options?.category) {
-        query = query.where(eq(userProjects.category, options.category));
+        conditions.push(eq(userProjects.category, options.category));
       }
 
       const orderBy = options?.sortBy === 'likes' ? desc(userProjects.likeCount) :
                      options?.sortBy === 'views' ? desc(userProjects.viewCount) :
                      desc(userProjects.createdAt);
 
-      const data = await query.orderBy(orderBy).limit(limit).offset(offset);
+      const data = await db.select().from(userProjects)
+        .where(and(...conditions))
+        .orderBy(orderBy)
+        .limit(limit)
+        .offset(offset);
       
       const [countResult] = await db.select({ count: sql`count(*)` }).from(userProjects)
-        .where(eq(userProjects.isPublic, true));
+        .where(and(...conditions));
       const total = Number(countResult.count);
 
       return { data, total };
@@ -1358,26 +1340,30 @@ export class DatabaseStorage implements IStorage {
       const limit = options?.limit || 20;
       const offset = (page - 1) * limit;
 
-      let query = db.select().from(communityPosts).where(eq(communityPosts.isPublic, true));
+      const conditions = [eq(communityPosts.isPublic, true)];
       
       if (options?.category) {
-        query = query.where(eq(communityPosts.category, options.category));
+        conditions.push(eq(communityPosts.category, options.category));
       }
       if (options?.postType) {
-        query = query.where(eq(communityPosts.postType, options.postType));
+        conditions.push(eq(communityPosts.postType, options.postType));
       }
       if (options?.userId) {
-        query = query.where(eq(communityPosts.userId, options.userId));
+        conditions.push(eq(communityPosts.userId, options.userId));
       }
 
       const orderBy = options?.sortBy === 'likes' ? desc(communityPosts.likeCount) :
                      options?.sortBy === 'replies' ? desc(communityPosts.replyCount) :
                      desc(communityPosts.createdAt);
 
-      const data = await query.orderBy(orderBy).limit(limit).offset(offset);
+      const data = await db.select().from(communityPosts)
+        .where(and(...conditions))
+        .orderBy(orderBy)
+        .limit(limit)
+        .offset(offset);
       
       const [countResult] = await db.select({ count: sql`count(*)` }).from(communityPosts)
-        .where(eq(communityPosts.isPublic, true));
+        .where(and(...conditions));
       const total = Number(countResult.count);
 
       return { data, total };
@@ -1680,13 +1666,14 @@ export class DatabaseStorage implements IStorage {
   // Notifications operations
   async getUserNotifications(userId: string, options?: { unreadOnly?: boolean; limit?: number }): Promise<Notification[]> {
     try {
-      let query = db.select().from(notifications).where(eq(notifications.userId, userId));
+      const conditions = [eq(notifications.userId, userId)];
       
       if (options?.unreadOnly) {
-        query = query.where(eq(notifications.isRead, false));
+        conditions.push(eq(notifications.isRead, false));
       }
 
-      return await query
+      return await db.select().from(notifications)
+        .where(and(...conditions))
         .orderBy(desc(notifications.createdAt))
         .limit(options?.limit || 50);
     } catch (error) {
@@ -1736,46 +1723,14 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Super Admin user management
-  async getAllUsers(): Promise<User[]> {
-    try {
-      const allUsers = await db.select().from(users).orderBy(desc(users.createdAt));
-      return allUsers;
-    } catch (error) {
-      console.error("Database error in getAllUsers:", error);
-      throw error;
-    }
-  }
-
-  async updateUser(id: string, updates: Partial<User>): Promise<User | undefined> {
-    try {
-      const [updatedUser] = await db
-        .update(users)
-        .set({ ...updates, updatedAt: new Date() })
-        .where(eq(users.id, id))
-        .returning();
-      return updatedUser;
-    } catch (error) {
-      console.error("Database error in updateUser:", error);
-      throw error;
-    }
-  }
-
-  async deleteUser(id: string): Promise<void> {
-    try {
-      await db.delete(users).where(eq(users.id, id));
-    } catch (error) {
-      console.error("Database error in deleteUser:", error);
-      throw error;
-    }
-  }
+  // Super Admin user management (removed duplicate implementations)
 
   async getAllScanResults(): Promise<AiScanResult[]> {
     try {
       const scans = await db
         .select()
         .from(aiScanResults)
-        .orderBy(desc(aiScanResults.scanTimestamp));
+        .orderBy(desc(aiScanResults.createdAt));
       return scans;
     } catch (error) {
       console.error("Database error in getAllScanResults:", error);
@@ -1819,17 +1774,19 @@ export class DatabaseStorage implements IStorage {
 
   async getQualityFlags(options?: { pending?: boolean; limit?: number }): Promise<ScanQualityFlag[]> {
     try {
-      let query = db.select().from(scanQualityFlags).orderBy(desc(scanQualityFlags.flaggedAt));
+      let baseQuery = db.select().from(scanQualityFlags);
       
       if (options?.pending) {
-        query = query.where(eq(scanQualityFlags.reviewStatus, 'pending'));
+        baseQuery = baseQuery.where(eq(scanQualityFlags.reviewStatus, 'pending'));
       }
+      
+      baseQuery = baseQuery.orderBy(desc(scanQualityFlags.id));
       
       if (options?.limit) {
-        query = query.limit(options.limit);
+        baseQuery = baseQuery.limit(options.limit);
       }
       
-      return await query;
+      return await baseQuery;
     } catch (error) {
       console.error("Database error in getQualityFlags:", error);
       throw error;
@@ -1874,12 +1831,12 @@ export class DatabaseStorage implements IStorage {
       const NEGATIVE_THRESHOLD = 3; // Flag if 3 or more thumbs down
       const NEGATIVE_RATIO_THRESHOLD = 0.7; // Flag if 70% of votes are negative
       
-      const totalVotes = cacheEntry.thumbsUpCount + cacheEntry.thumbsDownCount;
-      const negativeRatio = totalVotes > 0 ? cacheEntry.thumbsDownCount / totalVotes : 0;
+      const totalVotes = (cacheEntry.thumbsUpCount || 0) + (cacheEntry.thumbsDownCount || 0);
+      const negativeRatio = totalVotes > 0 ? (cacheEntry.thumbsDownCount || 0) / totalVotes : 0;
 
       // Check if should be flagged
       const shouldFlag = 
-        cacheEntry.thumbsDownCount >= NEGATIVE_THRESHOLD ||
+        (cacheEntry.thumbsDownCount || 0) >= NEGATIVE_THRESHOLD ||
         (totalVotes >= 5 && negativeRatio >= NEGATIVE_RATIO_THRESHOLD);
 
       if (shouldFlag && !cacheEntry.isFlaggedForReview) {
@@ -1987,12 +1944,12 @@ export class DatabaseStorage implements IStorage {
                 await this.createQualityFlag({
                   scanId: data.scanId,
                   imageHash: scanRecord.imageHash,
-                  flaggedAt: new Date(),
-                  flaggedBy: data.userId,
-                  reason: 'excessive_negative_feedback',
+                  flagType: 'excessive_negative_feedback',
+                  flagReason: 'excessive_negative_feedback',
                   reviewStatus: 'pending',
-                  negativeVotes: entry.thumbsDownCount || 0,
-                  totalVotes: totalFeedback
+                  negativeVoteCount: entry.thumbsDownCount || 0,
+                  totalVoteCount: totalFeedback,
+                  isResolved: false
                 });
                 
                 flaggedForReview = true;
