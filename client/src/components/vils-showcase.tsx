@@ -12,7 +12,7 @@ export default function VILSShowcase() {
   const demoScenarios = {
     mechanic: {
       title: "Auto Mechanic Real-World Example",
-      description: "Mechanic scans part → AI PC checks inventory → Sources from suppliers → Informs mechanic & manager in seconds",
+      description: "Preview: Mechanic scans part → AI PC checks inventory → Sources from suppliers → Informs mechanic & manager in seconds",
       steps: [
         { icon: Wrench, text: "Mechanic scans replacement part", color: "bg-blue-500" },
         { icon: Brain, text: "AI PC identifies & checks local stock", color: "bg-purple-500" },
@@ -53,11 +53,14 @@ export default function VILSShowcase() {
             <Monitor className="w-6 h-6 text-white" />
           </div>
           <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            VILS: The Future is Here
+            VILS: Coming Soon
           </h2>
+          <Badge className="bg-gradient-to-r from-orange-500 to-red-500 text-white border-0 ml-2">
+            Upcoming Feature
+          </Badge>
         </div>
         <p className="text-app-medium text-center max-w-2xl mx-auto">
-          Visual Intelligence & Logistics System - Where mobile AI meets distributed computing for revolutionary business operations
+          Preview the future of AssemblrAI - Visual Intelligence & Logistics System will revolutionize how businesses operate through mobile-AI PC integration
         </p>
       </div>
 
@@ -133,14 +136,15 @@ export default function VILSShowcase() {
             <CardContent className="p-6">
               <div className="flex items-center justify-center gap-2 mb-3">
                 <Monitor className="w-6 h-6" />
-                <h3 className="text-xl font-bold">Access VILS Dashboard</h3>
+                <h3 className="text-xl font-bold">Early Access Preview</h3>
+                <Badge className="bg-orange-500 text-white border-0 ml-2">Beta</Badge>
               </div>
-              <p className="mb-4 opacity-90">Manage your AI PC systems, inventory, and logistics operations</p>
+              <p className="mb-4 opacity-90">Get early access to the VILS dashboard development preview</p>
               <Button 
                 onClick={() => window.location.href = '/vils'}
                 className="bg-white text-blue-600 hover:bg-blue-50 font-semibold"
               >
-                Open VILS Dashboard <ArrowRight className="w-4 h-4 ml-2" />
+                Preview VILS Dashboard <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </CardContent>
           </Card>
@@ -149,12 +153,16 @@ export default function VILSShowcase() {
 
       {/* Future Vision */}
       <div className="text-center p-6 bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl border border-slate-200">
-        <h3 className="text-lg font-bold text-slate-800 mb-2">Revolutionary Business Intelligence</h3>
+        <h3 className="text-lg font-bold text-slate-800 mb-2">The Next Evolution of AssemblrAI</h3>
         <p className="text-slate-600 text-sm max-w-3xl mx-auto">
-          VILS transforms how businesses operate by making mobile devices the eyes and AI PCs the brain of your operation. 
-          From auto shops to furniture stores, manufacturing to retail - any business can achieve instant product identification, 
-          real-time inventory management, and intelligent supply chain coordination. Welcome to the future of business efficiency.
+          VILS is in active development and will soon transform how businesses operate by making mobile devices the eyes and AI PCs the brain of your operation. 
+          From auto shops to furniture stores, manufacturing to retail - any business will achieve instant product identification, 
+          real-time inventory management, and intelligent supply chain coordination. The future of business efficiency is coming soon.
         </p>
+        <div className="mt-4 flex items-center justify-center gap-2 text-sm text-slate-500">
+          <Clock className="w-4 h-4" />
+          <span>Expected launch: Q2 2025</span>
+        </div>
       </div>
     </div>
   );
