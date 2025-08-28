@@ -10,6 +10,7 @@ import {
   LogOut,
   Camera,
   X,
+  Store,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import QRScanner from "@/components/qr-scanner";
@@ -28,6 +29,7 @@ import assemblrLogoPath from "@assets/generated_images/Purple_blue_gradient_AI_l
 import { BusinessManagementDashboard } from "../components/business-management-dashboard";
 import CopyrightNotice from "@/components/copyright-notice";
 import { AIProductScanner } from "@/components/ai-furniture-scanner";
+import VILSShowcase from "@/components/vils-showcase";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
@@ -472,6 +474,11 @@ export default function Home() {
             </Button>
           </div>
         </div>
+      </section>
+
+      {/* VILS Showcase - Future of AssemblrAI */}
+      <section className="container-safe">
+        <VILSShowcase />
       </section>
 
       {/* Room Categories */}
