@@ -3203,21 +3203,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Test endpoint for French email
-  app.post('/api/test-french-email', async (req, res) => {
-    try {
-      const { email } = req.body;
-      if (!email) {
-        return res.status(400).json({ message: 'Email is required' });
-      }
-      
-      await sendPasswordResetEmail(email, 'fr', 'Test User');
-      res.json({ message: 'French test email sent successfully' });
-    } catch (error) {
-      console.error('❌ Test email error:', error);
-      res.status(500).json({ message: 'Failed to send test email' });
-    }
-  });
+
 
   return httpServer;
 }
