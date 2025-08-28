@@ -139,7 +139,7 @@ export function generatePasswordResetEmail(options: PasswordResetEmailOptions): 
             </div>
             
             <div class="footer">
-              <p>AssemblrAI - Plateforme de vidéos d'assemblage alimentée par l'IA</p>
+              <p>AssemblrAI - Scanner. Magasiner. Construire.</p>
               <p style="margin: 5px 0 0 0;">Cet email a été envoyé à ${to}</p>
             </div>
           </div>
@@ -223,7 +223,7 @@ L'équipe AssemblrAI
             </div>
             
             <div class="footer">
-              <p>AssemblrAI - AI-Powered Assembly Video Platform</p>
+              <p>AssemblrAI - Scan. Shop. Build.</p>
               <p style="margin: 5px 0 0 0;">This email was sent to ${to}</p>
             </div>
           </div>
