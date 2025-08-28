@@ -16,6 +16,11 @@ import {
   insertAiScanResultSchema,
   insertIdentificationFeedbackSchema,
   insertFeedbackAlternativesSchema,
+  insertAiPcSystemSchema,
+  insertLocalInventorySchema,
+  insertVilsScanRequestSchema,
+  insertProductSourcingRuleSchema,
+  insertSupplyOrderSchema,
   registerSchema,
   loginSchema,
   type RegisterData,
@@ -2843,6 +2848,358 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("❌ Admin scan deletion error:", error);
       res.status(500).json({ error: "Failed to delete scan" });
+    }
+  });
+
+  // === VILS (Visual Intelligence & Logistics System) API ROUTES ===
+  
+  // AI PC System routes
+  app.get("/api/vils/ai-pc-systems", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const { businessId } = req.query;
+      let systems;
+      
+      if (businessId && typeof businessId === 'string') {
+        systems = await storage.getAiPcSystemsByBusiness(businessId);
+      } else {
+        // For business users, show only their systems
+        const userBusinessId = req.user?.id; // Assuming user ID represents business ID
+        systems = await storage.getAiPcSystemsByBusiness(userBusinessId!);
+      }
+      
+      res.json(systems);
+    } catch (error) {
+      console.error("Error fetching AI PC systems:", error);
+      res.status(500).json({ error: "Failed to fetch AI PC systems" });
+    }
+  });
+
+  app.post("/api/vils/ai-pc-systems", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const validatedData = insertAiPcSystemSchema.parse(req.body);
+      
+      // Generate API key for the new system
+      const apiKey = crypto.randomBytes(32).toString('hex');
+      
+      const newSystem = await storage.createAiPcSystem({
+        ...validatedData,
+        apiKey,
+        businessId: validatedData.businessId || req.user?.id || '',
+        status: 'active',
+        lastHeartbeat: new Date()
+      });
+      
+      console.log(`✅ New AI PC system created: ${newSystem.systemName}`);
+      res.status(201).json(newSystem);
+    } catch (error) {
+      console.error("Error creating AI PC system:", error);
+      res.status(500).json({ error: "Failed to create AI PC system" });
+    }
+  });
+
+  app.put("/api/vils/ai-pc-systems/:id", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      const updatedSystem = await storage.updateAiPcSystem(id, updates);
+      if (!updatedSystem) {
+        return res.status(404).json({ error: "AI PC system not found" });
+      }
+      
+      res.json(updatedSystem);
+    } catch (error) {
+      console.error("Error updating AI PC system:", error);
+      res.status(500).json({ error: "Failed to update AI PC system" });
+    }
+  });
+
+  app.post("/api/vils/ai-pc-systems/:id/heartbeat", async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { apiKey } = req.body;
+      
+      // Verify API key
+      const system = await storage.getAiPcSystemByApiKey(apiKey);
+      if (!system || system.id !== id) {
+        return res.status(401).json({ error: "Invalid API key" });
+      }
+      
+      await storage.updateAiPcHeartbeat(id);
+      res.json({ message: "Heartbeat recorded" });
+    } catch (error) {
+      console.error("Error recording heartbeat:", error);
+      res.status(500).json({ error: "Failed to record heartbeat" });
+    }
+  });
+
+  // Local Inventory routes
+  app.get("/api/vils/inventory", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const { aiPcSystemId, productId } = req.query;
+      let inventory;
+      
+      if (aiPcSystemId) {
+        inventory = await storage.getInventoryByAiPcSystem(parseInt(aiPcSystemId as string));
+      } else if (productId) {
+        inventory = await storage.getInventoryByProduct(parseInt(productId as string));
+      } else {
+        return res.status(400).json({ error: "aiPcSystemId or productId required" });
+      }
+      
+      res.json(inventory);
+    } catch (error) {
+      console.error("Error fetching inventory:", error);
+      res.status(500).json({ error: "Failed to fetch inventory" });
+    }
+  });
+
+  app.post("/api/vils/inventory", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const validatedData = insertLocalInventorySchema.parse(req.body);
+      const newInventory = await storage.createLocalInventory(validatedData);
+      
+      console.log(`✅ New inventory item created: ${newInventory.sku}`);
+      res.status(201).json(newInventory);
+    } catch (error) {
+      console.error("Error creating inventory:", error);
+      res.status(500).json({ error: "Failed to create inventory" });
+    }
+  });
+
+  app.put("/api/vils/inventory/:id", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      const updatedInventory = await storage.updateLocalInventory(id, updates);
+      if (!updatedInventory) {
+        return res.status(404).json({ error: "Inventory item not found" });
+      }
+      
+      res.json(updatedInventory);
+    } catch (error) {
+      console.error("Error updating inventory:", error);
+      res.status(500).json({ error: "Failed to update inventory" });
+    }
+  });
+
+  app.post("/api/vils/inventory/:id/quantity", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { quantityChange } = req.body;
+      
+      if (typeof quantityChange !== 'number') {
+        return res.status(400).json({ error: "quantityChange must be a number" });
+      }
+      
+      const updatedInventory = await storage.updateInventoryQuantity(id, quantityChange);
+      if (!updatedInventory) {
+        return res.status(404).json({ error: "Inventory item not found" });
+      }
+      
+      res.json(updatedInventory);
+    } catch (error) {
+      console.error("Error updating inventory quantity:", error);
+      res.status(500).json({ error: "Failed to update inventory quantity" });
+    }
+  });
+
+  app.get("/api/vils/inventory/low-stock/:aiPcSystemId", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const aiPcSystemId = parseInt(req.params.aiPcSystemId);
+      const lowStockItems = await storage.getLowStockItems(aiPcSystemId);
+      res.json(lowStockItems);
+    } catch (error) {
+      console.error("Error fetching low stock items:", error);
+      res.status(500).json({ error: "Failed to fetch low stock items" });
+    }
+  });
+
+  // VILS Scan Request routes
+  app.get("/api/vils/scan-requests", isAuthenticated, async (req: express.Request, res) => {
+    try {
+      const { aiPcSystemId, userId, status } = req.query;
+      let requests;
+      
+      if (aiPcSystemId && status === 'pending') {
+        requests = await storage.getPendingVilsRequests(parseInt(aiPcSystemId as string));
+      } else if (aiPcSystemId) {
+        requests = await storage.getVilsScanRequestsByAiPc(parseInt(aiPcSystemId as string));
+      } else if (userId) {
+        requests = await storage.getVilsScanRequestsByUser(userId as string);
+      } else {
+        // For authenticated users, show their own requests
+        requests = await storage.getVilsScanRequestsByUser(req.user?.id || '');
+      }
+      
+      res.json(requests);
+    } catch (error) {
+      console.error("Error fetching VILS scan requests:", error);
+      res.status(500).json({ error: "Failed to fetch scan requests" });
+    }
+  });
+
+  app.post("/api/vils/scan-requests", isAuthenticated, async (req: express.Request, res) => {
+    try {
+      const validatedData = insertVilsScanRequestSchema.parse({
+        ...req.body,
+        mobileUserId: req.user?.id,
+        status: 'pending',
+        requestTimestamp: new Date()
+      });
+      
+      const newRequest = await storage.createVilsScanRequest(validatedData);
+      
+      console.log(`✅ New VILS scan request created: ${newRequest.id}`);
+      res.status(201).json(newRequest);
+    } catch (error) {
+      console.error("Error creating VILS scan request:", error);
+      res.status(500).json({ error: "Failed to create scan request" });
+    }
+  });
+
+  app.put("/api/vils/scan-requests/:id", isAuthenticated, async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      const updatedRequest = await storage.updateVilsScanRequest(id, updates);
+      if (!updatedRequest) {
+        return res.status(404).json({ error: "Scan request not found" });
+      }
+      
+      res.json(updatedRequest);
+    } catch (error) {
+      console.error("Error updating VILS scan request:", error);
+      res.status(500).json({ error: "Failed to update scan request" });
+    }
+  });
+
+  app.post("/api/vils/scan-requests/:id/complete", async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { response, apiKey } = req.body;
+      
+      // Verify API key if provided (for AI PC systems)
+      if (apiKey) {
+        const system = await storage.getAiPcSystemByApiKey(apiKey);
+        if (!system) {
+          return res.status(401).json({ error: "Invalid API key" });
+        }
+      }
+      
+      const completedRequest = await storage.completeVilsScanRequest(id, response);
+      if (!completedRequest) {
+        return res.status(404).json({ error: "Scan request not found" });
+      }
+      
+      res.json(completedRequest);
+    } catch (error) {
+      console.error("Error completing VILS scan request:", error);
+      res.status(500).json({ error: "Failed to complete scan request" });
+    }
+  });
+
+  // Product Sourcing Rules routes
+  app.get("/api/vils/sourcing-rules", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const { aiPcSystemId, category } = req.query;
+      let rules;
+      
+      if (aiPcSystemId && category) {
+        rules = await storage.getSourcingRulesByCategory(parseInt(aiPcSystemId as string), category as string);
+      } else if (aiPcSystemId) {
+        rules = await storage.getSourcingRulesByAiPc(parseInt(aiPcSystemId as string));
+      } else {
+        return res.status(400).json({ error: "aiPcSystemId required" });
+      }
+      
+      res.json(rules);
+    } catch (error) {
+      console.error("Error fetching sourcing rules:", error);
+      res.status(500).json({ error: "Failed to fetch sourcing rules" });
+    }
+  });
+
+  app.post("/api/vils/sourcing-rules", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const validatedData = insertProductSourcingRuleSchema.parse(req.body);
+      const newRule = await storage.createProductSourcingRule(validatedData);
+      
+      console.log(`✅ New sourcing rule created for category: ${newRule.productCategory}`);
+      res.status(201).json(newRule);
+    } catch (error) {
+      console.error("Error creating sourcing rule:", error);
+      res.status(500).json({ error: "Failed to create sourcing rule" });
+    }
+  });
+
+  app.put("/api/vils/sourcing-rules/:id", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      const updatedRule = await storage.updateProductSourcingRule(id, updates);
+      if (!updatedRule) {
+        return res.status(404).json({ error: "Sourcing rule not found" });
+      }
+      
+      res.json(updatedRule);
+    } catch (error) {
+      console.error("Error updating sourcing rule:", error);
+      res.status(500).json({ error: "Failed to update sourcing rule" });
+    }
+  });
+
+  // Supply Order routes
+  app.get("/api/vils/supply-orders", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const { aiPcSystemId, status } = req.query;
+      let orders;
+      
+      if (aiPcSystemId && status) {
+        orders = await storage.getSupplyOrdersByStatus(parseInt(aiPcSystemId as string), status as string);
+      } else if (aiPcSystemId) {
+        orders = await storage.getSupplyOrdersByAiPc(parseInt(aiPcSystemId as string));
+      } else {
+        return res.status(400).json({ error: "aiPcSystemId required" });
+      }
+      
+      res.json(orders);
+    } catch (error) {
+      console.error("Error fetching supply orders:", error);
+      res.status(500).json({ error: "Failed to fetch supply orders" });
+    }
+  });
+
+  app.post("/api/vils/supply-orders", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const validatedData = insertSupplyOrderSchema.parse(req.body);
+      const newOrder = await storage.createSupplyOrder(validatedData);
+      
+      console.log(`✅ New supply order created: ${newOrder.id}`);
+      res.status(201).json(newOrder);
+    } catch (error) {
+      console.error("Error creating supply order:", error);
+      res.status(500).json({ error: "Failed to create supply order" });
+    }
+  });
+
+  app.put("/api/vils/supply-orders/:id", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      const updatedOrder = await storage.updateSupplyOrder(id, updates);
+      if (!updatedOrder) {
+        return res.status(404).json({ error: "Supply order not found" });
+      }
+      
+      res.json(updatedOrder);
+    } catch (error) {
+      console.error("Error updating supply order:", error);
+      res.status(500).json({ error: "Failed to update supply order" });
     }
   });
 

@@ -26,6 +26,7 @@ import ManufacturerPortal from "@/pages/manufacturer-portal";
 import SuperAdminPortal from "@/pages/super-admin-portal";
 import SubscriptionPlans from "@/pages/subscription-plans";
 import ResetPassword from "@/pages/reset-password";
+import VilsDashboard from "@/pages/vils-dashboard";
 
 import BottomNav from "@/components/bottom-nav";
 import { ThemeProvider } from "@/hooks/useTheme";
@@ -80,6 +81,7 @@ function Router() {
         <Route path="/admin/scan-analytics" component={AdminScanAnalytics} />
         <Route path="/admin-scan-analytics" component={AdminScanAnalytics} />
         <Route path="/manufacturer" component={ManufacturerPortal} />
+        <Route path="/vils" component={VilsDashboard} />
         <Route path="/super-admin" component={SuperAdminPortal} />
         <Route path="/subscription" component={SubscriptionPlans} />
         <Route path="/reset-password" component={ResetPassword} />

@@ -1,0 +1,499 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Monitor, Package, Truck, AlertTriangle, Activity, Plus, Settings } from "lucide-react";
+import { useLocation } from "wouter";
+import { apiRequest } from "@/lib/queryClient";
+
+interface AiPcSystem {
+  id: number;
+  systemName: string;
+  businessId: string;
+  location: string;
+  status: 'active' | 'inactive' | 'maintenance';
+  apiKey: string;
+  lastHeartbeat: string;
+  ipAddress?: string;
+  systemSpecs?: any;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface LocalInventory {
+  id: number;
+  aiPcSystemId: number;
+  productId?: number;
+  sku: string;
+  productName: string;
+  quantityOnHand: number;
+  reorderPoint: number;
+  lastRestocked: string;
+  location: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface VilsScanRequest {
+  id: number;
+  mobileUserId: string;
+  aiPcSystemId: number;
+  status: 'pending' | 'processing' | 'completed' | 'failed';
+  scanData: any;
+  response?: any;
+  requestTimestamp: string;
+  processingStarted?: string;
+  processingCompleted?: string;
+}
+
+interface SupplyOrder {
+  id: number;
+  aiPcSystemId: number;
+  orderNumber: string;
+  orderStatus: 'pending' | 'approved' | 'ordered' | 'shipped' | 'delivered' | 'cancelled';
+  orderData: any;
+  totalAmount: number;
+  currency: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export default function VilsDashboard() {
+  const [, setLocation] = useLocation();
+  const [selectedSystemId, setSelectedSystemId] = useState<number | null>(null);
+  const queryClient = useQueryClient();
+
+  // Fetch AI PC Systems
+  const { data: aiPcSystems = [], isLoading: systemsLoading } = useQuery<AiPcSystem[]>({
+    queryKey: ["/api/vils/ai-pc-systems"],
+    queryFn: async () => await apiRequest("/api/vils/ai-pc-systems"),
+  });
+
+  // Fetch inventory for selected system
+  const { data: inventory = [], isLoading: inventoryLoading } = useQuery<LocalInventory[]>({
+    queryKey: ["/api/vils/inventory", selectedSystemId],
+    queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/inventory?aiPcSystemId=${selectedSystemId}`) : [],
+    enabled: !!selectedSystemId
+  });
+
+  // Fetch scan requests for selected system
+  const { data: scanRequests = [], isLoading: requestsLoading } = useQuery<VilsScanRequest[]>({
+    queryKey: ["/api/vils/scan-requests", selectedSystemId],
+    queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/scan-requests?aiPcSystemId=${selectedSystemId}`) : [],
+    enabled: !!selectedSystemId
+  });
+
+  // Fetch supply orders for selected system
+  const { data: supplyOrders = [], isLoading: ordersLoading } = useQuery<SupplyOrder[]>({
+    queryKey: ["/api/vils/supply-orders", selectedSystemId],
+    queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/supply-orders?aiPcSystemId=${selectedSystemId}`) : [],
+    enabled: !!selectedSystemId
+  });
+
+  // Auto-select first system if available
+  useEffect(() => {
+    if (aiPcSystems.length > 0 && !selectedSystemId) {
+      setSelectedSystemId(aiPcSystems[0].id);
+    }
+  }, [aiPcSystems, selectedSystemId]);
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'active': return 'bg-green-500';
+      case 'inactive': return 'bg-red-500';
+      case 'maintenance': return 'bg-yellow-500';
+      case 'pending': return 'bg-blue-500';
+      case 'processing': return 'bg-purple-500';
+      case 'completed': return 'bg-green-500';
+      case 'failed': return 'bg-red-500';
+      default: return 'bg-gray-500';
+    }
+  };
+
+  const isOnline = (lastHeartbeat: string) => {
+    const heartbeatTime = new Date(lastHeartbeat);
+    const now = new Date();
+    const diffMinutes = (now.getTime() - heartbeatTime.getTime()) / (1000 * 60);
+    return diffMinutes < 5; // Consider online if heartbeat within 5 minutes
+  };
+
+  if (systemsLoading) {
+    return (
+      <div className="container mx-auto p-6 space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">VILS Dashboard</h1>
+            <p className="text-muted-foreground">Visual Intelligence & Logistics System</p>
+          </div>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Card key={i} className="animate-pulse">
+              <CardHeader className="space-y-0 pb-2">
+                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
+                <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-3/4 mt-2"></div>
+              </CardHeader>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const selectedSystem = aiPcSystems.find(system => system.id === selectedSystemId);
+  const lowStockItems = inventory.filter(item => item.quantityOnHand <= item.reorderPoint);
+  const pendingRequests = scanRequests.filter(req => req.status === 'pending');
+  const pendingOrders = supplyOrders.filter(order => order.orderStatus === 'pending');
+
+  return (
+    <div className="container mx-auto p-6 space-y-6" data-testid="vils-dashboard">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">VILS Dashboard</h1>
+          <p className="text-muted-foreground">Visual Intelligence & Logistics System</p>
+        </div>
+        <Button onClick={() => setLocation("/manufacturer")}>
+          <Settings className="h-4 w-4 mr-2" />
+          System Settings
+        </Button>
+      </div>
+
+      {/* Overview Cards */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card data-testid="card-systems">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">AI PC Systems</CardTitle>
+            <Monitor className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{aiPcSystems.length}</div>
+            <p className="text-xs text-muted-foreground">
+              {aiPcSystems.filter(s => isOnline(s.lastHeartbeat)).length} online
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-inventory">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Inventory Items</CardTitle>
+            <Package className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{inventory.length}</div>
+            <p className="text-xs text-muted-foreground">
+              {lowStockItems.length} low stock
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-requests">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Scan Requests</CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{scanRequests.length}</div>
+            <p className="text-xs text-muted-foreground">
+              {pendingRequests.length} pending
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card data-testid="card-orders">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Supply Orders</CardTitle>
+            <Truck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{supplyOrders.length}</div>
+            <p className="text-xs text-muted-foreground">
+              {pendingOrders.length} pending
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* System Selector */}
+      {aiPcSystems.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Select AI PC System</CardTitle>
+            <CardDescription>Choose a system to view its details and manage operations</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {aiPcSystems.map(system => (
+                <Card 
+                  key={system.id}
+                  className={`cursor-pointer transition-colors ${
+                    selectedSystemId === system.id ? 'ring-2 ring-primary' : 'hover:bg-muted/50'
+                  }`}
+                  onClick={() => setSelectedSystemId(system.id)}
+                  data-testid={`system-card-${system.id}`}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="font-semibold">{system.systemName}</h3>
+                        <p className="text-sm text-muted-foreground">{system.location}</p>
+                      </div>
+                      <div className="text-right">
+                        <Badge 
+                          variant="secondary" 
+                          className={`${getStatusColor(system.status)} text-white`}
+                        >
+                          {system.status}
+                        </Badge>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {isOnline(system.lastHeartbeat) ? 'Online' : 'Offline'}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* System Details */}
+      {selectedSystem && (
+        <Tabs defaultValue="inventory" className="space-y-4">
+          <TabsList>
+            <TabsTrigger value="inventory">Inventory</TabsTrigger>
+            <TabsTrigger value="requests">Scan Requests</TabsTrigger>
+            <TabsTrigger value="orders">Supply Orders</TabsTrigger>
+            <TabsTrigger value="system">System Info</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="inventory" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Local Inventory - {selectedSystem.systemName}</CardTitle>
+                <CardDescription>Products and stock levels at this location</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {inventoryLoading ? (
+                  <div className="space-y-2">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                      <div key={i} className="h-16 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                    ))}
+                  </div>
+                ) : inventory.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground">No inventory items found</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {inventory.map(item => (
+                      <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg" data-testid={`inventory-item-${item.id}`}>
+                        <div>
+                          <h4 className="font-medium">{item.productName}</h4>
+                          <p className="text-sm text-muted-foreground">SKU: {item.sku} • Location: {item.location}</p>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-lg font-semibold">{item.quantityOnHand}</div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm text-muted-foreground">Reorder: {item.reorderPoint}</span>
+                            {item.quantityOnHand <= item.reorderPoint && (
+                              <Badge variant="destructive" className="text-xs">
+                                <AlertTriangle className="h-3 w-3 mr-1" />
+                                Low Stock
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="requests" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>VILS Scan Requests - {selectedSystem.systemName}</CardTitle>
+                <CardDescription>Mobile app scan requests processed by this AI PC</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {requestsLoading ? (
+                  <div className="space-y-2">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                      <div key={i} className="h-16 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                    ))}
+                  </div>
+                ) : scanRequests.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Activity className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground">No scan requests found</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {scanRequests.map(request => (
+                      <div key={request.id} className="flex items-center justify-between p-4 border rounded-lg" data-testid={`scan-request-${request.id}`}>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <Badge className={getStatusColor(request.status)}>{request.status}</Badge>
+                            <span className="text-sm text-muted-foreground">
+                              {new Date(request.requestTimestamp).toLocaleString()}
+                            </span>
+                          </div>
+                          <p className="text-sm text-muted-foreground mt-1">User: {request.mobileUserId}</p>
+                        </div>
+                        <div className="text-right">
+                          <Button variant="outline" size="sm">
+                            View Details
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="orders" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Supply Orders - {selectedSystem.systemName}</CardTitle>
+                <CardDescription>Automated and manual supply orders for this location</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {ordersLoading ? (
+                  <div className="space-y-2">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                      <div key={i} className="h-16 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+                    ))}
+                  </div>
+                ) : supplyOrders.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Truck className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground">No supply orders found</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {supplyOrders.map(order => (
+                      <div key={order.id} className="flex items-center justify-between p-4 border rounded-lg" data-testid={`supply-order-${order.id}`}>
+                        <div>
+                          <h4 className="font-medium">Order #{order.orderNumber}</h4>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge className={getStatusColor(order.orderStatus)}>{order.orderStatus}</Badge>
+                            <span className="text-sm text-muted-foreground">
+                              {new Date(order.createdAt).toLocaleString()}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-lg font-semibold">{order.currency} {order.totalAmount}</div>
+                          <Button variant="outline" size="sm" className="mt-1">
+                            View Order
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="system" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>System Information - {selectedSystem.systemName}</CardTitle>
+                <CardDescription>Hardware specs and configuration details</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div>
+                    <h4 className="font-medium mb-2">System Details</h4>
+                    <dl className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Business ID:</dt>
+                        <dd className="font-mono">{selectedSystem.businessId}</dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Location:</dt>
+                        <dd>{selectedSystem.location}</dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Status:</dt>
+                        <dd>
+                          <Badge className={getStatusColor(selectedSystem.status)}>
+                            {selectedSystem.status}
+                          </Badge>
+                        </dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">IP Address:</dt>
+                        <dd className="font-mono">{selectedSystem.ipAddress || 'N/A'}</dd>
+                      </div>
+                    </dl>
+                  </div>
+                  <div>
+                    <h4 className="font-medium mb-2">Connection Status</h4>
+                    <dl className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Last Heartbeat:</dt>
+                        <dd>{new Date(selectedSystem.lastHeartbeat).toLocaleString()}</dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Online Status:</dt>
+                        <dd>
+                          <Badge variant={isOnline(selectedSystem.lastHeartbeat) ? "default" : "destructive"}>
+                            {isOnline(selectedSystem.lastHeartbeat) ? 'Online' : 'Offline'}
+                          </Badge>
+                        </dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-muted-foreground">Created:</dt>
+                        <dd>{new Date(selectedSystem.createdAt).toLocaleDateString()}</dd>
+                      </div>
+                    </dl>
+                  </div>
+                </div>
+                <div className="border-t pt-4">
+                  <h4 className="font-medium mb-2">API Access</h4>
+                  <p className="text-sm text-muted-foreground mb-2">API Key for system integration:</p>
+                  <div className="flex items-center gap-2">
+                    <code className="bg-muted p-2 rounded text-xs flex-1 font-mono">
+                      {selectedSystem.apiKey}
+                    </code>
+                    <Button variant="outline" size="sm">
+                      Copy
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      )}
+
+      {/* Empty State */}
+      {aiPcSystems.length === 0 && (
+        <Card>
+          <CardContent className="text-center py-12">
+            <Monitor className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-lg font-semibold mb-2">No AI PC Systems Registered</h3>
+            <p className="text-muted-foreground mb-4">
+              Set up your first AI PC system to start using VILS for inventory management and logistics coordination.
+            </p>
+            <Button onClick={() => setLocation("/manufacturer")}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add AI PC System
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
