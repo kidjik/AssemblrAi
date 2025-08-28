@@ -159,10 +159,7 @@ export default function VILSShowcase() {
           From auto shops to furniture stores, manufacturing to retail - any business will achieve instant product identification, 
           real-time inventory management, and intelligent supply chain coordination. The future of business efficiency is coming soon.
         </p>
-        <div className="mt-4 flex items-center justify-center gap-2 text-sm text-slate-500">
-          <Clock className="w-4 h-4" />
-          <span>Expected launch: Q2 2025</span>
-        </div>
+
       </div>
     </div>
   );
