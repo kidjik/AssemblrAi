@@ -70,7 +70,7 @@ export function PartnershipDashboard({ isOpen, onClose }: PartnershipDashboardPr
   };
 
   // Role-based access control
-  const hasAccess = user && (user.role === 'admin' || user.role === 'manufacturer');
+  const hasAccess = user && (user.role === 'admin' || user.role === 'business');
   
   if (!hasAccess) {
     return (

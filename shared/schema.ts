@@ -37,7 +37,7 @@ export const users = pgTable("users", {
   password: varchar("password"), // Hashed password for local accounts (null for Replit Auth)
   authProvider: varchar("auth_provider").notNull().default("replit"), // "replit" or "local"
   providerId: varchar("provider_id"), // Keep for existing Replit Auth data
-  role: text("role").notNull().default("user"), // user, manufacturer, sponsor, admin, super-admin
+  role: text("role").notNull().default("user"), // user, business, sponsor, admin, super-admin
   isActive: boolean("is_active").default(true),
   // Subscription and scan tracking fields
   subscriptionTier: text("subscription_tier").default("free"), // free, tier1, tier2, tier3

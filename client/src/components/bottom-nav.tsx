@@ -82,7 +82,7 @@ export default function BottomNav() {
           </Link>
 
           {/* Show VILS link for business users, Profile for others */}
-          {user?.role && ['manufacturer', 'admin', 'super_admin'].includes(user.role) ? (
+          {user?.role && ['business', 'admin', 'super_admin'].includes(user.role) ? (
             <Link href="/vils">
               <Button
                 variant="ghost"

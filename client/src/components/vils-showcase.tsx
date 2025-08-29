@@ -139,7 +139,7 @@ export default function VILSShowcase() {
       </div>
 
       {/* Business Access CTA */}
-      {user?.role && ['manufacturer', 'admin', 'super_admin'].includes(user.role) && (
+      {user?.role && ['business', 'admin', 'super_admin'].includes(user.role) && (
         <div className="text-center">
           <Card className="bg-gradient-to-r from-blue-600 to-purple-600 text-white border-0">
             <CardContent className="p-6">

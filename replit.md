@@ -26,7 +26,19 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 - **Business Rationale**: Manufacturers need unlimited scanning for product analysis and video creation
 - **Implementation**: Role-based bypass in AI identification function with proper logging
 
-## Recent Updates - VILS (Visual Intelligence & Logistics System) Implementation
+## Recent Updates - User Role Terminology Update
+**Date: August 29, 2025**
+- ✅ **User Role Update**: Changed "manufacturer" role to "business" throughout entire application for better terminology
+- ✅ **Database Migration**: Updated all user role references from "manufacturer" to "business" in database and authentication system
+- ✅ **JWT Token Longevity**: Extended JWT token lifetime to 7 days with automatic refresh to prevent frequent user logouts
+- ✅ **Frontend Role Updates**: Updated all frontend components, routes, and role checks to use "business" terminology
+- ✅ **Backend API Updates**: Modified all authorization middleware and role-based access controls to use "business" role
+- ✅ **Business Portal**: Renamed manufacturer portal to business portal with updated UI text and navigation
+- ✅ **AI Scanning Permissions**: Updated AI scanning unlimited access to include "business" role instead of "manufacturer"
+- ✅ **VILS Access**: Business users now have access to VILS dashboard for inventory management and logistics coordination
+- ✅ **Backward Compatibility**: Maintained legacy alias for existing data while transitioning to new terminology
+
+**Previous Updates - VILS (Visual Intelligence & Logistics System) Implementation
 **Date: August 28, 2025**
 - ✅ **VILS Database Schema**: Complete database schema for AI PC systems, local inventory, scan requests, sourcing rules, and supply orders
 - ✅ **VILS Storage Interface**: Comprehensive storage methods for all VILS operations including AI PC management, inventory tracking, and logistics coordination

@@ -176,7 +176,8 @@ export const optionalAuthenticate = async (req: Request, res: Response, next: Ne
 // User roles
 export const USER_ROLES = {
   USER: 'user',
-  MANUFACTURER: 'manufacturer',
+  BUSINESS: 'business', // Changed from manufacturer to business
+  MANUFACTURER: 'business', // Legacy alias for backward compatibility
   SPONSOR: 'sponsor',
   ADMIN: 'admin',
   SUPER_ADMIN: 'super-admin',

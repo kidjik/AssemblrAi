@@ -1002,7 +1002,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Manufacturer Portal API endpoints
+  // Business Portal API endpoints
   app.get("/api/manufacturer/products", isAuthenticated, async (req, res) => {
     const userId = req.user?.id;
     if (!userId) {
@@ -1010,22 +1010,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     const user = await storage.getUser(userId);
-    if (!user || (user.role !== "manufacturer" && user.role !== "super-admin" && user.role !== "admin")) {
-      return res.status(403).json({ error: "Manufacturer access required" });
+    if (!user || (user.role !== "business" && user.role !== "super-admin" && user.role !== "admin")) {
+      return res.status(403).json({ error: "Business access required" });
     }
 
     try {
-      // For now, return all products - in production, filter by manufacturer
+      // For now, return all products - in production, filter by business
       const products = await storage.getAllProducts();
       res.json(products);
     } catch (error) {
-      console.error("Failed to fetch manufacturer products:", error);
+      console.error("Failed to fetch business products:", error);
       res.status(500).json({ error: "Failed to fetch products" });
     }
   });
 
-  // Configure multer for manufacturer video uploads (memory storage for object storage)
-  const manufacturerUpload = multer({
+  // Configure multer for business video uploads (memory storage for object storage)
+  const businessUpload = multer({
     storage: multer.memoryStorage(),
     limits: {
       fileSize: 100 * 1024 * 1024, // 100MB limit
@@ -1040,21 +1040,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   });
 
-  app.post("/api/manufacturer/upload-video", isAuthenticated, manufacturerUpload.single('video'), async (req, res) => {
+  app.post("/api/manufacturer/upload-video", isAuthenticated, businessUpload.single('video'), async (req, res) => {
     const userId = req.user?.id;
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
     const user = await storage.getUser(userId);
-    if (!user || (user.role !== "manufacturer" && user.role !== "super-admin" && user.role !== "admin")) {
-      return res.status(403).json({ error: "Manufacturer access required" });
+    if (!user || (user.role !== "business" && user.role !== "super-admin" && user.role !== "admin")) {
+      return res.status(403).json({ error: "Business access required" });
     }
 
     try {
       const { name, brand, category, videoType, youtubeUrl, assemblyDifficulty } = req.body;
       
-      console.log("🎥 Manufacturer upload request:", { 
+      console.log("🎥 Business upload request:", { 
         name, 
         brand, 
         category, 
@@ -1130,8 +1130,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     const user = await storage.getUser(userId);
-    if (!user || (user.role !== "manufacturer" && user.role !== "super-admin" && user.role !== "admin")) {
-      return res.status(403).json({ error: "Manufacturer access required" });
+    if (!user || (user.role !== "business" && user.role !== "super-admin" && user.role !== "admin")) {
+      return res.status(403).json({ error: "Business access required" });
     }
 
     try {
@@ -1171,7 +1171,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Manufacturer Partnership routes
-  app.get("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
+  app.get("/api/manufacturer-partners", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.BUSINESS]), async (req: express.Request, res) => {
     try {
       const status = req.query.status as string;
       let partners;
@@ -1238,7 +1238,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Application routes
-  app.get("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
+  app.get("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.BUSINESS]), async (req: express.Request, res) => {
     try {
       const manufacturerId = req.query.manufacturerId as string;
       const retailerName = req.query.retailerName as string;
@@ -1259,7 +1259,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
+  app.post("/api/partnership-applications", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.BUSINESS]), async (req: express.Request, res) => {
     try {
       const application = await storage.createPartnershipApplication(req.body);
       res.status(201).json(application);
@@ -1289,7 +1289,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Partnership Document routes
-  app.get("/api/partnership-documents", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.MANUFACTURER]), async (req: express.Request, res) => {
+  app.get("/api/partnership-documents", isAuthenticated, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN, USER_ROLES.BUSINESS]), async (req: express.Request, res) => {
     try {
       const manufacturerId = req.query.manufacturerId as string;
       
@@ -1678,7 +1678,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           try {
             const user = await storage.getUser(userId);
             if (user) {
-              const isBusinessRole = ['manufacturer', 'admin', 'super-admin'].includes(user.role);
+              const isBusinessRole = ['business', 'admin', 'super-admin'].includes(user.role);
               
               if (!isBusinessRole) {
                 // Deduct from scan add-ons first, then monthly allowance
@@ -2854,7 +2854,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // === VILS (Visual Intelligence & Logistics System) API ROUTES ===
   
   // AI PC System routes
-  app.get("/api/vils/ai-pc-systems", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.get("/api/vils/ai-pc-systems", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const { businessId } = req.query;
       let systems;
@@ -2874,7 +2874,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/vils/ai-pc-systems", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.post("/api/vils/ai-pc-systems", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const validatedData = insertAiPcSystemSchema.parse(req.body);
       
@@ -2897,7 +2897,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/vils/ai-pc-systems/:id", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.put("/api/vils/ai-pc-systems/:id", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
@@ -2934,7 +2934,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Local Inventory routes
-  app.get("/api/vils/inventory", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.get("/api/vils/inventory", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const { aiPcSystemId, productId } = req.query;
       let inventory;

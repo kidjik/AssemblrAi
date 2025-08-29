@@ -173,6 +173,11 @@ const translations = {
     'profile.soundDesc': 'Audio feedback for actions and scans',
     'profile.autoScanDesc': 'Automatically scan when object is detected',
     'profile.highQualityDesc': 'Better image quality, uses more data',
+    'profile.superAdminPortal': 'Super Admin Portal',
+    'profile.aiScanAnalytics': 'AI Scan Analytics',
+    'profile.manufacturerPortal': 'Business Portal',
+    'profile.helpSupport': 'Help & Support',
+    'profile.signOut': 'Sign Out',
     
     // Bill 96 compliance notice
     'bill96.notice': 'This app complies with Quebec\'s French Language Charter (Bill 96)',
@@ -568,7 +573,7 @@ const translations = {
     'profile.highQualityDesc': 'Meilleure qualité d\'image, utilise plus de données',
     'profile.superAdminPortal': 'Portail super administrateur',
     'profile.aiScanAnalytics': 'Analyses de scan IA',
-    'profile.manufacturerPortal': 'Portail fabricant',
+    'profile.manufacturerPortal': 'Portail d\'affaires',
     'profile.helpSupport': 'Aide et support',
     'profile.signOut': 'Déconnexion',
     
