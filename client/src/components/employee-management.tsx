@@ -226,21 +226,22 @@ export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+        <div className="flex-1">
           <h2 className="text-2xl font-bold tracking-tight">Employee Management</h2>
           <p className="text-muted-foreground">
             Create and manage employee accounts with AI PC assignments
           </p>
         </div>
-        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-          <DialogTrigger asChild>
-            <Button data-testid="button-create-employee">
-              <UserPlus className="h-4 w-4 mr-2" />
-              Add Employee
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="flex-shrink-0">
+          <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+            <DialogTrigger asChild>
+              <Button data-testid="button-create-employee" className="w-full sm:w-auto">
+                <UserPlus className="h-4 w-4 mr-2" />
+                Add Employee
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create New Employee</DialogTitle>
               <DialogDescription>
@@ -396,6 +397,7 @@ export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
             </Form>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       {/* Employee List */}
