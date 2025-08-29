@@ -263,6 +263,20 @@ export default function VilsDashboard() {
         </Card>
       )}
 
+      {/* Employee Management - Always Available */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Users className="h-5 w-5" />
+            Employee Management
+          </CardTitle>
+          <CardDescription>Manage your business employees and their AI PC assignments</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <EmployeeManagement businessId={user?.id || ''} />
+        </CardContent>
+      </Card>
+
       {/* System Details */}
       {selectedSystem && (
         <Tabs defaultValue="inventory" className="space-y-4">
@@ -270,7 +284,6 @@ export default function VilsDashboard() {
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
             <TabsTrigger value="requests">Scan Requests</TabsTrigger>
             <TabsTrigger value="orders">Supply Orders</TabsTrigger>
-            <TabsTrigger value="employees">Employees</TabsTrigger>
             <TabsTrigger value="system">System Info</TabsTrigger>
           </TabsList>
 
@@ -407,10 +420,6 @@ export default function VilsDashboard() {
                 )}
               </CardContent>
             </Card>
-          </TabsContent>
-
-          <TabsContent value="employees" className="space-y-4">
-            <EmployeeManagement businessId={user?.id || ''} />
           </TabsContent>
 
           <TabsContent value="system" className="space-y-4">
