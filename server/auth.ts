@@ -30,7 +30,7 @@ export interface AuthenticatedRequest extends Request {
 }
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-key-change-in-production';
-const JWT_EXPIRES_IN = '24h';
+const JWT_EXPIRES_IN = '7d'; // Extended to 7 days for better user experience
 
 // Hash password
 export const hashPassword = async (password: string): Promise<string> => {

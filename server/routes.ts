@@ -2885,7 +2885,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...validatedData,
         apiKey,
         businessId: validatedData.businessId || req.user?.id || '',
-        status: 'active',
+
         lastHeartbeat: new Date()
       });
       
