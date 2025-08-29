@@ -36,14 +36,14 @@ export function useAuth() {
     }
   }, []);
 
-  // Query for Replit Auth user - only if no local user
+  // Query for user authentication - with automatic token refresh
   const { data: replitUser, isLoading: replitLoading } = useQuery<User>({
     queryKey: ["/api/auth/user"],
     retry: false,
     enabled: !localUser, // Only query if no local user found
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    refetchOnWindowFocus: false,
-    refetchInterval: false,
+    staleTime: 30 * 60 * 1000, // 30 minutes
+    refetchOnWindowFocus: true, // Refresh when window gains focus
+    refetchInterval: 5 * 60 * 1000, // Check every 5 minutes
     queryFn: async () => {
       const headers: Record<string, string> = {};
       const token = localStorage.getItem("authToken");
@@ -57,14 +57,27 @@ export function useAuth() {
       });
 
       if (res.status === 401) {
-        return null; // Return null for unauthorized instead of throwing
+        // Token expired or invalid, clear local storage
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("user");
+        setLocalUser(null);
+        setLocalToken(null);
+        return null;
       }
 
       if (!res.ok) {
         throw new Error(`${res.status}: ${res.statusText}`);
       }
       
-      return await res.json();
+      const userData = await res.json();
+      
+      // If we have a valid response and local storage, update local storage
+      if (userData && token) {
+        localStorage.setItem("user", JSON.stringify(userData));
+        setLocalUser(userData);
+      }
+      
+      return userData;
     },
   });
 
