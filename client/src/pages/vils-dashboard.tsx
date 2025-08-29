@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Monitor, Package, Truck, AlertTriangle, Activity, Plus, Settings } from "lucide-react";
+import { Monitor, Package, Truck, AlertTriangle, Activity, Plus, Settings, Users } from "lucide-react";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
+import { EmployeeManagement } from "@/components/employee-management";
+import { useAuth } from "@/hooks/useAuth";
 
 interface AiPcSystem {
   id: number;
@@ -64,6 +66,7 @@ export default function VilsDashboard() {
   const [, setLocation] = useLocation();
   const [selectedSystemId, setSelectedSystemId] = useState<number | null>(null);
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   // Fetch AI PC Systems
   const { data: aiPcSystems = [], isLoading: systemsLoading } = useQuery<AiPcSystem[]>({
@@ -267,6 +270,7 @@ export default function VilsDashboard() {
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
             <TabsTrigger value="requests">Scan Requests</TabsTrigger>
             <TabsTrigger value="orders">Supply Orders</TabsTrigger>
+            <TabsTrigger value="employees">Employees</TabsTrigger>
             <TabsTrigger value="system">System Info</TabsTrigger>
           </TabsList>
 
@@ -403,6 +407,10 @@ export default function VilsDashboard() {
                 )}
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="employees" className="space-y-4">
+            <EmployeeManagement businessId={user?.id || ''} />
           </TabsContent>
 
           <TabsContent value="system" className="space-y-4">

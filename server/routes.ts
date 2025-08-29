@@ -17,6 +17,7 @@ import {
   insertIdentificationFeedbackSchema,
   insertFeedbackAlternativesSchema,
   insertAiPcSystemSchema,
+  insertEmployeeSchema,
   insertLocalInventorySchema,
   insertVilsScanRequestSchema,
   insertProductSourcingRuleSchema,
@@ -2930,6 +2931,145 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error recording heartbeat:", error);
       res.status(500).json({ error: "Failed to record heartbeat" });
+    }
+  });
+
+  // Employee Management routes
+  app.get("/api/vils/employees", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const { businessId, aiPcSystemId } = req.query;
+      let employees;
+      
+      if (aiPcSystemId) {
+        employees = await storage.getEmployeesByAiPcSystem(parseInt(aiPcSystemId as string));
+      } else {
+        const targetBusinessId = businessId as string || req.user?.id;
+        employees = await storage.getEmployeesByBusiness(targetBusinessId!);
+      }
+      
+      res.json(employees);
+    } catch (error) {
+      console.error("Error fetching employees:", error);
+      res.status(500).json({ error: "Failed to fetch employees" });
+    }
+  });
+
+  app.post("/api/vils/employees", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const validatedData = insertEmployeeSchema.parse(req.body);
+      
+      // Check for duplicate email
+      const existingEmployee = await storage.getEmployeeByEmail(validatedData.email);
+      if (existingEmployee) {
+        return res.status(400).json({ error: "Employee with this email already exists" });
+      }
+      
+      // Generate unique employee ID
+      const employeeId = validatedData.employeeId || `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
+      const newEmployee = await storage.createEmployee({
+        ...validatedData,
+        employeeId,
+        businessId: validatedData.businessId || req.user?.id || '',
+      });
+      
+      console.log(`✅ New employee created: ${newEmployee.firstName} ${newEmployee.lastName}`);
+      res.status(201).json(newEmployee);
+    } catch (error) {
+      console.error("Error creating employee:", error);
+      res.status(500).json({ error: "Failed to create employee" });
+    }
+  });
+
+  app.put("/api/vils/employees/:id", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updates = req.body;
+      
+      const updatedEmployee = await storage.updateEmployee(id, updates);
+      if (!updatedEmployee) {
+        return res.status(404).json({ error: "Employee not found" });
+      }
+      
+      res.json(updatedEmployee);
+    } catch (error) {
+      console.error("Error updating employee:", error);
+      res.status(500).json({ error: "Failed to update employee" });
+    }
+  });
+
+  app.delete("/api/vils/employees/:id", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      await storage.deleteEmployee(id);
+      console.log(`✅ Employee deleted: ${id}`);
+      res.json({ message: "Employee deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting employee:", error);
+      res.status(500).json({ error: "Failed to delete employee" });
+    }
+  });
+
+  app.post("/api/vils/employees/:employeeId/assign-aipc/:aiPcId", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const employeeId = parseInt(req.params.employeeId);
+      const aiPcId = parseInt(req.params.aiPcId);
+      
+      await storage.assignEmployeeToAiPc(employeeId, aiPcId);
+      console.log(`✅ Employee ${employeeId} assigned to AI PC ${aiPcId}`);
+      res.json({ message: "Employee assigned to AI PC successfully" });
+    } catch (error) {
+      console.error("Error assigning employee to AI PC:", error);
+      res.status(500).json({ error: "Failed to assign employee to AI PC" });
+    }
+  });
+
+  app.delete("/api/vils/employees/:employeeId/assign-aipc/:aiPcId", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const employeeId = parseInt(req.params.employeeId);
+      const aiPcId = parseInt(req.params.aiPcId);
+      
+      await storage.removeEmployeeFromAiPc(employeeId, aiPcId);
+      console.log(`✅ Employee ${employeeId} removed from AI PC ${aiPcId}`);
+      res.json({ message: "Employee removed from AI PC successfully" });
+    } catch (error) {
+      console.error("Error removing employee from AI PC:", error);
+      res.status(500).json({ error: "Failed to remove employee from AI PC" });
+    }
+  });
+
+  app.post("/api/vils/employees/:id/send-invitation", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      const employee = await storage.getEmployee(id);
+      if (!employee) {
+        return res.status(404).json({ error: "Employee not found" });
+      }
+      
+      // Mark invitation as sent
+      await storage.markEmployeeInvitationSent(id);
+      
+      // TODO: Send actual invitation email here
+      console.log(`✅ Invitation sent to employee: ${employee.email}`);
+      res.json({ message: "Invitation sent successfully" });
+    } catch (error) {
+      console.error("Error sending invitation:", error);
+      res.status(500).json({ error: "Failed to send invitation" });
+    }
+  });
+
+  app.get("/api/vils/employees/:id/activity", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { days } = req.query;
+      
+      const activity = await storage.getEmployeeActivity(id, days ? parseInt(days as string) : 30);
+      res.json(activity);
+    } catch (error) {
+      console.error("Error fetching employee activity:", error);
+      res.status(500).json({ error: "Failed to fetch employee activity" });
     }
   });
 

@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, aiPcSystems, localInventory, vilsScanRequests, productSourcingRules, supplyOrders, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken, type AiPcSystem, type InsertAiPcSystem, type LocalInventory, type InsertLocalInventory, type VilsScanRequest, type InsertVilsScanRequest, type ProductSourcingRule, type InsertProductSourcingRule, type SupplyOrder, type InsertSupplyOrder } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, aiPcSystems, employees, localInventory, vilsScanRequests, productSourcingRules, supplyOrders, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken, type AiPcSystem, type InsertAiPcSystem, type Employee, type InsertEmployee, type LocalInventory, type InsertLocalInventory, type VilsScanRequest, type InsertVilsScanRequest, type ProductSourcingRule, type InsertProductSourcingRule, type SupplyOrder, type InsertSupplyOrder } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql, isNotNull } from "drizzle-orm";
@@ -233,6 +233,21 @@ export interface IStorage {
   createAiPcSystem(system: InsertAiPcSystem): Promise<AiPcSystem>;
   updateAiPcSystem(id: number, updates: Partial<AiPcSystem>): Promise<AiPcSystem | undefined>;
   updateAiPcHeartbeat(id: number): Promise<void>;
+  
+  // Employee Management - Business-created employee accounts
+  getEmployee(id: number): Promise<Employee | undefined>;
+  getEmployeeByEmployeeId(employeeId: string): Promise<Employee | undefined>;
+  getEmployeeByEmail(email: string): Promise<Employee | undefined>;
+  getEmployeesByBusiness(businessId: string): Promise<Employee[]>;
+  getEmployeesByAiPcSystem(aiPcSystemId: number): Promise<Employee[]>;
+  createEmployee(employee: InsertEmployee): Promise<Employee>;
+  updateEmployee(id: number, updates: Partial<Employee>): Promise<Employee | undefined>;
+  deleteEmployee(id: number): Promise<void>;
+  assignEmployeeToAiPc(employeeId: number, aiPcSystemId: number): Promise<void>;
+  removeEmployeeFromAiPc(employeeId: number, aiPcSystemId: number): Promise<void>;
+  markEmployeeInvitationSent(id: number): Promise<void>;
+  markEmployeeInvitationAccepted(id: number, userId: string): Promise<void>;
+  getEmployeeActivity(employeeId: number, days?: number): Promise<any[]>;
   
   // Local Inventory management
   getLocalInventory(id: number): Promise<LocalInventory | undefined>;
@@ -2082,6 +2097,128 @@ export class DatabaseStorage implements IStorage {
       .update(aiPcSystems)
       .set({ lastHeartbeat: new Date() })
       .where(eq(aiPcSystems.id, id));
+  }
+  
+  // Employee Management - Business-created employee accounts
+  async getEmployee(id: number): Promise<Employee | undefined> {
+    const [employee] = await db.select().from(employees).where(eq(employees.id, id));
+    return employee;
+  }
+
+  async getEmployeeByEmployeeId(employeeId: string): Promise<Employee | undefined> {
+    const [employee] = await db.select().from(employees).where(eq(employees.employeeId, employeeId));
+    return employee;
+  }
+
+  async getEmployeeByEmail(email: string): Promise<Employee | undefined> {
+    const [employee] = await db.select().from(employees).where(eq(employees.email, email));
+    return employee;
+  }
+
+  async getEmployeesByBusiness(businessId: string): Promise<Employee[]> {
+    return await db.select().from(employees)
+      .where(eq(employees.businessId, businessId))
+      .orderBy(employees.createdAt);
+  }
+
+  async getEmployeesByAiPcSystem(aiPcSystemId: number): Promise<Employee[]> {
+    return await db.select().from(employees)
+      .where(sql`${aiPcSystemId} = ANY(${employees.assignedAiPcIds})`);
+  }
+
+  async createEmployee(employee: InsertEmployee): Promise<Employee> {
+    const [newEmployee] = await db.insert(employees).values({
+      ...employee,
+      employeeId: employee.employeeId || `EMP-${Date.now()}`, // Generate unique ID if not provided
+    }).returning();
+    return newEmployee;
+  }
+
+  async updateEmployee(id: number, updates: Partial<Employee>): Promise<Employee | undefined> {
+    const [updatedEmployee] = await db
+      .update(employees)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(employees.id, id))
+      .returning();
+    return updatedEmployee;
+  }
+
+  async deleteEmployee(id: number): Promise<void> {
+    await db.delete(employees).where(eq(employees.id, id));
+  }
+
+  async assignEmployeeToAiPc(employeeId: number, aiPcSystemId: number): Promise<void> {
+    // Add AI PC to employee's assigned list
+    await db
+      .update(employees)
+      .set({ 
+        assignedAiPcIds: sql`array_append(${employees.assignedAiPcIds}, ${aiPcSystemId})`,
+        updatedAt: new Date()
+      })
+      .where(eq(employees.id, employeeId));
+    
+    // Add employee to AI PC's assigned list
+    await db
+      .update(aiPcSystems)
+      .set({ 
+        assignedEmployeeIds: sql`array_append(${aiPcSystems.assignedEmployeeIds}, ${employeeId})`,
+        updatedAt: new Date()
+      })
+      .where(eq(aiPcSystems.id, aiPcSystemId));
+  }
+
+  async removeEmployeeFromAiPc(employeeId: number, aiPcSystemId: number): Promise<void> {
+    // Remove AI PC from employee's assigned list
+    await db
+      .update(employees)
+      .set({ 
+        assignedAiPcIds: sql`array_remove(${employees.assignedAiPcIds}, ${aiPcSystemId})`,
+        updatedAt: new Date()
+      })
+      .where(eq(employees.id, employeeId));
+    
+    // Remove employee from AI PC's assigned list
+    await db
+      .update(aiPcSystems)
+      .set({ 
+        assignedEmployeeIds: sql`array_remove(${aiPcSystems.assignedEmployeeIds}, ${employeeId})`,
+        updatedAt: new Date()
+      })
+      .where(eq(aiPcSystems.id, aiPcSystemId));
+  }
+
+  async markEmployeeInvitationSent(id: number): Promise<void> {
+    await db
+      .update(employees)
+      .set({ invitationSent: true, updatedAt: new Date() })
+      .where(eq(employees.id, id));
+  }
+
+  async markEmployeeInvitationAccepted(id: number, userId: string): Promise<void> {
+    await db
+      .update(employees)
+      .set({ 
+        invitationAccepted: true, 
+        userId: userId,
+        lastActivity: new Date(),
+        updatedAt: new Date() 
+      })
+      .where(eq(employees.id, id));
+  }
+
+  async getEmployeeActivity(employeeId: number, days: number = 30): Promise<any[]> {
+    const employee = await this.getEmployee(employeeId);
+    if (!employee?.userId) return [];
+    
+    // Get scan requests made by this employee
+    const scanRequests = await db.select().from(vilsScanRequests)
+      .where(and(
+        eq(vilsScanRequests.mobileUserId, employee.userId),
+        sql`${vilsScanRequests.createdAt} > NOW() - INTERVAL '${days} days'`
+      ))
+      .orderBy(desc(vilsScanRequests.createdAt));
+    
+    return scanRequests;
   }
 
   // Local Inventory management
