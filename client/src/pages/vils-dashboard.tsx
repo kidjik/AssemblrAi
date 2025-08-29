@@ -124,27 +124,27 @@ export default function VilsDashboard() {
   // Fetch AI PC Systems
   const { data: aiPcSystems = [], isLoading: systemsLoading } = useQuery<AiPcSystem[]>({
     queryKey: ["/api/vils/ai-pc-systems"],
-    queryFn: async () => await apiRequest("/api/vils/ai-pc-systems"),
+    queryFn: async () => await apiRequest("/api/vils/ai-pc-systems", 'GET'),
   });
 
   // Fetch inventory for selected system
   const { data: inventory = [], isLoading: inventoryLoading } = useQuery<LocalInventory[]>({
     queryKey: ["/api/vils/inventory", selectedSystemId],
-    queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/inventory?aiPcSystemId=${selectedSystemId}`) : [],
+    queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/inventory?aiPcSystemId=${selectedSystemId}`, 'GET') : [],
     enabled: !!selectedSystemId
   });
 
   // Fetch scan requests for selected system
   const { data: scanRequests = [], isLoading: requestsLoading } = useQuery<VilsScanRequest[]>({
     queryKey: ["/api/vils/scan-requests", selectedSystemId],
-    queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/scan-requests?aiPcSystemId=${selectedSystemId}`) : [],
+    queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/scan-requests?aiPcSystemId=${selectedSystemId}`, 'GET') : [],
     enabled: !!selectedSystemId
   });
 
   // Fetch supply orders for selected system
   const { data: supplyOrders = [], isLoading: ordersLoading } = useQuery<SupplyOrder[]>({
     queryKey: ["/api/vils/supply-orders", selectedSystemId],
-    queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/supply-orders?aiPcSystemId=${selectedSystemId}`) : [],
+    queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/supply-orders?aiPcSystemId=${selectedSystemId}`, 'GET') : [],
     enabled: !!selectedSystemId
   });
 
