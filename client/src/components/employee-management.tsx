@@ -1,0 +1,489 @@
+import React, { useState } from 'react';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Plus, UserPlus, Settings, Activity, Mail, Trash2, Edit, CheckCircle, XCircle } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import type { Employee, AiPcSystem } from "@shared/schema";
+
+// Employee form schema
+const employeeFormSchema = z.object({
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  email: z.string().email("Please enter a valid email address"),
+  phoneNumber: z.string().optional(),
+  position: z.string().optional(),
+  department: z.string().optional(),
+  accessLevel: z.enum(["standard", "supervisor", "manager"]),
+  assignedAiPcIds: z.array(z.number()).default([]),
+  permissions: z.array(z.string()).default(["scan", "view_inventory"]),
+  workSchedule: z.object({
+    startTime: z.string().optional(),
+    endTime: z.string().optional(),
+    daysOfWeek: z.array(z.string()).optional(),
+  }).optional(),
+});
+
+type EmployeeFormData = z.infer<typeof employeeFormSchema>;
+
+interface EmployeeManagementProps {
+  businessId: string;
+}
+
+export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  // Fetch employees
+  const { data: employees = [], isLoading: isLoadingEmployees } = useQuery({
+    queryKey: ['/api/vils/employees', { businessId }],
+  }) as { data: Employee[], isLoading: boolean };
+
+  // Fetch AI PC systems for assignment
+  const { data: aiPcSystems = [] } = useQuery({
+    queryKey: ['/api/vils/ai-pc-systems', { businessId }],
+  }) as { data: AiPcSystem[] };
+
+  // Create employee mutation
+  const createEmployeeMutation = useMutation({
+    mutationFn: async (data: EmployeeFormData) => {
+      return apiRequest('/api/vils/employees', 'POST', { ...data, businessId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/vils/employees'] });
+      setIsCreateDialogOpen(false);
+      toast({
+        title: "Success",
+        description: "Employee created successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create employee",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update employee mutation
+  const updateEmployeeMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: Partial<Employee> }) => {
+      return apiRequest(`/api/vils/employees/${id}`, 'PUT', data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/vils/employees'] });
+      toast({
+        title: "Success",
+        description: "Employee updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update employee",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete employee mutation
+  const deleteEmployeeMutation = useMutation({
+    mutationFn: async (employeeId: number) => {
+      return apiRequest(`/api/vils/employees/${employeeId}`, 'DELETE');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/vils/employees'] });
+      toast({
+        title: "Success",
+        description: "Employee deleted successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete employee",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Send invitation mutation
+  const sendInvitationMutation = useMutation({
+    mutationFn: async (employeeId: number) => {
+      return apiRequest(`/api/vils/employees/${employeeId}/send-invitation`, 'POST');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/vils/employees'] });
+      toast({
+        title: "Success",
+        description: "Invitation sent successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send invitation",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Assign/unassign AI PC mutations
+  const assignAiPcMutation = useMutation({
+    mutationFn: async ({ employeeId, aiPcId }: { employeeId: number; aiPcId: number }) => {
+      return apiRequest(`/api/vils/employees/${employeeId}/assign-aipc/${aiPcId}`, 'POST');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/vils/employees'] });
+      toast({
+        title: "Success",
+        description: "AI PC assigned successfully",
+      });
+    },
+  });
+
+  const unassignAiPcMutation = useMutation({
+    mutationFn: async ({ employeeId, aiPcId }: { employeeId: number; aiPcId: number }) => {
+      return apiRequest(`/api/vils/employees/${employeeId}/assign-aipc/${aiPcId}`, 'DELETE');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/vils/employees'] });
+      toast({
+        title: "Success",
+        description: "AI PC unassigned successfully",
+      });
+    },
+  });
+
+  const form = useForm<EmployeeFormData>({
+    resolver: zodResolver(employeeFormSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      phoneNumber: "",
+      position: "",
+      department: "",
+      accessLevel: "standard",
+      assignedAiPcIds: [],
+      permissions: ["scan", "view_inventory"],
+      workSchedule: {
+        startTime: "",
+        endTime: "",
+        daysOfWeek: [],
+      },
+    },
+  });
+
+  const handleCreateEmployee = (data: EmployeeFormData) => {
+    createEmployeeMutation.mutate(data);
+  };
+
+  const handleDeleteEmployee = (employeeId: number) => {
+    if (confirm("Are you sure you want to delete this employee?")) {
+      deleteEmployeeMutation.mutate(employeeId);
+    }
+  };
+
+  const getStatusBadge = (employee: Employee) => {
+    if (employee.status === "active") {
+      return <Badge variant="default" className="bg-green-100 text-green-800">Active</Badge>;
+    } else if (employee.status === "inactive") {
+      return <Badge variant="secondary">Inactive</Badge>;
+    } else {
+      return <Badge variant="destructive">Suspended</Badge>;
+    }
+  };
+
+  const getInvitationStatus = (employee: Employee) => {
+    if (employee.invitationAccepted) {
+      return <Badge variant="default" className="bg-blue-100 text-blue-800">Accepted</Badge>;
+    } else if (employee.invitationSent) {
+      return <Badge variant="outline">Sent</Badge>;
+    } else {
+      return <Badge variant="secondary">Not Sent</Badge>;
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Employee Management</h2>
+          <p className="text-muted-foreground">
+            Create and manage employee accounts with AI PC assignments
+          </p>
+        </div>
+        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+          <DialogTrigger asChild>
+            <Button data-testid="button-create-employee">
+              <UserPlus className="h-4 w-4 mr-2" />
+              Add Employee
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Create New Employee</DialogTitle>
+              <DialogDescription>
+                Add a new employee account and assign AI PC systems
+              </DialogDescription>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(handleCreateEmployee)} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="firstName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>First Name</FormLabel>
+                        <FormControl>
+                          <Input data-testid="input-first-name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="lastName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Last Name</FormLabel>
+                        <FormControl>
+                          <Input data-testid="input-last-name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email Address</FormLabel>
+                      <FormControl>
+                        <Input data-testid="input-email" type="email" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="position"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Position</FormLabel>
+                        <FormControl>
+                          <Input data-testid="input-position" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="department"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Department</FormLabel>
+                        <FormControl>
+                          <Input data-testid="input-department" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="accessLevel"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Access Level</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-access-level">
+                            <SelectValue placeholder="Select access level" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="standard">Standard</SelectItem>
+                          <SelectItem value="supervisor">Supervisor</SelectItem>
+                          <SelectItem value="manager">Manager</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="assignedAiPcIds"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Assign AI PC Systems</FormLabel>
+                      <div className="space-y-2">
+                        {aiPcSystems.map((system: AiPcSystem) => (
+                          <div key={system.id} className="flex items-center space-x-2">
+                            <Checkbox
+                              data-testid={`checkbox-aipc-${system.id}`}
+                              checked={field.value.includes(system.id)}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  field.onChange([...field.value, system.id]);
+                                } else {
+                                  field.onChange(field.value.filter(id => id !== system.id));
+                                }
+                              }}
+                            />
+                            <Label className="text-sm">
+                              {system.systemName} - {system.location}
+                            </Label>
+                          </div>
+                        ))}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex justify-end gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsCreateDialogOpen(false)}
+                    data-testid="button-cancel-create"
+                  >
+                    Cancel
+                  </Button>
+                  <Button 
+                    type="submit" 
+                    disabled={createEmployeeMutation.isPending}
+                    data-testid="button-submit-create"
+                  >
+                    {createEmployeeMutation.isPending ? "Creating..." : "Create Employee"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Employee List */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Employees ({employees.length})</CardTitle>
+          <CardDescription>
+            Manage your business employees and their AI PC access
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isLoadingEmployees ? (
+            <div className="text-center py-8">Loading employees...</div>
+          ) : employees.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              No employees found. Create your first employee to get started.
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Position</TableHead>
+                  <TableHead>Access Level</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Invitation</TableHead>
+                  <TableHead>AI PCs</TableHead>
+                  <TableHead>Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {employees.map((employee: Employee) => (
+                  <TableRow key={employee.id}>
+                    <TableCell className="font-medium">
+                      {employee.firstName} {employee.lastName}
+                    </TableCell>
+                    <TableCell>{employee.email}</TableCell>
+                    <TableCell>{employee.position || "-"}</TableCell>
+                    <TableCell>
+                      <Badge variant="outline">{employee.accessLevel}</Badge>
+                    </TableCell>
+                    <TableCell>{getStatusBadge(employee)}</TableCell>
+                    <TableCell>{getInvitationStatus(employee)}</TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">
+                        {employee.assignedAiPcIds?.length || 0} systems
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        {!employee.invitationSent && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => sendInvitationMutation.mutate(employee.id)}
+                            disabled={sendInvitationMutation.isPending}
+                            data-testid={`button-send-invitation-${employee.id}`}
+                          >
+                            <Mail className="h-4 w-4" />
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSelectedEmployee(employee)}
+                          data-testid={`button-edit-employee-${employee.id}`}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleDeleteEmployee(employee.id)}
+                          disabled={deleteEmployeeMutation.isPending}
+                          data-testid={`button-delete-employee-${employee.id}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -126,6 +126,32 @@ export const aiPcSystems = pgTable("ai_pc_systems", {
   lastHeartbeat: timestamp("last_heartbeat").defaultNow(), // Track AI PC connectivity
   systemSpecs: jsonb("system_specs"), // Store AI PC hardware/software info
   location: text("location"), // Physical location (warehouse, store, etc.)
+  assignedEmployeeIds: integer("assigned_employee_ids").array().default([]), // Array of employee IDs
+  maxConcurrentUsers: integer("max_concurrent_users").default(5),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Employee Management - Business-created employee accounts
+export const employees = pgTable("employees", {
+  id: serial("id").primaryKey(),
+  businessId: varchar("business_id").notNull(), // References user.id of business owner
+  employeeId: varchar("employee_id").notNull().unique(), // Unique employee identifier
+  email: varchar("email").notNull().unique(),
+  firstName: varchar("first_name").notNull(),
+  lastName: varchar("last_name").notNull(),
+  phoneNumber: varchar("phone_number"),
+  position: text("position"), // job title/role
+  department: text("department"),
+  status: text("status").notNull().default("active"), // active, inactive, suspended
+  accessLevel: text("access_level").notNull().default("standard"), // standard, supervisor, manager
+  assignedAiPcIds: integer("assigned_ai_pc_ids").array().default([]), // Array of AI PC system IDs
+  workSchedule: jsonb("work_schedule"), // Shift times, days of week
+  permissions: text("permissions").array().default(['scan', 'view_inventory']), // scan, view_inventory, manage_orders, etc.
+  invitationSent: boolean("invitation_sent").default(false),
+  invitationAccepted: boolean("invitation_accepted").default(false),
+  userId: varchar("user_id"), // References users.id when employee accepts invitation
+  lastActivity: timestamp("last_activity"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -384,6 +410,16 @@ export type ProductSourcingRule = typeof productSourcingRules.$inferSelect;
 
 export type InsertSupplyOrder = z.infer<typeof insertSupplyOrderSchema>;
 export type SupplyOrder = typeof supplyOrders.$inferSelect;
+
+// Employee schema and types
+export const insertEmployeeSchema = createInsertSchema(employees).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertEmployee = z.infer<typeof insertEmployeeSchema>;
+export type Employee = typeof employees.$inferSelect;
 
 // VILS Request Types
 export const VILS_REQUEST_TYPES = [
