@@ -3,12 +3,30 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Monitor, Package, Truck, AlertTriangle, Activity, Plus, Settings, Users } from "lucide-react";
 import { useLocation } from "wouter";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { EmployeeManagement } from "@/components/employee-management";
 import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+
+// AI PC System form schema
+const aiPcSystemSchema = z.object({
+  systemName: z.string().min(1, "System name is required"),
+  location: z.string().min(1, "Location is required"),
+  status: z.enum(['active', 'inactive', 'maintenance']).default('active'),
+  ipAddress: z.string().optional(),
+});
+
+type AiPcSystemFormData = z.infer<typeof aiPcSystemSchema>;
 
 interface AiPcSystem {
   id: number;
@@ -65,8 +83,43 @@ interface SupplyOrder {
 export default function VilsDashboard() {
   const [, setLocation] = useLocation();
   const [selectedSystemId, setSelectedSystemId] = useState<number | null>(null);
+  const [isCreateSystemDialogOpen, setIsCreateSystemDialogOpen] = useState(false);
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { toast } = useToast();
+
+  const systemForm = useForm<AiPcSystemFormData>({
+    resolver: zodResolver(aiPcSystemSchema),
+    defaultValues: {
+      systemName: "",
+      location: "",
+      status: "active",
+      ipAddress: "",
+    },
+  });
+
+  // Create AI PC system mutation
+  const createSystemMutation = useMutation({
+    mutationFn: async (data: AiPcSystemFormData) => {
+      return apiRequest('/api/vils/ai-pc-systems', 'POST', { ...data, businessId: user?.id });
+    },
+    onSuccess: (newSystem) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/vils/ai-pc-systems'] });
+      setIsCreateSystemDialogOpen(false);
+      systemForm.reset();
+      toast({
+        title: "Success",
+        description: `AI PC System "${newSystem.systemName}" created successfully. API Key: ${newSystem.apiKey}`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create AI PC system",
+        variant: "destructive",
+      });
+    },
+  });
 
   // Fetch AI PC Systems
   const { data: aiPcSystems = [], isLoading: systemsLoading } = useQuery<AiPcSystem[]>({
@@ -219,17 +272,28 @@ export default function VilsDashboard() {
         </Card>
       </div>
 
-      {/* System Selector */}
-      {aiPcSystems.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Select AI PC System</CardTitle>
-            <CardDescription>Choose a system to view its details and manage operations</CardDescription>
-          </CardHeader>
+      {/* AI PC Systems Management */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div>
+            <CardTitle>AI PC Systems</CardTitle>
+            <CardDescription>
+              Manage systems running AssemblrAI software for mobile communication
+            </CardDescription>
+          </div>
+          <Button 
+            onClick={() => setIsCreateSystemDialogOpen(true)}
+            data-testid="button-add-system"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Add System
+          </Button>
+        </CardHeader>
+        {aiPcSystems.length > 0 ? (
           <CardContent>
             <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
               {aiPcSystems.map(system => (
-                <Card 
+                <Card
                   key={system.id}
                   className={`cursor-pointer transition-colors ${
                     selectedSystemId === system.id ? 'ring-2 ring-primary' : 'hover:bg-muted/50'
@@ -260,8 +324,14 @@ export default function VilsDashboard() {
               ))}
             </div>
           </CardContent>
-        </Card>
-      )}
+        ) : (
+          <CardContent>
+            <div className="text-center py-8 text-muted-foreground">
+              No AI PC systems registered yet. Add your first system to get started.
+            </div>
+          </CardContent>
+        )}
+      </Card>
 
       {/* Employee Management - Always Available */}
       <Card>
@@ -511,6 +581,104 @@ export default function VilsDashboard() {
           </CardContent>
         </Card>
       )}
+
+      {/* AI PC System Creation Dialog */}
+      <Dialog open={isCreateSystemDialogOpen} onOpenChange={setIsCreateSystemDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add AI PC System</DialogTitle>
+            <DialogDescription>
+              Register a new system to run AssemblrAI software for mobile communication
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...systemForm}>
+            <form onSubmit={systemForm.handleSubmit((data) => createSystemMutation.mutate(data))} className="space-y-4">
+              <FormField
+                control={systemForm.control}
+                name="systemName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>System Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Main Warehouse PC" {...field} data-testid="input-system-name" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={systemForm.control}
+                name="location"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Location</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Warehouse Bay 3" {...field} data-testid="input-location" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={systemForm.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Status</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-status">
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="active">Active</SelectItem>
+                        <SelectItem value="inactive">Inactive</SelectItem>
+                        <SelectItem value="maintenance">Maintenance</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={systemForm.control}
+                name="ipAddress"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>IP Address (Optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="192.168.1.100" {...field} data-testid="input-ip" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsCreateSystemDialogOpen(false)}
+                  data-testid="button-cancel-system"
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  type="submit" 
+                  disabled={createSystemMutation.isPending}
+                  data-testid="button-create-system"
+                >
+                  {createSystemMutation.isPending ? "Creating..." : "Create System"}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
