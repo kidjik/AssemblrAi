@@ -301,8 +301,8 @@ export default function Profile() {
                 </Link>
               )}
               
-              {/* Manufacturer Portal */}
-              {(user?.role === 'manufacturer' || user?.role === 'admin' || user?.role === 'super-admin') && (
+              {/* Business Portal */}
+              {(user?.role === 'business' || user?.role === 'admin' || user?.role === 'super-admin') && (
                 <Link href="/manufacturer">
                   <button className="w-full p-4 flex items-center space-x-3 hover:bg-blue-50 transition-colors">
                     <Building2 className="w-5 h-5 text-blue-600" />

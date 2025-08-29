@@ -209,7 +209,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
         </DialogHeader>
 
         {/* VILS Dashboard Link - For business users */}
-        {isAuthenticated && user?.role && ['manufacturer', 'admin', 'super_admin'].includes(user.role) && (
+        {isAuthenticated && user?.role && ['business', 'admin', 'super_admin'].includes(user.role) && (
           <div className="mb-2 sm:mb-4">
             <Button
               onClick={() => {
@@ -482,11 +482,11 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
                         <Button
                           onClick={handleUpload}
                           disabled={productMutation.isPending}
-                          className={`${user?.role && ['manufacturer', 'admin', 'super_admin'].includes(user.role) ? 'flex-1' : 'w-full'} bg-app-primary text-white hover:bg-blue-600 font-medium text-xs h-8`}
+                          className={`${user?.role && ['business', 'admin', 'super_admin'].includes(user.role) ? 'flex-1' : 'w-full'} bg-app-primary text-white hover:bg-blue-600 font-medium text-xs h-8`}
                         >
                           {productMutation.isPending ? "Sharing..." : "Share Video"}
                         </Button>
-                        {user?.role && ['manufacturer', 'admin', 'super_admin'].includes(user.role) && (
+                        {user?.role && ['business', 'admin', 'super_admin'].includes(user.role) && (
                           <Button
                             type="button"
                             variant="outline"
@@ -535,7 +535,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
       </DialogContent>
 
       {/* QR Code Manager - Only for manufacturers, admins, and super admins */}
-      {user?.role && ['manufacturer', 'admin', 'super_admin'].includes(user.role) && (
+      {user?.role && ['business', 'admin', 'super_admin'].includes(user.role) && (
         <QRCodeManager
           isOpen={showQRManager}
           onClose={() => setShowQRManager(false)}

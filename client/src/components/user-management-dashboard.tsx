@@ -272,7 +272,7 @@ export default function UserManagementDashboard({ isOpen, onClose }: UserManagem
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-blue-600">
-                  {users.filter((u: User) => u.role === "manufacturer" || u.role === "sponsor").length}
+                  {users.filter((u: User) => u.role === "business" || u.role === "sponsor").length}
                 </div>
               </CardContent>
             </Card>

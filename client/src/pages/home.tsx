@@ -332,7 +332,7 @@ export default function Home() {
               >
                 <User className="w-4 h-4" />
               </Button>
-              {user && (user.role === "manufacturer" || user.role === "super-admin" || user.role === "admin") && (
+              {user && (user.role === "business" || user.role === "super-admin" || user.role === "admin") && (
                 <Button
                   variant="ghost"
                   size="sm"

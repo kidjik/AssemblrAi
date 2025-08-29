@@ -63,7 +63,7 @@ const LEGAL_DISCLAIMERS = [
   "Some assembly may require specialized tools or professional installation."
 ];
 
-export default function ManufacturerPortal() {
+export default function BusinessPortal() {
   const [selectedTab, setSelectedTab] = useState("upload");
   const [showQRManager, setShowQRManager] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -84,15 +84,15 @@ export default function ManufacturerPortal() {
     retry: false,
   });
 
-  // Get manufacturer's products
+  // Get business products
   const { data: products = [], refetch: refetchProducts } = useQuery<Product[]>({
     queryKey: ["/api/manufacturer/products"],
     enabled: !!user,
   });
 
-  // Check if user has manufacturer access
+  // Check if user has business access
   useEffect(() => {
-    if (user && user.role !== "manufacturer" && user.role !== "super-admin" && user.role !== "admin") {
+    if (user && user.role !== "business" && user.role !== "super-admin" && user.role !== "admin") {
       window.location.href = "/";
     }
   }, [user]);
@@ -212,10 +212,10 @@ export default function ManufacturerPortal() {
         <Card className="w-96">
           <CardHeader className="text-center">
             <Building2 className="w-12 h-12 mx-auto text-blue-600 mb-2" />
-            <CardTitle>Manufacturer Portal Access Required</CardTitle>
+            <CardTitle>Business Portal Access Required</CardTitle>
           </CardHeader>
           <CardContent className="text-center">
-            <p className="text-gray-600 mb-4">Please sign in with a manufacturer account to access this portal.</p>
+            <p className="text-gray-600 mb-4">Please sign in with a business account to access this portal.</p>
             <Button onClick={() => window.location.href = "/"}>
               Return to Main App
             </Button>
@@ -234,7 +234,7 @@ export default function ManufacturerPortal() {
             <div className="flex items-center space-x-3">
               <Building2 className="w-8 h-8 text-blue-600" />
               <div>
-                <h1 className="text-xl font-bold text-gray-900">Manufacturer Portal</h1>
+                <h1 className="text-xl font-bold text-gray-900">Business Portal</h1>
                 <p className="text-sm text-gray-500">AssemblrAI Business Hub</p>
               </div>
             </div>
