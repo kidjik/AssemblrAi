@@ -1686,6 +1686,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log('✅✅✅ SCAN HISTORY SAVED SUCCESSFULLY ✅✅✅');
           console.log('Saved scan ID:', savedScan?.id);
 
+          // VILS Integration: Check if user is an employee and create VILS scan requests
+          try {
+            const user = await storage.getUser(userId);
+            if (user) {
+              console.log('🏢 Checking if user is an employee for VILS integration...');
+              
+              // Check if this user is an employee
+              const employee = await storage.getEmployeeByEmail(user.email);
+              
+              if (employee && employee.assignedAiPcIds && employee.assignedAiPcIds.length > 0) {
+                console.log(`👨‍💼 Employee detected: ${employee.firstName} ${employee.lastName}`);
+                console.log(`🖥️ Employee has ${employee.assignedAiPcIds.length} assigned AI PC systems: [${employee.assignedAiPcIds.join(', ')}]`);
+                
+                // Create VILS scan requests for each assigned AI PC system
+                for (const aiPcSystemId of employee.assignedAiPcIds) {
+                  try {
+                    const vilsScanRequest = {
+                      aiPcSystemId,
+                      mobileUserId: userId,
+                      productId: null, // Will be updated when AI PC processes
+                      imageUrl: `/api/image-cache/${scanResultData.imageHash}`, // Use image cache URL
+                      scanType: 'employee_scan',
+                      priority: 'normal',
+                      status: 'pending' as const,
+                      requestTimestamp: new Date(),
+                      metadata: {
+                        employeeId: employee.employeeId,
+                        employeeName: `${employee.firstName} ${employee.lastName}`,
+                        identificationResult: identification,
+                        confidence: identification.confidence,
+                        location: location || 'US',
+                        detailedLocation: detailedLocation
+                      }
+                    };
+                    
+                    const vilsRequest = await storage.createVilsScanRequest(vilsScanRequest);
+                    console.log(`✅ VILS scan request created for AI PC ${aiPcSystemId}: Request ID ${vilsRequest.id}`);
+                  } catch (vilsError) {
+                    console.error(`❌ Failed to create VILS scan request for AI PC ${aiPcSystemId}:`, vilsError);
+                  }
+                }
+                
+                console.log('🔗 Employee scan successfully linked to VILS dashboard');
+              } else {
+                console.log('👤 User is not an employee or has no assigned AI PC systems');
+              }
+            }
+          } catch (vilsIntegrationError) {
+            console.error('⚠️ Warning: VILS integration failed but scan was saved:', vilsIntegrationError);
+            // Don't fail the main request if VILS integration fails
+          }
+
           // Deduct scan from user's available scans (only for non-business roles)
           try {
             const user = await storage.getUser(userId);
