@@ -77,26 +77,10 @@ export async function identifyFurniture(
     if (user) {
       console.log('🔒 Checking AI scan limits for user role:', user.role);
       
-      // Business policy: Business, Admin, and Super Admin roles get enhanced scanning privileges
-      const isBusinessRole = ['business', 'admin', 'super-admin'].includes(user.role);
+      // Enhanced scanning privileges for employee, business, admin, and super-admin roles
+      const hasUnlimitedScans = ['employee', 'business', 'admin', 'super-admin'].includes(user.role);
       
-      // Employee policy: Check if user is an employee of a business user
-      let isEmployeeOfBusiness = false;
-      try {
-        const employee = await storage.getEmployeeByEmail(user.email);
-        if (employee && employee.businessId) {
-          console.log('👨‍💼 User is an employee - checking business owner privileges...');
-          const businessOwner = await storage.getUser(employee.businessId);
-          if (businessOwner && ['business', 'admin', 'super-admin'].includes(businessOwner.role)) {
-            isEmployeeOfBusiness = true;
-            console.log(`✅ Employee ${employee.firstName} ${employee.lastName} works for business user - granting unlimited scans`);
-          }
-        }
-      } catch (employeeCheckError) {
-        console.log('⚠️ Could not check employee status:', employeeCheckError);
-      }
-      
-      if (!isBusinessRole && !isEmployeeOfBusiness) {
+      if (!hasUnlimitedScans) {
         // Regular users and sponsors follow standard subscription limits
         console.log('📊 Regular user - checking subscription limits');
         
@@ -113,12 +97,13 @@ export async function identifyFurniture(
         // Deduct scan from appropriate pool after successful identification
         // This will be handled after AI call succeeds
       } else {
-        if (isBusinessRole) {
-          console.log('🏢 Business role detected - enhanced scanning privileges granted');
-          console.log('💼 Business users have expanded AI scan access for product research and content creation');
-        } else if (isEmployeeOfBusiness) {
-          console.log('👨‍💼 Employee of business user detected - enhanced scanning privileges granted');
-          console.log('🔄 Employees of business users get unlimited AI scan access for business operations');
+        console.log(`✅ ${user.role.toUpperCase()} role detected - unlimited AI scanning privileges granted`);
+        if (user.role === 'employee') {
+          console.log('👨‍💼 Employee users get unlimited AI scan access for business operations');
+        } else if (user.role === 'business') {
+          console.log('🏢 Business users get unlimited AI scan access for product research and content creation');
+        } else {
+          console.log('👑 Admin/Super-admin users get unlimited AI scan access for system administration');
         }
       }
     }
