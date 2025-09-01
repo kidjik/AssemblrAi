@@ -58,14 +58,14 @@ interface LocalInventory {
 
 interface VilsScanRequest {
   id: number;
-  mobileUserId: string;
-  aiPcSystemId: number;
+  mobile_user_id: string;  // Database uses snake_case
+  ai_pc_system_id: number;
   status: 'pending' | 'processing' | 'completed' | 'failed';
-  scanData: any;
+  request_data: any;  // Database field name
   response?: any;
-  requestTimestamp: string;
-  processingStarted?: string;
-  processingCompleted?: string;
+  created_at: string;  // Database field name
+  processing_started?: string;
+  processing_completed?: string;
 }
 
 interface SupplyOrder {
@@ -505,7 +505,7 @@ export default function VilsDashboard() {
                               {new Date(request.requestTimestamp).toLocaleString()}
                             </span>
                           </div>
-                          <p className="text-sm text-muted-foreground mt-1">User: {request.mobileUserId}</p>
+                          <p className="text-sm text-muted-foreground mt-1">User: {request.mobile_user_id}</p>
                         </div>
                         <div className="text-right">
                           <Button 
@@ -888,11 +888,11 @@ export default function VilsDashboard() {
                     </div>
                     <div className="flex justify-between">
                       <dt className="text-muted-foreground">User ID:</dt>
-                      <dd className="font-mono text-xs">{selectedScanRequest.mobileUserId}</dd>
+                      <dd className="font-mono text-xs">{selectedScanRequest.mobile_user_id}</dd>
                     </div>
                     <div className="flex justify-between">
                       <dt className="text-muted-foreground">Timestamp:</dt>
-                      <dd>{new Date(selectedScanRequest.requestTimestamp || selectedScanRequest.createdAt).toLocaleString()}</dd>
+                      <dd>{new Date(selectedScanRequest.created_at).toLocaleString()}</dd>
                     </div>
                   </dl>
                 </div>
@@ -901,23 +901,23 @@ export default function VilsDashboard() {
                   <dl className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <dt className="text-muted-foreground">Started:</dt>
-                      <dd>{selectedScanRequest.processingStarted ? new Date(selectedScanRequest.processingStarted).toLocaleString() : 'Not started'}</dd>
+                      <dd>{selectedScanRequest.processing_started ? new Date(selectedScanRequest.processing_started).toLocaleString() : 'Not started'}</dd>
                     </div>
                     <div className="flex justify-between">
                       <dt className="text-muted-foreground">Completed:</dt>
-                      <dd>{selectedScanRequest.processingCompleted ? new Date(selectedScanRequest.processingCompleted).toLocaleString() : 'Not completed'}</dd>
+                      <dd>{selectedScanRequest.processing_completed ? new Date(selectedScanRequest.processing_completed).toLocaleString() : 'Not completed'}</dd>
                     </div>
                   </dl>
                 </div>
               </div>
               
               {/* Scan Data */}
-              {(selectedScanRequest.scanData || selectedScanRequest.requestData) && (
+              {selectedScanRequest.request_data && (
                 <div>
                   <h4 className="font-medium mb-2">Scan Data</h4>
                   <div className="bg-muted p-4 rounded-lg">
                     <pre className="text-xs overflow-auto max-h-40">
-                      {JSON.stringify(selectedScanRequest.scanData || selectedScanRequest.requestData, null, 2)}
+                      {JSON.stringify(selectedScanRequest.request_data, null, 2)}
                     </pre>
                   </div>
                 </div>
