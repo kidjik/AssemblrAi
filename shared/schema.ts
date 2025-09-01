@@ -370,6 +370,7 @@ export type Advertisement = typeof advertisements.$inferSelect;
 // VILS Schema Types and Validation
 export const insertAiPcSystemSchema = createInsertSchema(aiPcSystems).omit({
   id: true,
+  apiKey: true, // Generated server-side
   createdAt: true,
   updatedAt: true,
 });
