@@ -1693,7 +1693,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               console.log('🏢 Checking if user is an employee for VILS integration...');
               
               // Check if this user is an employee
-              const employee = await storage.getEmployeeByEmail(user.email);
+              const employee = await storage.getEmployeeByEmail(user.email!);
               
               if (employee && employee.assignedAiPcIds && employee.assignedAiPcIds.length > 0) {
                 console.log(`👨‍💼 Employee detected: ${employee.firstName} ${employee.lastName}`);
@@ -1705,20 +1705,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     const vilsScanRequest = {
                       aiPcSystemId,
                       mobileUserId: userId,
-                      productId: null, // Will be updated when AI PC processes
-                      imageUrl: `/api/image-cache/${scanResultData.imageHash}`, // Use image cache URL
-                      scanType: 'employee_scan',
-                      priority: 'normal',
-                      status: 'pending' as const,
-                      requestTimestamp: new Date(),
-                      metadata: {
+                      scannedProductId: null, // Will be updated when AI PC processes
+                      scanImageUrl: `/api/image-cache/${scanResultData.imageHash}`, // Use image cache URL
+                      requestType: 'employee_scan',
+                      requestData: {
                         employeeId: employee.employeeId,
                         employeeName: `${employee.firstName} ${employee.lastName}`,
                         identificationResult: identification,
                         confidence: identification.confidence,
                         location: location || 'US',
                         detailedLocation: detailedLocation
-                      }
+                      },
+                      status: 'pending' as const
                     };
                     
                     const vilsRequest = await storage.createVilsScanRequest(vilsScanRequest);
@@ -2947,9 +2945,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const newSystem = await storage.createAiPcSystem({
         ...validatedData,
-        apiKey,
         businessId: validatedData.businessId || req.user?.id || '',
-
         lastHeartbeat: new Date()
       });
       
@@ -3028,11 +3024,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Generate unique employee ID
-      const employeeId = validatedData.employeeId || `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const employeeId = `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       
       const newEmployee = await storage.createEmployee({
         ...validatedData,
-        employeeId,
         businessId: validatedData.businessId || req.user?.id || '',
       });
       
