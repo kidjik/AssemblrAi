@@ -251,8 +251,63 @@ export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
     },
   });
 
+  // Edit form with pre-populated data
+  const editForm = useForm<EmployeeFormData>({
+    resolver: zodResolver(employeeFormSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      phoneNumber: "",
+      position: "",
+      department: "",
+      accessLevel: "standard",
+      assignedAiPcIds: [],
+      permissions: ["scan", "view_inventory"],
+      workSchedule: {
+        startTime: "",
+        endTime: "",
+        daysOfWeek: [],
+      },
+    },
+  });
+
   const handleCreateEmployee = (data: EmployeeFormData) => {
     createEmployeeMutation.mutate(data);
+  };
+
+  const handleEditEmployee = (data: EmployeeFormData) => {
+    if (selectedEmployee) {
+      updateEmployeeMutation.mutate({ 
+        id: selectedEmployee.id, 
+        data: { 
+          ...data, 
+          businessId: selectedEmployee.businessId 
+        } 
+      });
+      setSelectedEmployee(null);
+    }
+  };
+
+  // Pre-populate edit form when employee is selected
+  const openEditDialog = (employee: Employee) => {
+    setSelectedEmployee(employee);
+    editForm.reset({
+      firstName: employee.firstName,
+      lastName: employee.lastName,
+      email: employee.email,
+      phoneNumber: employee.phoneNumber || "",
+      position: employee.position || "",
+      department: employee.department || "",
+      accessLevel: employee.accessLevel as "standard" | "supervisor" | "manager",
+      assignedAiPcIds: employee.assignedAiPcIds || [],
+      permissions: employee.permissions || ["scan", "view_inventory"],
+      workSchedule: employee.workSchedule || {
+        startTime: "",
+        endTime: "",
+        daysOfWeek: [],
+      },
+    });
   };
 
   const handleDeleteEmployee = (employeeId: number) => {
@@ -540,7 +595,7 @@ export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => setSelectedEmployee(employee)}
+                          onClick={() => openEditDialog(employee)}
                           data-testid={`button-edit-employee-${employee.id}`}
                         >
                           <Edit className="h-4 w-4" />
@@ -642,6 +697,175 @@ export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Employee Edit Dialog */}
+      <Dialog open={!!selectedEmployee} onOpenChange={() => setSelectedEmployee(null)}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Employee</DialogTitle>
+            <DialogDescription>
+              Update employee information and AI PC assignments
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...editForm}>
+            <form onSubmit={editForm.handleSubmit(handleEditEmployee)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={editForm.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>First Name</FormLabel>
+                      <FormControl>
+                        <Input data-testid="edit-input-first-name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={editForm.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Last Name</FormLabel>
+                      <FormControl>
+                        <Input data-testid="edit-input-last-name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={editForm.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email Address</FormLabel>
+                    <FormControl>
+                      <Input data-testid="edit-input-email" type="email" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={editForm.control}
+                  name="position"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Position</FormLabel>
+                      <FormControl>
+                        <Input data-testid="edit-input-position" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={editForm.control}
+                  name="department"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Department</FormLabel>
+                      <FormControl>
+                        <Input data-testid="edit-input-department" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={editForm.control}
+                name="accessLevel"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Access Level</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="edit-select-access-level">
+                          <SelectValue placeholder="Select access level" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="standard">Standard</SelectItem>
+                        <SelectItem value="supervisor">Supervisor</SelectItem>
+                        <SelectItem value="manager">Manager</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={editForm.control}
+                name="assignedAiPcIds"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Assign AI PC Systems</FormLabel>
+                    <div className="space-y-2">
+                      {aiPcSystems.map((system: AiPcSystem) => (
+                        <div key={system.id} className="flex items-center space-x-2">
+                          <Checkbox
+                            data-testid={`edit-checkbox-aipc-${system.id}`}
+                            checked={field.value.includes(system.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                field.onChange([...field.value, system.id]);
+                              } else {
+                                field.onChange(field.value.filter(id => id !== system.id));
+                              }
+                            }}
+                          />
+                          <div className="flex-1">
+                            <span className="text-sm font-medium">{system.systemName}</span>
+                            <p className="text-xs text-muted-foreground">{system.location}</p>
+                          </div>
+                          <Badge 
+                            variant={system.isActive ? 'default' : 'secondary'}
+                            className="text-xs"
+                          >
+                            {system.isActive ? 'Active' : 'Inactive'}
+                          </Badge>
+                        </div>
+                      ))}
+                      {aiPcSystems.length === 0 && (
+                        <p className="text-sm text-muted-foreground">No AI PC systems available</p>
+                      )}
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setSelectedEmployee(null)}
+                  data-testid="button-cancel-edit-employee"
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  type="submit" 
+                  disabled={updateEmployeeMutation.isPending}
+                  data-testid="button-save-edit-employee"
+                >
+                  {updateEmployeeMutation.isPending ? 'Updating...' : 'Update Employee'}
+                </Button>
+              </div>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>
