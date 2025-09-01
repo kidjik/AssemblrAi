@@ -11,10 +11,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Plus, UserPlus, Settings, Activity, Mail, Trash2, Edit, CheckCircle, XCircle } from "lucide-react";
+import { Plus, UserPlus, Settings, Activity, Mail, Trash2, Edit, CheckCircle, XCircle, Key, Copy, RotateCcw } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -48,6 +49,8 @@ interface EmployeeManagementProps {
 export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [generatedCredentials, setGeneratedCredentials] = useState<{username: string, temporaryPassword: string} | null>(null);
+  const [isCredentialsDialogOpen, setIsCredentialsDialogOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -125,6 +128,51 @@ export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
       toast({
         title: "Error",
         description: error.message || "Failed to delete employee",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Generate credentials mutation
+  const generateCredentialsMutation = useMutation({
+    mutationFn: async (employeeId: number) => {
+      return apiRequest(`/api/vils/employees/${employeeId}/generate-credentials`, 'POST');
+    },
+    onSuccess: (data: {username: string, temporaryPassword: string}) => {
+      setGeneratedCredentials(data);
+      setIsCredentialsDialogOpen(true);
+      queryClient.invalidateQueries({ queryKey: ['/api/vils/employees'] });
+      toast({
+        title: "Success",
+        description: "Login credentials generated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to generate credentials",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Reset password mutation
+  const resetPasswordMutation = useMutation({
+    mutationFn: async (employeeId: number) => {
+      return apiRequest(`/api/vils/employees/${employeeId}/reset-password`, 'POST');
+    },
+    onSuccess: (data: {temporaryPassword: string}) => {
+      setGeneratedCredentials({username: 'Same as before', temporaryPassword: data.temporaryPassword});
+      setIsCredentialsDialogOpen(true);
+      toast({
+        title: "Success",
+        description: "Password reset successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to reset password",
         variant: "destructive",
       });
     },
@@ -467,6 +515,26 @@ export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
                         <Button
                           size="sm"
                           variant="outline"
+                          onClick={() => generateCredentialsMutation.mutate(employee.id)}
+                          disabled={generateCredentialsMutation.isPending}
+                          data-testid={`button-generate-credentials-${employee.id}`}
+                          title="Generate login credentials"
+                        >
+                          <Key className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => resetPasswordMutation.mutate(employee.id)}
+                          disabled={resetPasswordMutation.isPending}
+                          data-testid={`button-reset-password-${employee.id}`}
+                          title="Reset password"
+                        >
+                          <RotateCcw className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
                           onClick={() => setSelectedEmployee(employee)}
                           data-testid={`button-edit-employee-${employee.id}`}
                         >
@@ -490,6 +558,87 @@ export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
           )}
         </CardContent>
       </Card>
+
+      {/* Credentials Dialog */}
+      <Dialog open={isCredentialsDialogOpen} onOpenChange={setIsCredentialsDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Employee Login Credentials</DialogTitle>
+            <DialogDescription>
+              Share these credentials securely with your employee. They should change their password after first login.
+            </DialogDescription>
+          </DialogHeader>
+          
+          {generatedCredentials && (
+            <div className="space-y-4">
+              <Alert>
+                <Key className="h-4 w-4" />
+                <AlertDescription>
+                  These credentials are only shown once. Make sure to copy them before closing this dialog.
+                </AlertDescription>
+              </Alert>
+              
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2">
+                  <Label className="text-sm font-medium w-20">Username:</Label>
+                  <Input 
+                    value={generatedCredentials.username} 
+                    readOnly 
+                    className="flex-1"
+                  />
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    onClick={() => {
+                      navigator.clipboard.writeText(generatedCredentials.username);
+                      toast({ title: "Username copied to clipboard" });
+                    }}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+                
+                <div className="flex items-center space-x-2">
+                  <Label className="text-sm font-medium w-20">Password:</Label>
+                  <Input 
+                    value={generatedCredentials.temporaryPassword} 
+                    readOnly 
+                    className="flex-1 font-mono"
+                    type="text"
+                  />
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    onClick={() => {
+                      navigator.clipboard.writeText(generatedCredentials.temporaryPassword);
+                      toast({ title: "Password copied to clipboard" });
+                    }}
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+              
+              <div className="flex justify-end space-x-2">
+                <Button 
+                  variant="outline"
+                  onClick={() => {
+                    const text = `Username: ${generatedCredentials.username}\nPassword: ${generatedCredentials.temporaryPassword}`;
+                    navigator.clipboard.writeText(text);
+                    toast({ title: "All credentials copied to clipboard" });
+                  }}
+                >
+                  <Copy className="h-4 w-4 mr-2" />
+                  Copy All
+                </Button>
+                <Button onClick={() => setIsCredentialsDialogOpen(false)}>
+                  Done
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

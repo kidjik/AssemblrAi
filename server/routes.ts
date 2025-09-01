@@ -47,6 +47,17 @@ const imageCache = new ImageCacheService();
 import { VideoStorageService } from './objectStorage';
 import { sendPasswordResetEmail, sendEmployeeInvitationEmail } from './email.js';
 
+// Generate secure temporary password
+function generateTemporaryPassword(): string {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const length = 12;
+  let password = '';
+  for (let i = 0; i < length; i++) {
+    password += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return password;
+}
+
 // Configure multer for video uploads (using memory storage for object storage)
 const storage_memory = multer.memoryStorage();
 
@@ -3097,6 +3108,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching employee activity:", error);
       res.status(500).json({ error: "Failed to fetch employee activity" });
+    }
+  });
+
+  // Generate login credentials for employee
+  app.post("/api/vils/employees/:id/generate-credentials", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      const employee = await storage.getEmployee(id);
+      if (!employee) {
+        return res.status(404).json({ error: "Employee not found" });
+      }
+
+      // Generate a secure temporary password
+      const tempPassword = generateTemporaryPassword();
+      const hashedPassword = await hashPassword(tempPassword);
+
+      // Create or update user account for employee
+      const username = `${employee.firstName.toLowerCase()}.${employee.lastName.toLowerCase()}.${employee.id}`;
+      
+      let employeeUser = await storage.getUserByEmail(employee.email);
+      if (!employeeUser) {
+        // Create new user account
+        const userData = {
+          username,
+          email: employee.email,
+          firstName: employee.firstName,
+          lastName: employee.lastName,
+          password: hashedPassword,
+          role: 'user' as const,
+          authProvider: 'local' as const,
+          isActive: true
+        };
+        employeeUser = await storage.createUser(userData);
+      } else {
+        // Update existing user with new password
+        await storage.updateUserPassword(employeeUser.id, hashedPassword);
+      }
+
+      console.log(`✅ Generated credentials for employee: ${employee.email}`);
+      res.json({
+        username,
+        temporaryPassword: tempPassword,
+        message: "Credentials generated successfully"
+      });
+    } catch (error) {
+      console.error("Error generating employee credentials:", error);
+      res.status(500).json({ error: "Failed to generate credentials" });
+    }
+  });
+
+  // Reset employee password
+  app.post("/api/vils/employees/:id/reset-password", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      const employee = await storage.getEmployee(id);
+      if (!employee) {
+        return res.status(404).json({ error: "Employee not found" });
+      }
+
+      const employeeUser = await storage.getUserByEmail(employee.email);
+      if (!employeeUser) {
+        return res.status(404).json({ error: "Employee user account not found" });
+      }
+
+      // Generate new temporary password
+      const newTempPassword = generateTemporaryPassword();
+      const hashedPassword = await hashPassword(newTempPassword);
+      
+      await storage.updateUserPassword(employeeUser.id, hashedPassword);
+
+      console.log(`✅ Reset password for employee: ${employee.email}`);
+      res.json({
+        temporaryPassword: newTempPassword,
+        message: "Password reset successfully"
+      });
+    } catch (error) {
+      console.error("Error resetting employee password:", error);
+      res.status(500).json({ error: "Failed to reset password" });
     }
   });
 
