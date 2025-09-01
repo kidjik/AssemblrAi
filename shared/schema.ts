@@ -415,6 +415,7 @@ export type SupplyOrder = typeof supplyOrders.$inferSelect;
 // Employee schema and types
 export const insertEmployeeSchema = createInsertSchema(employees).omit({
   id: true,
+  employeeId: true, // Generated server-side
   createdAt: true,
   updatedAt: true,
 });
