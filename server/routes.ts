@@ -3094,7 +3094,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/vils/inventory", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.post("/api/vils/inventory", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const validatedData = insertLocalInventorySchema.parse(req.body);
       const newInventory = await storage.createLocalInventory(validatedData);
@@ -3107,7 +3107,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/vils/inventory/:id", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.put("/api/vils/inventory/:id", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
@@ -3124,7 +3124,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/vils/inventory/:id/quantity", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.post("/api/vils/inventory/:id/quantity", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const id = parseInt(req.params.id);
       const { quantityChange } = req.body;
@@ -3145,7 +3145,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/vils/inventory/low-stock/:aiPcSystemId", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.get("/api/vils/inventory/low-stock/:aiPcSystemId", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const aiPcSystemId = parseInt(req.params.aiPcSystemId);
       const lowStockItems = await storage.getLowStockItems(aiPcSystemId);
@@ -3242,7 +3242,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Product Sourcing Rules routes
-  app.get("/api/vils/sourcing-rules", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.get("/api/vils/sourcing-rules", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const { aiPcSystemId, category } = req.query;
       let rules;
@@ -3262,7 +3262,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/vils/sourcing-rules", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.post("/api/vils/sourcing-rules", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const validatedData = insertProductSourcingRuleSchema.parse(req.body);
       const newRule = await storage.createProductSourcingRule(validatedData);
@@ -3275,7 +3275,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/vils/sourcing-rules/:id", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.put("/api/vils/sourcing-rules/:id", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
@@ -3293,7 +3293,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Supply Order routes
-  app.get("/api/vils/supply-orders", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.get("/api/vils/supply-orders", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const { aiPcSystemId, status } = req.query;
       let orders;
@@ -3313,7 +3313,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/vils/supply-orders", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.post("/api/vils/supply-orders", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const validatedData = insertSupplyOrderSchema.parse(req.body);
       const newOrder = await storage.createSupplyOrder(validatedData);
@@ -3326,7 +3326,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/vils/supply-orders/:id", isAuthenticated, authorize([USER_ROLES.MANUFACTURER, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+  app.put("/api/vils/supply-orders/:id", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const id = parseInt(req.params.id);
       const updates = req.body;
