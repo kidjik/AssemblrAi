@@ -1832,19 +1832,19 @@ export class DatabaseStorage implements IStorage {
 
   async getQualityFlags(options?: { pending?: boolean; limit?: number }): Promise<ScanQualityFlag[]> {
     try {
-      let baseQuery = db.select().from(scanQualityFlags);
+      let query = db.select().from(scanQualityFlags);
       
       if (options?.pending) {
-        baseQuery = baseQuery.where(eq(scanQualityFlags.reviewStatus, 'pending'));
+        query = query.where(eq(scanQualityFlags.reviewStatus, 'pending'));
       }
       
-      baseQuery = baseQuery.orderBy(desc(scanQualityFlags.id));
+      query = query.orderBy(desc(scanQualityFlags.id));
       
       if (options?.limit) {
-        baseQuery = baseQuery.limit(options.limit);
+        query = query.limit(options.limit);
       }
       
-      return await baseQuery;
+      return await query.execute();
     } catch (error) {
       console.error("Database error in getQualityFlags:", error);
       throw error;
@@ -2127,9 +2127,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createEmployee(employee: InsertEmployee): Promise<Employee> {
+    // Generate unique employee ID if not provided
+    const employeeId = `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    
     const [newEmployee] = await db.insert(employees).values({
       ...employee,
-      employeeId: employee.employeeId || `EMP-${Date.now()}`, // Generate unique ID if not provided
+      employeeId: employeeId
     }).returning();
     return newEmployee;
   }
