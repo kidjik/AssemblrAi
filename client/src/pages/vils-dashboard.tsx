@@ -83,6 +83,8 @@ interface SupplyOrder {
 export default function VilsDashboard() {
   const [, setLocation] = useLocation();
   const [selectedSystemId, setSelectedSystemId] = useState<number | null>(null);
+  const [selectedScanRequest, setSelectedScanRequest] = useState<VilsScanRequest | null>(null);
+  const [isScanDetailsDialogOpen, setIsScanDetailsDialogOpen] = useState(false);
   const [isCreateSystemDialogOpen, setIsCreateSystemDialogOpen] = useState(false);
   const [isEditSystemDialogOpen, setIsEditSystemDialogOpen] = useState(false);
   const [editingSystem, setEditingSystem] = useState<AiPcSystem | null>(null);
@@ -506,7 +508,15 @@ export default function VilsDashboard() {
                           <p className="text-sm text-muted-foreground mt-1">User: {request.mobileUserId}</p>
                         </div>
                         <div className="text-right">
-                          <Button variant="outline" size="sm">
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => {
+                              setSelectedScanRequest(request);
+                              setIsScanDetailsDialogOpen(true);
+                            }}
+                            data-testid={`button-view-details-${request.id}`}
+                          >
                             View Details
                           </Button>
                         </div>
@@ -846,6 +856,100 @@ export default function VilsDashboard() {
               </div>
             </form>
           </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Scan Request Details Dialog */}
+      <Dialog open={isScanDetailsDialogOpen} onOpenChange={setIsScanDetailsDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Scan Request Details</DialogTitle>
+            <DialogDescription>
+              Detailed information about this employee scan request
+            </DialogDescription>
+          </DialogHeader>
+          {selectedScanRequest && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <h4 className="font-medium mb-2">Request Information</h4>
+                  <dl className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Request ID:</dt>
+                      <dd className="font-mono">#{selectedScanRequest.id}</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Status:</dt>
+                      <dd>
+                        <Badge className={getStatusColor(selectedScanRequest.status)}>
+                          {selectedScanRequest.status}
+                        </Badge>
+                      </dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">User ID:</dt>
+                      <dd className="font-mono text-xs">{selectedScanRequest.mobileUserId}</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Timestamp:</dt>
+                      <dd>{new Date(selectedScanRequest.requestTimestamp || selectedScanRequest.createdAt).toLocaleString()}</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div>
+                  <h4 className="font-medium mb-2">Processing Info</h4>
+                  <dl className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Started:</dt>
+                      <dd>{selectedScanRequest.processingStarted ? new Date(selectedScanRequest.processingStarted).toLocaleString() : 'Not started'}</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Completed:</dt>
+                      <dd>{selectedScanRequest.processingCompleted ? new Date(selectedScanRequest.processingCompleted).toLocaleString() : 'Not completed'}</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+              
+              {/* Scan Data */}
+              {(selectedScanRequest.scanData || selectedScanRequest.requestData) && (
+                <div>
+                  <h4 className="font-medium mb-2">Scan Data</h4>
+                  <div className="bg-muted p-4 rounded-lg">
+                    <pre className="text-xs overflow-auto max-h-40">
+                      {JSON.stringify(selectedScanRequest.scanData || selectedScanRequest.requestData, null, 2)}
+                    </pre>
+                  </div>
+                </div>
+              )}
+              
+              {/* Response Data */}
+              {selectedScanRequest.response && (
+                <div>
+                  <h4 className="font-medium mb-2">Response</h4>
+                  <div className="bg-muted p-4 rounded-lg">
+                    <pre className="text-xs overflow-auto max-h-40">
+                      {JSON.stringify(selectedScanRequest.response, null, 2)}
+                    </pre>
+                  </div>
+                </div>
+              )}
+              
+              <div className="flex justify-end gap-2 pt-4">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setIsScanDetailsDialogOpen(false)}
+                >
+                  Close
+                </Button>
+                {selectedScanRequest.status === 'pending' && (
+                  <Button>
+                    Process Request
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>
