@@ -186,6 +186,35 @@ export default function VilsDashboard() {
     enabled: !!selectedSystemId
   });
 
+  // Process scan request mutation
+  const processScanRequestMutation = useMutation({
+    mutationFn: async (requestId: number) => {
+      return await apiRequest(`/api/vils/scan-requests/${requestId}/complete`, 'POST', {
+        response: { 
+          processedBy: user?.email,
+          processedAt: new Date().toISOString(),
+          status: 'completed'
+        }
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vils/scan-requests"] });
+      setIsScanDetailsDialogOpen(false);
+      setSelectedScanRequest(null);
+      toast({
+        title: "Success",
+        description: "Scan request processed successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error", 
+        description: error.message || "Failed to process scan request",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Auto-select first system if available
   useEffect(() => {
     if (aiPcSystems.length > 0 && !selectedSystemId) {
@@ -943,8 +972,11 @@ export default function VilsDashboard() {
                   Close
                 </Button>
                 {selectedScanRequest.status === 'pending' && (
-                  <Button>
-                    Process Request
+                  <Button 
+                    onClick={() => processScanRequestMutation.mutate(selectedScanRequest.id)}
+                    disabled={processScanRequestMutation.isPending}
+                  >
+                    {processScanRequestMutation.isPending ? 'Processing...' : 'Process Request'}
                   </Button>
                 )}
               </div>
