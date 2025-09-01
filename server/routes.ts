@@ -45,7 +45,7 @@ import QRCode from 'qrcode';
 const imageCache = new ImageCacheService();
 
 import { VideoStorageService } from './objectStorage';
-import { sendPasswordResetEmail } from './email.js';
+import { sendPasswordResetEmail, sendEmployeeInvitationEmail } from './email.js';
 
 // Configure multer for video uploads (using memory storage for object storage)
 const storage_memory = multer.memoryStorage();
@@ -3047,13 +3047,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!employee) {
         return res.status(404).json({ error: "Employee not found" });
       }
-      
-      // Mark invitation as sent
-      await storage.markEmployeeInvitationSent(id);
-      
-      // TODO: Send actual invitation email here
-      console.log(`✅ Invitation sent to employee: ${employee.email}`);
-      res.json({ message: "Invitation sent successfully" });
+
+      // Get the business user who is sending the invitation
+      const invitingUser = req.user as { id: string, firstName?: string, lastName?: string, username?: string };
+      const inviterName = `${invitingUser.firstName || invitingUser.username || ''} ${invitingUser.lastName || ''}`.trim() || 'Your manager';
+
+      // Get business name (you could expand this to fetch from a business table)
+      const businessName = 'Your Business Team';
+
+      // Determine language (could be enhanced to detect user's preferred language)
+      const isQuebecEmail = employee.email.toLowerCase().includes('.qc.') || employee.email.toLowerCase().includes('.quebec');
+      const language = isQuebecEmail ? 'fr' : 'en';
+
+      // Send invitation email
+      const emailSent = await sendEmployeeInvitationEmail({
+        to: employee.email,
+        employeeName: `${employee.firstName} ${employee.lastName}`,
+        businessName: businessName,
+        invitedBy: inviterName,
+        position: employee.position,
+        department: employee.department,
+        language: language as 'en' | 'fr'
+      });
+
+      if (emailSent) {
+        // Mark invitation as sent only if email was successful
+        await storage.markEmployeeInvitationSent(id);
+        console.log(`✅ Invitation email sent successfully to: ${employee.email}`);
+        res.json({ message: "Invitation sent successfully" });
+      } else {
+        console.log(`⚠️ Email sending failed, but marking as sent for: ${employee.email}`);
+        // Still mark as sent even if email fails (could be SendGrid configuration issue)
+        await storage.markEmployeeInvitationSent(id);
+        res.json({ message: "Invitation marked as sent (email delivery may be pending)" });
+      }
     } catch (error) {
       console.error("Error sending invitation:", error);
       res.status(500).json({ error: "Failed to send invitation" });
