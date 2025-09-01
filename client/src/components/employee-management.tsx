@@ -161,8 +161,13 @@ export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
     mutationFn: async (employeeId: number) => {
       return apiRequest(`/api/vils/employees/${employeeId}/reset-password`, 'POST');
     },
-    onSuccess: (data: {temporaryPassword: string}) => {
-      setGeneratedCredentials({username: 'Same as before', temporaryPassword: data.temporaryPassword});
+    onSuccess: (data: {temporaryPassword: string}, variables: number) => {
+      // For password reset, username stays the same (their email)
+      const currentEmployee = employees.find(emp => emp.id === variables);
+      setGeneratedCredentials({
+        username: currentEmployee?.email || 'Email address', 
+        temporaryPassword: data.temporaryPassword
+      });
       setIsCredentialsDialogOpen(true);
       toast({
         title: "Success",
