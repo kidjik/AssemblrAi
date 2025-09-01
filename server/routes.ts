@@ -1736,13 +1736,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Don't fail the main request if VILS integration fails
           }
 
-          // Deduct scan from user's available scans (only for non-business roles)
+          // Deduct scan from user's available scans (only for non-business roles and non-employees)
           try {
             const user = await storage.getUser(userId);
             if (user) {
               const isBusinessRole = ['business', 'admin', 'super-admin'].includes(user.role);
               
-              if (!isBusinessRole) {
+              // Check if user is employee of business user
+              let isEmployeeOfBusiness = false;
+              try {
+                const employee = await storage.getEmployeeByEmail(user.email!);
+                if (employee && employee.businessId) {
+                  const businessOwner = await storage.getUser(employee.businessId);
+                  if (businessOwner && ['business', 'admin', 'super-admin'].includes(businessOwner.role)) {
+                    isEmployeeOfBusiness = true;
+                    console.log(`👨‍💼 Employee ${employee.firstName} ${employee.lastName} works for business user - NO scan deduction`);
+                  }
+                }
+              } catch (employeeCheckError) {
+                console.log('⚠️ Could not check employee status for scan deduction:', employeeCheckError);
+              }
+              
+              if (!isBusinessRole && !isEmployeeOfBusiness) {
                 // Deduct from scan add-ons first, then monthly allowance
                 let updatedScanAddOns = user.scanAddOnsRemaining || 0;
                 let updatedScansUsed = user.aiScansUsed || 0;
@@ -1763,7 +1778,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 
                 console.log('✅ User scan counts updated successfully');
               } else {
-                console.log('🏢 Business role - no scan deduction required');
+                if (isBusinessRole) {
+                  console.log('🏢 Business role - no scan deduction required');
+                } else if (isEmployeeOfBusiness) {
+                  console.log('👨‍💼 Employee of business user - no scan deduction required');
+                }
               }
             }
           } catch (scanUpdateError) {
