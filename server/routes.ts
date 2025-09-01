@@ -1736,28 +1736,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Don't fail the main request if VILS integration fails
           }
 
-          // Deduct scan from user's available scans (only for non-business roles and non-employees)
+          // Deduct scan from user's available scans (only for regular users)
           try {
             const user = await storage.getUser(userId);
             if (user) {
-              const isBusinessRole = ['business', 'admin', 'super-admin'].includes(user.role);
+              // Users with unlimited scanning privileges don't have scans deducted
+              const hasUnlimitedScans = ['employee', 'business', 'admin', 'super-admin'].includes(user.role);
               
-              // Check if user is employee of business user
-              let isEmployeeOfBusiness = false;
-              try {
-                const employee = await storage.getEmployeeByEmail(user.email!);
-                if (employee && employee.businessId) {
-                  const businessOwner = await storage.getUser(employee.businessId);
-                  if (businessOwner && ['business', 'admin', 'super-admin'].includes(businessOwner.role)) {
-                    isEmployeeOfBusiness = true;
-                    console.log(`👨‍💼 Employee ${employee.firstName} ${employee.lastName} works for business user - NO scan deduction`);
-                  }
-                }
-              } catch (employeeCheckError) {
-                console.log('⚠️ Could not check employee status for scan deduction:', employeeCheckError);
-              }
-              
-              if (!isBusinessRole && !isEmployeeOfBusiness) {
+              if (!hasUnlimitedScans) {
                 // Deduct from scan add-ons first, then monthly allowance
                 let updatedScanAddOns = user.scanAddOnsRemaining || 0;
                 let updatedScansUsed = user.aiScansUsed || 0;
@@ -1778,11 +1764,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 
                 console.log('✅ User scan counts updated successfully');
               } else {
-                if (isBusinessRole) {
-                  console.log('🏢 Business role - no scan deduction required');
-                } else if (isEmployeeOfBusiness) {
-                  console.log('👨‍💼 Employee of business user - no scan deduction required');
-                }
+                console.log(`✅ ${user.role.toUpperCase()} role - no scan deduction required (unlimited scans)`);
               }
             }
           } catch (scanUpdateError) {
@@ -3036,22 +3018,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertEmployeeSchema.parse(req.body);
       
-      // Check for duplicate email
+      // Check for duplicate employee email
       const existingEmployee = await storage.getEmployeeByEmail(validatedData.email);
       if (existingEmployee) {
         return res.status(400).json({ error: "Employee with this email already exists" });
       }
       
-      // Generate unique employee ID
-      const employeeId = `EMP-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      // Check if user account exists, create one if it doesn't
+      let employeeUser = await storage.getUserByEmail(validatedData.email);
       
+      if (!employeeUser) {
+        console.log(`👤 Creating new user account for employee: ${validatedData.email}`);
+        // Create user account with employee role
+        employeeUser = await storage.createUser({
+          email: validatedData.email,
+          firstName: validatedData.firstName,
+          lastName: validatedData.lastName,
+          role: 'employee', // 🎯 Set role as employee!
+          isActive: true,
+          authProvider: 'local'
+        });
+        console.log(`✅ Employee user account created with ID: ${employeeUser.id}`);
+      } else {
+        // Update existing user to have employee role if they don't already
+        if (employeeUser.role !== 'employee') {
+          console.log(`👤 Updating existing user ${validatedData.email} to employee role`);
+          await storage.updateUser(employeeUser.id, { role: 'employee' });
+          employeeUser = await storage.getUser(employeeUser.id); // Refresh user data
+        }
+      }
+      
+      // Create employee record linked to user account
       const newEmployee = await storage.createEmployee({
         ...validatedData,
         businessId: validatedData.businessId || req.user?.id || '',
+        userId: employeeUser?.id, // Link to user account
       });
       
-      console.log(`✅ New employee created: ${newEmployee.firstName} ${newEmployee.lastName}`);
-      res.status(201).json(newEmployee);
+      console.log(`✅ New employee created: ${newEmployee.firstName} ${newEmployee.lastName} (User: ${employeeUser?.id})`);
+      res.status(201).json({ ...newEmployee, userRole: employeeUser?.role });
     } catch (error) {
       console.error("Error creating employee:", error);
       res.status(500).json({ error: "Failed to create employee" });

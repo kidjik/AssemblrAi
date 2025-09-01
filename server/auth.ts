@@ -176,6 +176,7 @@ export const optionalAuthenticate = async (req: Request, res: Response, next: Ne
 // User roles
 export const USER_ROLES = {
   USER: 'user',
+  EMPLOYEE: 'employee',
   BUSINESS: 'business', // Changed from manufacturer to business
   MANUFACTURER: 'business', // Legacy alias for backward compatibility
   SPONSOR: 'sponsor',
@@ -187,11 +188,19 @@ export const USER_ROLES = {
 export const hasPermission = (userRole: string, requiredRole: string): boolean => {
   const roleHierarchy = {
     [USER_ROLES.USER]: 1,
-    [USER_ROLES.MANUFACTURER]: 2,
-    [USER_ROLES.SPONSOR]: 3,
-    [USER_ROLES.ADMIN]: 4,
-    [USER_ROLES.SUPER_ADMIN]: 5,
+    [USER_ROLES.EMPLOYEE]: 2,
+    [USER_ROLES.BUSINESS]: 3,
+    [USER_ROLES.SPONSOR]: 4,
+    [USER_ROLES.ADMIN]: 5,
+    [USER_ROLES.SUPER_ADMIN]: 6,
   };
+  // Handle legacy alias
+  if (userRole === USER_ROLES.MANUFACTURER) {
+    userRole = USER_ROLES.BUSINESS;
+  }
+  if (requiredRole === USER_ROLES.MANUFACTURER) {
+    requiredRole = USER_ROLES.BUSINESS;
+  }
 
   return (roleHierarchy[userRole as keyof typeof roleHierarchy] || 0) >= 
          (roleHierarchy[requiredRole as keyof typeof roleHierarchy] || 0);
