@@ -54,12 +54,16 @@ export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
 
   // Fetch employees
   const { data: employees = [], isLoading: isLoadingEmployees } = useQuery({
-    queryKey: ['/api/vils/employees', { businessId }],
+    queryKey: ['/api/vils/employees', businessId],
+    queryFn: () => apiRequest(`/api/vils/employees?businessId=${businessId}`),
+    enabled: !!businessId,
   }) as { data: Employee[], isLoading: boolean };
 
   // Fetch AI PC systems for assignment
   const { data: aiPcSystems = [] } = useQuery({
-    queryKey: ['/api/vils/ai-pc-systems', { businessId }],
+    queryKey: ['/api/vils/ai-pc-systems', businessId],
+    queryFn: () => apiRequest(`/api/vils/ai-pc-systems?businessId=${businessId}`),
+    enabled: !!businessId,
   }) as { data: AiPcSystem[] };
 
   // Create employee mutation
