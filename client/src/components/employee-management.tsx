@@ -453,17 +453,17 @@ export function EmployeeManagement({ businessId }: EmployeeManagementProps) {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
-                        {!employee.invitationSent && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => sendInvitationMutation.mutate(employee.id)}
-                            disabled={sendInvitationMutation.isPending}
-                            data-testid={`button-send-invitation-${employee.id}`}
-                          >
-                            <Mail className="h-4 w-4" />
-                          </Button>
-                        )}
+                        <Button
+                          size="sm"
+                          variant={employee.invitationSent ? "secondary" : "outline"}
+                          onClick={() => sendInvitationMutation.mutate(employee.id)}
+                          disabled={sendInvitationMutation.isPending}
+                          data-testid={`button-send-invitation-${employee.id}`}
+                          title={employee.invitationSent ? "Resend invitation" : "Send invitation"}
+                        >
+                          <Mail className="h-4 w-4" />
+                          {employee.invitationSent && <span className="ml-1 text-xs">↻</span>}
+                        </Button>
                         <Button
                           size="sm"
                           variant="outline"
