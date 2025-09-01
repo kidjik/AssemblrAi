@@ -1844,7 +1844,7 @@ export class DatabaseStorage implements IStorage {
         query = query.limit(options.limit);
       }
       
-      return await query.execute();
+      return await query;
     } catch (error) {
       console.error("Database error in getQualityFlags:", error);
       throw error;
@@ -2079,7 +2079,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createAiPcSystem(system: InsertAiPcSystem): Promise<AiPcSystem> {
-    const [newSystem] = await db.insert(aiPcSystems).values(system).returning();
+    // Generate secure API key for the AI PC system
+    const apiKey = `aipc_${Date.now()}_${Math.random().toString(36).substr(2, 16)}`;
+    
+    const [newSystem] = await db.insert(aiPcSystems).values({
+      ...system,
+      apiKey,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    }).returning();
     return newSystem;
   }
 
