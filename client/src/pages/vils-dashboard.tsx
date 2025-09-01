@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Monitor, Package, Truck, AlertTriangle, Activity, Plus, Settings, Users } from "lucide-react";
+import { Monitor, Package, Truck, AlertTriangle, Activity, Plus, Settings, Users, Edit, MoreHorizontal } from "lucide-react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -84,11 +84,23 @@ export default function VilsDashboard() {
   const [, setLocation] = useLocation();
   const [selectedSystemId, setSelectedSystemId] = useState<number | null>(null);
   const [isCreateSystemDialogOpen, setIsCreateSystemDialogOpen] = useState(false);
+  const [isEditSystemDialogOpen, setIsEditSystemDialogOpen] = useState(false);
+  const [editingSystem, setEditingSystem] = useState<AiPcSystem | null>(null);
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { toast } = useToast();
 
   const systemForm = useForm<AiPcSystemFormData>({
+    resolver: zodResolver(aiPcSystemSchema),
+    defaultValues: {
+      systemName: "",
+      location: "",
+      status: "active",
+      ipAddress: "",
+    },
+  });
+
+  const editForm = useForm<AiPcSystemFormData>({
     resolver: zodResolver(aiPcSystemSchema),
     defaultValues: {
       systemName: "",
@@ -116,6 +128,30 @@ export default function VilsDashboard() {
       toast({
         title: "Error",
         description: error.message || "Failed to create AI PC system",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update AI PC system mutation
+  const updateSystemMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number, data: AiPcSystemFormData }) => {
+      return apiRequest(`/api/vils/ai-pc-systems/${id}`, 'PUT', data);
+    },
+    onSuccess: (updatedSystem) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/vils/ai-pc-systems'] });
+      setIsEditSystemDialogOpen(false);
+      setEditingSystem(null);
+      editForm.reset();
+      toast({
+        title: "Success",
+        description: `AI PC System "${updatedSystem.systemName}" updated successfully`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update AI PC system",
         variant: "destructive",
       });
     },
@@ -173,6 +209,25 @@ export default function VilsDashboard() {
     const now = new Date();
     const diffMinutes = (now.getTime() - heartbeatTime.getTime()) / (1000 * 60);
     return diffMinutes < 5; // Consider online if heartbeat within 5 minutes
+  };
+
+  // Open edit dialog
+  const openEditDialog = (system: AiPcSystem) => {
+    setEditingSystem(system);
+    editForm.reset({
+      systemName: system.systemName,
+      location: system.location,
+      status: system.status,
+      ipAddress: system.ipAddress || "",
+    });
+    setIsEditSystemDialogOpen(true);
+  };
+
+  // Handle edit form submission
+  const handleEditSubmit = (data: AiPcSystemFormData) => {
+    if (editingSystem) {
+      updateSystemMutation.mutate({ id: editingSystem.id, data });
+    }
   };
 
   if (systemsLoading) {
@@ -295,28 +350,44 @@ export default function VilsDashboard() {
               {aiPcSystems.map(system => (
                 <Card
                   key={system.id}
-                  className={`cursor-pointer transition-colors ${
+                  className={`transition-colors ${
                     selectedSystemId === system.id ? 'ring-2 ring-primary' : 'hover:bg-muted/50'
                   }`}
-                  onClick={() => setSelectedSystemId(system.id)}
                   data-testid={`system-card-${system.id}`}
                 >
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between">
-                      <div>
+                      <div 
+                        className="cursor-pointer flex-1"
+                        onClick={() => setSelectedSystemId(system.id)}
+                      >
                         <h3 className="font-semibold">{system.systemName}</h3>
                         <p className="text-sm text-muted-foreground">{system.location}</p>
                       </div>
-                      <div className="text-right">
-                        <Badge 
-                          variant="secondary" 
-                          className={`${getStatusColor(system.status)} text-white`}
+                      <div className="flex items-center gap-2">
+                        <div className="text-right">
+                          <Badge 
+                            variant="secondary" 
+                            className={`${getStatusColor(system.status)} text-white`}
+                          >
+                            {system.status}
+                          </Badge>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {isOnline(system.lastHeartbeat) ? 'Online' : 'Offline'}
+                          </p>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openEditDialog(system);
+                          }}
+                          data-testid={`edit-system-${system.id}`}
+                          title="Edit system"
                         >
-                          {system.status}
-                        </Badge>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {isOnline(system.lastHeartbeat) ? 'Online' : 'Offline'}
-                        </p>
+                          <Edit className="h-4 w-4" />
+                        </Button>
                       </div>
                     </div>
                   </CardContent>
@@ -673,6 +744,104 @@ export default function VilsDashboard() {
                   data-testid="button-create-system"
                 >
                   {createSystemMutation.isPending ? "Creating..." : "Create System"}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* AI PC System Edit Dialog */}
+      <Dialog open={isEditSystemDialogOpen} onOpenChange={setIsEditSystemDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit AI PC System</DialogTitle>
+            <DialogDescription>
+              Update system configuration and settings
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...editForm}>
+            <form onSubmit={editForm.handleSubmit(handleEditSubmit)} className="space-y-4">
+              <FormField
+                control={editForm.control}
+                name="systemName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>System Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Main Warehouse PC" {...field} data-testid="edit-input-system-name" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={editForm.control}
+                name="location"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Location</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Warehouse Bay 3" {...field} data-testid="edit-input-location" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={editForm.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Status</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="edit-select-status">
+                          <SelectValue placeholder="Select status" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="active">Active</SelectItem>
+                        <SelectItem value="inactive">Inactive</SelectItem>
+                        <SelectItem value="maintenance">Maintenance</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={editForm.control}
+                name="ipAddress"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>IP Address (Optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="192.168.1.100" {...field} data-testid="edit-input-ip" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setIsEditSystemDialogOpen(false)}
+                  data-testid="button-cancel-edit"
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  type="submit" 
+                  disabled={updateSystemMutation.isPending}
+                  data-testid="button-save-edit"
+                >
+                  {updateSystemMutation.isPending ? 'Updating...' : 'Update System'}
                 </Button>
               </div>
             </form>
