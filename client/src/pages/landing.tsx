@@ -186,23 +186,25 @@ export default function Landing() {
                   {t('landing.signInEmail')}
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-md">
-                {authMode === "login" ? (
-                  <LoginForm 
-                    onSuccess={handleAuthSuccess}
-                    onSwitchToRegister={() => setAuthMode("register")}
-                    onForgotPassword={() => setAuthMode("forgot-password")}
-                  />
-                ) : authMode === "register" ? (
-                  <RegisterForm 
-                    onSuccess={handleAuthSuccess}
-                    onSwitchToLogin={() => setAuthMode("login")}
-                  />
-                ) : (
-                  <ForgotPasswordForm
-                    onBackToLogin={() => setAuthMode("login")}
-                  />
-                )}
+              <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+                <div className="p-6">
+                  {authMode === "login" ? (
+                    <LoginForm 
+                      onSuccess={handleAuthSuccess}
+                      onSwitchToRegister={() => setAuthMode("register")}
+                      onForgotPassword={() => setAuthMode("forgot-password")}
+                    />
+                  ) : authMode === "register" ? (
+                    <RegisterForm 
+                      onSuccess={handleAuthSuccess}
+                      onSwitchToLogin={() => setAuthMode("login")}
+                    />
+                  ) : (
+                    <ForgotPasswordForm
+                      onBackToLogin={() => setAuthMode("login")}
+                    />
+                  )}
+                </div>
               </DialogContent>
             </Dialog>
             

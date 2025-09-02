@@ -75,20 +75,21 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
   // Show account type selection if no type is selected
   if (!accountTypeSelected) {
     return (
-      <div className="w-full max-w-4xl mx-auto px-4">
-        <Card className="w-full">
-          <CardHeader className="space-y-1 text-center pb-4">
-            <CardTitle className="text-2xl md:text-3xl font-bold">Join AssemblrAI</CardTitle>
-            <CardDescription className="text-base md:text-lg">
-              Choose the account type that's right for you
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pb-6">
-            <div className="flex flex-col md:grid md:grid-cols-2 gap-4 md:gap-6 max-h-[70vh] md:max-h-none overflow-y-auto md:overflow-visible">
-              {/* Personal Account Option */}
-              <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-blue-200">
-                <CardContent className="p-6">
-                <div className="text-center space-y-4">
+      <div className="min-h-screen w-full px-4 py-6 overflow-y-auto">
+        <div className="w-full max-w-4xl mx-auto">
+          <Card className="w-full">
+            <CardHeader className="space-y-1 text-center pb-4">
+              <CardTitle className="text-2xl md:text-3xl font-bold">Join AssemblrAI</CardTitle>
+              <CardDescription className="text-base md:text-lg">
+                Choose the account type that's right for you
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pb-6">
+              <div className="flex flex-col md:grid md:grid-cols-2 gap-6">
+                {/* Personal Account Option */}
+                <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-blue-200">
+                  <CardContent className="p-6">
+                    <div className="text-center space-y-4">
                   <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto">
                     <User className="h-8 w-8 text-blue-600" />
                   </div>
@@ -178,8 +179,9 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
               </Button>
             </p>
           </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }
