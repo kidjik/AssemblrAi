@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Monitor, Package, Truck, AlertTriangle, Activity, Plus, Settings, Users, Edit, MoreHorizontal } from "lucide-react";
+import { Monitor, Package, Truck, AlertTriangle, Activity, Plus, Settings, Users, Edit, MoreHorizontal, Brain, BarChart3, TrendingUp, TrendingDown, Target, Zap } from "lucide-react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -184,6 +184,15 @@ export default function VilsDashboard() {
     queryKey: ["/api/vils/supply-orders", selectedSystemId],
     queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/supply-orders?aiPcSystemId=${selectedSystemId}`, 'GET') : [],
     enabled: !!selectedSystemId
+  });
+
+  // Fetch VILS Analytics - The "Brain" of smart inventory
+  const { data: analytics, isLoading: analyticsLoading } = useQuery({
+    queryKey: ["/api/vils/analytics", selectedSystemId],
+    queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/analytics?aiPcSystemId=${selectedSystemId}`, 'GET') : null,
+    enabled: !!selectedSystemId,
+    refetchOnWindowFocus: false, // Don't refetch on focus to save GPT-4 costs
+    staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
   });
 
   // Process scan request mutation
@@ -451,13 +460,224 @@ export default function VilsDashboard() {
 
       {/* System Details */}
       {selectedSystem && (
-        <Tabs defaultValue="inventory" className="space-y-4">
+        <Tabs defaultValue="analytics" className="space-y-4">
           <TabsList>
+            <TabsTrigger value="analytics" className="relative">
+              <Brain className="w-4 h-4 mr-2" />
+              Smart Analytics
+              <Badge variant="secondary" className="ml-2 text-xs">AI</Badge>
+            </TabsTrigger>
             <TabsTrigger value="inventory">Inventory</TabsTrigger>
             <TabsTrigger value="requests">Scan Requests</TabsTrigger>
             <TabsTrigger value="orders">Supply Orders</TabsTrigger>
             <TabsTrigger value="system">System Info</TabsTrigger>
           </TabsList>
+
+          {/* VILS Smart Analytics - GPT-4 Powered Intelligence */}
+          <TabsContent value="analytics" className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {/* Overall Stats */}
+              {analytics?.overallTrends && (
+                <>
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Total Items</CardTitle>
+                      <Package className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">{analytics.overallTrends.totalItems}</div>
+                      <p className="text-xs text-muted-foreground">In inventory system</p>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Low Stock Items</CardTitle>
+                      <AlertTriangle className="h-4 w-4 text-orange-500" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold text-orange-600">{analytics.overallTrends.lowStockCount}</div>
+                      <p className="text-xs text-muted-foreground">Need attention</p>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Total Value</CardTitle>
+                      <Target className="h-4 w-4 text-green-600" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">${analytics.overallTrends.totalValue.toLocaleString()}</div>
+                      <p className="text-xs text-muted-foreground">Current inventory</p>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Usage Trend</CardTitle>
+                      <BarChart3 className="h-4 w-4 text-blue-600" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold">{analytics.overallTrends.averageUsage}</div>
+                      <p className="text-xs text-muted-foreground">Average change</p>
+                    </CardContent>
+                  </Card>
+                </>
+              )}
+            </div>
+
+            {analyticsLoading && (
+              <Card>
+                <CardContent className="flex items-center justify-center py-8">
+                  <div className="flex items-center space-x-2">
+                    <Brain className="w-6 h-6 animate-pulse text-blue-600" />
+                    <span>GPT-4 is analyzing your inventory patterns...</span>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Smart Alerts */}
+            {analytics?.alerts && analytics.alerts.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Zap className="w-5 h-5 text-yellow-600" />
+                    <span>Smart Alerts</span>
+                    <Badge variant="secondary">{analytics.alerts.length}</Badge>
+                  </CardTitle>
+                  <CardDescription>AI-powered alerts requiring attention</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {analytics.alerts.map((alert, index) => (
+                      <div key={index} className={`flex items-start space-x-3 p-3 rounded-lg ${
+                        alert.severity === 'critical' ? 'bg-red-50 border-red-200' :
+                        alert.severity === 'warning' ? 'bg-yellow-50 border-yellow-200' :
+                        'bg-blue-50 border-blue-200'
+                      }`}>
+                        <AlertTriangle className={`w-5 h-5 mt-0.5 ${
+                          alert.severity === 'critical' ? 'text-red-600' :
+                          alert.severity === 'warning' ? 'text-yellow-600' :
+                          'text-blue-600'
+                        }`} />
+                        <div className="flex-1">
+                          <h4 className="font-medium text-sm">{alert.message}</h4>
+                          {alert.actionRequired && (
+                            <p className="text-xs text-muted-foreground mt-1">Action: {alert.actionRequired}</p>
+                          )}
+                          <Badge variant="outline" className="mt-2 text-xs">
+                            {alert.affectedItems} items affected
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* AI Recommendations */}
+            {analytics?.recommendations && analytics.recommendations.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Brain className="w-5 h-5 text-purple-600" />
+                    <span>Smart Recommendations</span>
+                    <Badge variant="secondary">{analytics.recommendations.length}</Badge>
+                  </CardTitle>
+                  <CardDescription>GPT-4 powered inventory optimization suggestions</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {analytics.recommendations.slice(0, 8).map((rec, index) => (
+                      <div key={index} className="flex items-start space-x-3 p-3 rounded-lg bg-gray-50">
+                        <div className={`w-2 h-2 rounded-full mt-2 ${
+                          rec.priority === 'high' ? 'bg-red-500' :
+                          rec.priority === 'medium' ? 'bg-yellow-500' :
+                          'bg-green-500'
+                        }`} />
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <h4 className="font-medium text-sm">{rec.productName || rec.sku}</h4>
+                            <Badge variant={rec.priority === 'high' ? 'destructive' : 'secondary'} className="text-xs">
+                              {rec.priority}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1">{rec.reasoning}</p>
+                          <div className="flex items-center space-x-4 mt-2 text-xs">
+                            <span className="text-muted-foreground">Current: {rec.currentValue}</span>
+                            <span className="text-green-600 font-medium">→ Recommended: {rec.recommendedValue}</span>
+                            {rec.estimatedSavings && (
+                              <span className="text-blue-600">Saves: {rec.estimatedSavings}</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Usage Patterns */}
+            {analytics?.usagePatterns && analytics.usagePatterns.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <TrendingUp className="w-5 h-5 text-green-600" />
+                    <span>Usage Patterns</span>
+                    <Badge variant="secondary">Last 30 Days</Badge>
+                  </CardTitle>
+                  <CardDescription>AI-detected inventory usage trends</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    {analytics.usagePatterns.slice(0, 10).map((pattern, index) => (
+                      <div key={index} className="flex items-center justify-between p-3 rounded-lg bg-gray-50">
+                        <div className="flex items-center space-x-3">
+                          <div className="flex items-center space-x-2">
+                            {pattern.trend === 'increasing' ? (
+                              <TrendingUp className="w-4 h-4 text-green-600" />
+                            ) : pattern.trend === 'decreasing' ? (
+                              <TrendingDown className="w-4 h-4 text-red-600" />
+                            ) : (
+                              <Activity className="w-4 h-4 text-gray-600" />
+                            )}
+                            <span className="text-sm font-medium">{pattern.productName}</span>
+                          </div>
+                        </div>
+                        <div className="text-right text-xs space-y-1">
+                          <div className={`font-bold ${
+                            pattern.usageChange > 0 ? 'text-green-600' : 
+                            pattern.usageChange < 0 ? 'text-red-600' : 
+                            'text-gray-600'
+                          }`}>
+                            {pattern.usageChange > 0 ? '+' : ''}{pattern.usageChange}%
+                          </div>
+                          <div className="text-muted-foreground">
+                            Stock: {pattern.currentStock} | Reorder: {pattern.reorderPoint}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {!analytics && !analyticsLoading && selectedSystemId && (
+              <Card>
+                <CardContent className="flex items-center justify-center py-8">
+                  <div className="text-center">
+                    <Brain className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                    <p className="text-muted-foreground">No analytics data available yet.</p>
+                    <p className="text-xs text-muted-foreground">Start scanning products to generate insights!</p>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
 
           <TabsContent value="inventory" className="space-y-4">
             <Card>
