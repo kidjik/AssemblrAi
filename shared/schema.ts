@@ -177,6 +177,9 @@ export const localInventory = pgTable("local_inventory", {
   currency: text("currency").default("USD"),
   location: text("location"), // Shelf, bin, warehouse location
   lastCountDate: timestamp("last_count_date"),
+  // Image association
+  imageHash: varchar("image_hash", { length: 64 }), // Link to imageCacheEntries
+  scannedImageData: text("scanned_image_data"), // Base64 thumbnail for quick display
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

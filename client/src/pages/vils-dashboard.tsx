@@ -769,9 +769,20 @@ export default function VilsDashboard() {
                     {inventory.map(item => (
                       <Card key={item.id} className="overflow-hidden hover:shadow-lg transition-shadow" data-testid={`inventory-item-${item.id}`}>
                         <div className="relative">
-                          {/* Product Image Placeholder */}
-                          <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center relative">
-                            <Package className="h-12 w-12 text-gray-400" />
+                          {/* Product Image */}
+                          <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center relative overflow-hidden">
+                            {item.scannedImageData ? (
+                              <img 
+                                src={item.scannedImageData} 
+                                alt={item.productName}
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                  e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                                }}
+                              />
+                            ) : null}
+                            <Package className={`h-12 w-12 text-gray-400 ${item.scannedImageData ? 'hidden' : ''}`} />
                             {/* Source Badge */}
                             <div className="absolute top-2 right-2">
                               {item.aiPcSystemId ? (
@@ -820,13 +831,13 @@ export default function VilsDashboard() {
                               <div className="flex items-center justify-between">
                                 <span className="text-sm text-muted-foreground">Unit Cost:</span>
                                 <span className="font-semibold text-lg">
-                                  ${item.unitCost ? item.unitCost.toFixed(2) : '0.00'}
+                                  ${item.costPrice ? item.costPrice.toFixed(2) : '0.00'}
                                 </span>
                               </div>
                               <div className="flex items-center justify-between text-xs text-muted-foreground mt-1">
                                 <span>Total Value:</span>
                                 <span className="font-medium">
-                                  ${((item.unitCost || 0) * item.quantityOnHand).toFixed(2)}
+                                  ${((item.costPrice || 0) * item.quantityOnHand).toFixed(2)}
                                 </span>
                               </div>
                             </div>
