@@ -1359,7 +1359,7 @@ function SalesHistoryContent({ user }: SalesHistoryContentProps) {
     );
   }
 
-  const totalRevenue = revenueData?.totalRevenue || 0;
+  const totalRevenue = typeof revenueData?.totalRevenue === 'number' ? revenueData.totalRevenue : 0;
   const salesArray = Array.isArray(salesHistory) ? salesHistory : [];
   const totalSales = salesArray.length || 0;
   const totalItemsSold = salesArray.reduce((sum: number, sale: any) => sum + (sale.quantitySold || 0), 0);
