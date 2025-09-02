@@ -496,7 +496,7 @@ export default function VilsDashboard() {
       {/* System Details */}
       {selectedSystem && (
         <Tabs defaultValue="analytics" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-5 h-auto">
+          <TabsList className="grid w-full grid-cols-6 h-auto">
             <TabsTrigger value="analytics" className="flex flex-col items-center p-2 text-xs">
               <Brain className="w-4 h-4 mb-1" />
               <span className="hidden sm:inline">Smart Analytics</span>
@@ -517,6 +517,11 @@ export default function VilsDashboard() {
               <Truck className="w-4 h-4 mb-1" />
               <span className="hidden sm:inline">Supply Orders</span>
               <span className="sm:hidden">Orders</span>
+            </TabsTrigger>
+            <TabsTrigger value="sales" className="flex flex-col items-center p-2 text-xs">
+              <TrendingUp className="w-4 h-4 mb-1" />
+              <span className="hidden sm:inline">Sales History</span>
+              <span className="sm:hidden">Sales</span>
             </TabsTrigger>
             <TabsTrigger value="system" className="flex flex-col items-center p-2 text-xs">
               <Settings className="w-4 h-4 mb-1" />
@@ -902,6 +907,10 @@ export default function VilsDashboard() {
                 )}
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="sales" className="space-y-4">
+            <SalesHistoryContent user={user} />
           </TabsContent>
 
           <TabsContent value="system" className="space-y-4">
@@ -1318,6 +1327,131 @@ export default function VilsDashboard() {
           )}
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+// Sales History Content Component
+interface SalesHistoryContentProps {
+  user: any;
+}
+
+function SalesHistoryContent({ user }: SalesHistoryContentProps) {
+  // Fetch sales history
+  const { data: salesHistory, isLoading: isSalesLoading } = useQuery({
+    queryKey: ['/api/vils/sales-history'],
+    queryFn: () => fetch('/api/vils/sales-history', { credentials: 'include' }).then(res => res.json()),
+  });
+
+  // Fetch total revenue
+  const { data: revenueData, isLoading: isRevenueLoading } = useQuery({
+    queryKey: ['/api/vils/sales-revenue'],
+    queryFn: () => fetch('/api/vils/sales-revenue', { credentials: 'include' }).then(res => res.json()),
+  });
+
+  if (isSalesLoading || isRevenueLoading) {
+    return <div className="text-center py-8">Loading sales history...</div>;
+  }
+
+  const totalRevenue = revenueData?.totalRevenue || 0;
+  const totalSales = salesHistory?.length || 0;
+  const totalItemsSold = salesHistory?.reduce((sum: number, sale: any) => sum + sale.quantitySold, 0) || 0;
+
+  return (
+    <div className="space-y-4">
+      {/* Sales Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <TrendingUp className="w-8 h-8 text-green-600" />
+              <div>
+                <p className="text-sm text-muted-foreground">Total Revenue</p>
+                <p className="text-2xl font-bold text-green-600">${totalRevenue.toFixed(2)}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <Target className="w-8 h-8 text-blue-600" />
+              <div>
+                <p className="text-sm text-muted-foreground">Total Sales</p>
+                <p className="text-2xl font-bold text-blue-600">{totalSales}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <Package className="w-8 h-8 text-purple-600" />
+              <div>
+                <p className="text-sm text-muted-foreground">Items Sold</p>
+                <p className="text-2xl font-bold text-purple-600">{totalItemsSold}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Sales History Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Sales</CardTitle>
+          <CardDescription>Your sales transaction history</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {!salesHistory || salesHistory.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              <Package className="w-12 h-12 mx-auto mb-4 opacity-50" />
+              <p>No sales recorded yet</p>
+              <p className="text-sm">Sales will appear here when you sell items from inventory</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {salesHistory.map((sale: any, index: number) => (
+                <div 
+                  key={sale.id} 
+                  className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg bg-muted/30"
+                  data-testid={`sale-record-${sale.id}`}
+                >
+                  <div className="flex-1">
+                    <div className="flex flex-col md:flex-row md:items-center gap-2 mb-2 md:mb-0">
+                      <h4 className="font-medium text-sm md:text-base" data-testid={`sale-product-${sale.id}`}>
+                        {sale.productName}
+                      </h4>
+                      <Badge variant="outline" className="w-fit text-xs">
+                        {sale.brand}
+                      </Badge>
+                      <Badge variant="secondary" className="w-fit text-xs bg-purple-100 text-purple-700">
+                        📱 Mobile
+                      </Badge>
+                    </div>
+                    <div className="flex flex-col md:flex-row gap-2 md:gap-4 text-xs md:text-sm text-muted-foreground">
+                      <span data-testid={`sale-quantity-${sale.id}`}>Qty: {sale.quantitySold}</span>
+                      <span data-testid={`sale-date-${sale.id}`}>
+                        {new Date(sale.createdAt).toLocaleDateString()} at {new Date(sale.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end mt-2 md:mt-0">
+                    <div className="text-lg font-bold text-green-600" data-testid={`sale-total-${sale.id}`}>
+                      ${sale.totalAmount?.toFixed(2) || '0.00'}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      ${sale.unitPrice?.toFixed(2) || '0.00'} each
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

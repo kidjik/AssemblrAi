@@ -230,6 +230,25 @@ export const supplyOrders = pgTable("supply_orders", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Sales History - tracks sales transactions from inventory
+export const salesHistory = pgTable("sales_history", {
+  id: serial("id").primaryKey(),
+  businessId: varchar("business_id").notNull(), // References user.id of business owner
+  inventoryId: integer("inventory_id").notNull().references(() => localInventory.id, { onDelete: "cascade" }),
+  productName: text("product_name").notNull(),
+  brand: text("brand"),
+  category: text("category"),
+  quantitySold: integer("quantity_sold").notNull(),
+  unitPrice: decimal("unit_price", { precision: 10, scale: 2 }),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }),
+  currency: text("currency").default("USD"),
+  saleMethod: text("sale_method").default("mobile_scan"), // mobile_scan, ai_pc, manual
+  customerId: text("customer_id"), // Optional customer reference
+  customerName: text("customer_name"), // Optional customer name
+  notes: text("notes"), // Optional sale notes
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const advertisements = pgTable("advertisements", {
   id: serial("id").primaryKey(),
   sponsorId: integer("sponsor_id").notNull(),
@@ -400,6 +419,11 @@ export const insertSupplyOrderSchema = createInsertSchema(supplyOrders).omit({
   updatedAt: true,
 });
 
+export const insertSalesHistorySchema = createInsertSchema(salesHistory).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertAiPcSystem = z.infer<typeof insertAiPcSystemSchema>;
 export type AiPcSystem = typeof aiPcSystems.$inferSelect;
 
@@ -414,6 +438,9 @@ export type ProductSourcingRule = typeof productSourcingRules.$inferSelect;
 
 export type InsertSupplyOrder = z.infer<typeof insertSupplyOrderSchema>;
 export type SupplyOrder = typeof supplyOrders.$inferSelect;
+
+export type InsertSalesHistory = z.infer<typeof insertSalesHistorySchema>;
+export type SalesHistory = typeof salesHistory.$inferSelect;
 
 // Employee schema and types
 export const insertEmployeeSchema = createInsertSchema(employees).omit({
