@@ -33,6 +33,7 @@ import { authenticate, authorize, hashPassword, verifyPassword, generateToken, v
 import jwt from 'jsonwebtoken';
 import { identifyFurniture, searchSimilarFurniture, getTrendingFurniture } from "./ai.js";
 import { searchWebForAssemblyVideos, searchTrendingFurniture, clearTrendingFurnitureCache, FURNITURE_RETAILERS } from "./webSearch.js";
+import { analyzeVilsInventory } from "./vilsAnalytics.js";
 import { initializeAffiliatePrograms } from "./affiliate.js";
 import { performanceMonitor, getMemoryUsage } from "./performance.js";
 import { ImageCacheService } from "./imageCache.js";
@@ -3530,6 +3531,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating supply order:", error);
       res.status(500).json({ error: "Failed to update supply order" });
+    }
+  });
+
+  // VILS Analytics - Smart Inventory Intelligence
+  app.get("/api/vils/analytics", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const { aiPcSystemId } = req.query;
+      const user = req.user;
+      
+      if (!aiPcSystemId) {
+        return res.status(400).json({ error: "AI PC System ID required" });
+      }
+      
+      // Verify user has access to this AI PC system
+      const aiPcSystem = await storage.getAiPcSystem(parseInt(aiPcSystemId as string));
+      if (!aiPcSystem || (user.role !== USER_ROLES.ADMIN && user.role !== USER_ROLES.SUPER_ADMIN && aiPcSystem.businessId !== user.id)) {
+        return res.status(403).json({ error: "Access denied to this AI PC system" });
+      }
+      
+      console.log('🧠 Generating VILS analytics for AI PC system:', aiPcSystemId);
+      
+      // Get data for analytics
+      const inventory = await storage.getInventoryByAiPcSystem(parseInt(aiPcSystemId as string));
+      const scanHistory = await storage.getVilsScanRequests(parseInt(aiPcSystemId as string));
+      const supplyOrders = await storage.getSupplyOrdersByAiPc(parseInt(aiPcSystemId as string));
+      
+      // Generate intelligent analytics using GPT-4
+      const analysis = await analyzeVilsInventory(inventory, scanHistory, supplyOrders);
+      
+      console.log('✅ VILS analytics complete:', {
+        items: inventory.length,
+        scans: scanHistory.length,
+        orders: supplyOrders.length,
+        recommendations: analysis.recommendations.length
+      });
+      
+      res.json(analysis);
+    } catch (error) {
+      console.error('❌ VILS analytics generation failed:', error);
+      res.status(500).json({ 
+        error: "Analytics generation failed",
+        message: error instanceof Error ? error.message : 'Unknown error'
+      });
     }
   });
 
