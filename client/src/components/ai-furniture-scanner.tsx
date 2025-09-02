@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
-import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin, ThumbsUp, ThumbsDown, Edit } from 'lucide-react';
+import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin, ThumbsUp, ThumbsDown, Edit, Plus, Minus, ShoppingCart, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -62,6 +62,11 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const [correctedCategory, setCorrectedCategory] = useState('');
   const [correctedDescription, setCorrectedDescription] = useState('');
   const [scannedImageUrl, setScannedImageUrl] = useState<string>('');
+  // Inventory management state
+  const [addQuantity, setAddQuantity] = useState(1);
+  const [sellQuantity, setSellQuantity] = useState(1);
+  const [isAddingToInventory, setIsAddingToInventory] = useState(false);
+  const [isSelling, setIsSelling] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -82,6 +87,128 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
     // Simple hash generation - in production this would be SHA-256 from server
     const hash = btoa(scannedImageUrl.substring(0, 100)).replace(/[^a-zA-Z0-9]/g, '').substring(0, 32);
     return hash;
+  };
+
+  // Handle adding to inventory
+  const handleAddToInventory = async () => {
+    if (!scanResult || !user) return;
+    
+    setIsAddingToInventory(true);
+    try {
+      const token = localStorage.getItem('authToken');
+      const headers: any = {
+        'Content-Type': 'application/json',
+      };
+
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      // Create inventory item from scan result
+      const inventoryData = {
+        productName: scanResult.identification.name,
+        brand: scanResult.identification.brand || 'Unknown',
+        model: scanResult.identification.model || '',
+        category: scanResult.identification.category,
+        sku: `AI_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        quantityOnHand: addQuantity,
+        reorderPoint: Math.max(1, Math.floor(addQuantity * 0.2)), // 20% of initial quantity
+        unitCost: 0, // Can be updated later
+        location: 'Scanned Item',
+        description: scanResult.identification.description,
+        businessId: user.id
+      };
+
+      const response = await fetch('/api/vils/inventory', {
+        method: 'POST',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify(inventoryData),
+      });
+
+      if (response.ok) {
+        const newItem = await response.json();
+        alert(`✅ Added ${addQuantity} units of ${scanResult.identification.name} to inventory!`);
+        setAddQuantity(1); // Reset quantity
+      } else {
+        const error = await response.json();
+        alert(`❌ Failed to add to inventory: ${error.message || 'Unknown error'}`);
+      }
+    } catch (error) {
+      console.error('Failed to add to inventory:', error);
+      alert('❌ Failed to add to inventory. Please try again.');
+    } finally {
+      setIsAddingToInventory(false);
+    }
+  };
+
+  // Handle selling from inventory
+  const handleSellFromInventory = async () => {
+    if (!scanResult || !user) return;
+    
+    setIsSelling(true);
+    try {
+      const token = localStorage.getItem('authToken');
+      const headers: any = {
+        'Content-Type': 'application/json',
+      };
+
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      // Find matching inventory item by product name and brand
+      const inventoryResponse = await fetch(`/api/vils/inventory?businessId=${user.id}`, {
+        method: 'GET',
+        headers,
+        credentials: 'include',
+      });
+
+      if (!inventoryResponse.ok) {
+        throw new Error('Failed to fetch inventory');
+      }
+
+      const inventoryItems = await inventoryResponse.json();
+      const matchingItem = inventoryItems.find((item: any) => 
+        item.productName.toLowerCase() === scanResult.identification.name.toLowerCase() &&
+        (item.brand.toLowerCase() === (scanResult.identification.brand || '').toLowerCase() || 
+         item.brand === 'Unknown')
+      );
+
+      if (!matchingItem) {
+        alert('❌ Item not found in inventory. Please add it to inventory first.');
+        return;
+      }
+
+      if (matchingItem.quantityOnHand < sellQuantity) {
+        alert(`❌ Insufficient inventory. Only ${matchingItem.quantityOnHand} units available.`);
+        return;
+      }
+
+      // Update inventory quantity
+      const updateResponse = await fetch(`/api/vils/inventory/${matchingItem.id}`, {
+        method: 'PUT',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify({
+          ...matchingItem,
+          quantityOnHand: matchingItem.quantityOnHand - sellQuantity
+        }),
+      });
+
+      if (updateResponse.ok) {
+        alert(`✅ Sold ${sellQuantity} units of ${scanResult.identification.name}. Remaining inventory: ${matchingItem.quantityOnHand - sellQuantity}`);
+        setSellQuantity(1); // Reset quantity
+      } else {
+        const error = await updateResponse.json();
+        alert(`❌ Failed to record sale: ${error.message || 'Unknown error'}`);
+      }
+    } catch (error) {
+      console.error('Failed to sell from inventory:', error);
+      alert('❌ Failed to record sale. Please try again.');
+    } finally {
+      setIsSelling(false);
+    }
   };
 
   // Handle quick positive feedback without opening dialog
@@ -991,6 +1118,100 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Inventory Management Section - Only for Business/Employee Users */}
+              {user && (user.role === 'business' || user.role === 'employee') && (
+                <Card className="border-purple-100 bg-purple-50/30">
+                  <CardContent className="p-4">
+                    <div className="space-y-4">
+                      <h4 className="font-medium text-app-dark flex items-center gap-2">
+                        <Package className="h-4 w-4 text-purple-600" />
+                        Inventory Management
+                      </h4>
+                      <p className="text-sm text-app-medium">
+                        Add this item to your inventory or record a sale
+                      </p>
+                      
+                      {/* Add to Inventory */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
+                          <Button
+                            onClick={() => setAddQuantity(Math.max(1, addQuantity - 1))}
+                            variant="outline"
+                            size="sm"
+                            className="h-8 w-8 p-0"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </Button>
+                          <input
+                            type="number"
+                            value={addQuantity}
+                            onChange={(e) => setAddQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                            className="w-16 h-8 text-center border rounded text-sm"
+                            min="1"
+                          />
+                          <Button
+                            onClick={() => setAddQuantity(addQuantity + 1)}
+                            variant="outline"
+                            size="sm"
+                            className="h-8 w-8 p-0"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </Button>
+                        </div>
+                        <Button
+                          onClick={() => handleAddToInventory()}
+                          disabled={isAddingToInventory}
+                          className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
+                          size="sm"
+                        >
+                          <Plus className="h-4 w-4" />
+                          {isAddingToInventory ? 'Adding...' : 'Add to Inventory'}
+                        </Button>
+                      </div>
+
+                      {/* Sell from Inventory */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
+                          <Button
+                            onClick={() => setSellQuantity(Math.max(1, sellQuantity - 1))}
+                            variant="outline"
+                            size="sm"
+                            className="h-8 w-8 p-0"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </Button>
+                          <input
+                            type="number"
+                            value={sellQuantity}
+                            onChange={(e) => setSellQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                            className="w-16 h-8 text-center border rounded text-sm"
+                            min="1"
+                          />
+                          <Button
+                            onClick={() => setSellQuantity(sellQuantity + 1)}
+                            variant="outline"
+                            size="sm"
+                            className="h-8 w-8 p-0"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </Button>
+                        </div>
+                        <Button
+                          onClick={() => handleSellFromInventory()}
+                          disabled={isSelling}
+                          variant="outline"
+                          className="flex items-center gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+                          size="sm"
+                        >
+                          <ShoppingCart className="h-4 w-4" />
+                          {isSelling ? 'Processing...' : 'Sell from Inventory'}
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Active Learning Feedback Section */}
               <Card className="border-blue-100 bg-blue-50/30">
