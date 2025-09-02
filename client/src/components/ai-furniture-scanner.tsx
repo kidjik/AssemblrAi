@@ -194,8 +194,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         headers.Authorization = `Bearer ${token}`;
       }
 
-      // Find matching inventory item by product name and brand
-      const inventoryResponse = await fetch(`/api/vils/inventory?businessId=${user.id}`, {
+      // Find matching inventory item by product name and brand (fetch fresh data)
+      console.log('🔄 Fetching fresh inventory data for sale...');
+      const inventoryResponse = await fetch(`/api/vils/inventory?businessId=${user.id}&refresh=${Date.now()}`, {
         method: 'GET',
         headers,
         credentials: 'include',
@@ -214,6 +215,17 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
 
       if (!matchingItem) {
         alert('❌ Item not found in inventory. Please add it to inventory first.');
+        return;
+      }
+
+      console.log('📊 Current inventory for sale:', {
+        productName: matchingItem.productName,
+        currentStock: matchingItem.quantityOnHand,
+        requestedSale: sellQuantity
+      });
+
+      if (matchingItem.quantityOnHand <= 0) {
+        alert(`❌ Item is out of stock. Current inventory: ${matchingItem.quantityOnHand} units. Please add more inventory before selling.`);
         return;
       }
 
