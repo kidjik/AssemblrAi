@@ -185,16 +185,12 @@ export default function VilsDashboard() {
     queryFn: async () => await apiRequest("/api/vils/ai-pc-systems", 'GET'),
   });
 
-  // Fetch inventory for selected system
+  // Fetch all business inventory (mobile + AI PC systems)
   const { data: inventory = [], isLoading: inventoryLoading } = useQuery<LocalInventory[]>({
-    queryKey: ["/api/vils/inventory", selectedSystemId],
+    queryKey: ["/api/vils/inventory", "all-business-inventory"],
     queryFn: async () => {
-      if (selectedSystemId) {
-        return await apiRequest(`/api/vils/inventory?aiPcSystemId=${selectedSystemId}`, 'GET');
-      } else {
-        // Show all business inventory (including mobile-added items)
-        return await apiRequest(`/api/vils/inventory`, 'GET');
-      }
+      // Always show all business inventory (mobile + AI PC items)
+      return await apiRequest(`/api/vils/inventory`, 'GET');
     },
     enabled: true // Always enabled so we can see all inventory
   });
