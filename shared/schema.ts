@@ -40,13 +40,30 @@ export const users = pgTable("users", {
   role: text("role").notNull().default("user"), // user, business, sponsor, admin, super-admin
   isActive: boolean("is_active").default(true),
   // Subscription and scan tracking fields
-  subscriptionTier: text("subscription_tier").default("free"), // free, tier1, tier2, tier3
+  subscriptionTier: text("subscription_tier").default("free"), // free, tier1-small-business, tier2, tier3
   subscriptionStatus: text("subscription_status").default("active"), // active, cancelled, expired
   subscriptionExpiresAt: timestamp("subscription_expires_at"),
   aiScansUsed: integer("ai_scans_used").default(0), // Monthly AI scans used
   aiScansLimit: integer("ai_scans_limit").default(5), // Monthly AI scan limit (5 free for new users)
   scanAddOnsRemaining: integer("scan_add_ons_remaining").default(0), // Purchased scan add-ons
   lastScanReset: timestamp("last_scan_reset").defaultNow(), // When monthly scans were last reset
+  // Business account fields (optional for personal accounts)
+  accountType: text("account_type").default("personal"), // personal, business
+  companyName: text("company_name"), // Business name
+  businessType: text("business_type"), // Type of business (e.g., retail, manufacturing)
+  industryType: text("industry_type"), // Industry category
+  employeeCount: text("employee_count"), // Business size (1-10, 11-50, etc.)
+  phoneNumber: text("phone_number"), // Business phone
+  website: text("website"), // Business website
+  // Business address
+  addressStreet: text("address_street"), // Street address
+  addressCity: text("address_city"), // City
+  addressState: text("address_state"), // State/Province  
+  addressZipCode: text("address_zip_code"), // ZIP/Postal code
+  addressCountry: text("address_country"), // Country
+  // Marketing and terms
+  marketingEmailConsent: boolean("marketing_email_consent").default(false),
+  termsAcceptedAt: timestamp("terms_accepted_at"), // When user accepted terms
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -347,6 +364,42 @@ export const registerSchema = z.object({
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
   password: z.string().min(6, "Password must be at least 6 characters"),
+  // Account type and business information (optional for personal accounts)
+  accountType: z.enum(['personal', 'business']).default('personal'),
+  // Business-specific fields (required when accountType is 'business')
+  companyName: z.string().min(1, "Company name is required").optional(),
+  businessType: z.string().min(1, "Business type is required").optional(),
+  address: z.object({
+    street: z.string().min(1, "Street address is required").optional(),
+    city: z.string().min(1, "City is required").optional(), 
+    state: z.string().min(2, "State/Province is required").optional(),
+    zipCode: z.string().min(1, "ZIP/Postal code is required").optional(),
+    country: z.string().min(1, "Country is required").optional(),
+  }).optional(),
+  phoneNumber: z.string().min(10, "Valid phone number is required").optional(),
+  website: z.string().url("Please enter a valid website URL").optional().or(z.literal('')),
+  industryType: z.enum([
+    'retail', 'manufacturing', 'construction', 'furniture', 'home-improvement', 
+    'electronics', 'automotive', 'healthcare', 'education', 'other'
+  ]).optional(),
+  // Subscription information for business accounts
+  subscriptionTier: z.enum(['tier1-small-business']).optional(),
+  // Employee count for business sizing
+  employeeCount: z.enum(['1-10', '11-50', '51-200', '201-500', '500+']).optional(),
+  // Terms acceptance
+  termsAccepted: z.boolean().refine(val => val, "You must accept the terms and conditions"),
+  marketingEmailConsent: z.boolean().default(false),
+}).refine(data => {
+  // If account type is business, require business fields
+  if (data.accountType === 'business') {
+    return data.companyName && data.businessType && data.subscriptionTier && 
+           data.address?.street && data.address?.city && data.address?.state && 
+           data.address?.zipCode && data.address?.country && data.phoneNumber && data.industryType;
+  }
+  return true;
+}, {
+  message: "Business account requires company information, address, phone, and subscription tier",
+  path: ["accountType"]
 });
 
 export type LoginData = z.infer<typeof loginSchema>;

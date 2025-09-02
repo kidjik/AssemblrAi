@@ -6,9 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Eye, EyeOff, User, Mail, Lock, UserPlus } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Badge } from "@/components/ui/badge";
+import { Eye, EyeOff, User, Mail, Lock, UserPlus, Building, Crown, ArrowRight } from "lucide-react";
 import type { RegisterData } from "@shared/schema";
 import { useLanguage } from "@/hooks/useLanguage";
+import { BusinessRegisterForm } from "./business-register-form";
 
 interface RegisterFormProps {
   onSuccess?: (data: { user: any; token: string }) => void;
@@ -16,12 +19,16 @@ interface RegisterFormProps {
 }
 
 export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) {
+  const [accountTypeSelected, setAccountTypeSelected] = useState<'personal' | 'business' | null>(null);
   const [formData, setFormData] = useState<RegisterData>({
     email: "",
     username: "",
     firstName: "",
     lastName: "",
     password: "",
+    accountType: "personal",
+    termsAccepted: false,
+    marketingEmailConsent: false,
   });
   const [showPassword, setShowPassword] = useState(false);
   const { toast } = useToast();
@@ -60,13 +67,142 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
     setFormData(prev => ({ ...prev, [field]: e.target.value }));
   };
 
+  // Show business registration form if business account is selected
+  if (accountTypeSelected === 'business') {
+    return <BusinessRegisterForm onSuccess={onSuccess} onSwitchToLogin={onSwitchToLogin} />;
+  }
+
+  // Show account type selection if no type is selected
+  if (!accountTypeSelected) {
+    return (
+      <Card className="w-full max-w-2xl mx-auto">
+        <CardHeader className="space-y-1 text-center">
+          <CardTitle className="text-3xl font-bold">Join AssemblrAI</CardTitle>
+          <CardDescription className="text-lg">
+            Choose the account type that's right for you
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid md:grid-cols-2 gap-6">
+            {/* Personal Account Option */}
+            <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-blue-200">
+              <CardContent className="p-6">
+                <div className="text-center space-y-4">
+                  <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto">
+                    <User className="h-8 w-8 text-blue-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold mb-2">Personal Account</h3>
+                    <p className="text-muted-foreground text-sm">
+                      Perfect for individuals who want to scan products and access assembly videos
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <Badge variant="secondary" className="mr-2">5 Free AI Scans</Badge>
+                    <Badge variant="secondary">Assembly Videos</Badge>
+                    <div className="text-sm text-muted-foreground mt-2">
+                      • Product identification
+                      • Assembly video access
+                      • Basic features
+                    </div>
+                  </div>
+                  <Button 
+                    className="w-full"
+                    onClick={() => setAccountTypeSelected('personal')}
+                    data-testid="button-select-personal"
+                  >
+                    Get Started Free
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Business Account Option */}
+            <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-purple-200 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950 dark:to-blue-950">
+              <div className="absolute top-4 right-4">
+                <Badge className="bg-gradient-to-r from-purple-500 to-blue-500 text-white">
+                  <Crown className="h-3 w-3 mr-1" />
+                  Pro
+                </Badge>
+              </div>
+              <CardContent className="p-6">
+                <div className="text-center space-y-4">
+                  <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-blue-100 dark:from-purple-900 dark:to-blue-900 rounded-full flex items-center justify-center mx-auto">
+                    <Building className="h-8 w-8 text-purple-600" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold mb-2">Business Account</h3>
+                    <p className="text-muted-foreground text-sm">
+                      Advanced inventory management and unlimited AI scanning for businesses
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <Badge variant="secondary" className="mr-2">Unlimited AI Scans</Badge>
+                    <Badge variant="secondary">VILS Dashboard</Badge>
+                    <div className="text-sm text-muted-foreground mt-2">
+                      • Inventory management
+                      • Sales analytics
+                      • Employee management
+                      • Priority support
+                    </div>
+                    <div className="text-lg font-bold text-purple-600">
+                      Starting at $39.99/month
+                    </div>
+                  </div>
+                  <Button 
+                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+                    onClick={() => setAccountTypeSelected('business')}
+                    data-testid="button-select-business"
+                  >
+                    Start Business Trial
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="text-center mt-6">
+            <p className="text-sm text-muted-foreground">
+              Already have an account?{" "}
+              <Button
+                type="button"
+                variant="link"
+                className="p-0 h-auto font-normal"
+                onClick={onSwitchToLogin}
+                data-testid="button-switch-to-login"
+              >
+                Sign in
+              </Button>
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Show personal account registration form
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold">Create Account</CardTitle>
-        <CardDescription>
-          Join IBuildIt to save your assembly guides and leave reviews
-        </CardDescription>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="text-2xl font-bold">Create Personal Account</CardTitle>
+            <CardDescription>
+              Join AssemblrAI to scan products and access assembly guides
+            </CardDescription>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setAccountTypeSelected(null)}
+            data-testid="button-back"
+          >
+            ← Back
+          </Button>
+        </div>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
