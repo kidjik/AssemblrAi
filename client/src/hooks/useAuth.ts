@@ -11,6 +11,17 @@ interface User {
   role?: string;
   authProvider?: string;
   isActive: boolean;
+  // Business information fields (populated for business users)
+  companyName?: string;
+  businessType?: string;
+  industryType?: string;
+  employeeCount?: string;
+  phoneNumber?: string;
+  addressStreet?: string;
+  addressCity?: string;
+  addressState?: string;
+  addressZipCode?: string;
+  addressCountry?: string;
 }
 
 export function useAuth() {
