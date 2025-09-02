@@ -3265,6 +3265,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Local Inventory routes
+  app.get("/api/vils/inventory/check-existing", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const { businessId, productName, brand, category } = req.query;
+      
+      if (!businessId || !productName || !brand || !category) {
+        return res.status(400).json({ error: "businessId, productName, brand, and category are required" });
+      }
+      
+      const existingItem = await storage.getInventoryByProductDetails(
+        businessId as string,
+        productName as string, 
+        brand as string,
+        category as string
+      );
+      
+      res.json(existingItem || null);
+    } catch (error) {
+      console.error("Error checking existing inventory:", error);
+      res.status(500).json({ error: "Failed to check existing inventory" });
+    }
+  });
+
   app.get("/api/vils/inventory", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const { aiPcSystemId, productId, businessId } = req.query;

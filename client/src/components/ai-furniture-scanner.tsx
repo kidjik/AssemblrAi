@@ -104,7 +104,39 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         headers.Authorization = `Bearer ${token}`;
       }
 
-      // Create inventory item from scan result
+      // Check if this product already exists in inventory
+      const checkResponse = await fetch(`/api/vils/inventory/check-existing?businessId=${encodeURIComponent(user.id)}&productName=${encodeURIComponent(scanResult.identification.name)}&brand=${encodeURIComponent(scanResult.identification.brand || 'Unknown')}&category=${encodeURIComponent(scanResult.identification.category)}`, {
+        method: 'GET',
+        headers,
+        credentials: 'include',
+      });
+
+      if (checkResponse.ok) {
+        const existingItem = await checkResponse.json();
+        
+        if (existingItem) {
+          // Update existing inventory quantity
+          const updateResponse = await fetch(`/api/vils/inventory/${existingItem.id}/quantity`, {
+            method: 'POST',
+            headers,
+            credentials: 'include',
+            body: JSON.stringify({
+              quantityChange: addQuantity
+            })
+          });
+
+          if (updateResponse.ok) {
+            const updatedItem = await updateResponse.json();
+            alert(`✅ Updated existing "${scanResult.identification.name}"! Added ${addQuantity} units. Total: ${updatedItem.quantityOnHand} units`);
+            setAddQuantity(1); // Reset quantity
+            return; // Exit early since we updated existing item
+          } else {
+            throw new Error('Failed to update inventory quantity');
+          }
+        }
+      }
+
+      // Create new inventory item (if no existing item found)
       const inventoryData = {
         productName: scanResult.identification.name,
         brand: scanResult.identification.brand || 'Unknown',
