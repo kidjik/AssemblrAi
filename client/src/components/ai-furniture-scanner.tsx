@@ -589,9 +589,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         throw new Error('❌ Failed to convert image to base64 - invalid result');
       }
       
-      // Store the image URL for feedback system
-      const imageObjectUrl = URL.createObjectURL(processedFile);
-      setScannedImageUrl(imageObjectUrl);
+      // Store the base64 image URL for feedback system and inventory display
+      const base64DataUrl = `data:${processedFile.type};base64,${base64Image}`;
+      setScannedImageUrl(base64DataUrl);
       
       // Get user location for region-specific results
       let userLocation = 'US'; // Default to US
