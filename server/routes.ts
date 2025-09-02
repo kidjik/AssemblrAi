@@ -436,7 +436,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log('✅ User authentication successful:', user.email);
-      res.json({
+      const userResponse: any = {
         id: user.id,
         email: user.email,
         username: user.username,
@@ -445,7 +445,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         role: user.role,
         authProvider: user.authProvider,
         isActive: user.isActive
-      });
+      };
+
+      // Include business information for business users
+      if (user.role === 'business') {
+        userResponse.companyName = user.companyName;
+        userResponse.businessType = user.businessType;
+        userResponse.industryType = user.industryType;
+        userResponse.employeeCount = user.employeeCount;
+        userResponse.phoneNumber = user.phoneNumber;
+        userResponse.addressStreet = user.addressStreet;
+        userResponse.addressCity = user.addressCity;
+        userResponse.addressState = user.addressState;
+        userResponse.addressZipCode = user.addressZipCode;
+        userResponse.addressCountry = user.addressCountry;
+      }
+
+      res.json(userResponse);
     } catch (error) {
       console.error('Authentication error:', error);
       res.status(500).json({ message: 'Authentication failed' });

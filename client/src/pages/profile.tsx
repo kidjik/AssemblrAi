@@ -277,6 +277,56 @@ export default function Profile() {
           </CardContent>
         </Card>
 
+        {/* Business Information - Only show for business users */}
+        {user?.role === 'business' && (
+          <Card className="mb-6">
+            <CardContent className="p-6">
+              <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center">
+                <Building2 className="w-5 h-5 mr-2 text-app-primary" />
+                Business Information
+              </h3>
+              
+              <div className="space-y-3">
+                {user?.companyName && (
+                  <div className="flex justify-between items-center py-2">
+                    <span className="text-muted-foreground">Company Name</span>
+                    <span className="font-medium text-foreground">{user.companyName}</span>
+                  </div>
+                )}
+                
+                {user?.businessType && (
+                  <div className="flex justify-between items-center py-2">
+                    <span className="text-muted-foreground">Business Type</span>
+                    <span className="font-medium text-foreground">{user.businessType}</span>
+                  </div>
+                )}
+                
+                {user?.industryType && (
+                  <div className="flex justify-between items-center py-2">
+                    <span className="text-muted-foreground">Industry</span>
+                    <span className="font-medium text-foreground">{user.industryType}</span>
+                  </div>
+                )}
+                
+                {(user?.addressStreet || user?.addressCity || user?.addressState || user?.addressCountry) && (
+                  <div className="py-2">
+                    <span className="text-muted-foreground">Address</span>
+                    <div className="mt-1 text-foreground font-medium">
+                      {user?.addressStreet && <div>{user.addressStreet}</div>}
+                      <div>
+                        {[user?.addressCity, user?.addressState, user?.addressZipCode]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </div>
+                      {user?.addressCountry && <div>{user.addressCountry}</div>}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Menu Items */}
         <Card>
           <CardContent className="p-0">
