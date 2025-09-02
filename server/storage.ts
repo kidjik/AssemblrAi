@@ -254,6 +254,7 @@ export interface IStorage {
   getInventoryByAiPcSystem(aiPcSystemId: number): Promise<LocalInventory[]>;
   getInventoryByProduct(productId: number): Promise<LocalInventory[]>;
   getInventoryBySku(aiPcSystemId: number, sku: string): Promise<LocalInventory | undefined>;
+  getInventoryByProductDetails(businessId: string, productName: string, brand: string, category: string): Promise<LocalInventory | undefined>;
   createLocalInventory(inventory: InsertLocalInventory): Promise<LocalInventory>;
   updateLocalInventory(id: number, updates: Partial<LocalInventory>): Promise<LocalInventory | undefined>;
   updateInventoryQuantity(id: number, quantityChange: number): Promise<LocalInventory | undefined>;
@@ -2255,6 +2256,19 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(localInventory)
       .where(and(eq(localInventory.aiPcSystemId, aiPcSystemId), eq(localInventory.sku, sku)));
+    return inventory;
+  }
+
+  async getInventoryByProductDetails(businessId: string, productName: string, brand: string, category: string): Promise<LocalInventory | undefined> {
+    const [inventory] = await db
+      .select()
+      .from(localInventory)
+      .where(and(
+        eq(localInventory.businessId, businessId),
+        eq(localInventory.productName, productName),
+        eq(localInventory.brand, brand || 'Unknown'),
+        eq(localInventory.category, category)
+      ));
     return inventory;
   }
 
