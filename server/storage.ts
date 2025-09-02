@@ -2278,9 +2278,22 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateLocalInventory(id: number, updates: Partial<LocalInventory>): Promise<LocalInventory | undefined> {
+    // Ensure updatedAt is a proper Date object and filter out undefined values
+    const updateData = { 
+      ...updates, 
+      updatedAt: new Date() 
+    };
+    
+    // Remove any undefined values that could cause timestamp issues
+    Object.keys(updateData).forEach(key => {
+      if (updateData[key as keyof typeof updateData] === undefined) {
+        delete updateData[key as keyof typeof updateData];
+      }
+    });
+
     const [updatedInventory] = await db
       .update(localInventory)
-      .set({ ...updates, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(localInventory.id, id))
       .returning();
     return updatedInventory;
