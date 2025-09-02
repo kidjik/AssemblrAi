@@ -217,19 +217,19 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         return;
       }
 
-      // Update inventory quantity
-      const updateResponse = await fetch(`/api/vils/inventory/${matchingItem.id}`, {
-        method: 'PUT',
+      // Update inventory quantity (reduce by sell amount)
+      const updateResponse = await fetch(`/api/vils/inventory/${matchingItem.id}/quantity`, {
+        method: 'POST',
         headers,
         credentials: 'include',
         body: JSON.stringify({
-          ...matchingItem,
-          quantityOnHand: matchingItem.quantityOnHand - sellQuantity
+          quantityChange: -sellQuantity  // Negative to reduce inventory
         }),
       });
 
       if (updateResponse.ok) {
-        alert(`✅ Sold ${sellQuantity} units of ${scanResult.identification.name}. Remaining inventory: ${matchingItem.quantityOnHand - sellQuantity}`);
+        const updatedItem = await updateResponse.json();
+        alert(`✅ Sold ${sellQuantity} units of ${scanResult.identification.name}. Remaining inventory: ${updatedItem.quantityOnHand} units`);
         setSellQuantity(1); // Reset quantity
       } else {
         const error = await updateResponse.json();
