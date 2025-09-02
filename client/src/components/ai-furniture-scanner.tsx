@@ -147,7 +147,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         sku: `AI_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         quantityOnHand: addQuantity,
         reorderPoint: Math.max(1, Math.floor(addQuantity * 0.2)), // 20% of initial quantity
-        costPrice: unitPrice ? parseFloat(unitPrice) : 0,
+        costPrice: unitPrice || '0',
         imageHash: getImageHash(),
         scannedImageData: scannedImageUrl,
         location: 'Scanned Item',
