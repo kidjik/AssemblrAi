@@ -2,44 +2,44 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Monitor, Smartphone, Package, Truck, Zap, ArrowRight, Brain, Network, Building2, Wrench, Clock, Users } from "lucide-react";
+import { Monitor, Smartphone, Package, Truck, Zap, ArrowRight, Brain, Network, Building2, Wrench, Clock, Users, Sofa, Settings, CarIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export default function VILSShowcase() {
   const { user } = useAuth();
   const { t } = useLanguage();
-  const [activeDemo, setActiveDemo] = useState<'mechanic' | 'inventory' | 'logistics'>('mechanic');
+  const [activeDemo, setActiveDemo] = useState<'furniture' | 'appliance' | 'mechanic'>('furniture');
 
   const demoScenarios = {
+    furniture: {
+      title: "Small Furniture Store",
+      description: "Instantly identify furniture pieces, track inventory levels, and manage customer assembly needs",
+      steps: [
+        { icon: Smartphone, text: "Scan any furniture piece with phone camera", color: "bg-blue-500" },
+        { icon: Package, text: "Auto-update inventory with current stock levels", color: "bg-purple-500" },
+        { icon: ArrowRight, text: "Show customers assembly videos & manuals", color: "bg-green-500" },
+        { icon: Truck, text: "Track sales & reorder popular items", color: "bg-orange-500" }
+      ]
+    },
+    appliance: {
+      title: "Appliance Repair Shop",
+      description: "Quickly identify appliance models, find parts, and streamline repair workflows",
+      steps: [
+        { icon: Settings, text: "Scan appliance to identify model & year", color: "bg-blue-500" },
+        { icon: Brain, text: "AI finds compatible parts & suppliers", color: "bg-red-500" },
+        { icon: Network, text: "Track repair history & parts inventory", color: "bg-green-500" },
+        { icon: Users, text: "Share repair guides with customers", color: "bg-purple-500" }
+      ]
+    },
     mechanic: {
-      title: t('vils.mechanicExample'),
-      description: t('vils.mechanicDescription'),
+      title: "Mobile Mechanic",
+      description: "On-the-spot vehicle diagnostics, parts identification, and inventory management on the road",
       steps: [
-        { icon: Wrench, text: t('vils.step1Mechanic'), color: "bg-blue-500" },
-        { icon: Brain, text: t('vils.step2Mechanic'), color: "bg-purple-500" },
-        { icon: Network, text: t('vils.step3Mechanic'), color: "bg-green-500" },
-        { icon: Users, text: t('vils.step4Mechanic'), color: "bg-orange-500" }
-      ]
-    },
-    inventory: {
-      title: t('vils.inventoryManagement'),
-      description: t('vils.inventoryDescription'),
-      steps: [
-        { icon: Package, text: t('vils.step1Inventory'), color: "bg-blue-500" },
-        { icon: Monitor, text: t('vils.step2Inventory'), color: "bg-red-500" },
-        { icon: Truck, text: t('vils.step3Inventory'), color: "bg-green-500" },
-        { icon: Building2, text: t('vils.step4Inventory'), color: "bg-purple-500" }
-      ]
-    },
-    logistics: {
-      title: t('vils.multiLocation'), 
-      description: t('vils.multiLocationDescription'),
-      steps: [
-        { icon: Network, text: t('vils.step1Logistics'), color: "bg-blue-500" },
-        { icon: Brain, text: t('vils.step2Logistics'), color: "bg-purple-500" },
-        { icon: Truck, text: t('vils.step3Logistics'), color: "bg-green-500" },
-        { icon: Clock, text: t('vils.step4Logistics'), color: "bg-orange-500" }
+        { icon: CarIcon, text: "Scan vehicle parts at customer location", color: "bg-blue-500" },
+        { icon: Package, text: "Check van inventory & nearby suppliers", color: "bg-purple-500" },
+        { icon: Clock, text: "Order parts with real-time delivery", color: "bg-green-500" },
+        { icon: Wrench, text: "Complete repairs with guided tutorials", color: "bg-orange-500" }
       ]
     }
   };
@@ -55,21 +55,15 @@ export default function VILSShowcase() {
             <Monitor className="w-6 h-6 text-white" />
           </div>
           <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            {t('vils.title')}
+            VILS - Visual Intelligence & Logistics System
           </h2>
           <Badge className="bg-gradient-to-r from-orange-500 to-red-500 text-white border-0 ml-2">
-            {t('vils.upcomingFeature')}
+            Coming Soon
           </Badge>
         </div>
-        <p className="text-app-medium text-center max-w-2xl mx-auto">
-          {t('vils.description').split('Visual Intelligence & Logistics System').map((part, index, array) => 
-            index === 0 ? (
-              <span key={index}>
-                {part}<strong>{t('vils.subtitle')}</strong>
-                {array.length > 1 && array[1]}
-              </span>
-            ) : null
-          )}
+        <p className="text-app-medium text-center max-w-3xl mx-auto">
+          Revolutionary inventory management powered by AI scanning. Transform any mobile device into a powerful business intelligence system. 
+          <strong className="text-purple-600"> Perfect for small businesses</strong> ready to scale with enterprise-grade tools.
         </p>
       </div>
 
@@ -83,7 +77,7 @@ export default function VILSShowcase() {
             onClick={() => setActiveDemo(key as keyof typeof demoScenarios)}
             className="transition-all duration-200"
           >
-            {key === 'mechanic' ? t('vils.autoShopExample') : scenario.title}
+            {scenario.title}
           </Button>
         ))}
       </div>
@@ -111,29 +105,29 @@ export default function VILSShowcase() {
         </CardContent>
       </Card>
 
-      {/* Key Benefits */}
+      {/* Key Benefits for Small Businesses */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
           <CardContent className="p-4 text-center">
-            <Clock className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-            <h3 className="font-semibold text-blue-900 mb-1">{t('vils.secondsNotMinutes')}</h3>
-            <p className="text-sm text-blue-700">{t('vils.secondsNotMinutesDesc')}</p>
+            <Smartphone className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+            <h3 className="font-semibold text-blue-900 mb-1">Mobile-First Operations</h3>
+            <p className="text-sm text-blue-700">Turn any smartphone into a powerful inventory management system. No expensive hardware needed.</p>
           </CardContent>
         </Card>
         
         <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
           <CardContent className="p-4 text-center">
             <Brain className="w-8 h-8 text-purple-600 mx-auto mb-2" />
-            <h3 className="font-semibold text-purple-900 mb-1">{t('vils.mobileEyesAiBrain')}</h3>
-            <p className="text-sm text-purple-700">{t('vils.mobileEyesAiBrainDesc')}</p>
+            <h3 className="font-semibold text-purple-900 mb-1">AI-Powered Intelligence</h3>
+            <p className="text-sm text-purple-700">Enterprise-grade AI identifies any product instantly. Smart recommendations boost your bottom line.</p>
           </CardContent>
         </Card>
         
         <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
           <CardContent className="p-4 text-center">
-            <Network className="w-8 h-8 text-green-600 mx-auto mb-2" />
-            <h3 className="font-semibold text-green-900 mb-1">{t('vils.businessEfficiency')}</h3>
-            <p className="text-sm text-green-700">{t('vils.businessEfficiencyDesc')}</p>
+            <Clock className="w-8 h-8 text-green-600 mx-auto mb-2" />
+            <h3 className="font-semibold text-green-900 mb-1">Instant ROI</h3>
+            <p className="text-sm text-green-700">Start seeing results immediately. Reduce manual work, prevent stockouts, increase customer satisfaction.</p>
           </CardContent>
         </Card>
       </div>
@@ -145,28 +139,42 @@ export default function VILSShowcase() {
             <CardContent className="p-6">
               <div className="flex items-center justify-center gap-2 mb-3">
                 <Monitor className="w-6 h-6" />
-                <h3 className="text-xl font-bold">{t('vils.earlyAccessPreview')}</h3>
-                <Badge className="bg-orange-500 text-white border-0 ml-2">{t('vils.beta')}</Badge>
+                <h3 className="text-xl font-bold">Early Access Preview Available</h3>
+                <Badge className="bg-orange-500 text-white border-0 ml-2">Beta</Badge>
               </div>
-              <p className="mb-4 opacity-90">{t('vils.earlyAccessDesc')}</p>
+              <p className="mb-4 opacity-90">Business users can preview the VILS dashboard and start testing core functionality today.</p>
               <Button 
                 onClick={() => window.location.href = '/vils'}
                 className="bg-white text-blue-600 hover:bg-blue-50 font-semibold"
               >
-                {t('vils.previewDashboard')} <ArrowRight className="w-4 h-4 ml-2" />
+                Preview VILS Dashboard <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </CardContent>
           </Card>
         </div>
       )}
 
-      {/* Future Vision */}
-      <div className="text-center p-6 bg-gradient-to-r from-slate-50 to-slate-100 rounded-xl border border-slate-200">
-        <h3 className="text-lg font-bold text-slate-800 mb-2">{t('vils.nextEvolution')}</h3>
-        <p className="text-slate-600 text-sm max-w-3xl mx-auto">
-          {t('vils.nextEvolutionDesc')}
+      {/* Small Business Focus */}
+      <div className="text-center p-6 bg-gradient-to-r from-emerald-50 to-blue-50 rounded-xl border border-emerald-200">
+        <h3 className="text-lg font-bold text-emerald-800 mb-2">Designed for Small Business Success</h3>
+        <p className="text-emerald-700 text-sm max-w-3xl mx-auto">
+          Whether you run a furniture store, repair shop, or mobile service business, VILS scales from single-person operations 
+          to enterprise deployments. Start small, grow smart, and compete with the big players using enterprise-grade AI tools.
         </p>
-
+        <div className="flex items-center justify-center gap-4 mt-4 text-sm text-emerald-600">
+          <div className="flex items-center gap-1">
+            <Clock className="w-4 h-4" />
+            <span>Minutes to deploy</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <Smartphone className="w-4 h-4" />
+            <span>Phone-based setup</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <Zap className="w-4 h-4" />
+            <span>Immediate results</span>
+          </div>
+        </div>
       </div>
     </div>
   );
