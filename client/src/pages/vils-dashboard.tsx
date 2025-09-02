@@ -831,13 +831,13 @@ export default function VilsDashboard() {
                               <div className="flex items-center justify-between">
                                 <span className="text-sm text-muted-foreground">Unit Cost:</span>
                                 <span className="font-semibold text-lg">
-                                  ${item.costPrice ? item.costPrice.toFixed(2) : '0.00'}
+                                  ${item.costPrice ? parseFloat(item.costPrice.toString()).toFixed(2) : '0.00'}
                                 </span>
                               </div>
                               <div className="flex items-center justify-between text-xs text-muted-foreground mt-1">
                                 <span>Total Value:</span>
                                 <span className="font-medium">
-                                  ${((item.costPrice || 0) * item.quantityOnHand).toFixed(2)}
+                                  ${((parseFloat(item.costPrice?.toString() || '0') || 0) * item.quantityOnHand).toFixed(2)}
                                 </span>
                               </div>
                             </div>
