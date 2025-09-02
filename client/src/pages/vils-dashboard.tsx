@@ -59,13 +59,16 @@ interface AiPcSystem {
 
 interface LocalInventory {
   id: number;
-  aiPcSystemId: number;
+  businessId: string;
+  aiPcSystemId?: number;
   productId?: number;
   sku: string;
   productName: string;
+  brand?: string;
+  category?: string;
   quantityOnHand: number;
   reorderPoint: number;
-  lastRestocked: string;
+  lastRestocked?: string;
   location: string;
   createdAt: string;
   updatedAt: string;
@@ -185,8 +188,15 @@ export default function VilsDashboard() {
   // Fetch inventory for selected system
   const { data: inventory = [], isLoading: inventoryLoading } = useQuery<LocalInventory[]>({
     queryKey: ["/api/vils/inventory", selectedSystemId],
-    queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/inventory?aiPcSystemId=${selectedSystemId}`, 'GET') : [],
-    enabled: !!selectedSystemId
+    queryFn: async () => {
+      if (selectedSystemId) {
+        return await apiRequest(`/api/vils/inventory?aiPcSystemId=${selectedSystemId}`, 'GET');
+      } else {
+        // Show all business inventory (including mobile-added items)
+        return await apiRequest(`/api/vils/inventory`, 'GET');
+      }
+    },
+    enabled: true // Always enabled so we can see all inventory
   });
 
   // Fetch scan requests for selected system
@@ -241,11 +251,11 @@ export default function VilsDashboard() {
     },
   });
 
-  // Auto-select first system if available
+  // Don't auto-select system - show all business inventory by default
+  // This allows mobile-added inventory to be visible immediately
   useEffect(() => {
-    if (aiPcSystems.length > 0 && !selectedSystemId) {
-      setSelectedSystemId(aiPcSystems[0].id);
-    }
+    // Only auto-select if user explicitly clicks on a system
+    // Leave selectedSystemId null to show all business inventory
   }, [aiPcSystems, selectedSystemId]);
 
   const getStatusColor = (status: string) => {
@@ -728,8 +738,18 @@ export default function VilsDashboard() {
           <TabsContent value="inventory" className="space-y-4">
             <Card>
               <CardHeader>
-                <CardTitle>Local Inventory - {selectedSystem.systemName}</CardTitle>
-                <CardDescription>Products and stock levels at this location</CardDescription>
+                <CardTitle>
+                  {selectedSystemId && selectedSystem 
+                    ? `Local Inventory - ${selectedSystem.systemName}`
+                    : 'Business Inventory - All Locations'
+                  }
+                </CardTitle>
+                <CardDescription>
+                  {selectedSystemId && selectedSystem
+                    ? 'Products and stock levels at this location'
+                    : 'All products and stock levels across mobile devices and AI PC systems'
+                  }
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 {inventoryLoading ? (
@@ -747,9 +767,26 @@ export default function VilsDashboard() {
                   <div className="space-y-3">
                     {inventory.map(item => (
                       <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg" data-testid={`inventory-item-${item.id}`}>
-                        <div>
-                          <h4 className="font-medium">{item.productName}</h4>
-                          <p className="text-sm text-muted-foreground">SKU: {item.sku} • Location: {item.location}</p>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h4 className="font-medium">{item.productName}</h4>
+                            {item.aiPcSystemId ? (
+                              <Badge variant="secondary" className="text-xs bg-blue-50 text-blue-700">
+                                <Monitor className="h-3 w-3 mr-1" />
+                                AI PC
+                              </Badge>
+                            ) : (
+                              <Badge variant="secondary" className="text-xs bg-purple-50 text-purple-700">
+                                <Package className="h-3 w-3 mr-1" />
+                                Mobile
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-muted-foreground">
+                            SKU: {item.sku} • Location: {item.location}
+                            {item.brand && <span> • {item.brand}</span>}
+                            {item.category && <span> • {item.category}</span>}
+                          </p>
                         </div>
                         <div className="text-right">
                           <div className="text-lg font-semibold">{item.quantityOnHand}</div>

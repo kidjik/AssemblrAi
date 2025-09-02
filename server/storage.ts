@@ -2246,6 +2246,10 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(localInventory).where(eq(localInventory.productId, productId));
   }
 
+  async getInventoryByBusiness(businessId: string): Promise<LocalInventory[]> {
+    return await db.select().from(localInventory).where(eq(localInventory.businessId, businessId)).orderBy(desc(localInventory.createdAt));
+  }
+
   async getInventoryBySku(aiPcSystemId: number, sku: string): Promise<LocalInventory | undefined> {
     const [inventory] = await db
       .select()
