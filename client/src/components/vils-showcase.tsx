@@ -14,32 +14,32 @@ export default function VILSShowcase() {
   const demoScenarios = {
     furniture: {
       title: "Small Furniture Store",
-      description: "Instantly identify furniture pieces, track inventory levels, and manage customer assembly needs",
+      description: "AI-powered inventory management from receiving to sales with smart analytics",
       steps: [
-        { icon: Smartphone, text: "Scan any furniture piece with phone camera", color: "bg-blue-500" },
-        { icon: Package, text: "Auto-update inventory with current stock levels", color: "bg-purple-500" },
-        { icon: ArrowRight, text: "Show customers assembly videos & manuals", color: "bg-green-500" },
-        { icon: Truck, text: "Track sales & reorder popular items", color: "bg-orange-500" }
+        { icon: Smartphone, text: "Manager scans furniture to add to inventory", color: "bg-blue-500" },
+        { icon: Brain, text: "AI analyzes sales patterns & demand trends", color: "bg-purple-500" },
+        { icon: Package, text: "Employee scans sold item - auto removes from inventory", color: "bg-green-500" },
+        { icon: Network, text: "Smart analytics show reorder alerts for hot items", color: "bg-orange-500" }
       ]
     },
     appliance: {
       title: "Appliance Repair Shop",
-      description: "Quickly identify appliance models, find parts, and streamline repair workflows",
+      description: "Track parts inventory, sales history, and get AI-powered business insights",
       steps: [
-        { icon: Settings, text: "Scan appliance to identify model & year", color: "bg-blue-500" },
-        { icon: Brain, text: "AI finds compatible parts & suppliers", color: "bg-red-500" },
-        { icon: Network, text: "Track repair history & parts inventory", color: "bg-green-500" },
-        { icon: Users, text: "Share repair guides with customers", color: "bg-purple-500" }
+        { icon: Settings, text: "Scan parts to add to shop inventory", color: "bg-blue-500" },
+        { icon: Brain, text: "AI tracks which parts sell fastest", color: "bg-red-500" },
+        { icon: Package, text: "Employee scans sold part - records sale automatically", color: "bg-green-500" },
+        { icon: Network, text: "Analytics show inventory needs & profit margins", color: "bg-purple-500" }
       ]
     },
     mechanic: {
       title: "Mobile Mechanic",
-      description: "On-the-spot vehicle diagnostics, parts identification, and inventory management on the road",
+      description: "Van inventory management with real-time sales tracking and supply analytics",
       steps: [
-        { icon: CarIcon, text: "Scan vehicle parts at customer location", color: "bg-blue-500" },
-        { icon: Package, text: "Check van inventory & nearby suppliers", color: "bg-purple-500" },
-        { icon: Clock, text: "Order parts with real-time delivery", color: "bg-green-500" },
-        { icon: Wrench, text: "Complete repairs with guided tutorials", color: "bg-orange-500" }
+        { icon: CarIcon, text: "Scan parts to stock van inventory", color: "bg-blue-500" },
+        { icon: Package, text: "Check current van stock levels instantly", color: "bg-purple-500" },
+        { icon: Clock, text: "Scan sold parts - auto-records sale & location", color: "bg-green-500" },
+        { icon: Brain, text: "AI suggests which parts to restock for routes", color: "bg-orange-500" }
       ]
     }
   };
