@@ -960,7 +960,7 @@ export default function VilsDashboard() {
 
       {/* AI PC System Creation Dialog */}
       <Dialog open={isCreateSystemDialogOpen} onOpenChange={setIsCreateSystemDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add New System</DialogTitle>
             <DialogDescription>
@@ -1090,7 +1090,7 @@ export default function VilsDashboard() {
 
       {/* AI PC System Edit Dialog */}
       <Dialog open={isEditSystemDialogOpen} onOpenChange={setIsEditSystemDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit AI PC System</DialogTitle>
             <DialogDescription>
