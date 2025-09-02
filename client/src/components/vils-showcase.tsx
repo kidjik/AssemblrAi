@@ -39,7 +39,7 @@ export default function VILSShowcase() {
         { icon: CarIcon, text: "Scan parts to stock van inventory", color: "bg-blue-500" },
         { icon: Package, text: "Check current van stock levels instantly", color: "bg-purple-500" },
         { icon: Clock, text: "Scan sold parts - auto-records sale & location", color: "bg-green-500" },
-        { icon: Brain, text: "AI suggests which parts to restock for routes", color: "bg-orange-500" }
+        { icon: Brain, text: "AI suggests which parts to restock for current demand", color: "bg-orange-500" }
       ]
     }
   };
