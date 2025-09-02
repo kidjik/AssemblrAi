@@ -461,16 +461,33 @@ export default function VilsDashboard() {
       {/* System Details */}
       {selectedSystem && (
         <Tabs defaultValue="analytics" className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="analytics" className="relative">
-              <Brain className="w-4 h-4 mr-2" />
-              Smart Analytics
-              <Badge variant="secondary" className="ml-2 text-xs">AI</Badge>
+          <TabsList className="grid w-full grid-cols-5 h-auto">
+            <TabsTrigger value="analytics" className="flex flex-col items-center p-2 text-xs">
+              <Brain className="w-4 h-4 mb-1" />
+              <span className="hidden sm:inline">Smart Analytics</span>
+              <span className="sm:hidden">Analytics</span>
+              <Badge variant="secondary" className="text-[10px] px-1 mt-0.5">AI</Badge>
             </TabsTrigger>
-            <TabsTrigger value="inventory">Inventory</TabsTrigger>
-            <TabsTrigger value="requests">Scan Requests</TabsTrigger>
-            <TabsTrigger value="orders">Supply Orders</TabsTrigger>
-            <TabsTrigger value="system">System Info</TabsTrigger>
+            <TabsTrigger value="inventory" className="flex flex-col items-center p-2 text-xs">
+              <Package className="w-4 h-4 mb-1" />
+              <span className="hidden sm:inline">Inventory</span>
+              <span className="sm:hidden">Items</span>
+            </TabsTrigger>
+            <TabsTrigger value="requests" className="flex flex-col items-center p-2 text-xs">
+              <Activity className="w-4 h-4 mb-1" />
+              <span className="hidden sm:inline">Scan Requests</span>
+              <span className="sm:hidden">Requests</span>
+            </TabsTrigger>
+            <TabsTrigger value="orders" className="flex flex-col items-center p-2 text-xs">
+              <Truck className="w-4 h-4 mb-1" />
+              <span className="hidden sm:inline">Supply Orders</span>
+              <span className="sm:hidden">Orders</span>
+            </TabsTrigger>
+            <TabsTrigger value="system" className="flex flex-col items-center p-2 text-xs">
+              <Settings className="w-4 h-4 mb-1" />
+              <span className="hidden sm:inline">System Info</span>
+              <span className="sm:hidden">System</span>
+            </TabsTrigger>
           </TabsList>
 
           {/* VILS Smart Analytics - GPT-4 Powered Intelligence */}

@@ -3554,7 +3554,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get data for analytics
       const inventory = await storage.getInventoryByAiPcSystem(parseInt(aiPcSystemId as string));
-      const scanHistory = await storage.getVilsScanRequests(parseInt(aiPcSystemId as string));
+      const scanHistory = await storage.getVilsScanRequestsByAiPc(parseInt(aiPcSystemId as string));
       const supplyOrders = await storage.getSupplyOrdersByAiPc(parseInt(aiPcSystemId as string));
       
       // Generate intelligent analytics using GPT-4
