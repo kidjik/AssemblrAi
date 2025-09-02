@@ -762,34 +762,37 @@ export default function VilsDashboard() {
                 ) : (
                   <div className="space-y-3">
                     {inventory.map(item => (
-                      <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg" data-testid={`inventory-item-${item.id}`}>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <h4 className="font-medium">{item.productName}</h4>
+                      <div key={item.id} className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border rounded-lg" data-testid={`inventory-item-${item.id}`}>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center flex-wrap gap-2 mb-1">
+                            <h4 className="font-medium truncate">{item.productName}</h4>
                             {item.aiPcSystemId ? (
-                              <Badge variant="secondary" className="text-xs bg-blue-50 text-blue-700">
+                              <Badge variant="secondary" className="text-xs bg-blue-50 text-blue-700 shrink-0">
                                 <Monitor className="h-3 w-3 mr-1" />
                                 AI PC
                               </Badge>
                             ) : (
-                              <Badge variant="secondary" className="text-xs bg-purple-50 text-purple-700">
+                              <Badge variant="secondary" className="text-xs bg-purple-50 text-purple-700 shrink-0">
                                 <Package className="h-3 w-3 mr-1" />
                                 Mobile
                               </Badge>
                             )}
                           </div>
-                          <p className="text-sm text-muted-foreground">
-                            SKU: {item.sku} • Location: {item.location}
-                            {item.brand && <span> • {item.brand}</span>}
-                            {item.category && <span> • {item.category}</span>}
-                          </p>
+                          <div className="text-sm text-muted-foreground space-y-1">
+                            <div className="truncate">SKU: {item.sku}</div>
+                            <div className="flex flex-wrap gap-1 text-xs">
+                              <span>Location: {item.location}</span>
+                              {item.brand && <span>• {item.brand}</span>}
+                              {item.category && <span>• {item.category}</span>}
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <div className="text-lg font-semibold">{item.quantityOnHand}</div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-muted-foreground">Reorder: {item.reorderPoint}</span>
+                        <div className="flex sm:flex-col items-center sm:items-end gap-3 sm:gap-1">
+                          <div className="text-2xl sm:text-lg font-semibold">{item.quantityOnHand}</div>
+                          <div className="flex items-center gap-2 text-sm">
+                            <span className="text-muted-foreground whitespace-nowrap">Reorder: {item.reorderPoint}</span>
                             {item.quantityOnHand <= item.reorderPoint && (
-                              <Badge variant="destructive" className="text-xs">
+                              <Badge variant="destructive" className="text-xs whitespace-nowrap">
                                 <AlertTriangle className="h-3 w-3 mr-1" />
                                 Low Stock
                               </Badge>
