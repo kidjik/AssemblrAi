@@ -3267,15 +3267,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Local Inventory routes
   app.get("/api/vils/inventory", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
-      const { aiPcSystemId, productId } = req.query;
+      const { aiPcSystemId, productId, businessId } = req.query;
       let inventory;
       
       if (aiPcSystemId) {
         inventory = await storage.getInventoryByAiPcSystem(parseInt(aiPcSystemId as string));
       } else if (productId) {
         inventory = await storage.getInventoryByProduct(parseInt(productId as string));
+      } else if (businessId) {
+        inventory = await storage.getInventoryByBusiness(businessId as string);
       } else {
-        return res.status(400).json({ error: "aiPcSystemId or productId required" });
+        // Default to user's business inventory if no specific filter
+        const userId = req.user?.id;
+        if (userId) {
+          inventory = await storage.getInventoryByBusiness(userId);
+        } else {
+          return res.status(400).json({ error: "businessId, aiPcSystemId, or productId required" });
+        }
       }
       
       res.json(inventory);
