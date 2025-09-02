@@ -765,46 +765,120 @@ export default function VilsDashboard() {
                     <p className="text-muted-foreground">No inventory items found</p>
                   </div>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {inventory.map(item => (
-                      <div key={item.id} className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 border rounded-lg" data-testid={`inventory-item-${item.id}`}>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center flex-wrap gap-2 mb-1">
-                            <h4 className="font-medium truncate">{item.productName}</h4>
-                            {item.aiPcSystemId ? (
-                              <Badge variant="secondary" className="text-xs bg-blue-50 text-blue-700 shrink-0">
-                                <Monitor className="h-3 w-3 mr-1" />
-                                AI PC
-                              </Badge>
-                            ) : (
-                              <Badge variant="secondary" className="text-xs bg-purple-50 text-purple-700 shrink-0">
-                                <Package className="h-3 w-3 mr-1" />
-                                Mobile
-                              </Badge>
-                            )}
-                          </div>
-                          <div className="text-sm text-muted-foreground space-y-1">
-                            <div className="truncate">SKU: {item.sku}</div>
-                            <div className="flex flex-wrap gap-1 text-xs">
-                              <span>Location: {item.location}</span>
-                              {item.brand && <span>• {item.brand}</span>}
-                              {item.category && <span>• {item.category}</span>}
+                      <Card key={item.id} className="overflow-hidden hover:shadow-lg transition-shadow" data-testid={`inventory-item-${item.id}`}>
+                        <div className="relative">
+                          {/* Product Image Placeholder */}
+                          <div className="aspect-video bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center relative">
+                            <Package className="h-12 w-12 text-gray-400" />
+                            {/* Source Badge */}
+                            <div className="absolute top-2 right-2">
+                              {item.aiPcSystemId ? (
+                                <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-700 border border-blue-200">
+                                  <Monitor className="h-3 w-3 mr-1" />
+                                  AI PC
+                                </Badge>
+                              ) : (
+                                <Badge variant="secondary" className="text-xs bg-purple-100 text-purple-700 border border-purple-200">
+                                  📱 Mobile
+                                </Badge>
+                              )}
                             </div>
-                          </div>
-                        </div>
-                        <div className="flex sm:flex-col items-center sm:items-end gap-3 sm:gap-1">
-                          <div className="text-2xl sm:text-lg font-semibold">{item.quantityOnHand}</div>
-                          <div className="flex items-center gap-2 text-sm">
-                            <span className="text-muted-foreground whitespace-nowrap">Reorder: {item.reorderPoint}</span>
+                            {/* Low Stock Alert */}
                             {item.quantityOnHand <= item.reorderPoint && (
-                              <Badge variant="destructive" className="text-xs whitespace-nowrap">
-                                <AlertTriangle className="h-3 w-3 mr-1" />
-                                Low Stock
-                              </Badge>
+                              <div className="absolute top-2 left-2">
+                                <Badge variant="destructive" className="text-xs">
+                                  <AlertTriangle className="h-3 w-3 mr-1" />
+                                  Low Stock
+                                </Badge>
+                              </div>
                             )}
                           </div>
+                          
+                          <CardContent className="p-4">
+                            {/* Product Title */}
+                            <div className="mb-3">
+                              <h3 className="font-semibold text-lg truncate text-gray-900 dark:text-white" title={item.productName}>
+                                {item.productName}
+                              </h3>
+                              <div className="flex items-center justify-between mt-1">
+                                <span className="text-sm text-muted-foreground">
+                                  {item.brand || 'Unknown Brand'}
+                                </span>
+                                <div className="flex items-center gap-1">
+                                  <span className="text-2xl font-bold text-green-600">
+                                    {item.quantityOnHand}
+                                  </span>
+                                  <span className="text-sm text-muted-foreground">in stock</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Price Section */}
+                            <div className="mb-3 p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                              <div className="flex items-center justify-between">
+                                <span className="text-sm text-muted-foreground">Unit Cost:</span>
+                                <span className="font-semibold text-lg">
+                                  ${item.unitCost ? item.unitCost.toFixed(2) : '0.00'}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between text-xs text-muted-foreground mt-1">
+                                <span>Total Value:</span>
+                                <span className="font-medium">
+                                  ${((item.unitCost || 0) * item.quantityOnHand).toFixed(2)}
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Product Details */}
+                            <div className="space-y-2 text-sm">
+                              <div className="flex items-center justify-between">
+                                <span className="text-muted-foreground">SKU:</span>
+                                <span className="font-mono text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
+                                  {item.sku}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between">
+                                <span className="text-muted-foreground">Location:</span>
+                                <span className="font-medium">{item.location}</span>
+                              </div>
+                              {item.category && (
+                                <div className="flex items-center justify-between">
+                                  <span className="text-muted-foreground">Category:</span>
+                                  <span className="capitalize">{item.category}</span>
+                                </div>
+                              )}
+                              <div className="flex items-center justify-between">
+                                <span className="text-muted-foreground">Reorder Point:</span>
+                                <span className="font-medium">{item.reorderPoint}</span>
+                              </div>
+                            </div>
+
+                            {/* Quick Actions */}
+                            <div className="flex gap-2 mt-4">
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="flex-1 text-xs"
+                                data-testid={`button-edit-${item.id}`}
+                              >
+                                <Edit className="h-3 w-3 mr-1" />
+                                Edit
+                              </Button>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="flex-1 text-xs"
+                                data-testid={`button-restock-${item.id}`}
+                              >
+                                <Plus className="h-3 w-3 mr-1" />
+                                Restock
+                              </Button>
+                            </div>
+                          </CardContent>
                         </div>
-                      </div>
+                      </Card>
                     ))}
                   </div>
                 )}
