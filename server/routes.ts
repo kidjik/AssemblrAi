@@ -3354,9 +3354,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "quantityChange must be a number" });
       }
       
+      // Get the inventory item before updating to record sale details
+      const inventoryItem = await storage.getLocalInventory(id);
+      if (!inventoryItem) {
+        return res.status(404).json({ error: "Inventory item not found" });
+      }
+      
       const updatedInventory = await storage.updateInventoryQuantity(id, quantityChange);
       if (!updatedInventory) {
-        return res.status(404).json({ error: "Inventory item not found" });
+        return res.status(404).json({ error: "Failed to update inventory" });
+      }
+      
+      // If quantity change is negative, record it as a sale
+      if (quantityChange < 0) {
+        const saleData = {
+          businessId: inventoryItem.businessId,
+          inventoryId: id,
+          productName: inventoryItem.productName,
+          brand: inventoryItem.brand || 'Unknown',
+          category: inventoryItem.category || 'Uncategorized',
+          quantitySold: Math.abs(quantityChange),
+          unitPrice: inventoryItem.sellPrice || inventoryItem.costPrice || 0,
+          totalAmount: (inventoryItem.sellPrice || inventoryItem.costPrice || 0) * Math.abs(quantityChange),
+          currency: inventoryItem.currency || 'USD',
+          saleMethod: 'mobile_scan',
+        };
+        
+        // Create sales record
+        await storage.createSalesRecord(saleData);
       }
       
       res.json(updatedInventory);
@@ -3374,6 +3399,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching low stock items:", error);
       res.status(500).json({ error: "Failed to fetch low stock items" });
+    }
+  });
+
+  // Sales History routes
+  app.get("/api/vils/sales-history", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const businessId = req.user?.id;
+      if (!businessId) {
+        return res.status(400).json({ error: "Business ID required" });
+      }
+      
+      const { productName } = req.query;
+      let salesHistory;
+      
+      if (productName) {
+        salesHistory = await storage.getSalesHistoryByProduct(businessId, productName as string);
+      } else {
+        salesHistory = await storage.getSalesHistory(businessId);
+      }
+      
+      res.json(salesHistory);
+    } catch (error) {
+      console.error("Error fetching sales history:", error);
+      res.status(500).json({ error: "Failed to fetch sales history" });
+    }
+  });
+
+  app.get("/api/vils/sales-revenue", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const businessId = req.user?.id;
+      if (!businessId) {
+        return res.status(400).json({ error: "Business ID required" });
+      }
+      
+      const { startDate, endDate } = req.query;
+      let start: Date | undefined;
+      let end: Date | undefined;
+      
+      if (startDate) start = new Date(startDate as string);
+      if (endDate) end = new Date(endDate as string);
+      
+      const totalRevenue = await storage.getTotalSalesRevenue(businessId, start, end);
+      res.json({ totalRevenue, currency: 'USD' });
+    } catch (error) {
+      console.error("Error calculating sales revenue:", error);
+      res.status(500).json({ error: "Failed to calculate sales revenue" });
     }
   });
 

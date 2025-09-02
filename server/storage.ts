@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, aiPcSystems, employees, localInventory, vilsScanRequests, productSourcingRules, supplyOrders, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken, type AiPcSystem, type InsertAiPcSystem, type Employee, type InsertEmployee, type LocalInventory, type InsertLocalInventory, type VilsScanRequest, type InsertVilsScanRequest, type ProductSourcingRule, type InsertProductSourcingRule, type SupplyOrder, type InsertSupplyOrder } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, aiPcSystems, employees, localInventory, vilsScanRequests, productSourcingRules, supplyOrders, salesHistory, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken, type AiPcSystem, type InsertAiPcSystem, type Employee, type InsertEmployee, type LocalInventory, type InsertLocalInventory, type VilsScanRequest, type InsertVilsScanRequest, type SalesHistory, type InsertSalesHistory, type ProductSourcingRule, type InsertProductSourcingRule, type SupplyOrder, type InsertSupplyOrder } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql, isNotNull } from "drizzle-orm";
@@ -259,6 +259,12 @@ export interface IStorage {
   updateLocalInventory(id: number, updates: Partial<LocalInventory>): Promise<LocalInventory | undefined>;
   updateInventoryQuantity(id: number, quantityChange: number): Promise<LocalInventory | undefined>;
   getLowStockItems(aiPcSystemId: number): Promise<LocalInventory[]>;
+  
+  // Sales History management
+  getSalesHistory(businessId: string): Promise<SalesHistory[]>;
+  getSalesHistoryByProduct(businessId: string, productName: string): Promise<SalesHistory[]>;
+  createSalesRecord(sale: InsertSalesHistory): Promise<SalesHistory>;
+  getTotalSalesRevenue(businessId: string, startDate?: Date, endDate?: Date): Promise<number>;
   
   // VILS Scan Request management
   getVilsScanRequest(id: number): Promise<VilsScanRequest | undefined>;
@@ -2319,6 +2325,47 @@ export class DatabaseStorage implements IStorage {
         eq(localInventory.aiPcSystemId, aiPcSystemId),
         sql`${localInventory.quantityOnHand} <= ${localInventory.reorderPoint}`
       ));
+  }
+
+  // Sales History management
+  async getSalesHistory(businessId: string): Promise<SalesHistory[]> {
+    return await db
+      .select()
+      .from(salesHistory)
+      .where(eq(salesHistory.businessId, businessId))
+      .orderBy(desc(salesHistory.createdAt));
+  }
+
+  async getSalesHistoryByProduct(businessId: string, productName: string): Promise<SalesHistory[]> {
+    return await db
+      .select()
+      .from(salesHistory)
+      .where(and(
+        eq(salesHistory.businessId, businessId),
+        eq(salesHistory.productName, productName)
+      ))
+      .orderBy(desc(salesHistory.createdAt));
+  }
+
+  async createSalesRecord(sale: InsertSalesHistory): Promise<SalesHistory> {
+    const [newSale] = await db.insert(salesHistory).values(sale).returning();
+    return newSale;
+  }
+
+  async getTotalSalesRevenue(businessId: string, startDate?: Date, endDate?: Date): Promise<number> {
+    let whereConditions = [eq(salesHistory.businessId, businessId)];
+
+    if (startDate && endDate) {
+      whereConditions.push(sql`${salesHistory.createdAt} >= ${startDate}`);
+      whereConditions.push(sql`${salesHistory.createdAt} <= ${endDate}`);
+    }
+
+    const [result] = await db
+      .select({ total: sql<number>`COALESCE(SUM(${salesHistory.totalAmount}), 0)` })
+      .from(salesHistory)
+      .where(and(...whereConditions));
+
+    return result?.total || 0;
   }
 
   // VILS Scan Request management
