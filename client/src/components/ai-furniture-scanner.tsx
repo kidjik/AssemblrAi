@@ -65,6 +65,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   // Inventory management state
   const [addQuantity, setAddQuantity] = useState(1);
   const [sellQuantity, setSellQuantity] = useState(1);
+  const [unitPrice, setUnitPrice] = useState('');
   const [isAddingToInventory, setIsAddingToInventory] = useState(false);
   const [isSelling, setIsSelling] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -129,6 +130,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
             const updatedItem = await updateResponse.json();
             alert(`✅ Updated existing "${scanResult.identification.name}"! Added ${addQuantity} units. Total: ${updatedItem.quantityOnHand} units`);
             setAddQuantity(1); // Reset quantity
+            setUnitPrice(''); // Reset price
             return; // Exit early since we updated existing item
           } else {
             throw new Error('Failed to update inventory quantity');
@@ -145,7 +147,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         sku: `AI_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
         quantityOnHand: addQuantity,
         reorderPoint: Math.max(1, Math.floor(addQuantity * 0.2)), // 20% of initial quantity
-        unitCost: 0, // Can be updated later
+        unitCost: unitPrice ? parseFloat(unitPrice) : 0,
         location: 'Scanned Item',
         description: scanResult.identification.description,
         businessId: user.id
@@ -162,6 +164,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         const newItem = await response.json();
         alert(`✅ Added ${addQuantity} units of ${scanResult.identification.name} to inventory!`);
         setAddQuantity(1); // Reset quantity
+        setUnitPrice(''); // Reset price
       } else {
         const error = await response.json();
         alert(`❌ Failed to add to inventory: ${error.message || 'Unknown error'}`);
@@ -1165,37 +1168,57 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                       </p>
                       
                       {/* Add to Inventory */}
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2">
-                          <Button
-                            onClick={() => setAddQuantity(Math.max(1, addQuantity - 1))}
-                            variant="outline"
-                            size="sm"
-                            className="h-8 w-8 p-0"
-                          >
-                            <Minus className="h-3 w-3" />
-                          </Button>
-                          <input
-                            type="number"
-                            value={addQuantity}
-                            onChange={(e) => setAddQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                            className="w-16 h-8 text-center border rounded text-sm"
-                            min="1"
-                          />
-                          <Button
-                            onClick={() => setAddQuantity(addQuantity + 1)}
-                            variant="outline"
-                            size="sm"
-                            className="h-8 w-8 p-0"
-                          >
-                            <Plus className="h-3 w-3" />
-                          </Button>
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3 flex-wrap">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm text-app-medium min-w-[50px]">Qty:</span>
+                            <Button
+                              onClick={() => setAddQuantity(Math.max(1, addQuantity - 1))}
+                              variant="outline"
+                              size="sm"
+                              className="h-8 w-8 p-0"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </Button>
+                            <input
+                              type="number"
+                              value={addQuantity}
+                              onChange={(e) => setAddQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                              className="w-16 h-8 text-center border rounded text-sm"
+                              min="1"
+                            />
+                            <Button
+                              onClick={() => setAddQuantity(addQuantity + 1)}
+                              variant="outline"
+                              size="sm"
+                              className="h-8 w-8 p-0"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </Button>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm text-app-medium min-w-[50px]">Price:</span>
+                            <div className="relative">
+                              <span className="absolute left-2 top-1/2 transform -translate-y-1/2 text-sm text-app-medium">$</span>
+                              <input
+                                type="number"
+                                value={unitPrice}
+                                onChange={(e) => setUnitPrice(e.target.value)}
+                                placeholder="0.00"
+                                className="w-20 h-8 pl-6 pr-2 border rounded text-sm"
+                                min="0"
+                                step="0.01"
+                                data-testid="input-unit-price"
+                              />
+                            </div>
+                          </div>
                         </div>
                         <Button
                           onClick={() => handleAddToInventory()}
                           disabled={isAddingToInventory}
-                          className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
+                          className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white w-full"
                           size="sm"
+                          data-testid="button-add-inventory"
                         >
                           <Plus className="h-4 w-4" />
                           {isAddingToInventory ? 'Adding...' : 'Add to Inventory'}
