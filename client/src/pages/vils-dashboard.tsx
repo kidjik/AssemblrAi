@@ -1532,10 +1532,10 @@ function SalesHistoryContent({ user }: SalesHistoryContentProps) {
                   </div>
                   <div className="flex flex-col items-end mt-2 md:mt-0">
                     <div className="text-lg font-bold text-green-600" data-testid={`sale-total-${sale.id}`}>
-                      ${sale.totalAmount?.toFixed(2) || '0.00'}
+                      ${parseFloat(sale.totalAmount || '0').toFixed(2)}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      ${sale.unitPrice?.toFixed(2) || '0.00'} each
+                      ${parseFloat(sale.unitPrice || '0').toFixed(2)} each
                     </div>
                   </div>
                 </div>
