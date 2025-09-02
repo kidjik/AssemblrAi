@@ -158,10 +158,11 @@ export const employees = pgTable("employees", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Local Inventory - tracks inventory managed by AI PC systems
+// Local Inventory - tracks inventory managed by AI PC systems or mobile devices
 export const localInventory = pgTable("local_inventory", {
   id: serial("id").primaryKey(),
-  aiPcSystemId: integer("ai_pc_system_id").notNull().references(() => aiPcSystems.id, { onDelete: "cascade" }),
+  businessId: varchar("business_id").notNull(), // References user.id of business owner
+  aiPcSystemId: integer("ai_pc_system_id").references(() => aiPcSystems.id, { onDelete: "cascade" }),
   productId: integer("product_id").references(() => products.id), // May be null for unrecognized items
   sku: text("sku"), // Business-specific SKU
   productName: text("product_name").notNull(),
