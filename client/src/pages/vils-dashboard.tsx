@@ -1338,24 +1338,31 @@ interface SalesHistoryContentProps {
 
 function SalesHistoryContent({ user }: SalesHistoryContentProps) {
   // Fetch sales history
-  const { data: salesHistory, isLoading: isSalesLoading } = useQuery({
+  const { data: salesHistory, isLoading: isSalesLoading, error: salesError } = useQuery({
     queryKey: ['/api/vils/sales-history'],
-    queryFn: () => fetch('/api/vils/sales-history', { credentials: 'include' }).then(res => res.json()),
   });
 
   // Fetch total revenue
-  const { data: revenueData, isLoading: isRevenueLoading } = useQuery({
+  const { data: revenueData, isLoading: isRevenueLoading, error: revenueError } = useQuery({
     queryKey: ['/api/vils/sales-revenue'],
-    queryFn: () => fetch('/api/vils/sales-revenue', { credentials: 'include' }).then(res => res.json()),
   });
 
   if (isSalesLoading || isRevenueLoading) {
     return <div className="text-center py-8">Loading sales history...</div>;
   }
 
+  if (salesError || revenueError) {
+    return (
+      <div className="text-center py-8 text-red-600">
+        <p>Error loading sales data. Please try again.</p>
+      </div>
+    );
+  }
+
   const totalRevenue = revenueData?.totalRevenue || 0;
-  const totalSales = salesHistory?.length || 0;
-  const totalItemsSold = salesHistory?.reduce((sum: number, sale: any) => sum + sale.quantitySold, 0) || 0;
+  const salesArray = Array.isArray(salesHistory) ? salesHistory : [];
+  const totalSales = salesArray.length || 0;
+  const totalItemsSold = salesArray.reduce((sum: number, sale: any) => sum + (sale.quantitySold || 0), 0);
 
   return (
     <div className="space-y-4">
@@ -1405,7 +1412,7 @@ function SalesHistoryContent({ user }: SalesHistoryContentProps) {
           <CardDescription>Your sales transaction history</CardDescription>
         </CardHeader>
         <CardContent>
-          {!salesHistory || salesHistory.length === 0 ? (
+          {!salesArray || salesArray.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Package className="w-12 h-12 mx-auto mb-4 opacity-50" />
               <p>No sales recorded yet</p>
@@ -1413,7 +1420,7 @@ function SalesHistoryContent({ user }: SalesHistoryContentProps) {
             </div>
           ) : (
             <div className="space-y-3">
-              {salesHistory.map((sale: any, index: number) => (
+              {salesArray.map((sale: any, index: number) => (
                 <div 
                   key={sale.id} 
                   className="flex flex-col md:flex-row md:items-center justify-between p-4 border rounded-lg bg-muted/30"
