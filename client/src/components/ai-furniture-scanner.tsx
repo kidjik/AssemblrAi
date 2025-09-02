@@ -68,6 +68,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const [unitPrice, setUnitPrice] = useState('');
   const [isAddingToInventory, setIsAddingToInventory] = useState(false);
   const [isSelling, setIsSelling] = useState(false);
+  // Current inventory status state
+  const [currentInventory, setCurrentInventory] = useState<any | null>(null);
+  const [isCheckingInventory, setIsCheckingInventory] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -78,6 +81,47 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       onClose();
     }
   }, [user, isOpen, onClose]);
+
+  // Check current inventory status after successful scan
+  const checkCurrentInventory = async (scanResult: ScanResult) => {
+    if (!user || (user.role !== 'business' && user.role !== 'employee')) {
+      return;
+    }
+
+    console.log('🔍 Checking current inventory for scanned item...');
+    setIsCheckingInventory(true);
+    
+    try {
+      const token = localStorage.getItem('authToken');
+      const headers: any = {
+        'Content-Type': 'application/json',
+      };
+
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      // Check current inventory for this item
+      const checkResponse = await fetch(`/api/vils/inventory/check-existing?businessId=${encodeURIComponent(user.id)}&productName=${encodeURIComponent(scanResult.identification.name)}&brand=${encodeURIComponent(scanResult.identification.brand || 'Unknown')}&category=${encodeURIComponent(scanResult.identification.category)}&refresh=${Date.now()}`, {
+        method: 'GET',
+        headers,
+        credentials: 'include',
+      });
+
+      if (checkResponse.ok) {
+        const existingItem = await checkResponse.json();
+        console.log('📦 Current inventory status:', existingItem);
+        setCurrentInventory(existingItem);
+      } else {
+        setCurrentInventory(null);
+      }
+    } catch (error) {
+      console.error('Failed to check inventory:', error);
+      setCurrentInventory(null);
+    } finally {
+      setIsCheckingInventory(false);
+    }
+  };
 
   // Get image hash from scan result 
   const getImageHash = () => {
@@ -731,6 +775,11 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         setScanResult(result);
       }
       console.log('State updated with scan result');
+      
+      // Check current inventory status for business users
+      if (user && (user.role === 'business' || user.role === 'employee')) {
+        await checkCurrentInventory(result);
+      }
     } catch (err) {
       console.error('Product identification error:', err);
       
@@ -867,6 +916,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
     setScanResult(null);
     setError(null);
     setIsCheckingQuality(false);
+    // Reset inventory status
+    setCurrentInventory(null);
+    setIsCheckingInventory(false);
     // Reset file inputs
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (cameraInputRef.current) cameraInputRef.current.value = '';
@@ -1167,6 +1219,82 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Current Inventory Status - Only for Business/Employee Users */}
+              {user && (user.role === 'business' || user.role === 'employee') && (
+                <Card className="border-blue-200 bg-blue-50/40">
+                  <CardContent className="p-4">
+                    {isCheckingInventory ? (
+                      <div className="flex items-center justify-center py-4">
+                        <Loader2 className="h-5 w-5 animate-spin text-blue-600 mr-2" />
+                        <span className="text-sm text-blue-700">Checking your inventory...</span>
+                      </div>
+                    ) : currentInventory ? (
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <h4 className="font-semibold text-blue-900 flex items-center gap-2">
+                            <Package className="h-4 w-4 text-blue-600" />
+                            In Your Inventory
+                          </h4>
+                          <Badge className="bg-green-100 text-green-800 border-green-200">
+                            ✓ Found
+                          </Badge>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                          <div>
+                            <span className="text-blue-600 font-medium">Current Stock:</span>
+                            <div className="text-2xl font-bold text-blue-900">
+                              {currentInventory.quantityOnHand} units
+                            </div>
+                          </div>
+                          <div>
+                            <span className="text-blue-600 font-medium">Your Cost:</span>
+                            <div className="text-xl font-semibold text-blue-900">
+                              ${parseFloat(currentInventory.costPrice || '0').toFixed(2)}
+                            </div>
+                          </div>
+                        </div>
+                        {currentInventory.quantityOnHand <= currentInventory.reorderPoint && (
+                          <div className="flex items-center gap-2 p-2 bg-orange-100 border border-orange-200 rounded-lg">
+                            <AlertCircle className="h-4 w-4 text-orange-600" />
+                            <span className="text-sm text-orange-700 font-medium">
+                              Low stock - Consider reordering
+                            </span>
+                          </div>
+                        )}
+                        {currentInventory.quantityOnHand === 0 && (
+                          <div className="flex items-center gap-2 p-2 bg-red-100 border border-red-200 rounded-lg">
+                            <AlertCircle className="h-4 w-4 text-red-600" />
+                            <span className="text-sm text-red-700 font-medium">
+                              Out of stock - Add inventory to sell
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <h4 className="font-semibold text-gray-700 flex items-center gap-2">
+                            <Package className="h-4 w-4 text-gray-500" />
+                            Inventory Status
+                          </h4>
+                          <Badge variant="secondary" className="bg-gray-100 text-gray-600">
+                            Not Found
+                          </Badge>
+                        </div>
+                        <div className="text-center py-3">
+                          <div className="text-gray-600 text-sm mb-2">
+                            This item is not yet in your inventory
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            Add it below to start tracking stock levels
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Inventory Management Section - Only for Business/Employee Users */}
               {user && (user.role === 'business' || user.role === 'employee') && (
