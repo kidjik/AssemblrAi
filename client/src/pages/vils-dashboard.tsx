@@ -18,26 +18,41 @@ import { EmployeeManagement } from "@/components/employee-management";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
-// AI PC System form schema
-const aiPcSystemSchema = z.object({
+// System form schema (AI PC or Mobile Device)
+const systemSchema = z.object({
   systemName: z.string().min(1, "System name is required"),
   location: z.string().min(1, "Location is required"),
+  systemType: z.enum(['ai_pc', 'mobile_device']).default('mobile_device'),
   status: z.enum(['active', 'inactive', 'maintenance']).default('active'),
   ipAddress: z.string().optional(),
+  deviceInfo: z.object({
+    deviceModel: z.string().optional(),
+    operatingSystem: z.string().optional(),
+    appVersion: z.string().optional(),
+  }).optional(),
 });
 
-type AiPcSystemFormData = z.infer<typeof aiPcSystemSchema>;
+type SystemFormData = z.infer<typeof systemSchema>;
 
 interface AiPcSystem {
   id: number;
   systemName: string;
   businessId: string;
   location: string;
+  systemType: 'ai_pc' | 'mobile_device';
   status: 'active' | 'inactive' | 'maintenance';
   apiKey: string;
   lastHeartbeat: string;
   ipAddress?: string;
   systemSpecs?: any;
+  deviceInfo?: {
+    deviceModel?: string;
+    operatingSystem?: string;
+    appVersion?: string;
+  };
+  isActive: boolean;
+  assignedEmployeeIds: number[];
+  maxConcurrentUsers: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -92,29 +107,31 @@ export default function VilsDashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const systemForm = useForm<AiPcSystemFormData>({
-    resolver: zodResolver(aiPcSystemSchema),
+  const systemForm = useForm<SystemFormData>({
+    resolver: zodResolver(systemSchema),
     defaultValues: {
       systemName: "",
       location: "",
+      systemType: "mobile_device",
       status: "active",
       ipAddress: "",
     },
   });
 
-  const editForm = useForm<AiPcSystemFormData>({
-    resolver: zodResolver(aiPcSystemSchema),
+  const editForm = useForm<SystemFormData>({
+    resolver: zodResolver(systemSchema),
     defaultValues: {
       systemName: "",
       location: "",
+      systemType: "mobile_device",
       status: "active",
       ipAddress: "",
     },
   });
 
-  // Create AI PC system mutation
+  // Create system mutation (AI PC or Mobile Device)
   const createSystemMutation = useMutation({
-    mutationFn: async (data: AiPcSystemFormData) => {
+    mutationFn: async (data: SystemFormData) => {
       return apiRequest('/api/vils/ai-pc-systems', 'POST', { ...data, businessId: user?.id });
     },
     onSuccess: (newSystem) => {
@@ -135,9 +152,9 @@ export default function VilsDashboard() {
     },
   });
 
-  // Update AI PC system mutation
+  // Update system mutation
   const updateSystemMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number, data: AiPcSystemFormData }) => {
+    mutationFn: async ({ id, data }: { id: number, data: SystemFormData }) => {
       return apiRequest(`/api/vils/ai-pc-systems/${id}`, 'PUT', data);
     },
     onSuccess: (updatedSystem) => {
@@ -256,7 +273,8 @@ export default function VilsDashboard() {
     setEditingSystem(system);
     editForm.reset({
       systemName: system.systemName,
-      location: system.location,
+      location: system.location || "",
+      systemType: system.systemType || "mobile_device",
       status: system.status,
       ipAddress: system.ipAddress || "",
     });
@@ -264,7 +282,7 @@ export default function VilsDashboard() {
   };
 
   // Handle edit form submission
-  const handleEditSubmit = (data: AiPcSystemFormData) => {
+  const handleEditSubmit = (data: SystemFormData) => {
     if (editingSystem) {
       updateSystemMutation.mutate({ id: editingSystem.id, data });
     }
@@ -316,7 +334,7 @@ export default function VilsDashboard() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card data-testid="card-systems">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">AI PC Systems</CardTitle>
+            <CardTitle className="text-sm font-medium">Systems</CardTitle>
             <Monitor className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -371,9 +389,9 @@ export default function VilsDashboard() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <div>
-            <CardTitle>AI PC Systems</CardTitle>
+            <CardTitle>Business Systems</CardTitle>
             <CardDescription>
-              Manage systems running AssemblrAI software for mobile communication
+              Mobile devices (small business) and AI PC systems (large inventory) for VILS management
             </CardDescription>
           </div>
           <Button 
@@ -403,6 +421,17 @@ export default function VilsDashboard() {
                       >
                         <h3 className="font-semibold">{system.systemName}</h3>
                         <p className="text-sm text-muted-foreground">{system.location}</p>
+                        <div className="flex items-center gap-1 mt-1">
+                          {system.systemType === 'mobile_device' ? (
+                            <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+                              📱 Mobile
+                            </span>
+                          ) : (
+                            <span className="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">
+                              🖥️ AI PC
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="text-right">
@@ -438,7 +467,7 @@ export default function VilsDashboard() {
         ) : (
           <CardContent>
             <div className="text-center py-8 text-muted-foreground">
-              No AI PC systems registered yet. Add your first system to get started.
+              No systems registered yet. Add your first mobile device or AI PC system to get started.
             </div>
           </CardContent>
         )}
@@ -933,13 +962,45 @@ export default function VilsDashboard() {
       <Dialog open={isCreateSystemDialogOpen} onOpenChange={setIsCreateSystemDialogOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Add AI PC System</DialogTitle>
+            <DialogTitle>Add New System</DialogTitle>
             <DialogDescription>
-              Register a new system to run AssemblrAI software for mobile communication
+              Choose between mobile device (perfect for small startups) or AI PC system (for large inventories)
             </DialogDescription>
           </DialogHeader>
           <Form {...systemForm}>
             <form onSubmit={systemForm.handleSubmit((data) => createSystemMutation.mutate(data))} className="space-y-4">
+              <FormField
+                control={systemForm.control}
+                name="systemType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>System Type</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-system-type">
+                          <SelectValue placeholder="Choose system type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="mobile_device">
+                          📱 Mobile Device (Small Business)
+                        </SelectItem>
+                        <SelectItem value="ai_pc">
+                          🖥️ AI PC System (Large Inventory)
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {field.value === 'mobile_device' 
+                        ? '✨ Perfect for startups and small businesses with <100 items'
+                        : '🏢 Ideal for warehouses and large businesses with 1000+ items'
+                      }
+                    </p>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
               <FormField
                 control={systemForm.control}
                 name="systemName"
@@ -947,7 +1008,7 @@ export default function VilsDashboard() {
                   <FormItem>
                     <FormLabel>System Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Main Warehouse PC" {...field} data-testid="input-system-name" />
+                      <Input placeholder={systemForm.watch('systemType') === 'mobile_device' ? 'e.g., My iPhone 15' : 'e.g., Main Warehouse PC'} {...field} data-testid="input-system-name" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -961,7 +1022,7 @@ export default function VilsDashboard() {
                   <FormItem>
                     <FormLabel>Location</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Warehouse Bay 3" {...field} data-testid="input-location" />
+                      <Input placeholder={systemForm.watch('systemType') === 'mobile_device' ? 'e.g., Home Office or Store' : 'e.g., Warehouse Bay 3'} {...field} data-testid="input-location" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

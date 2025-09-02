@@ -82,6 +82,7 @@ function Router() {
         <Route path="/admin-scan-analytics" component={AdminScanAnalytics} />
         <Route path="/manufacturer" component={ManufacturerPortal} />
         <Route path="/vils" component={VilsDashboard} />
+        <Route path="/vils-dashboard" component={VilsDashboard} />
         <Route path="/super-admin" component={SuperAdminPortal} />
         <Route path="/subscription" component={SubscriptionPlans} />
         <Route path="/reset-password" component={ResetPassword} />

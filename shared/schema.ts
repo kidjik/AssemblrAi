@@ -121,10 +121,12 @@ export const aiPcSystems = pgTable("ai_pc_systems", {
   id: serial("id").primaryKey(),
   systemName: text("system_name").notNull(),
   businessId: varchar("business_id").notNull(), // Links to business/user account
+  systemType: text("system_type").notNull().default("ai_pc"), // ai_pc, mobile_device
   apiKey: varchar("api_key").notNull().unique(), // Secure API key for mobile-PC communication
   isActive: boolean("is_active").default(true),
   lastHeartbeat: timestamp("last_heartbeat").defaultNow(), // Track AI PC connectivity
   systemSpecs: jsonb("system_specs"), // Store AI PC hardware/software info
+  deviceInfo: jsonb("device_info"), // For mobile devices: model, os, app version etc
   location: text("location"), // Physical location (warehouse, store, etc.)
   assignedEmployeeIds: integer("assigned_employee_ids").array().default([]), // Array of employee IDs
   maxConcurrentUsers: integer("max_concurrent_users").default(5),
