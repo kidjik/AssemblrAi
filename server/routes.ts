@@ -122,17 +122,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Hash password
       const hashedPassword = await hashPassword(validatedData.password);
 
-      // Create user
-      const newUser = await storage.createUser({
+      // Determine user role and subscription based on account type
+      const isBusinessAccount = validatedData.accountType === "business";
+      const userRole = isBusinessAccount ? "business" : "user";
+      const subscriptionTier = isBusinessAccount ? (validatedData.subscriptionTier || "tier1-small-business") : "free";
+      const aiScansLimit = isBusinessAccount ? 999999 : 5; // Unlimited for business, 5 for personal
+
+      // Create user with business information if provided
+      const userData: any = {
         email: validatedData.email,
         username: validatedData.username,
         firstName: validatedData.firstName,
         lastName: validatedData.lastName,
         password: hashedPassword,
         authProvider: "local",
-        role: "user",
+        role: userRole,
         isActive: true,
-      });
+        subscriptionTier,
+        aiScansLimit,
+        accountType: validatedData.accountType || "personal",
+        marketingEmailConsent: validatedData.marketingEmailConsent || false,
+        termsAcceptedAt: new Date(),
+      };
+
+      // Add business-specific fields if this is a business account
+      if (isBusinessAccount && validatedData.companyName) {
+        userData.companyName = validatedData.companyName;
+        userData.businessType = validatedData.businessType;
+        userData.industryType = validatedData.industryType;
+        userData.employeeCount = validatedData.employeeCount;
+        userData.phoneNumber = validatedData.phoneNumber;
+        userData.website = validatedData.website || null;
+        
+        // Add address information if provided
+        if (validatedData.address) {
+          userData.addressStreet = validatedData.address.street;
+          userData.addressCity = validatedData.address.city;
+          userData.addressState = validatedData.address.state;
+          userData.addressZipCode = validatedData.address.zipCode;
+          userData.addressCountry = validatedData.address.country;
+        }
+      }
+
+      const newUser = await storage.createUser(userData);
 
       // Generate JWT token
       const token = generateToken({
@@ -143,17 +175,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
         authProvider: newUser.authProvider,
       });
 
-      console.log('User registered successfully:', { id: newUser.id, email: newUser.email });
+      console.log('User registered successfully:', { 
+        id: newUser.id, 
+        email: newUser.email, 
+        accountType: newUser.accountType,
+        role: newUser.role,
+        subscriptionTier: newUser.subscriptionTier 
+      });
+      
+      // Prepare response with business information if applicable
+      const userResponse: any = {
+        id: newUser.id,
+        email: newUser.email,
+        username: newUser.username,
+        firstName: newUser.firstName,
+        lastName: newUser.lastName,
+        role: newUser.role,
+        authProvider: newUser.authProvider,
+        accountType: newUser.accountType,
+        subscriptionTier: newUser.subscriptionTier,
+        aiScansLimit: newUser.aiScansLimit,
+        aiScansUsed: newUser.aiScansUsed || 0,
+      };
+
+      // Include business information in response if it's a business account
+      if (isBusinessAccount) {
+        userResponse.companyName = newUser.companyName;
+        userResponse.businessType = newUser.businessType;
+        userResponse.industryType = newUser.industryType;
+        userResponse.employeeCount = newUser.employeeCount;
+        userResponse.phoneNumber = newUser.phoneNumber;
+        userResponse.website = newUser.website;
+      }
+
       res.json({ 
-        user: {
-          id: newUser.id,
-          email: newUser.email,
-          username: newUser.username,
-          firstName: newUser.firstName,
-          lastName: newUser.lastName,
-          role: newUser.role,
-          authProvider: newUser.authProvider,
-        },
+        user: userResponse,
         token 
       });
     } catch (error) {
