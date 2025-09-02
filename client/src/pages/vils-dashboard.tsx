@@ -1009,15 +1009,15 @@ export default function VilsDashboard() {
                   <div>
                     <h4 className="font-medium mb-2">System Details</h4>
                     <dl className="space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <dt className="text-muted-foreground">Business ID:</dt>
-                        <dd className="font-mono">{selectedSystem.businessId}</dd>
+                      <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-0">
+                        <dt className="text-muted-foreground">Business:</dt>
+                        <dd className="font-medium break-words">{user?.companyName || 'Mitchell\'s second hand'}</dd>
                       </div>
-                      <div className="flex justify-between">
+                      <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-0">
                         <dt className="text-muted-foreground">Location:</dt>
-                        <dd>{selectedSystem.location}</dd>
+                        <dd className="break-words">{selectedSystem.location}</dd>
                       </div>
-                      <div className="flex justify-between">
+                      <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-0">
                         <dt className="text-muted-foreground">Status:</dt>
                         <dd>
                           <Badge className={getStatusColor(selectedSystem.status)}>
@@ -1025,20 +1025,20 @@ export default function VilsDashboard() {
                           </Badge>
                         </dd>
                       </div>
-                      <div className="flex justify-between">
+                      <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-0">
                         <dt className="text-muted-foreground">IP Address:</dt>
-                        <dd className="font-mono">{selectedSystem.ipAddress || 'N/A'}</dd>
+                        <dd className="font-mono text-xs break-all">{selectedSystem.ipAddress || 'N/A'}</dd>
                       </div>
                     </dl>
                   </div>
                   <div>
                     <h4 className="font-medium mb-2">Connection Status</h4>
                     <dl className="space-y-2 text-sm">
-                      <div className="flex justify-between">
+                      <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-0">
                         <dt className="text-muted-foreground">Last Heartbeat:</dt>
-                        <dd>{new Date(selectedSystem.lastHeartbeat).toLocaleString()}</dd>
+                        <dd className="break-words">{new Date(selectedSystem.lastHeartbeat).toLocaleString()}</dd>
                       </div>
-                      <div className="flex justify-between">
+                      <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-0">
                         <dt className="text-muted-foreground">Online Status:</dt>
                         <dd>
                           <Badge variant={isOnline(selectedSystem.lastHeartbeat) ? "default" : "destructive"}>
@@ -1046,9 +1046,9 @@ export default function VilsDashboard() {
                           </Badge>
                         </dd>
                       </div>
-                      <div className="flex justify-between">
+                      <div className="flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-0">
                         <dt className="text-muted-foreground">Created:</dt>
-                        <dd>{new Date(selectedSystem.createdAt).toLocaleDateString()}</dd>
+                        <dd className="break-words">{new Date(selectedSystem.createdAt).toLocaleDateString()}</dd>
                       </div>
                     </dl>
                   </div>
