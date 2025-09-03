@@ -2626,11 +2626,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const currentUser = req.user as any;
       
-      // Validate request body
-      const validatedData = insertDiscountCodeSchema.parse({
+      // Transform and validate request body
+      const requestData = {
         ...req.body,
-        createdBy: currentUser.id
-      });
+        createdBy: currentUser.id,
+        validFrom: req.body.validFrom ? new Date(req.body.validFrom) : new Date(),
+        validUntil: req.body.validUntil ? new Date(req.body.validUntil) : null,
+      };
+      
+      const validatedData = insertDiscountCodeSchema.parse(requestData);
 
       const discountCode = await storage.createDiscountCode(validatedData);
       res.status(201).json(discountCode);
