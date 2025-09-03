@@ -1,7 +1,7 @@
 import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, aiPcSystems, employees, localInventory, vilsScanRequests, productSourcingRules, supplyOrders, salesHistory, discountCodes, discountCodeUsage, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken, type AiPcSystem, type InsertAiPcSystem, type Employee, type InsertEmployee, type LocalInventory, type InsertLocalInventory, type VilsScanRequest, type InsertVilsScanRequest, type DiscountCode, type InsertDiscountCode, type DiscountCodeUsage, type InsertDiscountCodeUsage, type SalesHistory, type InsertSalesHistory, type ProductSourcingRule, type InsertProductSourcingRule, type SupplyOrder, type InsertSupplyOrder } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
-import { eq, desc, and, sql, isNotNull } from "drizzle-orm";
+import { eq, desc, and, sql, isNotNull, or } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -1144,6 +1144,40 @@ export class DatabaseStorage implements IStorage {
     return feedback;
   }
 
+  // Get recent user corrections for a specific user (for applying to similar scans)
+  async getRecentUserCorrections(userId: string, limit: number = 5) {
+    console.log(`📝 Fetching recent corrections for user: ${userId}`);
+    
+    const corrections = await db
+      .select({
+        aiPredictedName: identificationFeedback.aiPredictedName,
+        aiPredictedBrand: identificationFeedback.aiPredictedBrand,
+        userCorrectedName: identificationFeedback.userCorrectedName,
+        userCorrectedBrand: identificationFeedback.userCorrectedBrand,
+        userCorrectedCategory: identificationFeedback.userCorrectedCategory,
+        userSubmittedTags: identificationFeedback.userSubmittedTags,
+        feedbackTimestamp: identificationFeedback.feedbackTimestamp,
+        id: identificationFeedback.id
+      })
+      .from(identificationFeedback)
+      .where(
+        and(
+          eq(identificationFeedback.userId, userId),
+          eq(identificationFeedback.userConfirmation, 'REJECTED'),
+          or(
+            isNotNull(identificationFeedback.userCorrectedBrand),
+            isNotNull(identificationFeedback.userCorrectedName),
+            isNotNull(identificationFeedback.userCorrectedCategory)
+          )
+        )
+      )
+      .orderBy(desc(identificationFeedback.feedbackTimestamp))
+      .limit(limit);
+    
+    console.log(`📝 Found ${corrections.length} recent corrections for user ${userId}`);
+    return corrections;
+  }
+
   async getIdentificationFeedback(options: {
     page: number;
     limit: number;
@@ -1880,19 +1914,20 @@ export class DatabaseStorage implements IStorage {
 
   async getQualityFlags(options?: { pending?: boolean; limit?: number }): Promise<ScanQualityFlag[]> {
     try {
-      let query = db.select().from(scanQualityFlags);
+      let baseQuery = db.select().from(scanQualityFlags);
       
       if (options?.pending) {
-        query = query.where(eq(scanQualityFlags.reviewStatus, 'pending'));
+        baseQuery = baseQuery.where(eq(scanQualityFlags.reviewStatus, 'pending'));
       }
       
-      query = query.orderBy(desc(scanQualityFlags.id));
+      baseQuery = baseQuery.orderBy(desc(scanQualityFlags.id));
       
       if (options?.limit) {
-        query = query.limit(options.limit);
+        baseQuery = baseQuery.limit(options.limit);
       }
       
-      return await query;
+      const results = await baseQuery;
+      return results;
     } catch (error) {
       console.error("Database error in getQualityFlags:", error);
       throw error;
@@ -2593,7 +2628,7 @@ export class DatabaseStorage implements IStorage {
     }
 
     // Check usage limits
-    if (discountCode.maxUses && discountCode.currentUses >= discountCode.maxUses) {
+    if (discountCode.maxUses && (discountCode.currentUses ?? 0) >= discountCode.maxUses) {
       return { valid: false, error: "Discount code has reached its usage limit" };
     }
 
