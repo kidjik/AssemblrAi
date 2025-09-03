@@ -167,11 +167,20 @@ function DiscountCodeManager() {
       return;
     }
 
-    createCodeMutation.mutate({
-      ...newDiscountCode,
-      validFrom: new Date().toISOString(),
-      validUntil: new Date(newDiscountCode.validUntil + "T23:59:59").toISOString(),
-    });
+    // Transform frontend data to match backend schema
+    const codeData = {
+      code: newDiscountCode.code,
+      name: newDiscountCode.code, // Use code as name for now
+      description: `${newDiscountCode.discountType} discount code`,
+      type: newDiscountCode.discountType,
+      value: newDiscountCode.discountValue.toString(),
+      trialDays: newDiscountCode.discountType === 'free_trial' ? newDiscountCode.discountValue : null,
+      maxUses: newDiscountCode.maxUsageCount,
+      validFrom: new Date(),
+      validUntil: new Date(newDiscountCode.validUntil + "T23:59:59"),
+    };
+
+    createCodeMutation.mutate(codeData);
   };
 
   return (
