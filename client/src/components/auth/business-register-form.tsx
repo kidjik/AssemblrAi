@@ -529,17 +529,78 @@ export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessReg
       </div>
 
       <div className="space-y-4">
-        <div className="border rounded-lg p-4 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950 dark:to-blue-950 border-purple-200 dark:border-purple-800">
+        {/* Tier 1 Lite Business Plan */}
+        <div className="border rounded-lg p-4 bg-gradient-to-br from-blue-50 to-green-50 dark:from-blue-950 dark:to-green-950 border-blue-200 dark:border-blue-800">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Star className="h-5 w-5 text-purple-600" />
-              <h4 className="font-semibold text-purple-900 dark:text-purple-100">Tier 1 - Small Business</h4>
-              <Badge className="bg-gradient-to-r from-purple-500 to-blue-500 text-white">
-                Recommended
+              <Star className="h-5 w-5 text-blue-600" />
+              <h4 className="font-semibold text-blue-900 dark:text-blue-100">Tier 1 Lite Business</h4>
+              <Badge className="bg-gradient-to-r from-blue-500 to-green-500 text-white">
+                Most Popular
               </Badge>
             </div>
             <div className="text-right">
-              <div className="text-2xl font-bold text-purple-900 dark:text-purple-100">$39.99</div>
+              <div className="text-2xl font-bold text-blue-900 dark:text-blue-100">$10.99</div>
+              <div className="text-sm text-blue-600 dark:text-blue-300">/month</div>
+            </div>
+          </div>
+          <ul className="space-y-2 text-sm">
+            <li className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <span>Up to 5 employees with unlimited scans</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <span>Up to 100 inventory items in VILS</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <span>Full VILS inventory management</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <span>NFC payment processing</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <span>Sales tracking & analytics</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <span>Business dashboard</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <span>Email support</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+              <span>QR code generation</span>
+            </li>
+          </ul>
+          <Button
+            type="button"
+            className="w-full mt-4 bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
+            onClick={() => setFormData(prev => ({ ...prev, subscriptionTier: 'business-lite' }))}
+            variant={formData.subscriptionTier === 'business-lite' ? 'default' : 'outline'}
+            data-testid="button-select-business-lite"
+          >
+            {formData.subscriptionTier === 'business-lite' ? 'Selected' : 'Select This Plan'}
+          </Button>
+        </div>
+
+        {/* Tier 1 Small Business Plan */}
+        <div className="border rounded-lg p-4 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950 dark:to-blue-950 border-purple-200 dark:border-purple-800">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Crown className="h-5 w-5 text-purple-600" />
+              <h4 className="font-semibold text-purple-900 dark:text-purple-100">Tier 1 - Small Business</h4>
+              <Badge className="bg-gradient-to-r from-purple-500 to-blue-500 text-white">
+                Advanced
+              </Badge>
+            </div>
+            <div className="text-right">
+              <div className="text-2xl font-bold text-purple-900 dark:text-purple-100">$19.99</div>
               <div className="text-sm text-purple-600 dark:text-purple-300">/month</div>
             </div>
           </div>
@@ -572,11 +633,11 @@ export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessReg
           <Button
             type="button"
             className="w-full mt-4 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
-            onClick={() => setFormData(prev => ({ ...prev, subscriptionTier: 'tier1-small-business' }))}
-            variant={formData.subscriptionTier === 'tier1-small-business' ? 'default' : 'outline'}
-            data-testid="button-select-tier1"
+            onClick={() => setFormData(prev => ({ ...prev, subscriptionTier: 'business-tier1' }))}
+            variant={formData.subscriptionTier === 'business-tier1' ? 'default' : 'outline'}
+            data-testid="button-select-business-tier1"
           >
-            {formData.subscriptionTier === 'tier1-small-business' ? 'Selected' : 'Select This Plan'}
+            {formData.subscriptionTier === 'business-tier1' ? 'Selected' : 'Select This Plan'}
           </Button>
         </div>
       </div>
