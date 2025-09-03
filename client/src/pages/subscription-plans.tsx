@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useMedianBridge } from '@/hooks/useMedianBridge';
 import { MedianPaymentButton } from '@/components/MedianPaymentButton';
@@ -6,6 +6,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Check, Star, Crown, User, CheckCircle, ArrowLeft } from 'lucide-react';
+import { Elements } from '@stripe/react-stripe-js';
+import { loadStripe } from '@stripe/stripe-js';
+import { StripeSubscriptionForm } from '@/components/stripe-subscription-form';
+import { apiRequest } from '@/lib/queryClient';
+
+// Initialize Stripe
+const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
 interface SubscriptionPlan {
   id: string;
@@ -112,10 +119,47 @@ export default function SubscriptionPlans() {
   const { user } = useAuth();
   const { isMedianApp, deviceInfo } = useMedianBridge();
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
+  const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [isCreatingSubscription, setIsCreatingSubscription] = useState(false);
 
   const handlePurchaseSuccess = (purchaseData: any) => {
     console.log('Subscription activated:', purchaseData);
     // Redirect to success page or refresh user data
+  };
+
+  const handleStripeSubscribe = async (plan: SubscriptionPlan) => {
+    if (!user) return;
+
+    setSelectedPlan(plan);
+    setIsCreatingSubscription(true);
+
+    try {
+      const response = await apiRequest('POST', '/api/get-or-create-subscription', {
+        planId: plan.id,
+        billing: billingCycle
+      });
+      
+      const data = await response.json();
+      setClientSecret(data.clientSecret);
+    } catch (error) {
+      console.error('Failed to create subscription:', error);
+      setSelectedPlan(null);
+    } finally {
+      setIsCreatingSubscription(false);
+    }
+  };
+
+  const handleSubscriptionSuccess = () => {
+    setSelectedPlan(null);
+    setClientSecret(null);
+    // Refresh user data or redirect to success page
+    window.location.reload();
+  };
+
+  const handleBackToPlans = () => {
+    setSelectedPlan(null);
+    setClientSecret(null);
   };
 
   // Business roles get access to business plans
@@ -123,6 +167,39 @@ export default function SubscriptionPlans() {
   
   // Choose which plans to show based on user role
   const plansToShow = isBusinessRole ? businessPlans : plans;
+
+  // Show Stripe checkout form if we have a selected plan and client secret
+  if (selectedPlan && clientSecret && stripePromise) {
+    return (
+      <div className="min-h-screen bg-app-light pb-20">
+        {/* Header */}
+        <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+          <div className="max-w-md mx-auto px-4 py-3 flex items-center">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={handleBackToPlans}
+              className="mr-3"
+              data-testid="button-back-to-plans"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <h1 className="text-lg font-semibold text-gray-900">Complete Subscription</h1>
+          </div>
+        </div>
+
+        <div className="max-w-md mx-auto px-4 py-6">
+          <Elements stripe={stripePromise} options={{ clientSecret }}>
+            <StripeSubscriptionForm
+              plan={selectedPlan}
+              isYearly={billingCycle === 'yearly'}
+              onSuccess={handleSubscriptionSuccess}
+            />
+          </Elements>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-app-light pb-20">
@@ -256,14 +333,25 @@ export default function SubscriptionPlans() {
                   ))}
                 </ul>
 
-                <MedianPaymentButton
-                  productId={billingCycle === 'monthly' ? plan.monthlyProductId : plan.yearlyProductId}
-                  title={`Get ${plan.name} ${billingCycle === 'monthly' ? 'Monthly' : 'Yearly'}`}
-                  price={billingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice}
-                  description={plan.scans}
-                  onPurchaseSuccess={handlePurchaseSuccess}
-                  className="w-full"
-                />
+                {plan.business ? (
+                  <Button
+                    onClick={() => handleStripeSubscribe(plan)}
+                    disabled={isCreatingSubscription}
+                    className="w-full"
+                    data-testid={`button-subscribe-${plan.id}`}
+                  >
+                    {isCreatingSubscription ? 'Setting up...' : `Subscribe to ${plan.name}`}
+                  </Button>
+                ) : (
+                  <MedianPaymentButton
+                    productId={billingCycle === 'monthly' ? plan.monthlyProductId : plan.yearlyProductId}
+                    title={`Get ${plan.name} ${billingCycle === 'monthly' ? 'Monthly' : 'Yearly'}`}
+                    price={billingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice}
+                    description={plan.scans}
+                    onPurchaseSuccess={handlePurchaseSuccess}
+                    className="w-full"
+                  />
+                )}
               </CardContent>
             </Card>
           ))}
