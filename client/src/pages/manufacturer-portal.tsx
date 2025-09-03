@@ -276,11 +276,27 @@ export default function BusinessPortal() {
         </Alert>
 
         <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="upload">Upload Videos</TabsTrigger>
-            <TabsTrigger value="manage">Manage Products</TabsTrigger>
-            <TabsTrigger value="qr-codes">QR Codes</TabsTrigger>
-            <TabsTrigger value="payments">NFC Payments</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-1">
+            <TabsTrigger value="upload" className="text-xs sm:text-sm px-1 sm:px-3">
+              <Upload className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+              <span className="hidden sm:inline">Upload</span>
+              <span className="sm:hidden">Upload</span>
+            </TabsTrigger>
+            <TabsTrigger value="manage" className="text-xs sm:text-sm px-1 sm:px-3">
+              <Building2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+              <span className="hidden sm:inline">Products</span>
+              <span className="sm:hidden">Products</span>
+            </TabsTrigger>
+            <TabsTrigger value="qr-codes" className="text-xs sm:text-sm px-1 sm:px-3">
+              <QrCode className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+              <span className="hidden sm:inline">QR Codes</span>
+              <span className="sm:hidden">QR</span>
+            </TabsTrigger>
+            <TabsTrigger value="payments" className="text-xs sm:text-sm px-1 sm:px-3">
+              <CreditCard className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+              <span className="hidden sm:inline">Payments</span>
+              <span className="sm:hidden">Pay</span>
+            </TabsTrigger>
           </TabsList>
 
           {/* Upload Tab */}
