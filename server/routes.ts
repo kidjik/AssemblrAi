@@ -715,22 +715,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         quantityOnHand: newQuantity
       });
 
-      // Record the cash sale transaction
+      // Record the cash sale transaction to database
       const saleRecord = {
-        userId: user.id,
-        sku: sku,
-        itemName: itemName,
+        businessId: user.id,
+        inventoryItemId: inventoryItem.id,
+        productName: itemName,
         brand: brand || '',
         quantity: quantity,
-        unitPrice: unitPrice,
-        totalAmount: totalAmount,
+        unitPrice: unitPrice.toString(),
+        totalAmount: totalAmount.toString(),
         paymentMethod: 'cash',
         transactionId: `CASH_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-        timestamp: new Date().toISOString(),
-        status: 'completed'
+        status: 'completed',
+        customerId: null
       };
 
-      console.log(`✅ Cash sale recorded:`, saleRecord);
+      // Save to database
+      const savedSale = await storage.createSalesRecord(saleRecord);
+
+      console.log(`✅ Cash sale saved to database:`, savedSale);
       console.log(`📦 Inventory updated: ${sku} quantity ${inventoryItem.quantityOnHand} → ${newQuantity}`);
 
       res.json({
