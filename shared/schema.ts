@@ -65,6 +65,9 @@ export const users = pgTable("users", {
   stripePublicKey: text("stripe_public_key"), // Business owner's Stripe publishable key
   stripeSecretKey: text("stripe_secret_key"), // Business owner's Stripe secret key (encrypted)
   stripeAccountConnected: boolean("stripe_account_connected").default(false), // Has business set up payments
+  // AssemblrAI subscription management (different from business payment processing)
+  stripeCustomerId: text("stripe_customer_id"), // Customer ID for AssemblrAI subscriptions
+  stripeSubscriptionId: text("stripe_subscription_id"), // Active subscription ID
   // Marketing and terms
   marketingEmailConsent: boolean("marketing_email_consent").default(false),
   termsAcceptedAt: timestamp("terms_accepted_at"), // When user accepted terms

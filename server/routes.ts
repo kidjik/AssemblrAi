@@ -41,6 +41,15 @@ import { db } from './db';
 import { eq } from 'drizzle-orm';
 import { scanHistory } from '@shared/schema';
 import QRCode from 'qrcode';
+import Stripe from "stripe";
+
+// Initialize Stripe
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2024-09-30.acacia",
+});
 
 // Create cache service instance  
 const imageCache = new ImageCacheService();
@@ -4066,7 +4075,156 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ===== STRIPE SUBSCRIPTION ROUTES =====
+  
+  // Create payment intent for one-time payments
+  app.post("/api/create-payment-intent", async (req, res) => {
+    try {
+      const { amount } = req.body;
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount * 100), // Convert to cents
+        currency: "usd",
+      });
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error: any) {
+      res
+        .status(500)
+        .json({ message: "Error creating payment intent: " + error.message });
+    }
+  });
 
+  // Get or create subscription for business plans
+  app.post('/api/get-or-create-subscription', async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.sendStatus(401);
+    }
+
+    let user = req.user;
+
+    // Check if user already has a subscription
+    if (user.stripeSubscriptionId) {
+      try {
+        const subscription = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
+        
+        if (subscription.latest_invoice && typeof subscription.latest_invoice === 'object') {
+          const invoice = subscription.latest_invoice;
+          if (invoice.payment_intent && typeof invoice.payment_intent === 'object') {
+            const paymentIntent = invoice.payment_intent;
+            res.json({
+              subscriptionId: subscription.id,
+              clientSecret: paymentIntent.client_secret,
+            });
+            return;
+          }
+        }
+      } catch (error) {
+        console.error('Error retrieving existing subscription:', error);
+        // Continue to create new subscription
+      }
+    }
+    
+    if (!user.email) {
+      return res.status(400).json({ error: { message: 'No user email on file' } });
+    }
+
+    try {
+      let customer;
+      
+      // Check if user already has a Stripe customer ID
+      if (user.stripeCustomerId) {
+        try {
+          customer = await stripe.customers.retrieve(user.stripeCustomerId);
+        } catch (error) {
+          console.error('Error retrieving existing customer:', error);
+          // Create new customer if existing one not found
+          customer = null;
+        }
+      }
+      
+      if (!customer) {
+        customer = await stripe.customers.create({
+          email: user.email,
+          name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username,
+        });
+
+        // Update user with customer ID
+        user = await storage.updateStripeCustomerId(user.id, customer.id) || user;
+      }
+
+      // For business tier subscription - you'll need to create this price in Stripe Dashboard
+      // Price for $10.99/month business plan
+      const subscription = await stripe.subscriptions.create({
+        customer: customer.id,
+        items: [{
+          // You'll need to create this price in Stripe Dashboard and set as environment variable
+          // For now using a placeholder - replace with your actual price ID
+          price: 'price_business_lite_monthly', // This needs to be created in Stripe
+        }],
+        payment_behavior: 'default_incomplete',
+        payment_settings: {
+          save_default_payment_method: 'on_subscription',
+        },
+        expand: ['latest_invoice.payment_intent'],
+      });
+
+      // Update user with subscription info
+      await storage.updateUserStripeInfo(user.id, customer.id, subscription.id);
+  
+      const invoice = subscription.latest_invoice;
+      if (invoice && typeof invoice === 'object' && invoice.payment_intent) {
+        const paymentIntent = invoice.payment_intent;
+        if (typeof paymentIntent === 'object') {
+          res.json({
+            subscriptionId: subscription.id,
+            clientSecret: paymentIntent.client_secret,
+          });
+        } else {
+          res.status(500).json({ error: { message: 'Invalid payment intent structure' } });
+        }
+      } else {
+        res.status(500).json({ error: { message: 'Invalid subscription invoice structure' } });
+      }
+    } catch (error: any) {
+      console.error('Subscription creation error:', error);
+      return res.status(400).json({ error: { message: error.message } });
+    }
+  });
+
+  // Webhook to handle subscription status changes
+  app.post('/api/webhooks/stripe', express.raw({type: 'application/json'}), (req, res) => {
+    const sig = req.headers['stripe-signature'];
+    let event;
+
+    try {
+      // You'll need to set STRIPE_WEBHOOK_SECRET in your environment
+      event = stripe.webhooks.constructEvent(req.body, sig!, process.env.STRIPE_WEBHOOK_SECRET!);
+    } catch (err: any) {
+      console.log(`Webhook signature verification failed.`, err.message);
+      return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+
+    // Handle the event
+    switch (event.type) {
+      case 'customer.subscription.updated':
+      case 'customer.subscription.deleted':
+        const subscription = event.data.object;
+        // Update user subscription status in database
+        console.log('Subscription updated:', subscription.id);
+        break;
+      case 'invoice.payment_succeeded':
+        const invoice = event.data.object;
+        console.log('Payment succeeded:', invoice.id);
+        break;
+      case 'invoice.payment_failed':
+        const failedInvoice = event.data.object;
+        console.log('Payment failed:', failedInvoice.id);
+        break;
+      default:
+        console.log(`Unhandled event type ${event.type}`);
+    }
+
+    res.json({received: true});
+  });
 
   return httpServer;
 }
