@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useMedianBridge } from '@/hooks/useMedianBridge';
 import { CreditCard, Loader2 } from 'lucide-react';
+import { useLocation } from 'wouter';
 
 interface MedianPaymentButtonProps {
   productId: string;
@@ -52,14 +53,23 @@ export function MedianPaymentButton({
         });
         
       } else {
-        // Web browser - redirect to Stripe or show upgrade message
-        toast({
-          title: "Upgrade Available",
-          description: "Please visit our website to manage your subscription.",
-        });
+        // Web browser - handle business plans and regular plans differently
+        const isBusinessPlan = productId.includes('business');
         
-        // In a real implementation, you'd redirect to Stripe checkout
-        console.log('Redirect to web payment for:', productId);
+        if (isBusinessPlan) {
+          // Redirect to business registration with plan pre-selected
+          const planType = productId.includes('business_lite') ? 'business-lite' : 'business-tier1';
+          window.location.href = `/register?plan=${planType}`;
+        } else {
+          // Regular plan - show upgrade message
+          toast({
+            title: "Upgrade Available",
+            description: "Please visit our website to manage your subscription.",
+          });
+          
+          // In a real implementation, you'd redirect to Stripe checkout
+          console.log('Redirect to web payment for:', productId);
+        }
       }
     } catch (error) {
       console.error('Purchase error:', error);
