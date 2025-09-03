@@ -226,7 +226,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
           </div>
         )}
 
-        {/* Tab Navigation */}
+        {/* Tab Navigation - Always show NFC Payments for business users */}
         <div className="flex space-x-1 bg-gray-100 p-1 rounded-md mb-2 sm:mb-4 flex-shrink-0">
           <Button
             variant={activeTab === "upload" ? "default" : "ghost"}
@@ -236,7 +236,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
           >
             <Upload className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
             <span className="hidden sm:inline">{t('business.shareVideo')}</span>
-            <span className="sm:hidden">{t('business.upload')}</span>
+            <span className="sm:hidden">Upload</span>
           </Button>
           <Button
             variant={activeTab === "browse" ? "default" : "ghost"}
@@ -246,7 +246,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
           >
             <Store className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
             <span className="hidden sm:inline">{t('retailer.browseRetailers')}</span>
-            <span className="sm:hidden">{t('business.browse')}</span>
+            <span className="sm:hidden">Browse</span>
           </Button>
           <Button
             variant={activeTab === "payments" ? "default" : "ghost"}
@@ -256,7 +256,7 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
           >
             <CreditCard className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
             <span className="hidden sm:inline">NFC Payments</span>
-            <span className="sm:hidden">Pay</span>
+            <span className="sm:hidden">NFC</span>
           </Button>
         </div>
 
