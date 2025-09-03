@@ -138,7 +138,7 @@ export default function SubscriptionPlans() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
-  const [isCreatingSubscription, setIsCreatingSubscription] = useState(false);
+  const [creatingPlanId, setCreatingPlanId] = useState<string | null>(null);
 
   const handlePurchaseSuccess = (purchaseData: any) => {
     console.log('Subscription activated:', purchaseData);
@@ -166,7 +166,7 @@ export default function SubscriptionPlans() {
     }
 
     setSelectedPlan(plan);
-    setIsCreatingSubscription(true);
+    setCreatingPlanId(plan.id);
 
     try {
       const response = await apiRequest('/api/get-or-create-subscription', 'POST', {
@@ -179,7 +179,7 @@ export default function SubscriptionPlans() {
       console.error('Failed to create subscription:', error);
       setSelectedPlan(null);
     } finally {
-      setIsCreatingSubscription(false);
+      setCreatingPlanId(null);
     }
   };
 
@@ -368,11 +368,11 @@ export default function SubscriptionPlans() {
 
                 <Button
                   onClick={() => handleStripeSubscribe(plan)}
-                  disabled={isCreatingSubscription}
+                  disabled={creatingPlanId === plan.id}
                   className="w-full"
                   data-testid={`button-subscribe-${plan.id}`}
                 >
-                  {isCreatingSubscription ? 'Setting up...' : `Subscribe to ${plan.name}`}
+                  {creatingPlanId === plan.id ? 'Setting up...' : `Subscribe to ${plan.name}`}
                 </Button>
               </CardContent>
             </Card>
