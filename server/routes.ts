@@ -46,7 +46,7 @@ import QRCode from 'qrcode';
 const imageCache = new ImageCacheService();
 
 import { VideoStorageService } from './objectStorage';
-import { sendPasswordResetEmail, sendEmployeeInvitationEmail } from './google-email.js';
+import { sendPasswordResetEmail, sendEmployeeInvitationEmail } from './email.js';
 
 // Generate secure temporary password
 function generateTemporaryPassword(): string {
