@@ -86,7 +86,7 @@ export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessReg
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (currentStep < 4) {
+    if (currentStep < getTotalSteps()) {
       setCurrentStep(currentStep + 1);
     } else {
       registerMutation.mutate(formData);
@@ -710,7 +710,9 @@ export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessReg
       case 1: return renderStep1();
       case 2: return renderStep2();
       case 3: return renderStep3();
-      case 4: return renderStep4();
+      case 4: 
+        // Only show step 4 for business accounts
+        return formData.accountType === "business" ? renderStep4() : null;
       default: return null;
     }
   };
@@ -763,7 +765,8 @@ export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessReg
             )}
 
             <Button
-              type="submit"
+              type={currentStep === getTotalSteps() ? "submit" : "button"}
+              onClick={currentStep < getTotalSteps() ? () => setCurrentStep(currentStep + 1) : undefined}
               disabled={!validateCurrentStep() || registerMutation.isPending}
               data-testid="button-continue"
             >
