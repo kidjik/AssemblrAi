@@ -165,11 +165,28 @@ export default function Home() {
       setSelectedProduct(null);
       setCurrentView("home");
 
-      // Force a hard logout by clearing session and redirecting
-      window.location.href = "/api/logout";
+      // Check authentication type and logout accordingly
+      const authToken = localStorage.getItem("authToken");
+      const userData = localStorage.getItem("user");
+      
+      if (authToken) {
+        // JWT authentication - clear local storage
+        console.log("Logging out JWT user");
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("user");
+        
+        // Redirect to home to refresh the auth state
+        window.location.href = "/";
+      } else {
+        // Replit auth or session auth - use logout endpoint
+        console.log("Logging out Replit/session user");
+        window.location.href = "/api/logout";
+      }
     } catch (error) {
       console.error("Logout failed:", error);
-      // Fallback: redirect to home
+      // Fallback: clear everything and redirect to home
+      localStorage.removeItem("authToken");
+      localStorage.removeItem("user");
       window.location.href = "/";
     }
   };
