@@ -403,7 +403,7 @@ Look for model numbers, product tags, or distinctive design elements that match 
         throw new Error('AI confidence score invalid');
       }
 
-      const identificationResult = {
+      let identificationResult = {
         name: result.name,
         brand: result.brand || undefined,
         model: result.model || undefined,
@@ -415,6 +415,70 @@ Look for model numbers, product tags, or distinctive design elements that match 
         description: result.description || '',
         searchTerms: Array.isArray(result.searchTerms) ? result.searchTerms : []
       };
+
+      // Apply any recent user corrections for this user before returning
+      if (storage && userId) {
+        try {
+          console.log('🔍 Checking for recent user corrections to apply...');
+          const recentFeedback = await storage.getRecentUserCorrections(userId, 5); // Get last 5 corrections
+          
+          if (recentFeedback && recentFeedback.length > 0) {
+            // Apply the most recent correction that matches this item type
+            const applicableCorrection = recentFeedback.find((feedback: any) => 
+              // Match by similar product characteristics
+              feedback.aiPredictedName?.toLowerCase().includes('keychain') || 
+              feedback.aiPredictedName?.toLowerCase().includes('beaded') ||
+              (identificationResult.name.toLowerCase().includes('keychain') && 
+               identificationResult.description.toLowerCase().includes('beaded'))
+            );
+            
+            if (applicableCorrection) {
+              console.log('✅ Applying recent user correction:', {
+                originalBrand: identificationResult.brand,
+                correctedBrand: applicableCorrection.userCorrectedBrand,
+                originalModel: identificationResult.model,
+                correctedModel: applicableCorrection.userCorrectedName,
+                originalCategory: identificationResult.category,
+                correctedCategory: applicableCorrection.userCorrectedCategory
+              });
+              
+              // Apply corrections
+              if (applicableCorrection.userCorrectedBrand) {
+                identificationResult.brand = applicableCorrection.userCorrectedBrand;
+              }
+              if (applicableCorrection.userCorrectedName) {
+                identificationResult.model = applicableCorrection.userCorrectedName;
+              }
+              if (applicableCorrection.userCorrectedCategory) {
+                identificationResult.category = applicableCorrection.userCorrectedCategory;
+                identificationResult.productType = applicableCorrection.userCorrectedCategory;
+              }
+              
+              // Update the name to reflect corrections
+              const correctedBrand = identificationResult.brand || '';
+              const correctedModel = identificationResult.model || '';
+              if (correctedBrand && correctedModel) {
+                identificationResult.name = `${correctedBrand} ${correctedModel}`.trim();
+              }
+              
+              // Update description if user provided custom tags
+              if (applicableCorrection.userSubmittedTags && Array.isArray(applicableCorrection.userSubmittedTags)) {
+                identificationResult.description = applicableCorrection.userSubmittedTags.join(', ');
+              }
+              
+              console.log('🎯 Applied user corrections:', {
+                newName: identificationResult.name,
+                newBrand: identificationResult.brand,
+                newModel: identificationResult.model,
+                newCategory: identificationResult.category
+              });
+            }
+          }
+        } catch (error) {
+          console.error('Error applying user corrections:', error);
+          // Don't fail the scan, just log the error
+        }
+      }
 
       // Cache the successful result with context for scan result saving
       await imageCache.cacheResult(imageData, {

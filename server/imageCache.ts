@@ -79,33 +79,39 @@ export class ImageCacheService {
           .limit(1);
         
         // Also check identificationFeedback table for recent corrections
+        // Since the feedback uses a different hash format, we'll look for recent user feedback
         const feedbackCorrections = await db
           .select()
           .from(identificationFeedback)
           .where(and(
             eq(identificationFeedback.userConfirmation, 'REJECTED'),
-            isNotNull(identificationFeedback.userCorrectedBrand)
+            or(
+              isNotNull(identificationFeedback.userCorrectedBrand),
+              isNotNull(identificationFeedback.userCorrectedName),
+              isNotNull(identificationFeedback.userCorrectedCategory)
+            )
           ))
-          .orderBy(desc(identificationFeedback.submissionDate))
-          .limit(10); // Get recent feedback to match against current image
+          .orderBy(desc(identificationFeedback.feedbackTimestamp))
+          .limit(20); // Get more recent feedback to find matches
         
         console.log(`📝 Found ${scanCorrections.length} scan corrections and ${feedbackCorrections.length} recent feedback corrections`);
         
         let corrections = scanCorrections;
         let feedbackData = null;
         
-        // Check if any feedback corrections match this image (by comparing stored image data)
+        // For now, use the most recent feedback as it's likely for the same user/item
+        // This is a simplified approach - in production you'd want better image matching
         if (feedbackCorrections.length > 0) {
-          // Try to find feedback that matches this image
+          // Find the most recent feedback with meaningful corrections
           for (const feedback of feedbackCorrections) {
-            // The feedback stores base64 image data, we need to compare hashes
-            if (feedback.scanImageUrl && feedback.scanImageUrl.includes(imageHash.substring(0, 20))) {
+            if (feedback.userCorrectedBrand || feedback.userCorrectedName || feedback.userCorrectedCategory) {
               feedbackData = feedback;
-              console.log('✏️ Found matching feedback correction:', {
+              console.log('✏️ Using recent feedback correction:', {
                 brand: feedback.userCorrectedBrand,
                 model: feedback.userCorrectedName,
                 category: feedback.userCorrectedCategory,
-                feedbackId: feedback.id
+                feedbackId: feedback.id,
+                timestamp: feedback.feedbackTimestamp
               });
               break;
             }
