@@ -12,7 +12,8 @@ import {
   Trash2,
   AlertTriangle,
   CheckCircle,
-  X
+  X,
+  CreditCard
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,6 +28,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import QRCodeManager from "@/components/qr-code-manager";
+import PaymentSettings from "@/components/payment-settings";
 import type { User, Product } from "@shared/schema";
 
 interface VideoUploadFormData {
@@ -274,10 +276,11 @@ export default function BusinessPortal() {
         </Alert>
 
         <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="upload">Upload Videos</TabsTrigger>
             <TabsTrigger value="manage">Manage Products</TabsTrigger>
             <TabsTrigger value="qr-codes">QR Codes</TabsTrigger>
+            <TabsTrigger value="payments">NFC Payments</TabsTrigger>
           </TabsList>
 
           {/* Upload Tab */}
@@ -564,6 +567,21 @@ export default function BusinessPortal() {
                     <p className="text-sm text-gray-400">Upload products to generate QR codes.</p>
                   </div>
                 )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* NFC Payments Tab */}
+          <TabsContent value="payments" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <CreditCard className="w-5 h-5" />
+                  <span>NFC Payment Settings</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <PaymentSettings />
               </CardContent>
             </Card>
           </TabsContent>
