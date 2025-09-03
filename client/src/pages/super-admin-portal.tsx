@@ -43,6 +43,312 @@ interface SystemStats {
   monthlyGrowth: number;
 }
 
+interface DiscountCode {
+  id: number;
+  code: string;
+  discountType: "percentage" | "fixed_amount" | "free_trial";
+  discountValue: number;
+  minOrderAmount?: number;
+  maxUsageCount?: number;
+  currentUsageCount: number;
+  validFrom: string;
+  validUntil: string;
+  isActive: boolean;
+  createdAt: string;
+  createdBy: string;
+}
+
+function DiscountCodeManager() {
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [newDiscountCode, setNewDiscountCode] = useState({
+    code: "",
+    discountType: "percentage" as const,
+    discountValue: 0,
+    minOrderAmount: 0,
+    maxUsageCount: 100,
+    validUntil: ""
+  });
+  const { toast } = useToast();
+
+  // Fetch discount codes
+  const { data: discountCodes = [], isLoading: codesLoading, refetch: refetchCodes } = useQuery({
+    queryKey: ['/api/admin/discount-codes'],
+    queryFn: () => apiRequest('/api/admin/discount-codes').catch(() => [])
+  });
+
+  // Create discount code mutation
+  const createCodeMutation = useMutation({
+    mutationFn: (codeData: any) => apiRequest('POST', '/api/admin/discount-codes', codeData),
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Discount code created successfully",
+      });
+      setShowCreateDialog(false);
+      setNewDiscountCode({
+        code: "",
+        discountType: "percentage",
+        discountValue: 0,
+        minOrderAmount: 0,
+        maxUsageCount: 100,
+        validUntil: ""
+      });
+      refetchCodes();
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/discount-codes'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create discount code",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Deactivate discount code mutation
+  const deactivateCodeMutation = useMutation({
+    mutationFn: (id: number) => apiRequest('DELETE', `/api/admin/discount-codes/${id}`),
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Discount code deactivated",
+      });
+      refetchCodes();
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/discount-codes'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to deactivate code",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const generateRandomCode = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let result = '';
+    for (let i = 0; i < 8; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    setNewDiscountCode({ ...newDiscountCode, code: result });
+  };
+
+  const create30DayTrial = () => {
+    const trialCode = `TRIAL30_${Date.now()}`;
+    const validUntil = new Date();
+    validUntil.setMonth(validUntil.getMonth() + 6); // 6 months validity
+    
+    setNewDiscountCode({
+      code: trialCode,
+      discountType: "free_trial",
+      discountValue: 30, // 30 days
+      minOrderAmount: 0,
+      maxUsageCount: 1000, // Allow many uses for trials
+      validUntil: validUntil.toISOString().split('T')[0]
+    });
+    setShowCreateDialog(true);
+  };
+
+  const handleCreateCode = () => {
+    if (!newDiscountCode.code || !newDiscountCode.validUntil) {
+      toast({
+        title: "Error",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createCodeMutation.mutate({
+      ...newDiscountCode,
+      validFrom: new Date().toISOString(),
+      validUntil: new Date(newDiscountCode.validUntil + "T23:59:59").toISOString(),
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Action Buttons */}
+      <div className="flex flex-wrap gap-3">
+        <Button onClick={() => setShowCreateDialog(true)} className="flex items-center gap-2">
+          <Plus className="h-4 w-4" />
+          Create Discount Code
+        </Button>
+        <Button onClick={create30DayTrial} variant="outline" className="flex items-center gap-2">
+          <Crown className="h-4 w-4" />
+          Generate 30-Day Free Trial
+        </Button>
+      </div>
+
+      {/* Discount Codes Table */}
+      <div className="border rounded-lg">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Code</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Value</TableHead>
+              <TableHead>Usage</TableHead>
+              <TableHead>Valid Until</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {codesLoading ? (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center py-8">Loading discount codes...</TableCell>
+              </TableRow>
+            ) : discountCodes.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center py-8 text-gray-500">
+                  No discount codes created yet
+                </TableCell>
+              </TableRow>
+            ) : (
+              discountCodes.map((code: DiscountCode) => (
+                <TableRow key={code.id}>
+                  <TableCell className="font-mono font-medium">{code.code}</TableCell>
+                  <TableCell>
+                    <Badge variant={code.discountType === 'free_trial' ? 'default' : 'secondary'}>
+                      {code.discountType === 'free_trial' ? 'Free Trial' : 
+                       code.discountType === 'percentage' ? 'Percentage' : 'Fixed Amount'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {code.discountType === 'free_trial' ? `${code.discountValue} days` :
+                     code.discountType === 'percentage' ? `${code.discountValue}%` : 
+                     `$${code.discountValue}`}
+                  </TableCell>
+                  <TableCell>
+                    {code.currentUsageCount} / {code.maxUsageCount || '∞'}
+                  </TableCell>
+                  <TableCell>
+                    {new Date(code.validUntil).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={code.isActive ? 'default' : 'secondary'}>
+                      {code.isActive ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {code.isActive && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          if (confirm('Are you sure you want to deactivate this discount code?')) {
+                            deactivateCodeMutation.mutate(code.id);
+                          }
+                        }}
+                        disabled={deactivateCodeMutation.isPending}
+                        className="text-red-600 hover:text-red-700"
+                      >
+                        <X className="h-4 w-4" />
+                        Deactivate
+                      </Button>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Create Discount Code Dialog */}
+      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New Discount Code</DialogTitle>
+            <DialogDescription>
+              Generate a discount code or free trial for users
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="code">Discount Code</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="code"
+                  value={newDiscountCode.code}
+                  onChange={(e) => setNewDiscountCode({ ...newDiscountCode, code: e.target.value.toUpperCase() })}
+                  placeholder="Enter code or generate random"
+                  className="font-mono"
+                />
+                <Button type="button" variant="outline" onClick={generateRandomCode}>
+                  Generate
+                </Button>
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="discountType">Discount Type</Label>
+              <Select value={newDiscountCode.discountType} onValueChange={(value: any) => setNewDiscountCode({ ...newDiscountCode, discountType: value })}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="percentage">Percentage Discount</SelectItem>
+                  <SelectItem value="fixed_amount">Fixed Amount Discount</SelectItem>
+                  <SelectItem value="free_trial">30-Day Free Trial</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="discountValue">
+                {newDiscountCode.discountType === 'free_trial' ? 'Trial Days' :
+                 newDiscountCode.discountType === 'percentage' ? 'Percentage (%)' : 'Amount ($)'}
+              </Label>
+              <Input
+                id="discountValue"
+                type="number"
+                value={newDiscountCode.discountValue}
+                onChange={(e) => setNewDiscountCode({ ...newDiscountCode, discountValue: parseFloat(e.target.value) || 0 })}
+                min="0"
+                max={newDiscountCode.discountType === 'percentage' ? '100' : undefined}
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="maxUsageCount">Maximum Usage Count</Label>
+              <Input
+                id="maxUsageCount"
+                type="number"
+                value={newDiscountCode.maxUsageCount}
+                onChange={(e) => setNewDiscountCode({ ...newDiscountCode, maxUsageCount: parseInt(e.target.value) || 0 })}
+                min="1"
+              />
+            </div>
+
+            <div>
+              <Label htmlFor="validUntil">Valid Until</Label>
+              <Input
+                id="validUntil"
+                type="date"
+                value={newDiscountCode.validUntil}
+                onChange={(e) => setNewDiscountCode({ ...newDiscountCode, validUntil: e.target.value })}
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleCreateCode} disabled={createCodeMutation.isPending}>
+                {createCodeMutation.isPending ? 'Creating...' : 'Create Code'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
 export default function SuperAdminPortal() {
   const [selectedTab, setSelectedTab] = useState("dashboard");
   const [showUserDialog, setShowUserDialog] = useState(false);
@@ -573,6 +879,19 @@ export default function SuperAdminPortal() {
                     </Card>
                   </div>
                 </div>
+              </CardContent>
+            </Card>
+
+            {/* Discount Code Management */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FileText className="h-5 w-5" />
+                  Discount Code Management
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <DiscountCodeManager />
               </CardContent>
             </Card>
           </TabsContent>
