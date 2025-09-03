@@ -16,7 +16,6 @@ import { useAuth } from "@/hooks/useAuth";
 import QRScanner from "@/components/qr-scanner";
 import VideoPlayer from "@/components/video-player";
 import ReviewForm from "@/components/review-form";
-import ManufacturerPanel from "@/components/manufacturer-panel";
 import RoomCategories from "@/components/room-categories";
 import FeaturedVideos from "@/components/featured-videos";
 import RecentReviews from "@/components/recent-reviews";
@@ -51,10 +50,6 @@ export default function Home() {
   const [showQRScanner, setShowQRScanner] = useState(false);
   const [showVideoPlayer, setShowVideoPlayer] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [showManufacturerPanel, setShowManufacturerPanel] = useState(false);
-  const [manufacturerInitialTab, setManufacturerInitialTab] = useState<
-    "upload" | "browse"
-  >("upload");
   const [showBusinessManagement, setShowBusinessManagement] = useState(false);
   const [showAIScanner, setShowAIScanner] = useState(false);
   const [showSignUpDialog, setShowSignUpDialog] = useState(false);
@@ -463,8 +458,7 @@ export default function Home() {
             </p>
             <Button
               onClick={() => {
-                setManufacturerInitialTab("upload");
-                setShowManufacturerPanel(true);
+                window.location.href = "/manufacturer";
               }}
               size="sm"
               className="bg-white text-app-secondary hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
@@ -523,13 +517,6 @@ export default function Home() {
         />
       )}
 
-      {showManufacturerPanel && (
-        <ManufacturerPanel
-          isOpen={showManufacturerPanel}
-          onClose={() => setShowManufacturerPanel(false)}
-          initialTab={manufacturerInitialTab}
-        />
-      )}
 
       <BusinessManagementDashboard
         isOpen={showBusinessManagement}
