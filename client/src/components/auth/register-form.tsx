@@ -296,12 +296,12 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
                   </CardContent>
                 </Card>
 
-                {/* Business Account */}
+                {/* Business Tier 1 */}
                 <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-purple-200 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950 dark:to-blue-950">
                   <div className="absolute top-3 right-3">
                     <Badge className="bg-gradient-to-r from-purple-500 to-blue-500 text-white text-xs">
                       <Building className="h-3 w-3 mr-1" />
-                      Enterprise
+                      Business
                     </Badge>
                   </div>
                   <CardContent className="p-4">
@@ -310,20 +310,20 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
                         <Building className="h-6 w-6 text-purple-600" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-semibold mb-1">Business Pro</h3>
+                        <h3 className="text-lg font-semibold mb-1">Business Tier 1</h3>
                         <p className="text-muted-foreground text-sm">
-                          Full enterprise solution
+                          Full business features
                         </p>
                       </div>
                       <div className="space-y-2">
-                        <Badge variant="secondary" className="text-xs">Unlimited everything</Badge>
+                        <Badge variant="secondary" className="text-xs">Up to 10 employees</Badge>
                         <div className="text-xs text-muted-foreground">
-                          • Unlimited employees<br/>
-                          • Full VILS + advanced tools<br/>
-                          • Priority enterprise support
+                          • Unlimited AI scans<br/>
+                          • Full VILS dashboard<br/>
+                          • Advanced business tools
                         </div>
                         <div className="text-xl font-bold text-purple-600">
-                          $39.99<span className="text-sm font-normal text-muted-foreground">/mo</span>
+                          $19.99<span className="text-sm font-normal text-muted-foreground">/mo</span>
                         </div>
                       </div>
                       <Button 
@@ -331,7 +331,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
                         onClick={() => setAccountTypeSelected('business')}
                         data-testid="button-select-business"
                       >
-                        Start Enterprise Trial
+                        Start Business Trial
                       </Button>
                     </div>
                   </CardContent>
