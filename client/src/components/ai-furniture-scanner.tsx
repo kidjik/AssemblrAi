@@ -577,7 +577,8 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
           // Draw and compress image
           ctx!.drawImage(img, 0, 0, width, height);
           
-          // Try different quality levels until we get under 3MB (leaves room for base64 expansion)
+          // Try different quality levels until we get under 3.75MB (leaves room for base64 expansion)
+          const targetSize = 3.75 * 1024 * 1024; // 3.75MB target
           const tryCompress = (quality: number) => {
             canvas.toBlob((blob) => {
               if (!blob) {
@@ -594,21 +595,23 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                 original: `${(file.size / 1024 / 1024).toFixed(2)}MB`,
                 compressed: `${(compressedFile.size / 1024 / 1024).toFixed(2)}MB`,
                 ratio: `${((compressedFile.size / file.size) * 100).toFixed(1)}%`,
-                quality: `${(quality * 100)}%`
+                quality: `${(quality * 100)}%`,
+                target: '3.75MB'
               });
               
               // If still too large and we can reduce quality further, try again
-              if (compressedFile.size > 3 * 1024 * 1024 && quality > 0.3) {
-                console.log('File still too large, reducing quality...');
-                tryCompress(quality - 0.2);
+              if (compressedFile.size > targetSize && quality > 0.2) {
+                console.log(`File still ${(compressedFile.size / 1024 / 1024).toFixed(2)}MB, reducing quality from ${(quality * 100)}%...`);
+                tryCompress(Math.max(0.2, quality - 0.15)); // More aggressive reduction
               } else {
                 resolve(compressedFile);
               }
             }, 'image/jpeg', quality);
           };
           
-          // Start with 60% quality
-          tryCompress(0.6);
+          // Start with lower quality for large files
+          const startingQuality = file.size > 5 * 1024 * 1024 ? 0.4 : 0.6;
+          tryCompress(startingQuality);
         } catch (err) {
           console.error('Error compressing image:', err);
           reject(err);
@@ -679,19 +682,27 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       console.log('Starting furniture identification...');
       
       // Check file size and compress if needed
-      const maxFileSize = 3 * 1024 * 1024; // 3MB limit (leaves room for base64 expansion)
+      // Base64 encoding adds ~33% overhead, so max file size should be ~3.75MB to stay under 5MB base64 limit
+      const maxFileSize = 3.75 * 1024 * 1024; // 3.75MB limit to account for base64 expansion
       let processedFile = file;
       
       if (file.size > maxFileSize) {
-        console.log(`File size (${(file.size / 1024 / 1024).toFixed(2)}MB) exceeds 3MB limit, compressing...`);
+        console.log(`File size (${(file.size / 1024 / 1024).toFixed(2)}MB) exceeds 3.75MB limit, compressing...`);
         processedFile = await compressImage(file);
         console.log(`File compressed to ${(processedFile.size / 1024 / 1024).toFixed(2)}MB`);
         
-        // If still too large after compression, compress again with smaller dimensions
+        // If still too large after compression, compress again more aggressively
         if (processedFile.size > maxFileSize) {
-          console.log('File still too large after initial compression, applying additional compression...');
+          console.log('File still too large after initial compression, applying more aggressive compression...');
           processedFile = await compressImage(processedFile);
           console.log(`File re-compressed to ${(processedFile.size / 1024 / 1024).toFixed(2)}MB`);
+          
+          // Final check - if still too large, compress with very low quality
+          if (processedFile.size > maxFileSize) {
+            console.log('File still too large, applying final aggressive compression...');
+            processedFile = await compressImage(processedFile);
+            console.log(`File final compression to ${(processedFile.size / 1024 / 1024).toFixed(2)}MB`);
+          }
         }
       } else {
         console.log(`File size (${(file.size / 1024 / 1024).toFixed(2)}MB) is within limits`);
