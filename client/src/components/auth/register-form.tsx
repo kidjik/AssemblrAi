@@ -19,7 +19,14 @@ interface RegisterFormProps {
 }
 
 export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) {
-  const [accountTypeSelected, setAccountTypeSelected] = useState<'personal' | 'tier1' | 'tier2' | 'tier3' | 'business-lite' | 'business' | null>(null);
+  // Check URL parameters for pre-selected plan
+  const urlParams = new URLSearchParams(window.location.search);
+  const preSelectedPlan = urlParams.get('plan');
+  const [accountTypeSelected, setAccountTypeSelected] = useState<'personal' | 'tier1' | 'tier2' | 'tier3' | 'business-lite' | 'business' | null>(
+    preSelectedPlan === 'business-lite' ? 'business-lite' : 
+    preSelectedPlan === 'business-tier1' ? 'business' :
+    null
+  );
   const [formData, setFormData] = useState<RegisterData>({
     email: "",
     username: "",

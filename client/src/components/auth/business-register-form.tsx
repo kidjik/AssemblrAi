@@ -19,6 +19,13 @@ interface BusinessRegisterFormProps {
 }
 
 export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessRegisterFormProps) {
+  // Check URL parameters for pre-selected plan
+  const urlParams = new URLSearchParams(window.location.search);
+  const preSelectedPlan = urlParams.get('plan');
+  const initialSubscriptionTier = preSelectedPlan === 'business-lite' ? 'business-lite' as const :
+                                 preSelectedPlan === 'business-tier1' ? 'business-tier1' as const :
+                                 undefined;
+  
   const [formData, setFormData] = useState<RegisterData>({
     email: "",
     username: "",
@@ -38,7 +45,7 @@ export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessReg
     phoneNumber: "",
     website: "",
     industryType: undefined,
-    subscriptionTier: undefined,
+    subscriptionTier: initialSubscriptionTier,
     employeeCount: undefined,
     termsAccepted: false,
     marketingEmailConsent: false,
