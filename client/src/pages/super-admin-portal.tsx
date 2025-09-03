@@ -514,7 +514,7 @@ export default function SuperAdminPortal() {
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
           {/* Mobile scrollable tab list */}
           <div className="w-full overflow-x-auto pb-2">
-            <TabsList className="grid grid-cols-7 min-w-[600px] sm:min-w-0 sm:w-full">
+            <TabsList className="flex min-w-max sm:grid sm:grid-cols-7 sm:w-full gap-1">
               <TabsTrigger value="dashboard" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
                 <BarChart3 className="h-3 w-3 sm:h-4 sm:w-4" />
                 <span className="hidden sm:inline">Dashboard</span>
