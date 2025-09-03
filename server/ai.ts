@@ -236,7 +236,9 @@ MANDATORY RULE: If you see an item that looks similar to any of the corrected it
       // "claude-sonnet-4-20250514"
       model: DEFAULT_MODEL_STR,
       max_tokens: 1000,
-      system: `You are an expert in identifying home products including furniture, appliances, electronics, lighting fixtures, and home improvement items. Analyze images to identify the specific product, brand, and category with high accuracy:${userFeedbackContext || ''}
+      system: `You are an expert in identifying home products including furniture, appliances, electronics, lighting fixtures, and home improvement items. Analyze ONLY what you see in THIS specific image. Do NOT be influenced by any previous scans or context.
+
+CRITICAL: Analyze THIS image with fresh eyes. Ignore any previous scans or identifications.${userFeedbackContext || ''}
 
 **QR CODE DETECTION PRIORITY:**
 - If you see a QR code anywhere in the image, immediately report it as "QR_CODE_DETECTED" in the name field
@@ -424,13 +426,18 @@ Look for model numbers, product tags, or distinctive design elements that match 
           
           if (recentFeedback && recentFeedback.length > 0) {
             // Apply the most recent correction that matches this item type
-            const applicableCorrection = recentFeedback.find((feedback: any) => 
-              // Match by similar product characteristics
-              feedback.aiPredictedName?.toLowerCase().includes('keychain') || 
-              feedback.aiPredictedName?.toLowerCase().includes('beaded') ||
-              (identificationResult.name.toLowerCase().includes('keychain') && 
-               identificationResult.description.toLowerCase().includes('beaded'))
-            );
+            const applicableCorrection = recentFeedback.find((feedback: any) => {
+              const aiName = feedback.aiPredictedName?.toLowerCase() || '';
+              const currentName = identificationResult.name.toLowerCase();
+              const currentDesc = identificationResult.description.toLowerCase();
+              
+              // Match beaded keychain specifically
+              const isBeadedKeychain = (currentDesc.includes('beaded') && (currentDesc.includes('keychain') || currentName.includes('keychain'))) ||
+                                     (currentDesc.includes('geometric') && currentDesc.includes('pattern') && currentDesc.includes('beads'));
+              const hasKeychainCorrection = aiName.includes('bracelet') || aiName.includes('beaded');
+              
+              return isBeadedKeychain && hasKeychainCorrection;
+            });
             
             if (applicableCorrection) {
               console.log('✅ Applying recent user correction:', {
