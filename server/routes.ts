@@ -4293,7 +4293,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         product_data: {
           name: selectedPlan.name,
-          description: `AssemblrAI ${selectedPlan.name} Subscription`,
         },
       });
       priceId = price.id;
