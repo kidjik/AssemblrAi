@@ -436,7 +436,7 @@ export const registerSchema = z.object({
     'electronics', 'automotive', 'healthcare', 'education', 'other'
   ]).optional(),
   // Subscription information for business accounts
-  subscriptionTier: z.enum(['tier1-small-business']).optional(),
+  subscriptionTier: z.enum(['business-lite', 'business-tier1', 'tier1-small-business']).optional(),
   // Employee count for business sizing
   employeeCount: z.enum(['1-10', '11-50', '51-200', '201-500', '500+']).optional(),
   // Terms acceptance
