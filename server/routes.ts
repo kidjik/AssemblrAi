@@ -4402,6 +4402,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cancel subscription endpoint
+  app.post('/api/cancel-subscription', authenticate, async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.sendStatus(401);
+    }
+
+    const user = req.user;
+    if (!user?.id) {
+      return res.status(400).json({ error: { message: 'User ID not found' } });
+    }
+
+    // Check if user has an active subscription
+    if (!(user as any).stripeSubscriptionId) {
+      return res.status(400).json({ error: { message: 'No active subscription found' } });
+    }
+
+    try {
+      // Cancel the subscription at the end of the billing period
+      const subscription = await stripe.subscriptions.update((user as any).stripeSubscriptionId, {
+        cancel_at_period_end: true,
+      });
+
+      // Update user's subscription status in database
+      await storage.cancelUserSubscription(user.id);
+
+      res.json({
+        message: 'Subscription scheduled for cancellation at end of billing period',
+        subscriptionId: subscription.id,
+        cancelAt: subscription.cancel_at,
+        currentPeriodEnd: subscription.current_period_end,
+      });
+    } catch (error: any) {
+      console.error('Subscription cancellation error:', error);
+      return res.status(400).json({ error: { message: error.message } });
+    }
+  });
+
   // Webhook to handle subscription status changes
   app.post('/api/webhooks/stripe', express.raw({type: 'application/json'}), (req, res) => {
     const sig = req.headers['stripe-signature'];
