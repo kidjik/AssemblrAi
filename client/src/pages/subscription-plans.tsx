@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useMedianBridge } from '@/hooks/useMedianBridge';
-import { MedianPaymentButton } from '@/components/MedianPaymentButton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -148,9 +147,14 @@ export default function SubscriptionPlans() {
 
   const handleStripeSubscribe = async (plan: SubscriptionPlan) => {
     if (!user) {
-      // Redirect non-authenticated users to business registration with plan pre-selected
-      const planType = plan.id === 'business_lite' ? 'business-lite' : 'business-tier1';
-      window.location.href = `/register?plan=${planType}`;
+      // Redirect non-authenticated users to registration with plan pre-selected
+      if (plan.business) {
+        const planType = plan.id === 'business_lite' ? 'business-lite' : 'business-tier1';
+        window.location.href = `/register?plan=${planType}`;
+      } else {
+        // For regular plans, redirect to general registration
+        window.location.href = `/register?plan=${plan.id}`;
+      }
       return;
     }
 
@@ -356,25 +360,14 @@ export default function SubscriptionPlans() {
                   ))}
                 </ul>
 
-                {plan.business ? (
-                  <Button
-                    onClick={() => handleStripeSubscribe(plan)}
-                    disabled={isCreatingSubscription}
-                    className="w-full"
-                    data-testid={`button-subscribe-${plan.id}`}
-                  >
-                    {isCreatingSubscription ? 'Setting up...' : `Subscribe to ${plan.name}`}
-                  </Button>
-                ) : (
-                  <MedianPaymentButton
-                    productId={billingCycle === 'monthly' ? plan.monthlyProductId : plan.yearlyProductId}
-                    title={`Get ${plan.name} ${billingCycle === 'monthly' ? 'Monthly' : 'Yearly'}`}
-                    price={billingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice}
-                    description={plan.scans}
-                    onPurchaseSuccess={handlePurchaseSuccess}
-                    className="w-full"
-                  />
-                )}
+                <Button
+                  onClick={() => handleStripeSubscribe(plan)}
+                  disabled={isCreatingSubscription}
+                  className="w-full"
+                  data-testid={`button-subscribe-${plan.id}`}
+                >
+                  {isCreatingSubscription ? 'Setting up...' : `Subscribe to ${plan.name}`}
+                </Button>
               </CardContent>
             </Card>
           ))}
@@ -395,14 +388,21 @@ export default function SubscriptionPlans() {
                     <div className="text-lg font-bold">{pack.price}</div>
                   </div>
                   
-                  <MedianPaymentButton
-                    productId={pack.id}
-                    title={`Buy ${pack.title}`}
-                    price={pack.price}
-                    description={pack.description}
-                    onPurchaseSuccess={handlePurchaseSuccess}
+                  <Button
+                    onClick={() => {
+                      // For scan packs, redirect to registration if not authenticated
+                      if (!user) {
+                        window.location.href = '/register';
+                        return;
+                      }
+                      // Handle scan pack purchase with Stripe
+                      console.log('Scan pack purchase:', pack.id);
+                    }}
                     className="w-full"
-                  />
+                    data-testid={`button-buy-${pack.id}`}
+                  >
+                    Buy {pack.title} - {pack.price}
+                  </Button>
                 </CardContent>
               </Card>
             ))}

@@ -25,6 +25,9 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
   const [accountTypeSelected, setAccountTypeSelected] = useState<'personal' | 'tier1' | 'tier2' | 'tier3' | 'business-lite' | 'business' | null>(
     preSelectedPlan === 'business-lite' ? 'business-lite' : 
     preSelectedPlan === 'business-tier1' ? 'business' :
+    preSelectedPlan === 'tier1' ? 'tier1' :
+    preSelectedPlan === 'tier2' ? 'tier2' :
+    preSelectedPlan === 'tier3' ? 'tier3' :
     null
   );
   const [formData, setFormData] = useState<RegisterData>({
