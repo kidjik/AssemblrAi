@@ -18,6 +18,7 @@ interface SubscriptionPlan {
   features: string[];
   popular?: boolean;
   premium?: boolean;
+  business?: boolean;
 }
 
 const plans: SubscriptionPlan[] = [
@@ -74,6 +75,30 @@ const plans: SubscriptionPlan[] = [
   }
 ];
 
+const businessPlans: SubscriptionPlan[] = [
+  {
+    id: 'business_lite',
+    name: 'Tier 1 Lite Business',
+    monthlyProductId: 'assemblrai_business_lite_monthly',
+    yearlyProductId: 'assemblrai_business_lite_yearly',
+    monthlyPrice: '$19.99',
+    yearlyPrice: '$191.88',
+    scans: 'Unlimited AI scans',
+    features: [
+      'Up to 5 employees with unlimited scans',
+      'Up to 100 inventory items in VILS',
+      'Full VILS inventory management',
+      'NFC payment processing',
+      'Sales tracking & analytics',
+      'Business dashboard',
+      'Email support',
+      'QR code generation'
+    ],
+    popular: true,
+    business: true
+  }
+];
+
 const scanPacks = [
   {
     id: 'assemblrai_scan_pack_25',
@@ -93,38 +118,11 @@ export default function SubscriptionPlans() {
     // Redirect to success page or refresh user data
   };
 
-  // Business roles get unlimited scanning
-  const isBusinessRole = user?.role && ['manufacturer', 'admin', 'super-admin'].includes(user.role);
-
-  if (isBusinessRole) {
-    return (
-      <div className="min-h-screen bg-app-light pb-20">
-        <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-          <div className="max-w-md mx-auto px-4 py-3 flex items-center">
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              onClick={() => window.history.back()}
-              className="mr-3"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            <h1 className="text-lg font-semibold text-gray-900">Business Account</h1>
-          </div>
-        </div>
-        
-        <div className="max-w-md mx-auto px-4 py-6">
-          <div className="text-center mb-8">
-            <Crown className="w-12 h-12 mx-auto text-yellow-500 mb-4" />
-            <h2 className="text-xl font-bold">Business Account</h2>
-            <p className="text-gray-600 mt-2">
-              Your {user.role} account includes unlimited AI scanning privileges
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // Business roles get access to business plans
+  const isBusinessRole = user?.role && ['business', 'manufacturer', 'admin', 'super_admin'].includes(user.role);
+  
+  // Choose which plans to show based on user role
+  const plansToShow = isBusinessRole ? businessPlans : plans;
 
   return (
     <div className="min-h-screen bg-app-light pb-20">
@@ -139,7 +137,9 @@ export default function SubscriptionPlans() {
           >
             <ArrowLeft className="w-5 h-5" />
           </Button>
-          <h1 className="text-lg font-semibold text-gray-900">Choose Your Plan</h1>
+          <h1 className="text-lg font-semibold text-gray-900">
+            {isBusinessRole ? 'Business Plans' : 'Choose Your Plan'}
+          </h1>
         </div>
       </div>
 
@@ -149,13 +149,30 @@ export default function SubscriptionPlans() {
           <div className="bg-white rounded-lg p-3 border border-gray-200">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 bg-app-primary/10 rounded-full flex items-center justify-center">
-                <User className="w-4 h-4 text-app-primary" />
+                {isBusinessRole ? <Crown className="w-4 h-4 text-yellow-500" /> : <User className="w-4 h-4 text-app-primary" />}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-gray-900 text-sm truncate">{user.firstName} {user.lastName}</p>
                 <p className="text-xs text-gray-600 truncate">{user.email}</p>
+                {isBusinessRole && (
+                  <p className="text-xs text-yellow-600 font-medium">Business Account</p>
+                )}
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Business Account Info */}
+        {isBusinessRole && (
+          <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-lg p-4">
+            <div className="flex items-center gap-3 mb-2">
+              <Crown className="w-5 h-5 text-yellow-600" />
+              <h3 className="font-semibold text-yellow-800">Exclusive Business Plans</h3>
+            </div>
+            <p className="text-sm text-yellow-700">
+              As a business account, you have access to specialized plans designed for inventory management, 
+              employee collaboration, and unlimited AI scanning.
+            </p>
           </div>
         )}
 
@@ -188,7 +205,7 @@ export default function SubscriptionPlans() {
 
         {/* Subscription Plans */}
         <div className="space-y-3 mb-6">
-          {plans.map((plan) => (
+          {plansToShow.map((plan) => (
             <Card 
               key={plan.id} 
               className={`relative ${
@@ -252,39 +269,44 @@ export default function SubscriptionPlans() {
           ))}
         </div>
 
-        {/* Scan Add-on Packs */}
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-gray-900 text-center">Need More Scans?</h3>
-          {scanPacks.map((pack) => (
-            <Card key={pack.id} className="border-dashed border-2 border-gray-300">
-              <CardContent className="p-4">
-                <div className="flex justify-between items-center mb-3">
-                  <div>
-                    <h4 className="font-medium text-sm">{pack.title}</h4>
-                    <p className="text-xs text-gray-600">{pack.description}</p>
+        {/* Scan Add-on Packs - Only for consumer users */}
+        {!isBusinessRole && (
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-gray-900 text-center">Need More Scans?</h3>
+            {scanPacks.map((pack) => (
+              <Card key={pack.id} className="border-dashed border-2 border-gray-300">
+                <CardContent className="p-4">
+                  <div className="flex justify-between items-center mb-3">
+                    <div>
+                      <h4 className="font-medium text-sm">{pack.title}</h4>
+                      <p className="text-xs text-gray-600">{pack.description}</p>
+                    </div>
+                    <div className="text-lg font-bold">{pack.price}</div>
                   </div>
-                  <div className="text-lg font-bold">{pack.price}</div>
-                </div>
-                
-                <MedianPaymentButton
-                  productId={pack.id}
-                  title={`Buy ${pack.title}`}
-                  price={pack.price}
-                  description={pack.description}
-                  onPurchaseSuccess={handlePurchaseSuccess}
-                  className="w-full"
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                  
+                  <MedianPaymentButton
+                    productId={pack.id}
+                    title={`Buy ${pack.title}`}
+                    price={pack.price}
+                    description={pack.description}
+                    onPurchaseSuccess={handlePurchaseSuccess}
+                    className="w-full"
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
 
-        {/* 5 Free Scans Notice */}
+        {/* Free Scans Notice - Different for business and regular users */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-4">
           <div className="flex items-center gap-2">
             <CheckCircle className="w-4 h-4 text-blue-600" />
             <span className="text-sm font-medium text-blue-800">
-              New users get 5 free AI scans to try AssemblrAI!
+              {isBusinessRole 
+                ? "Business plans include unlimited AI scanning for your team!"
+                : "New users get 5 free AI scans to try AssemblrAI!"
+              }
             </span>
           </div>
         </div>
