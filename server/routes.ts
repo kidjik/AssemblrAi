@@ -715,7 +715,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         quantityOnHand: newQuantity
       });
 
-      // Record the cash sale transaction to database
+      // Record the cash sale transaction to database  
       const saleRecord = {
         businessId: user.id,
         inventoryId: inventoryItem.id,
@@ -730,6 +730,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         customerName: null,
         notes: 'Cash sale via AI scanner'
       };
+
+      console.log(`🔍 Sale record before save:`, saleRecord);
+      console.log(`📦 Inventory item ID:`, inventoryItem.id);
 
       // Save to database
       const savedSale = await storage.createSalesRecord(saleRecord);
