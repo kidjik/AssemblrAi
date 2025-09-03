@@ -49,7 +49,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2024-09-30.acacia",
+  apiVersion: "2025-08-27.basil",
 });
 
 // Create cache service instance  
@@ -485,7 +485,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: 'Not authenticated' });
       }
 
-      const user = await storage.getUser(req.user.id);
+      const user = await storage.getUser(req.user!.id);
       if (!user) {
         return res.status(404).json({ message: 'User not found' });
       }
@@ -603,10 +603,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Check inventory availability
-      if (inventoryItem.quantityOnHand < quantity) {
+      if ((inventoryItem.quantityOnHand || 0) < quantity) {
         return res.status(400).json({ 
           success: false,
-          message: `Insufficient inventory. Only ${inventoryItem.quantityOnHand} units available.` 
+          message: `Insufficient inventory. Only ${inventoryItem.quantityOnHand || 0} units available.` 
         });
       }
 
@@ -631,7 +631,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         brand: inventoryItem.brand,
         category: inventoryItem.category,
         quantitySold: quantity,
-        unitPrice: unitPrice,
+        unitPrice: unitPrice.toString(),
         totalAmount: totalAmount,
         paymentMethod: 'nfc',
         paymentId: paymentId,
@@ -4238,9 +4238,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     // Check if user already has a subscription
-    if (user.stripeSubscriptionId) {
+    if ((user as any).stripeSubscriptionId) {
       try {
-        const subscription = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
+        const subscription = await stripe.subscriptions.retrieve((user as any).stripeSubscriptionId);
         
         if (subscription.latest_invoice && typeof subscription.latest_invoice === 'object') {
           const invoice = subscription.latest_invoice;
@@ -4267,9 +4267,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let customer;
       
       // Check if user already has a Stripe customer ID
-      if (user.stripeCustomerId) {
+      if ((user as any).stripeCustomerId) {
         try {
-          customer = await stripe.customers.retrieve(user.stripeCustomerId);
+          customer = await stripe.customers.retrieve((user as any).stripeCustomerId);
         } catch (error) {
           console.error('Error retrieving existing customer:', error);
           // Create new customer if existing one not found
@@ -4280,7 +4280,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!customer) {
         customer = await stripe.customers.create({
           email: user.email,
-          name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username,
+          name: `${(user as any).firstName || ''} ${(user as any).lastName || ''}`.trim() || user.username || user.email!,
         });
 
         // Update user with customer ID

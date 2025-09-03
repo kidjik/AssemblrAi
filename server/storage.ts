@@ -13,6 +13,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   getAllUsers(): Promise<User[]>;
   updateUser(id: string, updates: Partial<User>): Promise<User | undefined>;
+  updateUserPassword(userId: string, hashedPassword: string): Promise<User | undefined>;
   deleteUser(id: string): Promise<void>;
   updateStripeCustomerId(userId: string, customerId: string): Promise<User | undefined>;
   updateUserStripeInfo(userId: string, customerId: string, subscriptionId: string): Promise<User | undefined>;
@@ -226,6 +227,10 @@ export interface IStorage {
   createUserInteraction(interaction: InsertUserInteraction): Promise<UserInteraction>;
   deleteUserInteraction(userId: string, targetType: string, targetId: number, interactionType: string): Promise<void>;
   
+  // VILS Inventory operations
+  updateLocalInventoryQuantity(id: number, quantityChange: number): Promise<LocalInventory | undefined>;
+  createSalesHistory(salesRecord: InsertSalesHistory): Promise<SalesHistory>;
+  
   // === VILS (Visual Intelligence & Logistics System) OPERATIONS ===
   
   // AI PC System management
@@ -422,6 +427,18 @@ export class DatabaseStorage implements IStorage {
       .set({
         stripeCustomerId: customerId,
         stripeSubscriptionId: subscriptionId,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return user || undefined;
+  }
+
+  async updateUserPassword(userId: string, hashedPassword: string): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({
+        password: hashedPassword,
         updatedAt: new Date(),
       })
       .where(eq(users.id, userId))
@@ -1914,20 +1931,28 @@ export class DatabaseStorage implements IStorage {
 
   async getQualityFlags(options?: { pending?: boolean; limit?: number }): Promise<ScanQualityFlag[]> {
     try {
-      let baseQuery = db.select().from(scanQualityFlags);
-      
-      if (options?.pending) {
-        baseQuery = baseQuery.where(eq(scanQualityFlags.reviewStatus, 'pending'));
+      // Build query based on options
+      if (options?.pending && options?.limit) {
+        return await db.select()
+          .from(scanQualityFlags)
+          .where(eq(scanQualityFlags.reviewStatus, 'pending'))
+          .orderBy(desc(scanQualityFlags.id))
+          .limit(options.limit);
+      } else if (options?.pending) {
+        return await db.select()
+          .from(scanQualityFlags)
+          .where(eq(scanQualityFlags.reviewStatus, 'pending'))
+          .orderBy(desc(scanQualityFlags.id));
+      } else if (options?.limit) {
+        return await db.select()
+          .from(scanQualityFlags)
+          .orderBy(desc(scanQualityFlags.id))
+          .limit(options.limit);
+      } else {
+        return await db.select()
+          .from(scanQualityFlags)
+          .orderBy(desc(scanQualityFlags.id));
       }
-      
-      baseQuery = baseQuery.orderBy(desc(scanQualityFlags.id));
-      
-      if (options?.limit) {
-        baseQuery = baseQuery.limit(options.limit);
-      }
-      
-      const results = await baseQuery;
-      return results;
     } catch (error) {
       console.error("Database error in getQualityFlags:", error);
       throw error;
@@ -2391,6 +2416,16 @@ export class DatabaseStorage implements IStorage {
       .where(eq(localInventory.id, id))
       .returning();
     return updatedInventory;
+  }
+
+  // Alias for backward compatibility
+  async updateLocalInventoryQuantity(id: number, quantityChange: number): Promise<LocalInventory | undefined> {
+    return this.updateInventoryQuantity(id, quantityChange);
+  }
+
+  // Alias for backward compatibility  
+  async createSalesHistory(salesRecord: InsertSalesHistory): Promise<SalesHistory> {
+    return this.createSalesRecord(salesRecord);
   }
 
   async getLowStockItems(aiPcSystemId: number): Promise<LocalInventory[]> {
