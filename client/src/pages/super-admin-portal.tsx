@@ -514,36 +514,36 @@ export default function SuperAdminPortal() {
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
           {/* Mobile scrollable tab list */}
           <div className="w-full overflow-x-auto pb-2 scrollbar-hide">
-            <div className="flex space-x-1 min-w-max">
-              <TabsTrigger value="dashboard" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
-                <BarChart3 className="h-3 w-3" />
+            <TabsList className="inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground min-w-max">
+              <TabsTrigger value="dashboard" className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                <BarChart3 className="h-3 w-3 mr-1" />
                 Dash
               </TabsTrigger>
-              <TabsTrigger value="users" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
-                <Users className="h-3 w-3" />
+              <TabsTrigger value="users" className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                <Users className="h-3 w-3 mr-1" />
                 Users
               </TabsTrigger>
-              <TabsTrigger value="quality" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
-                <Shield className="h-3 w-3" />
+              <TabsTrigger value="quality" className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                <Shield className="h-3 w-3 mr-1" />
                 Quality
               </TabsTrigger>
-              <TabsTrigger value="partnerships" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
-                <Building2 className="h-3 w-3" />
+              <TabsTrigger value="partnerships" className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                <Building2 className="h-3 w-3 mr-1" />
                 Partners
               </TabsTrigger>
-              <TabsTrigger value="analytics" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
-                <Activity className="h-3 w-3" />
+              <TabsTrigger value="analytics" className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                <Activity className="h-3 w-3 mr-1" />
                 Analytics
               </TabsTrigger>
-              <TabsTrigger value="system" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
-                <Database className="h-3 w-3" />
+              <TabsTrigger value="system" className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                <Database className="h-3 w-3 mr-1" />
                 System
               </TabsTrigger>
-              <TabsTrigger value="finance" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
-                <DollarSign className="h-3 w-3" />
+              <TabsTrigger value="finance" className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
+                <DollarSign className="h-3 w-3 mr-1" />
                 Finance
               </TabsTrigger>
-            </div>
+            </TabsList>
           </div>
 
           {/* Dashboard Tab */}
