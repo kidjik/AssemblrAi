@@ -103,6 +103,24 @@ const businessPlans: SubscriptionPlan[] = [
     ],
     popular: true,
     business: true
+  },
+  {
+    id: 'business_tier1',
+    name: 'Tier 1 - Small Business',
+    monthlyProductId: 'assemblrai_business_tier1_monthly',
+    yearlyProductId: 'assemblrai_business_tier1_yearly',
+    monthlyPrice: '$19.99',
+    yearlyPrice: '$191.99',
+    scans: 'Unlimited AI scans',
+    features: [
+      'Unlimited AI Product Scanning',
+      'VILS Inventory Management Dashboard',
+      'Mobile & AI PC System Integration',
+      'Sales Analytics & Reporting',
+      'Employee Management (Up to 10)',
+      'Priority Customer Support'
+    ],
+    business: true
   }
 ];
 
