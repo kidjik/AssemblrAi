@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
-import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin, ThumbsUp, ThumbsDown, Edit, Plus, Minus, ShoppingCart, Package } from 'lucide-react';
+import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin, ThumbsUp, ThumbsDown, Edit, Plus, Minus, ShoppingCart, Package, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useGeolocation, type GeolocationData } from '../hooks/useGeolocation';
 import { ActiveLearningFeedback } from './active-learning-feedback';
+import NFCPaymentFlow from './nfc-payment-flow';
 
 interface FurnitureIdentification {
   name: string;
@@ -71,6 +72,8 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   // Current inventory status state
   const [currentInventory, setCurrentInventory] = useState<any | null>(null);
   const [isCheckingInventory, setIsCheckingInventory] = useState(false);
+  // Payment flow state
+  const [showPaymentFlow, setShowPaymentFlow] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -223,10 +226,11 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
     }
   };
 
-  // Handle selling from inventory
+  // Open payment flow for selling from inventory
   const handleSellFromInventory = async () => {
     if (!scanResult || !user) return;
     
+    // Verify inventory exists before opening payment flow
     setIsSelling(true);
     try {
       const token = localStorage.getItem('authToken');
@@ -239,7 +243,6 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       }
 
       // Find matching inventory item by product name and brand (fetch fresh data)
-      console.log('🔄 Fetching fresh inventory data for sale...');
       const inventoryResponse = await fetch(`/api/vils/inventory?businessId=${user.id}&refresh=${Date.now()}`, {
         method: 'GET',
         headers,
@@ -262,12 +265,6 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         return;
       }
 
-      console.log('📊 Current inventory for sale:', {
-        productName: matchingItem.productName,
-        currentStock: matchingItem.quantityOnHand,
-        requestedSale: sellQuantity
-      });
-
       if (matchingItem.quantityOnHand <= 0) {
         alert(`❌ Item is out of stock. Current inventory: ${matchingItem.quantityOnHand} units. Please add more inventory before selling.`);
         return;
@@ -278,30 +275,37 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         return;
       }
 
-      // Update inventory quantity (reduce by sell amount)
-      const updateResponse = await fetch(`/api/vils/inventory/${matchingItem.id}/quantity`, {
-        method: 'POST',
-        headers,
-        credentials: 'include',
-        body: JSON.stringify({
-          quantityChange: -sellQuantity  // Negative to reduce inventory
-        }),
-      });
-
-      if (updateResponse.ok) {
-        const updatedItem = await updateResponse.json();
-        alert(`✅ Sold ${sellQuantity} units of ${scanResult.identification.name}. Remaining inventory: ${updatedItem.quantityOnHand} units`);
-        setSellQuantity(1); // Reset quantity
-      } else {
-        const error = await updateResponse.json();
-        alert(`❌ Failed to record sale: ${error.message || 'Unknown error'}`);
-      }
+      // Set current inventory for payment flow
+      setCurrentInventory(matchingItem);
+      
+      // Open payment flow dialog
+      setShowPaymentFlow(true);
+      
     } catch (error) {
-      console.error('Failed to sell from inventory:', error);
-      alert('❌ Failed to record sale. Please try again.');
+      console.error('Failed to verify inventory for sale:', error);
+      alert('❌ Failed to verify inventory. Please try again.');
     } finally {
       setIsSelling(false);
     }
+  };
+
+  // Handle successful payment
+  const handlePaymentSuccess = async (paymentData: any) => {
+    console.log('✅ Payment successful:', paymentData);
+    
+    // Close payment flow
+    setShowPaymentFlow(false);
+    
+    // Reset sell quantity
+    setSellQuantity(1);
+    
+    // Refresh inventory to show updated quantities
+    if (currentInventory) {
+      checkExistingInventory();
+    }
+    
+    // Show success message
+    alert(`✅ Payment received! Sold ${paymentData.quantity} units of ${paymentData.itemName} for $${paymentData.amount.toFixed(2)}`);
   };
 
   // Handle quick positive feedback without opening dialog
@@ -1397,12 +1401,11 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                         <Button
                           onClick={() => handleSellFromInventory()}
                           disabled={isSelling}
-                          variant="outline"
-                          className="flex items-center gap-2 border-orange-200 text-orange-700 hover:bg-orange-50"
+                          className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
                           size="sm"
                         >
-                          <ShoppingCart className="h-4 w-4" />
-                          {isSelling ? 'Processing...' : 'Sell from Inventory'}
+                          <CreditCard className="h-4 w-4" />
+                          {isSelling ? 'Checking...' : 'Sell with NFC Payment'}
                         </Button>
                       </div>
                     </div>
@@ -1932,6 +1935,20 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* NFC Payment Flow Dialog */}
+      {currentInventory && (
+        <NFCPaymentFlow
+          isOpen={showPaymentFlow}
+          onClose={() => setShowPaymentFlow(false)}
+          onPaymentSuccess={handlePaymentSuccess}
+          itemName={scanResult?.identification.name || ''}
+          itemBrand={scanResult?.identification.brand}
+          quantity={sellQuantity}
+          unitPrice={parseFloat(unitPrice) || 10.00} // Default price or use set price
+          inventoryItemId={currentInventory.id}
+        />
+      )}
     </Dialog>
   );
 }

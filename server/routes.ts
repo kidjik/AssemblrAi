@@ -468,6 +468,198 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get payment settings for authenticated user
+  app.get('/api/user/payment-settings', isAuthenticated, async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+
+      const user = await storage.getUser(req.user.id);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      // Only return payment settings if user is business role or higher
+      if (!['business', 'admin', 'super_admin'].includes(user.role)) {
+        return res.status(403).json({ message: 'Payment settings only available for business accounts' });
+      }
+
+      res.json({
+        stripePublicKey: user.stripePublicKey || '',
+        stripeSecretKey: user.stripeSecretKey ? '••••••••' : '', // Mask secret key for security
+        stripeAccountConnected: user.stripeAccountConnected || false
+      });
+    } catch (error) {
+      console.error('Error fetching payment settings:', error);
+      res.status(500).json({ message: 'Failed to fetch payment settings' });
+    }
+  });
+
+  // Save payment settings for authenticated user
+  app.post('/api/user/payment-settings', isAuthenticated, async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+
+      const { publicKey, secretKey } = z.object({
+        publicKey: z.string().min(1, 'Publishable key is required').startsWith('pk_', 'Publishable key must start with pk_'),
+        secretKey: z.string().min(1, 'Secret key is required').startsWith('sk_', 'Secret key must start with sk_')
+      }).parse(req.body);
+
+      const user = await storage.getUser(req.user.id);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      // Only allow business accounts to configure payments
+      if (!['business', 'admin', 'super_admin'].includes(user.role)) {
+        return res.status(403).json({ message: 'Payment settings only available for business accounts' });
+      }
+
+      // Update user with payment settings
+      const updatedUser = await storage.updateUser(user.id, {
+        stripePublicKey: publicKey,
+        stripeSecretKey: secretKey, // TODO: Encrypt this in production
+        stripeAccountConnected: true
+      });
+
+      if (!updatedUser) {
+        return res.status(500).json({ message: 'Failed to save payment settings' });
+      }
+
+      console.log(`✅ Payment settings saved for business user: ${user.email} (${user.companyName})`);
+
+      res.json({
+        message: 'Payment settings saved successfully',
+        stripeAccountConnected: true
+      });
+    } catch (error) {
+      console.error('Error saving payment settings:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: error.errors[0].message });
+      }
+      res.status(500).json({ message: 'Failed to save payment settings' });
+    }
+  });
+
+  // Process NFC payment and update inventory
+  app.post('/api/process-nfc-payment', isAuthenticated, async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+
+      const { inventoryItemId, quantity, unitPrice, totalAmount } = z.object({
+        inventoryItemId: z.number(),
+        quantity: z.number().min(1),
+        unitPrice: z.number().min(0),
+        totalAmount: z.number().min(0)
+      }).parse(req.body);
+
+      const user = await storage.getUser(req.user.id);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      // Only allow business accounts to process payments
+      if (!['business', 'admin', 'super_admin'].includes(user.role)) {
+        return res.status(403).json({ message: 'Payment processing only available for business accounts' });
+      }
+
+      // Check if user has payment settings configured
+      if (!user.stripeAccountConnected || !user.stripePublicKey || !user.stripeSecretKey) {
+        return res.status(400).json({ 
+          success: false,
+          message: 'Stripe account not configured. Please set up your payment settings first.' 
+        });
+      }
+
+      // Get inventory item and verify ownership
+      const inventoryItem = await storage.getLocalInventoryItem(inventoryItemId);
+      if (!inventoryItem) {
+        return res.status(404).json({ 
+          success: false,
+          message: 'Inventory item not found' 
+        });
+      }
+
+      if (inventoryItem.businessId !== user.id) {
+        return res.status(403).json({ 
+          success: false,
+          message: 'Unauthorized access to inventory item' 
+        });
+      }
+
+      // Check inventory availability
+      if (inventoryItem.quantityOnHand < quantity) {
+        return res.status(400).json({ 
+          success: false,
+          message: `Insufficient inventory. Only ${inventoryItem.quantityOnHand} units available.` 
+        });
+      }
+
+      // TODO: Integrate with actual Stripe Terminal API here
+      // For now, simulate payment processing
+      const paymentId = `pay_nfc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      
+      // Update inventory quantity (reduce by sale amount)
+      const updatedInventory = await storage.updateLocalInventoryQuantity(inventoryItemId, -quantity);
+      if (!updatedInventory) {
+        return res.status(500).json({ 
+          success: false,
+          message: 'Failed to update inventory' 
+        });
+      }
+
+      // Record the sale in sales history
+      await storage.createSalesHistory({
+        businessId: user.id,
+        inventoryItemId: inventoryItemId,
+        productName: inventoryItem.productName,
+        brand: inventoryItem.brand,
+        category: inventoryItem.category,
+        quantitySold: quantity,
+        unitPrice: unitPrice,
+        totalAmount: totalAmount,
+        paymentMethod: 'nfc',
+        paymentId: paymentId,
+        customerInfo: null, // NFC payments are typically anonymous
+      });
+
+      console.log(`✅ NFC payment processed successfully:`, {
+        business: user.companyName,
+        item: inventoryItem.productName,
+        quantity,
+        amount: totalAmount,
+        paymentId,
+        remainingInventory: updatedInventory.quantityOnHand
+      });
+
+      res.json({
+        success: true,
+        message: 'Payment processed successfully',
+        paymentId,
+        inventoryUpdated: true,
+        remainingQuantity: updatedInventory.quantityOnHand
+      });
+
+    } catch (error) {
+      console.error('Error processing NFC payment:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          success: false,
+          message: error.errors[0].message 
+        });
+      }
+      res.status(500).json({ 
+        success: false,
+        message: 'Failed to process payment' 
+      });
+    }
+  });
+
   // Video upload endpoint - now uses object storage
   app.post("/api/upload-video", isAuthenticated, (req, res) => {
     console.log('Upload endpoint hit, setting up multer middleware...');

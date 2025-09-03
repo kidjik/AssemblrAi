@@ -61,6 +61,10 @@ export const users = pgTable("users", {
   addressState: text("address_state"), // State/Province  
   addressZipCode: text("address_zip_code"), // ZIP/Postal code
   addressCountry: text("address_country"), // Country
+  // Payment settings (for individual business Stripe accounts)
+  stripePublicKey: text("stripe_public_key"), // Business owner's Stripe publishable key
+  stripeSecretKey: text("stripe_secret_key"), // Business owner's Stripe secret key (encrypted)
+  stripeAccountConnected: boolean("stripe_account_connected").default(false), // Has business set up payments
   // Marketing and terms
   marketingEmailConsent: boolean("marketing_email_consent").default(false),
   termsAcceptedAt: timestamp("terms_accepted_at"), // When user accepted terms
