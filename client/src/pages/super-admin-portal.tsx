@@ -275,7 +275,7 @@ function DiscountCodeManager() {
 
       {/* Create Discount Code Dialog */}
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Create New Discount Code</DialogTitle>
             <DialogDescription>
@@ -283,7 +283,7 @@ function DiscountCodeManager() {
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4">
+          <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
             <div>
               <Label htmlFor="code">Discount Code</Label>
               <div className="flex gap-2">
