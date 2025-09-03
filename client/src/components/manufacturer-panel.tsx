@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { X, Upload, BarChart3, Store, User, QrCode, Monitor } from "lucide-react";
+import { X, Upload, BarChart3, Store, User, QrCode, Monitor, CreditCard } from "lucide-react";
 import RetailerBrowser from "./retailer-browser";
 import CopyrightNotice from "./copyright-notice";
 import YouTubeValidator from "./youtube-validator";
 import QRCodeManager from "./qr-code-manager";
+import PaymentSettings from "./payment-settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -19,7 +20,7 @@ import { apiRequest } from "@/lib/queryClient";
 interface ManufacturerPanelProps {
   isOpen: boolean;
   onClose: () => void;
-  initialTab?: "upload" | "browse";
+  initialTab?: "upload" | "browse" | "payments";
 }
 
 const CATEGORY_OPTIONS = ROOM_CATEGORIES.map(category => ({
@@ -31,7 +32,7 @@ const CATEGORY_OPTIONS = ROOM_CATEGORIES.map(category => ({
 
 export default function ManufacturerPanel({ isOpen, onClose, initialTab = "upload" }: ManufacturerPanelProps) {
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<"upload" | "browse">(initialTab);
+  const [activeTab, setActiveTab] = useState<"upload" | "browse" | "payments">(initialTab);
   const [productName, setProductName] = useState("");
   const [brand, setBrand] = useState("");
   const [category, setCategory] = useState("");
@@ -246,6 +247,16 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
             <Store className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
             <span className="hidden sm:inline">{t('retailer.browseRetailers')}</span>
             <span className="sm:hidden">{t('business.browse')}</span>
+          </Button>
+          <Button
+            variant={activeTab === "payments" ? "default" : "ghost"}
+            size="sm"
+            onClick={() => setActiveTab("payments")}
+            className="flex-1 text-xs sm:text-sm h-7 sm:h-9 px-2 sm:px-3"
+          >
+            <CreditCard className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+            <span className="hidden sm:inline">NFC Payments</span>
+            <span className="sm:hidden">Pay</span>
           </Button>
         </div>
 
@@ -529,6 +540,11 @@ export default function ManufacturerPanel({ isOpen, onClose, initialTab = "uploa
           {/* Browse Retailers Tab */}
           {activeTab === "browse" && (
             <RetailerBrowser />
+          )}
+
+          {/* NFC Payments Tab */}
+          {activeTab === "payments" && (
+            <PaymentSettings />
           )}
           </div>
         </div>
