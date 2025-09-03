@@ -306,6 +306,35 @@ export const subscriptionPlans = pgTable("subscription_plans", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Discount codes table for managing subscription discounts and free trials
+export const discountCodes = pgTable("discount_codes", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(), // The discount code (e.g., "TRIAL30", "SAVE20")
+  name: text("name").notNull(), // Display name (e.g., "30-Day Free Trial")
+  description: text("description"), // Description of the discount
+  type: text("type").notNull(), // "free_trial", "percentage", "fixed_amount"
+  value: decimal("value", { precision: 8, scale: 2 }), // Percentage off (e.g., 20.00) or fixed amount
+  trialDays: integer("trial_days"), // Number of free trial days (if type is "free_trial")
+  maxUses: integer("max_uses"), // Maximum number of times code can be used (null = unlimited)
+  currentUses: integer("current_uses").default(0), // Current usage count
+  isActive: boolean("is_active").default(true),
+  validFrom: timestamp("valid_from").defaultNow(), // When code becomes valid
+  validUntil: timestamp("valid_until"), // When code expires (null = never expires)
+  restrictToNewCustomers: boolean("restrict_to_new_customers").default(false), // Only for first-time subscribers
+  createdBy: varchar("created_by").notNull().references(() => users.id), // Super admin who created it
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Discount code usage tracking table
+export const discountCodeUsage = pgTable("discount_code_usage", {
+  id: serial("id").primaryKey(),
+  codeId: integer("code_id").notNull().references(() => discountCodes.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  subscriptionId: text("subscription_id"), // Stripe subscription ID
+  appliedAt: timestamp("applied_at").defaultNow(),
+});
+
 // Purchases table for tracking subscription and add-on purchases
 export const purchases = pgTable("purchases", {
   id: serial("id").primaryKey(),
@@ -321,6 +350,7 @@ export const purchases = pgTable("purchases", {
   subscriptionStartDate: timestamp("subscription_start_date"),
   subscriptionEndDate: timestamp("subscription_end_date"),
   receiptData: text("receipt_data"), // App Store receipt validation data
+  discountCodeId: integer("discount_code_id").references(() => discountCodes.id), // Applied discount code
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -350,8 +380,24 @@ export const insertAdvertisementSchema = createInsertSchema(advertisements).omit
   createdAt: true,
 });
 
+export const insertDiscountCodeSchema = createInsertSchema(discountCodes).omit({
+  id: true,
+  currentUses: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDiscountCodeUsageSchema = createInsertSchema(discountCodeUsage).omit({
+  id: true,
+  appliedAt: true,
+});
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+export type DiscountCode = typeof discountCodes.$inferSelect;
+export type InsertDiscountCode = z.infer<typeof insertDiscountCodeSchema>;
+export type DiscountCodeUsage = typeof discountCodeUsage.$inferSelect;
+export type InsertDiscountCodeUsage = z.infer<typeof insertDiscountCodeUsageSchema>;
 
 // Authentication schemas for validation
 export const insertUserSchema = createInsertSchema(users).omit({

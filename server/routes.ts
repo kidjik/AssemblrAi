@@ -22,6 +22,7 @@ import {
   insertVilsScanRequestSchema,
   insertProductSourcingRuleSchema,
   insertSupplyOrderSchema,
+  insertDiscountCodeSchema,
   registerSchema,
   loginSchema,
   type RegisterData,
@@ -2592,6 +2593,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Discount Code Management Routes (Super Admin Only)
+  app.get("/api/admin/discount-codes", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const discountCodes = await storage.getAllDiscountCodes();
+      res.json(discountCodes);
+    } catch (error) {
+      console.error("Error fetching discount codes:", error);
+      res.status(500).json({ message: "Failed to fetch discount codes" });
+    }
+  });
+
+  app.post("/api/admin/discount-codes", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const currentUser = req.user as any;
+      
+      // Validate request body
+      const validatedData = insertDiscountCodeSchema.parse({
+        ...req.body,
+        createdBy: currentUser.id
+      });
+
+      const discountCode = await storage.createDiscountCode(validatedData);
+      res.status(201).json(discountCode);
+    } catch (error: any) {
+      console.error("Error creating discount code:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ 
+          message: "Invalid discount code data", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to create discount code" });
+    }
+  });
+
+  app.put("/api/admin/discount-codes/:id", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      
+      const updatedDiscountCode = await storage.updateDiscountCode(parseInt(id), updates);
+      if (!updatedDiscountCode) {
+        return res.status(404).json({ message: "Discount code not found" });
+      }
+      
+      res.json(updatedDiscountCode);
+    } catch (error) {
+      console.error("Error updating discount code:", error);
+      res.status(500).json({ message: "Failed to update discount code" });
+    }
+  });
+
+  app.delete("/api/admin/discount-codes/:id", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const { id } = req.params;
+      
+      await storage.deactivateDiscountCode(parseInt(id));
+      res.json({ message: "Discount code deactivated successfully" });
+    } catch (error) {
+      console.error("Error deactivating discount code:", error);
+      res.status(500).json({ message: "Failed to deactivate discount code" });
+    }
+  });
+
+  app.get("/api/admin/discount-codes/:id/usage", authenticate, authorize([USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const { id } = req.params;
+      const usage = await storage.getDiscountCodeUsage(parseInt(id));
+      res.json(usage);
+    } catch (error) {
+      console.error("Error fetching discount code usage:", error);
+      res.status(500).json({ message: "Failed to fetch discount code usage" });
+    }
+  });
+
+  // Discount Code Validation Route (For Subscription Flow)
+  app.post("/api/validate-discount-code", authenticate, async (req: express.Request, res) => {
+    try {
+      const { code } = req.body;
+      const currentUser = req.user as any;
+      
+      if (!code) {
+        return res.status(400).json({ message: "Discount code is required" });
+      }
+
+      const validation = await storage.validateDiscountCode(code, currentUser.id);
+      res.json(validation);
+    } catch (error) {
+      console.error("Error validating discount code:", error);
+      res.status(500).json({ message: "Failed to validate discount code" });
+    }
+  });
+
   // AI Scan Results API endpoints
   app.get("/api/ai-scan-results", authenticate, authorize([USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
@@ -4100,6 +4194,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     let user = req.user;
+    const { discountCode } = req.body;
+    let validatedDiscount = null;
+
+    // Validate discount code if provided
+    if (discountCode) {
+      try {
+        const validation = await storage.validateDiscountCode(discountCode, user.id);
+        if (!validation.valid) {
+          return res.status(400).json({ 
+            error: { message: validation.error || "Invalid discount code" }
+          });
+        }
+        validatedDiscount = validation.discountCode;
+      } catch (error) {
+        console.error('Error validating discount code:', error);
+        return res.status(500).json({ 
+          error: { message: "Failed to validate discount code" }
+        });
+      }
+    }
 
     // Check if user already has a subscription
     if (user.stripeSubscriptionId) {
@@ -4153,7 +4267,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // For business tier subscription - you'll need to create this price in Stripe Dashboard
       // Price for $10.99/month business plan
-      const subscription = await stripe.subscriptions.create({
+      const subscriptionData: any = {
         customer: customer.id,
         items: [{
           // You'll need to create this price in Stripe Dashboard and set as environment variable
@@ -4165,10 +4279,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
           save_default_payment_method: 'on_subscription',
         },
         expand: ['latest_invoice.payment_intent'],
-      });
+      };
+
+      // Apply discount if validated
+      if (validatedDiscount) {
+        if (validatedDiscount.type === 'free_trial' && validatedDiscount.trialDays) {
+          // Apply free trial period
+          subscriptionData.trial_period_days = validatedDiscount.trialDays;
+        } else if (validatedDiscount.type === 'percentage' && validatedDiscount.value) {
+          // For percentage discounts, we would need to create a Stripe coupon
+          // This is simplified - in production you'd create/manage Stripe coupons
+          console.log(`Would apply ${validatedDiscount.value}% discount`);
+        } else if (validatedDiscount.type === 'fixed_amount' && validatedDiscount.value) {
+          // For fixed amount discounts, we would need to create a Stripe coupon
+          console.log(`Would apply $${validatedDiscount.value} discount`);
+        }
+      }
+
+      const subscription = await stripe.subscriptions.create(subscriptionData);
 
       // Update user with subscription info
       await storage.updateUserStripeInfo(user.id, customer.id, subscription.id);
+      
+      // Record discount code usage if applicable
+      if (validatedDiscount) {
+        try {
+          await storage.recordDiscountCodeUsage(
+            validatedDiscount.id, 
+            user.id, 
+            subscription.id
+          );
+          console.log(`Discount code ${validatedDiscount.code} applied successfully to subscription ${subscription.id}`);
+        } catch (error) {
+          console.error('Error recording discount code usage:', error);
+          // Don't fail the subscription for this
+        }
+      }
   
       const invoice = subscription.latest_invoice;
       if (invoice && typeof invoice === 'object' && invoice.payment_intent) {

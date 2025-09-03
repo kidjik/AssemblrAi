@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, aiPcSystems, employees, localInventory, vilsScanRequests, productSourcingRules, supplyOrders, salesHistory, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken, type AiPcSystem, type InsertAiPcSystem, type Employee, type InsertEmployee, type LocalInventory, type InsertLocalInventory, type VilsScanRequest, type InsertVilsScanRequest, type SalesHistory, type InsertSalesHistory, type ProductSourcingRule, type InsertProductSourcingRule, type SupplyOrder, type InsertSupplyOrder } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, aiPcSystems, employees, localInventory, vilsScanRequests, productSourcingRules, supplyOrders, salesHistory, discountCodes, discountCodeUsage, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken, type AiPcSystem, type InsertAiPcSystem, type Employee, type InsertEmployee, type LocalInventory, type InsertLocalInventory, type VilsScanRequest, type InsertVilsScanRequest, type DiscountCode, type InsertDiscountCode, type DiscountCodeUsage, type InsertDiscountCodeUsage, type SalesHistory, type InsertSalesHistory, type ProductSourcingRule, type InsertProductSourcingRule, type SupplyOrder, type InsertSupplyOrder } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql, isNotNull } from "drizzle-orm";
@@ -314,6 +314,20 @@ export interface IStorage {
   markNotificationAsRead(id: number): Promise<void>;
   markAllNotificationsAsRead(userId: string): Promise<void>;
   deleteNotification(id: number): Promise<void>;
+
+  // Discount Code operations
+  getDiscountCode(id: number): Promise<DiscountCode | undefined>;
+  getDiscountCodeByCode(code: string): Promise<DiscountCode | undefined>;
+  getAllDiscountCodes(): Promise<DiscountCode[]>;
+  getActiveDiscountCodes(): Promise<DiscountCode[]>;
+  createDiscountCode(discountCode: InsertDiscountCode): Promise<DiscountCode>;
+  updateDiscountCode(id: number, updates: Partial<DiscountCode>): Promise<DiscountCode | undefined>;
+  validateDiscountCode(code: string, userId: string): Promise<{ valid: boolean; discountCode?: DiscountCode; error?: string }>;
+  incrementDiscountCodeUsage(codeId: number): Promise<void>;
+  recordDiscountCodeUsage(codeId: number, userId: string, subscriptionId?: string): Promise<DiscountCodeUsage>;
+  getDiscountCodeUsage(codeId: number): Promise<DiscountCodeUsage[]>;
+  getUserDiscountCodeUsage(userId: string): Promise<DiscountCodeUsage[]>;
+  deactivateDiscountCode(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2512,6 +2526,139 @@ export class DatabaseStorage implements IStorage {
       .where(eq(supplyOrders.id, id))
       .returning();
     return updatedOrder;
+  }
+
+  // Discount Code operations
+  async getDiscountCode(id: number): Promise<DiscountCode | undefined> {
+    const [discountCode] = await db.select().from(discountCodes).where(eq(discountCodes.id, id));
+    return discountCode;
+  }
+
+  async getDiscountCodeByCode(code: string): Promise<DiscountCode | undefined> {
+    const [discountCode] = await db.select().from(discountCodes).where(eq(discountCodes.code, code));
+    return discountCode;
+  }
+
+  async getAllDiscountCodes(): Promise<DiscountCode[]> {
+    return await db.select().from(discountCodes).orderBy(desc(discountCodes.createdAt));
+  }
+
+  async getActiveDiscountCodes(): Promise<DiscountCode[]> {
+    const now = new Date();
+    return await db.select()
+      .from(discountCodes)
+      .where(and(
+        eq(discountCodes.isActive, true),
+        sql`(${discountCodes.validUntil} IS NULL OR ${discountCodes.validUntil} > ${now})`,
+        sql`${discountCodes.validFrom} <= ${now}`
+      ))
+      .orderBy(desc(discountCodes.createdAt));
+  }
+
+  async createDiscountCode(discountCode: InsertDiscountCode): Promise<DiscountCode> {
+    const [newDiscountCode] = await db.insert(discountCodes).values(discountCode).returning();
+    return newDiscountCode;
+  }
+
+  async updateDiscountCode(id: number, updates: Partial<DiscountCode>): Promise<DiscountCode | undefined> {
+    const [updatedCode] = await db
+      .update(discountCodes)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(discountCodes.id, id))
+      .returning();
+    return updatedCode;
+  }
+
+  async validateDiscountCode(code: string, userId: string): Promise<{ valid: boolean; discountCode?: DiscountCode; error?: string }> {
+    const discountCode = await this.getDiscountCodeByCode(code);
+    
+    if (!discountCode) {
+      return { valid: false, error: "Discount code not found" };
+    }
+
+    if (!discountCode.isActive) {
+      return { valid: false, error: "Discount code is not active" };
+    }
+
+    const now = new Date();
+    
+    // Check if code is not yet valid
+    if (discountCode.validFrom && discountCode.validFrom > now) {
+      return { valid: false, error: "Discount code is not yet valid" };
+    }
+
+    // Check if code has expired
+    if (discountCode.validUntil && discountCode.validUntil < now) {
+      return { valid: false, error: "Discount code has expired" };
+    }
+
+    // Check usage limits
+    if (discountCode.maxUses && discountCode.currentUses >= discountCode.maxUses) {
+      return { valid: false, error: "Discount code has reached its usage limit" };
+    }
+
+    // Check if user has already used this code (for new customer restrictions)
+    if (discountCode.restrictToNewCustomers) {
+      const user = await this.getUser(userId);
+      if (user?.stripeCustomerId || user?.stripeSubscriptionId) {
+        return { valid: false, error: "This discount code is only available for new customers" };
+      }
+    }
+
+    // Check if user already used this specific code
+    const existingUsage = await db.select()
+      .from(discountCodeUsage)
+      .where(and(
+        eq(discountCodeUsage.codeId, discountCode.id),
+        eq(discountCodeUsage.userId, userId)
+      ));
+
+    if (existingUsage.length > 0) {
+      return { valid: false, error: "You have already used this discount code" };
+    }
+
+    return { valid: true, discountCode };
+  }
+
+  async incrementDiscountCodeUsage(codeId: number): Promise<void> {
+    await db
+      .update(discountCodes)
+      .set({ currentUses: sql`${discountCodes.currentUses} + 1` })
+      .where(eq(discountCodes.id, codeId));
+  }
+
+  async recordDiscountCodeUsage(codeId: number, userId: string, subscriptionId?: string): Promise<DiscountCodeUsage> {
+    const [usage] = await db.insert(discountCodeUsage).values({
+      codeId,
+      userId,
+      subscriptionId
+    }).returning();
+    
+    // Increment the usage count
+    await this.incrementDiscountCodeUsage(codeId);
+    
+    return usage;
+  }
+
+  async getDiscountCodeUsage(codeId: number): Promise<DiscountCodeUsage[]> {
+    return await db.select()
+      .from(discountCodeUsage)
+      .where(eq(discountCodeUsage.codeId, codeId))
+      .orderBy(desc(discountCodeUsage.appliedAt));
+  }
+
+  async getUserDiscountCodeUsage(userId: string): Promise<DiscountCodeUsage[]> {
+    return await db.select()
+      .from(discountCodeUsage)
+      .where(eq(discountCodeUsage.userId, userId))
+      .orderBy(desc(discountCodeUsage.appliedAt));
+  }
+
+  async deactivateDiscountCode(id: number): Promise<void> {
+    await db
+      .update(discountCodes)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(discountCodes.id, id));
   }
 
 }
