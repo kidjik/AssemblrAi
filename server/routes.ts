@@ -718,16 +718,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Record the cash sale transaction to database
       const saleRecord = {
         businessId: user.id,
-        inventoryItemId: inventoryItem.id,
+        inventoryId: inventoryItem.id,
         productName: itemName,
-        brand: brand || '',
-        quantity: quantity,
+        brand: brand || 'Unknown',
+        category: inventoryItem.category || 'general',
+        quantitySold: quantity,
         unitPrice: unitPrice.toString(),
         totalAmount: totalAmount.toString(),
-        paymentMethod: 'cash',
-        transactionId: `CASH_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-        status: 'completed',
-        customerId: null
+        currency: 'USD',
+        saleMethod: 'cash',
+        customerName: null,
+        notes: 'Cash sale via AI scanner'
       };
 
       // Save to database
