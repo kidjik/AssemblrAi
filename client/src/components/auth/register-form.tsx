@@ -19,7 +19,7 @@ interface RegisterFormProps {
 }
 
 export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) {
-  const [accountTypeSelected, setAccountTypeSelected] = useState<'personal' | 'tier1' | 'tier2' | 'tier3' | 'business' | null>(null);
+  const [accountTypeSelected, setAccountTypeSelected] = useState<'personal' | 'tier1' | 'tier2' | 'tier3' | 'business-lite' | 'business' | null>(null);
   const [formData, setFormData] = useState<RegisterData>({
     email: "",
     username: "",
@@ -76,7 +76,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
   };
 
   // Show business registration form if business account is selected
-  if (accountTypeSelected === 'business') {
+  if (accountTypeSelected === 'business' || accountTypeSelected === 'business-lite') {
     return <BusinessRegisterForm onSuccess={onSuccess} onSwitchToLogin={onSwitchToLogin} />;
   }
 
@@ -255,12 +255,53 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
                   </CardContent>
                 </Card>
 
+                {/* Business Lite Account */}
+                <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-950 dark:to-cyan-950">
+                  <div className="absolute top-3 right-3">
+                    <Badge className="bg-gradient-to-r from-teal-500 to-cyan-500 text-white text-xs">
+                      <Building className="h-3 w-3 mr-1" />
+                      Small Biz
+                    </Badge>
+                  </div>
+                  <CardContent className="p-4">
+                    <div className="text-center space-y-3">
+                      <div className="w-12 h-12 bg-gradient-to-br from-teal-100 to-cyan-100 dark:from-teal-900 dark:to-cyan-900 rounded-full flex items-center justify-center mx-auto">
+                        <Building className="h-6 w-6 text-teal-600" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold mb-1">Business Lite</h3>
+                        <p className="text-muted-foreground text-sm">
+                          Perfect for small businesses
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        <Badge variant="secondary" className="text-xs">Up to 5 employees</Badge>
+                        <div className="text-xs text-muted-foreground">
+                          • Unlimited AI scans<br/>
+                          • VILS dashboard (100 items)<br/>
+                          • NFC payments & analytics
+                        </div>
+                        <div className="text-xl font-bold text-teal-600">
+                          $10.99<span className="text-sm font-normal text-muted-foreground">/mo</span>
+                        </div>
+                      </div>
+                      <Button 
+                        className="w-full text-sm bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700"
+                        onClick={() => setAccountTypeSelected('business-lite')}
+                        data-testid="button-select-business-lite"
+                      >
+                        Start Small Business
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
                 {/* Business Account */}
-                <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-purple-200 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950 dark:to-blue-950 md:col-span-2 xl:col-span-1">
+                <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-purple-200 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950 dark:to-blue-950">
                   <div className="absolute top-3 right-3">
                     <Badge className="bg-gradient-to-r from-purple-500 to-blue-500 text-white text-xs">
                       <Building className="h-3 w-3 mr-1" />
-                      Business
+                      Enterprise
                     </Badge>
                   </div>
                   <CardContent className="p-4">
@@ -269,17 +310,17 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
                         <Building className="h-6 w-6 text-purple-600" />
                       </div>
                       <div>
-                        <h3 className="text-lg font-semibold mb-1">Business Plan</h3>
+                        <h3 className="text-lg font-semibold mb-1">Business Pro</h3>
                         <p className="text-muted-foreground text-sm">
-                          Advanced business tools
+                          Full enterprise solution
                         </p>
                       </div>
                       <div className="space-y-2">
-                        <Badge variant="secondary" className="text-xs">Unlimited + VILS</Badge>
+                        <Badge variant="secondary" className="text-xs">Unlimited everything</Badge>
                         <div className="text-xs text-muted-foreground">
-                          • Inventory management<br/>
-                          • Sales analytics<br/>
-                          • Team collaboration
+                          • Unlimited employees<br/>
+                          • Full VILS + advanced tools<br/>
+                          • Priority enterprise support
                         </div>
                         <div className="text-xl font-bold text-purple-600">
                           $39.99<span className="text-sm font-normal text-muted-foreground">/mo</span>
@@ -290,7 +331,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
                         onClick={() => setAccountTypeSelected('business')}
                         data-testid="button-select-business"
                       >
-                        Start Business Trial
+                        Start Enterprise Trial
                       </Button>
                     </div>
                   </CardContent>
