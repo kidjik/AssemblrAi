@@ -518,7 +518,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         secretKey: z.string().min(1, 'Secret key is required').startsWith('sk_', 'Secret key must start with sk_')
       }).parse(req.body);
 
-      const user = await storage.getUser(req.user.id);
+      const user = await storage.getUser(req.user!.id);
       if (!user) {
         return res.status(404).json({ message: 'User not found' });
       }
@@ -568,7 +568,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalAmount: z.number().min(0)
       }).parse(req.body);
 
-      const user = await storage.getUser(req.user.id);
+      const user = await storage.getUser(req.user!.id);
       if (!user) {
         return res.status(404).json({ message: 'User not found' });
       }
@@ -626,14 +626,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Record the sale in sales history
       await storage.createSalesHistory({
         businessId: user.id,
-        inventoryItemId: inventoryItemId,
+        inventoryId: inventoryItemId,
         productName: inventoryItem.productName,
         brand: inventoryItem.brand,
         category: inventoryItem.category,
         quantitySold: quantity,
         unitPrice: unitPrice.toString(),
-        totalAmount: totalAmount,
-        paymentMethod: 'nfc',
+        totalAmount: totalAmount.toString(),
+        saleMethod: 'nfc',
         paymentId: paymentId,
         customerInfo: null, // NFC payments are typically anonymous
       });
@@ -688,7 +688,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         customerId: z.string().nullish()
       }).parse(req.body);
 
-      const user = await storage.getUser(req.user.id);
+      const user = await storage.getUser(req.user!.id);
       if (!user) {
         return res.status(404).json({ message: 'User not found' });
       }
@@ -776,7 +776,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: 'Cash payment processed successfully',
         transaction: saleRecord,
         inventoryUpdated: true,
-        remainingQuantity: updatedInventory.quantityOnHand
+        remainingQuantity: updatedInventory?.quantityOnHand || 0
       });
 
     } catch (error) {
@@ -3661,8 +3661,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         employeeName: `${employee.firstName} ${employee.lastName}`,
         businessName: businessName,
         invitedBy: inviterName,
-        position: employee.position,
-        department: employee.department,
+        position: employee.position || undefined,
+        department: employee.department || undefined,
         language: language as 'en' | 'fr'
       });
 
@@ -3887,8 +3887,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           brand: inventoryItem.brand || 'Unknown',
           category: inventoryItem.category || 'Uncategorized',
           quantitySold: Math.abs(quantityChange),
-          unitPrice: inventoryItem.sellPrice || inventoryItem.costPrice || 0,
-          totalAmount: (inventoryItem.sellPrice || inventoryItem.costPrice || 0) * Math.abs(quantityChange),
+          unitPrice: (parseFloat(inventoryItem.sellPrice as string) || parseFloat(inventoryItem.costPrice as string) || 0).toString(),
+          totalAmount: ((parseFloat(inventoryItem.sellPrice as string) || parseFloat(inventoryItem.costPrice as string) || 0) * Math.abs(quantityChange)).toString(),
           currency: inventoryItem.currency || 'USD',
           saleMethod: 'mobile_scan',
         };
@@ -4152,7 +4152,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/vils/analytics", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const { aiPcSystemId } = req.query;
-      const user = req.user;
+      const user = req.user!;
       
       if (!aiPcSystemId) {
         return res.status(400).json({ error: "AI PC System ID required" });
@@ -4222,7 +4222,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Validate discount code if provided
     if (discountCode) {
       try {
-        const validation = await storage.validateDiscountCode(discountCode, user.id);
+        const validation = await storage.validateDiscountCode(discountCode, user!.id);
         if (!validation.valid) {
           return res.status(400).json({ 
             error: { message: validation.error || "Invalid discount code" }
@@ -4244,8 +4244,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (subscription.latest_invoice && typeof subscription.latest_invoice === 'object') {
           const invoice = subscription.latest_invoice;
-          if (invoice.payment_intent && typeof invoice.payment_intent === 'object') {
-            const paymentIntent = invoice.payment_intent;
+          if ((invoice as any).payment_intent && typeof (invoice as any).payment_intent === 'object') {
+            const paymentIntent = (invoice as any).payment_intent;
             res.json({
               subscriptionId: subscription.id,
               clientSecret: paymentIntent.client_secret,
@@ -4284,7 +4284,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
 
         // Update user with customer ID
-        user = await storage.updateStripeCustomerId(user.id, customer.id) || user;
+        const updatedUser = await storage.updateStripeCustomerId(user!.id, customer.id);
+        user = updatedUser || user;
       }
 
       // For business tier subscription - you'll need to create this price in Stripe Dashboard
@@ -4321,14 +4322,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const subscription = await stripe.subscriptions.create(subscriptionData);
 
       // Update user with subscription info
-      await storage.updateUserStripeInfo(user.id, customer.id, subscription.id);
+      await storage.updateUserStripeInfo(user!.id, customer.id, subscription.id);
       
       // Record discount code usage if applicable
       if (validatedDiscount) {
         try {
           await storage.recordDiscountCodeUsage(
             validatedDiscount.id, 
-            user.id, 
+            user!.id, 
             subscription.id
           );
           console.log(`Discount code ${validatedDiscount.code} applied successfully to subscription ${subscription.id}`);
@@ -4339,8 +4340,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
   
       const invoice = subscription.latest_invoice;
-      if (invoice && typeof invoice === 'object' && invoice.payment_intent) {
-        const paymentIntent = invoice.payment_intent;
+      if (invoice && typeof invoice === 'object' && (invoice as any).payment_intent) {
+        const paymentIntent = (invoice as any).payment_intent;
         if (typeof paymentIntent === 'object') {
           res.json({
             subscriptionId: subscription.id,
