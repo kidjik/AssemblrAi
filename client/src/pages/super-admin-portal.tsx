@@ -135,7 +135,7 @@ function DiscountCodeManager() {
   };
 
   const create30DayTrial = () => {
-    const trialCode = `TRIAL30_${Date.now()}`;
+    const trialCode = `BUSINESS30_${Date.now()}`;
     const validUntil = new Date();
     validUntil.setMonth(validUntil.getMonth() + 6); // 6 months validity
     
@@ -144,7 +144,7 @@ function DiscountCodeManager() {
       discountType: "free_trial",
       discountValue: 30, // 30 days
       minOrderAmount: 0,
-      maxUsageCount: 1000, // Allow many uses for trials
+      maxUsageCount: 500, // Business-focused usage limit
       validUntil: validUntil.toISOString().split('T')[0]
     });
     setShowCreateDialog(true);
@@ -177,7 +177,7 @@ function DiscountCodeManager() {
         </Button>
         <Button onClick={create30DayTrial} variant="outline" className="flex items-center gap-2">
           <Crown className="h-4 w-4" />
-          Generate 30-Day Free Trial
+          Generate Business 30-Day Free Trial
         </Button>
       </div>
 
@@ -263,7 +263,7 @@ function DiscountCodeManager() {
           <DialogHeader>
             <DialogTitle>Create New Discount Code</DialogTitle>
             <DialogDescription>
-              Generate a discount code or free trial for users
+              Generate discount codes or free trial codes for business users
             </DialogDescription>
           </DialogHeader>
           
@@ -293,7 +293,7 @@ function DiscountCodeManager() {
                 <SelectContent>
                   <SelectItem value="percentage">Percentage Discount</SelectItem>
                   <SelectItem value="fixed_amount">Fixed Amount Discount</SelectItem>
-                  <SelectItem value="free_trial">30-Day Free Trial</SelectItem>
+                  <SelectItem value="free_trial">Business 30-Day Free Trial</SelectItem>
                 </SelectContent>
               </Select>
             </div>
