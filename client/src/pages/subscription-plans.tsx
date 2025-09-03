@@ -146,14 +146,21 @@ export default function SubscriptionPlans() {
   };
 
   const handleStripeSubscribe = async (plan: SubscriptionPlan) => {
+    console.log('handleStripeSubscribe called with plan:', plan);
+    console.log('User authenticated:', !!user);
+    
     if (!user) {
       // Redirect non-authenticated users to registration with plan pre-selected
       if (plan.business) {
         const planType = plan.id === 'business_lite' ? 'business-lite' : 'business-tier1';
-        window.location.href = `/register?plan=${planType}`;
+        const redirectUrl = `/register?plan=${planType}`;
+        console.log('Redirecting to:', redirectUrl);
+        window.location.href = redirectUrl;
       } else {
         // For regular plans, redirect to general registration
-        window.location.href = `/register?plan=${plan.id}`;
+        const redirectUrl = `/register?plan=${plan.id}`;
+        console.log('Redirecting to:', redirectUrl);
+        window.location.href = redirectUrl;
       }
       return;
     }
