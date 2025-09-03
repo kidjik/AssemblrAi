@@ -169,13 +169,12 @@ export default function SubscriptionPlans() {
     setIsCreatingSubscription(true);
 
     try {
-      const response = await apiRequest('POST', '/api/get-or-create-subscription', {
+      const response = await apiRequest('/api/get-or-create-subscription', 'POST', {
         planId: plan.id,
         billing: billingCycle
       });
       
-      const data = await response.json();
-      setClientSecret(data.clientSecret);
+      setClientSecret(response.clientSecret);
     } catch (error) {
       console.error('Failed to create subscription:', error);
       setSelectedPlan(null);
