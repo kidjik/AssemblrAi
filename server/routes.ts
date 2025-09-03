@@ -735,21 +735,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`📦 Inventory item:`, inventoryItem);
       console.log(`📦 Inventory item ID:`, inventoryItem.id);
 
-      // Save to database using explicit field mapping
-      const savedSale = await storage.createSalesRecord({
-        businessId: saleRecord.businessId,
-        inventoryId: saleRecord.inventoryId, 
-        productName: saleRecord.productName,
-        brand: saleRecord.brand,
-        category: saleRecord.category,
-        quantitySold: saleRecord.quantitySold,
-        unitPrice: saleRecord.unitPrice,
-        totalAmount: saleRecord.totalAmount,
-        currency: saleRecord.currency,
-        saleMethod: saleRecord.saleMethod,
-        customerName: saleRecord.customerName,
-        notes: saleRecord.notes
-      });
+      // Use correct Drizzle schema property names (camelCase)
+      const dbSaleRecord = {
+        businessId: user.id,
+        inventoryId: inventoryItem.id,  // Use actual inventory ID directly  
+        productName: itemName,
+        brand: brand || 'Unknown',
+        category: inventoryItem.category || 'living-room',
+        quantitySold: quantity,
+        unitPrice: unitPrice.toString(),
+        totalAmount: totalAmount.toString(),
+        currency: 'USD',
+        saleMethod: 'cash',
+        customerName: null,
+        notes: 'Cash sale via AI scanner'
+      };
+
+      console.log(`🔍 Sale record with correct property names:`, dbSaleRecord);
+      console.log(`📦 Inventory ID being used:`, inventoryItem.id);
+      
+      // Save to database
+      const savedSale = await storage.createSalesRecord(dbSaleRecord);
 
       console.log(`✅ Cash sale saved to database:`, savedSale);
       console.log(`📦 Inventory updated: ${sku} quantity ${inventoryItem.quantityOnHand} → ${newQuantity}`);
