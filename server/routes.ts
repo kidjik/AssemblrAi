@@ -4263,6 +4263,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ error: { message: 'No user email on file' } });
     }
 
+    const { planId, billing } = req.body;
+    
+    // Define plan pricing information
+    const planPricing: { [key: string]: { name: string; monthly: number; yearly: number } } = {
+      'tier1': { name: 'Tier 1 - 50 AI Scans', monthly: 399, yearly: 3899 }, // $3.99, $38.99
+      'tier2': { name: 'Tier 2 - 100 AI Scans', monthly: 799, yearly: 7699 }, // $7.99, $76.99
+      'tier3': { name: 'Tier 3 - Unlimited Scans', monthly: 1599, yearly: 15399 }, // $15.99, $153.99
+      'business_lite': { name: 'Business Lite', monthly: 1099, yearly: 10548 }, // $10.99, $105.48
+      'business_tier1': { name: 'Small Business', monthly: 1999, yearly: 19199 } // $19.99, $191.99
+    };
+
+    const selectedPlan = planPricing[planId];
+    if (!selectedPlan) {
+      return res.status(400).json({ 
+        error: { message: `Invalid plan: ${planId}` } 
+      });
+    }
+
+    // Get or create the price in Stripe
+    let priceId: string;
+    try {
+      // Create price dynamically to ensure it exists
+      const price = await stripe.prices.create({
+        unit_amount: billing === 'yearly' ? selectedPlan.yearly : selectedPlan.monthly,
+        currency: 'usd',
+        recurring: {
+          interval: billing === 'yearly' ? 'year' : 'month',
+        },
+        product_data: {
+          name: selectedPlan.name,
+          description: `AssemblrAI ${selectedPlan.name} Subscription`,
+        },
+      });
+      priceId = price.id;
+    } catch (error) {
+      console.error('Error creating Stripe price:', error);
+      return res.status(500).json({ 
+        error: { message: 'Failed to create subscription pricing' } 
+      });
+    }
+
     try {
       let customer;
       
@@ -4288,14 +4329,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         user = updatedUser || user;
       }
 
-      // For business tier subscription - you'll need to create this price in Stripe Dashboard
-      // Price for $10.99/month business plan
+      // Create subscription with the selected plan and billing cycle
       const subscriptionData: any = {
         customer: customer.id,
         items: [{
-          // You'll need to create this price in Stripe Dashboard and set as environment variable
-          // For now using a placeholder - replace with your actual price ID
-          price: 'price_business_lite_monthly', // This needs to be created in Stripe
+          price: priceId, // Use the dynamically created price ID
         }],
         payment_behavior: 'default_incomplete',
         payment_settings: {
