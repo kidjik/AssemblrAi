@@ -25,12 +25,10 @@ export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessReg
   
   // Determine account type and subscription tier from URL parameter
   const isBusinessPlan = preSelectedPlan === 'business-lite' || preSelectedPlan === 'business-tier1';
+  // Default to personal account unless explicitly a business plan
   const initialAccountType = isBusinessPlan ? 'business' : 'personal';
   const initialSubscriptionTier = preSelectedPlan === 'business-lite' ? 'business-lite' as const :
                                  preSelectedPlan === 'business-tier1' ? 'business-tier1' as const :
-                                 preSelectedPlan === 'tier1' ? 'tier1' as const :
-                                 preSelectedPlan === 'tier2' ? 'tier2' as const :
-                                 preSelectedPlan === 'tier3' ? 'tier3' as const :
                                  undefined;
   
   const [formData, setFormData] = useState<RegisterData>({
@@ -89,7 +87,22 @@ export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessReg
     if (currentStep < getTotalSteps()) {
       setCurrentStep(currentStep + 1);
     } else {
-      registerMutation.mutate(formData);
+      // Create clean form data based on account type
+      const cleanFormData = {
+        ...formData,
+        // Only include business fields for business accounts
+        ...(formData.accountType === 'personal' && {
+          companyName: undefined,
+          businessType: undefined,
+          address: undefined,
+          phoneNumber: undefined,
+          website: undefined,
+          industryType: undefined,
+          employeeCount: undefined,
+          subscriptionTier: undefined
+        })
+      };
+      registerMutation.mutate(cleanFormData);
     }
   };
 
@@ -165,7 +178,32 @@ export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessReg
       
       <RadioGroup
         value={formData.accountType}
-        onValueChange={(value) => setFormData(prev => ({ ...prev, accountType: value as 'personal' | 'business' }))}
+        onValueChange={(value) => {
+          const accountType = value as 'personal' | 'business';
+          setFormData(prev => ({
+            ...prev,
+            accountType,
+            // Clear business-specific fields when switching to personal
+            ...(accountType === 'personal' && {
+              companyName: '',
+              businessType: '',
+              address: {
+                street: '',
+                city: '',
+                state: '',
+                zipCode: '',
+                country: 'United States'
+              },
+              phoneNumber: '',
+              website: '',
+              industryType: undefined,
+              employeeCount: undefined,
+              subscriptionTier: undefined
+            })
+          }));
+          // Reset to step 1 when changing account type
+          setCurrentStep(1);
+        }}
         className="space-y-4"
       >
         <div className="flex items-center space-x-3 border rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer">
