@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 import sharp from 'sharp';
 import { db } from './db';
-import { imageCacheEntries, cacheStatistics, aiScanResults, type InsertImageCacheEntry, type ImageCacheEntry, type InsertAiScanResult } from '@shared/schema';
+import { imageCacheEntries, cacheStatistics, aiScanResults, identificationFeedback, type InsertImageCacheEntry, type ImageCacheEntry, type InsertAiScanResult } from '@shared/schema';
 import { eq, and, or, gt, isNotNull, lt, desc, sql } from 'drizzle-orm';
 
 // Cost per API call to Anthropic (estimated)
@@ -63,7 +63,9 @@ export class ImageCacheService {
         
         // Check if we have any user corrections for this image that should override the cached result
         console.log('🔍 Looking for user corrections for hash:', imageHash.substring(0, 12) + '...');
-        const corrections = await db
+        
+        // Check aiScanResults table for corrections
+        const scanCorrections = await db
           .select()
           .from(aiScanResults)
           .where(and(
@@ -76,57 +78,117 @@ export class ImageCacheService {
           .orderBy(desc(aiScanResults.updatedAt))
           .limit(1);
         
-        console.log(`📝 Found ${corrections.length} user corrections for this image`);
+        // Also check identificationFeedback table for recent corrections
+        const feedbackCorrections = await db
+          .select()
+          .from(identificationFeedback)
+          .where(and(
+            eq(identificationFeedback.userConfirmation, 'REJECTED'),
+            isNotNull(identificationFeedback.userCorrectedBrand)
+          ))
+          .orderBy(desc(identificationFeedback.submissionDate))
+          .limit(10); // Get recent feedback to match against current image
+        
+        console.log(`📝 Found ${scanCorrections.length} scan corrections and ${feedbackCorrections.length} recent feedback corrections`);
+        
+        let corrections = scanCorrections;
+        let feedbackData = null;
+        
+        // Check if any feedback corrections match this image (by comparing stored image data)
+        if (feedbackCorrections.length > 0) {
+          // Try to find feedback that matches this image
+          for (const feedback of feedbackCorrections) {
+            // The feedback stores base64 image data, we need to compare hashes
+            if (feedback.scanImageUrl && feedback.scanImageUrl.includes(imageHash.substring(0, 20))) {
+              feedbackData = feedback;
+              console.log('✏️ Found matching feedback correction:', {
+                brand: feedback.userCorrectedBrand,
+                model: feedback.userCorrectedName,
+                category: feedback.userCorrectedCategory,
+                feedbackId: feedback.id
+              });
+              break;
+            }
+          }
+        }
+        
         if (corrections.length > 0) {
-          console.log('✏️ User correction details:', {
+          console.log('✏️ Scan correction details:', {
             brand: corrections[0].userUpdatedBrand,
             model: corrections[0].userUpdatedModel,
             scanId: corrections[0].id
           });
         }
         
-        if (corrections.length > 0) {
-          const correction = corrections[0];
-          console.log('🔄 Applying user correction to cached result:', {
-            originalBrand: (cachedEntry.identificationResult as any)?.brand,
-            correctedBrand: correction.userUpdatedBrand,
-            originalModel: (cachedEntry.identificationResult as any)?.model,  
-            correctedModel: correction.userUpdatedModel
-          });
-          
-          // Apply user corrections to the cached result
+        // Apply corrections from either table
+        if (corrections.length > 0 || feedbackData) {
           let correctedResult = {
             identificationResult: cachedEntry.identificationResult ? { ...cachedEntry.identificationResult } : null,
             webResults: cachedEntry.webResults || undefined,
             matches: cachedEntry.matches || undefined
           };
           
-          if (correctedResult.identificationResult && cachedEntry.identificationResult) {
+          if (correctedResult.identificationResult) {
             const result = correctedResult.identificationResult as any;
-            if (correction.userUpdatedBrand) {
-              result.brand = correction.userUpdatedBrand.trim();
-            }
-            if (correction.userUpdatedModel) {
-              result.model = correction.userUpdatedModel.trim();
-            }
-            if (correction.userUpdatedBrand || correction.userUpdatedModel) {
-              const currentBrand = result.brand || '';
-              const currentModel = result.model || '';
-              result.name = `${correction.userUpdatedBrand?.trim() || currentBrand} ${correction.userUpdatedModel?.trim() || currentModel}`.trim();
+            
+            // Apply corrections from aiScanResults table if available
+            if (corrections.length > 0) {
+              const correction = corrections[0];
+              console.log('🔄 Applying scan correction to cached result:', {
+                originalBrand: result.brand,
+                correctedBrand: correction.userUpdatedBrand,
+                originalModel: result.model,  
+                correctedModel: correction.userUpdatedModel
+              });
               
-              // Update the description to reflect the corrected brand/model
-              const correctedBrand = correction.userUpdatedBrand?.trim() || currentBrand;
-              const correctedModel = correction.userUpdatedModel?.trim() || currentModel;
-              const productType = result.productType || 'product';
+              if (correction.userUpdatedBrand) {
+                result.brand = correction.userUpdatedBrand.trim();
+              }
+              if (correction.userUpdatedModel) {
+                result.model = correction.userUpdatedModel.trim();
+              }
+            }
+            
+            // Apply corrections from feedback table if available (takes priority)
+            if (feedbackData) {
+              console.log('🔄 Applying feedback correction to cached result:', {
+                originalBrand: result.brand,
+                correctedBrand: feedbackData.userCorrectedBrand,
+                originalModel: result.model,
+                correctedModel: feedbackData.userCorrectedName,
+                originalCategory: result.category,
+                correctedCategory: feedbackData.userCorrectedCategory
+              });
               
-              // Create a generic description that matches the corrected brand/model
-              result.description = `${productType === 'electronics' ? 'Electronic device' : 'Product'} identified as ${correctedBrand}${correctedModel ? ` ${correctedModel}` : ''} based on user correction. Original AI identification has been updated with user-provided accurate brand and model information.`;
+              if (feedbackData.userCorrectedBrand) {
+                result.brand = feedbackData.userCorrectedBrand.trim();
+              }
+              if (feedbackData.userCorrectedName) {
+                result.model = feedbackData.userCorrectedName.trim();
+              }
+              if (feedbackData.userCorrectedCategory) {
+                result.category = feedbackData.userCorrectedCategory.trim();
+                result.productType = feedbackData.userCorrectedCategory.trim();
+              }
+              
+              // Update the name based on feedback corrections
+              const correctedBrand = result.brand || '';
+              const correctedModel = result.model || '';
+              if (correctedBrand || correctedModel) {
+                result.name = `${correctedBrand} ${correctedModel}`.trim();
+              }
+              
+              // Update description if user provided custom tags
+              if (feedbackData.userSubmittedTags && Array.isArray(feedbackData.userSubmittedTags) && feedbackData.userSubmittedTags.length > 0) {
+                result.description = feedbackData.userSubmittedTags.join(', ');
+              }
             }
           }
           
-          console.log('✅ Cache result corrected:', {
+          console.log('✅ Cache result corrected with user feedback:', {
             newBrand: (correctedResult.identificationResult as any)?.brand,
             newModel: (correctedResult.identificationResult as any)?.model,
+            newCategory: (correctedResult.identificationResult as any)?.category,
             newName: (correctedResult.identificationResult as any)?.name
           });
           
