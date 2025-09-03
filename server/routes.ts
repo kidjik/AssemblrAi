@@ -1910,6 +1910,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         tagFound: false
       };
       
+      console.log('🎯 Sending corrected result to frontend:', correctedResult);
+      
       res.json({ 
         message: 'Feedback recorded successfully',
         feedbackType,
