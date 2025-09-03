@@ -147,7 +147,12 @@ export default function SubscriptionPlans() {
   };
 
   const handleStripeSubscribe = async (plan: SubscriptionPlan) => {
-    if (!user) return;
+    if (!user) {
+      // Redirect non-authenticated users to business registration with plan pre-selected
+      const planType = plan.id === 'business_lite' ? 'business-lite' : 'business-tier1';
+      window.location.href = `/register?plan=${planType}`;
+      return;
+    }
 
     setSelectedPlan(plan);
     setIsCreatingSubscription(true);
