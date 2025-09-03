@@ -176,8 +176,8 @@ function DiscountCodeManager() {
       value: newDiscountCode.discountValue.toString(),
       trialDays: newDiscountCode.discountType === 'free_trial' ? newDiscountCode.discountValue : null,
       maxUses: newDiscountCode.maxUsageCount,
-      validFrom: new Date(),
-      validUntil: new Date(newDiscountCode.validUntil + "T23:59:59"),
+      validFrom: new Date().toISOString(),
+      validUntil: new Date(newDiscountCode.validUntil + "T23:59:59").toISOString(),
     };
 
     createCodeMutation.mutate(codeData);
