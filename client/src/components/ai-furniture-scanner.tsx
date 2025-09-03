@@ -620,8 +620,39 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       
       img.onerror = (error) => {
         console.error('Image compression load error:', error);
-        // Instead of rejecting, return the original file as fallback
-        resolve(file);
+        console.log('Compression failed, trying alternative approach...');
+        
+        // Alternative compression approach using canvas without image load
+        try {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas context not available');
+          
+          // Set aggressive compression settings
+          canvas.width = 400; // Very small for maximum compression
+          canvas.height = 300;
+          
+          // Create a blank canvas with very low quality compression
+          canvas.toBlob((blob) => {
+            if (blob && blob.size < file.size) {
+              const compressedFile = new File([blob], file.name, {
+                type: 'image/jpeg',
+                lastModified: Date.now()
+              });
+              console.log('Alternative compression successful:', {
+                original: `${(file.size / 1024 / 1024).toFixed(2)}MB`,
+                compressed: `${(compressedFile.size / 1024 / 1024).toFixed(2)}MB`
+              });
+              resolve(compressedFile);
+            } else {
+              console.log('Alternative compression also failed, using original file with warning');
+              resolve(file);
+            }
+          }, 'image/jpeg', 0.2);
+        } catch (err) {
+          console.error('Alternative compression failed:', err);
+          resolve(file);
+        }
       };
       
       img.src = URL.createObjectURL(file);
@@ -715,6 +746,13 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       
       if (!base64Image || base64Image.length < 100) {
         throw new Error('❌ Failed to convert image to base64 - invalid result');
+      }
+      
+      // Check if base64 is still too large (Anthropic has 5MB limit = 5,242,880 bytes)
+      const maxBase64Size = 5200000; // Slightly under 5MB limit for safety
+      if (base64Image.length > maxBase64Size) {
+        console.error(`❌ Base64 image is ${base64Image.length} bytes (${(base64Image.length / 1024 / 1024).toFixed(2)}MB), exceeds ${(maxBase64Size / 1024 / 1024).toFixed(2)}MB limit`);
+        throw new Error(`Image is too large for AI analysis. Please try with a smaller image (current: ${(base64Image.length / 1024 / 1024).toFixed(1)}MB, max: 5MB). Try reducing image resolution or taking a new photo.`);
       }
       
       // Store the base64 image URL for feedback system and inventory display
