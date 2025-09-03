@@ -4216,13 +4216,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     let user = req.user;
+    if (!user?.id) {
+      return res.status(400).json({ error: { message: 'User ID not found' } });
+    }
+
     const { discountCode } = req.body;
     let validatedDiscount = null;
 
     // Validate discount code if provided
     if (discountCode) {
       try {
-        const validation = await storage.validateDiscountCode(discountCode, user!.id);
+        const validation = await storage.validateDiscountCode(discountCode, user.id);
         if (!validation.valid) {
           return res.status(400).json({ 
             error: { message: validation.error || "Invalid discount code" }
@@ -4324,8 +4328,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
 
         // Update user with customer ID
-        const updatedUser = await storage.updateStripeCustomerId(user!.id, customer.id);
-        user = updatedUser || user;
+        const updatedUser = await storage.updateStripeCustomerId(user.id, customer.id);
+        if (updatedUser) {
+          user = updatedUser as any;
+        }
       }
 
       // Create subscription with the selected plan and billing cycle
@@ -4359,14 +4365,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const subscription = await stripe.subscriptions.create(subscriptionData);
 
       // Update user with subscription info
-      await storage.updateUserStripeInfo(user!.id, customer.id, subscription.id);
+      await storage.updateUserStripeInfo(user.id, customer.id, subscription.id);
       
       // Record discount code usage if applicable
       if (validatedDiscount) {
         try {
           await storage.recordDiscountCodeUsage(
             validatedDiscount.id, 
-            user!.id, 
+            user.id, 
             subscription.id
           );
           console.log(`Discount code ${validatedDiscount.code} applied successfully to subscription ${subscription.id}`);
