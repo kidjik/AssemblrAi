@@ -576,8 +576,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Get inventory item and verify ownership
-      const inventoryItem = await storage.getLocalInventoryItem(inventoryItemId);
+      // Get inventory item and verify ownership  
+      const inventoryItem = await storage.getLocalInventory(inventoryItemId);
       if (!inventoryItem) {
         return res.status(404).json({ 
           success: false,
@@ -701,16 +701,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Check if sufficient quantity is available
-      if (inventoryItem.quantityOnHand < quantity) {
+      // Check if sufficient quantity is available (handle null quantityOnHand)
+      const currentQuantity = inventoryItem.quantityOnHand || 0;
+      if (currentQuantity < quantity) {
         return res.status(400).json({ 
           success: false,
-          message: `Insufficient inventory. Only ${inventoryItem.quantityOnHand} units available.` 
+          message: `Insufficient inventory. Only ${currentQuantity} units available.` 
         });
       }
 
       // Update inventory (reduce quantity)
-      const newQuantity = inventoryItem.quantityOnHand - quantity;
+      const newQuantity = currentQuantity - quantity;
       const updatedInventory = await storage.updateLocalInventory(inventoryItem.id, {
         quantityOnHand: newQuantity
       });
@@ -758,7 +759,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const savedSale = await storage.createSalesRecord(dbSaleRecord);
 
       console.log(`✅ Cash sale saved to database:`, savedSale);
-      console.log(`📦 Inventory updated: ${sku} quantity ${inventoryItem.quantityOnHand} → ${newQuantity}`);
+      console.log(`📦 Inventory updated: ${sku} quantity ${currentQuantity} → ${newQuantity}`);
 
       res.json({
         success: true,
