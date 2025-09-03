@@ -4210,7 +4210,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get or create subscription for business plans
-  app.post('/api/get-or-create-subscription', async (req, res) => {
+  app.post('/api/get-or-create-subscription', authenticate, async (req, res) => {
     if (!req.isAuthenticated()) {
       return res.sendStatus(401);
     }
