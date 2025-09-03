@@ -17,6 +17,7 @@ export interface IStorage {
   deleteUser(id: string): Promise<void>;
   updateStripeCustomerId(userId: string, customerId: string): Promise<User | undefined>;
   updateUserStripeInfo(userId: string, customerId: string, subscriptionId: string): Promise<User | undefined>;
+  cancelUserSubscription(userId: string): Promise<User | undefined>;
 
   // Password reset operations
   createPasswordResetToken(token: InsertPasswordResetToken): Promise<PasswordResetToken>;
@@ -427,6 +428,18 @@ export class DatabaseStorage implements IStorage {
       .set({
         stripeCustomerId: customerId,
         stripeSubscriptionId: subscriptionId,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return user || undefined;
+  }
+
+  async cancelUserSubscription(userId: string): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({
+        subscriptionStatus: "cancelled",
         updatedAt: new Date(),
       })
       .where(eq(users.id, userId))

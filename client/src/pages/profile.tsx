@@ -1,9 +1,10 @@
-import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle, ArrowRight, BarChart3, Crown, Building2, Moon, Sun, Monitor, Bell, Scan, Eye, Volume2, Languages } from "lucide-react";
+import { ArrowLeft, User, Settings, HelpCircle, LogOut, Mail, MessageCircle, ArrowRight, BarChart3, Crown, Building2, Moon, Sun, Monitor, Bell, Scan, Eye, Volume2, Languages, CreditCard, AlertTriangle } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
@@ -11,6 +12,9 @@ import { useTheme } from "@/hooks/useTheme";
 import { useLanguage } from "@/hooks/useLanguage";
 import { RegisterForm } from "@/components/auth/register-form";
 import { LoginForm } from "@/components/auth/login-form";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { useState } from "react";
 
@@ -29,7 +33,10 @@ export default function Profile() {
   const [soundEffects, setSoundEffects] = useState(true);
   const [autoScan, setAutoScan] = useState(false);
   const [highQualityImages, setHighQualityImages] = useState(true);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
 
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const isAuthenticated = !!user;
 
   const handleAuthSuccess = (data: { user: any; token: string }) => {
@@ -40,6 +47,29 @@ export default function Profile() {
     // Close dialog and redirect
     setAuthDialogOpen(false);
     setLocation("/");
+  };
+
+  const cancelMutation = useMutation({
+    mutationFn: () => apiRequest('/api/cancel-subscription', 'POST'),
+    onSuccess: (data) => {
+      toast({
+        title: "Subscription Cancelled",
+        description: "Your subscription will end at the end of the current billing period.",
+      });
+      // Refresh user data to show updated subscription status
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to cancel subscription",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleCancelSubscription = () => {
+    cancelMutation.mutate();
   };
 
   const handleLogout = () => {
@@ -326,6 +356,89 @@ export default function Profile() {
             </CardContent>
           </Card>
         )}
+
+        {/* Subscription Information */}
+        <Card className="mb-6">
+          <CardContent className="p-6">
+            <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center">
+              <CreditCard className="w-5 h-5 mr-2 text-app-primary" />
+              Subscription
+            </h3>
+            
+            <div className="space-y-3">
+              {(user as any)?.stripeSubscriptionId ? (
+                <>
+                  <div className="flex justify-between items-center py-2">
+                    <span className="text-muted-foreground">Status</span>
+                    <span className={`font-medium px-2 py-1 rounded-full text-xs ${
+                      (user as any)?.subscriptionStatus === 'cancelled' 
+                        ? 'bg-yellow-100 text-yellow-800' 
+                        : 'bg-green-100 text-green-800'
+                    }`}>
+                      {(user as any)?.subscriptionStatus === 'cancelled' 
+                        ? 'Cancelling at end of period' 
+                        : 'Active'}
+                    </span>
+                  </div>
+                  
+                  <div className="flex justify-between items-center py-2">
+                    <span className="text-muted-foreground">Plan</span>
+                    <span className="font-medium text-foreground">
+                      {user?.role === 'business' ? 'Business Plan' : 'Premium Plan'}
+                    </span>
+                  </div>
+
+                  {(user as any)?.subscriptionStatus !== 'cancelled' && (
+                    <div className="pt-2">
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            className="text-red-600 border-red-200 hover:bg-red-50"
+                          >
+                            <AlertTriangle className="w-4 h-4 mr-2" />
+                            Cancel Subscription
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Cancel Subscription</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Are you sure you want to cancel your subscription? You'll keep access to all premium features until the end of your current billing period.
+                              <br /><br />
+                              <strong>This action cannot be undone.</strong>
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Keep Subscription</AlertDialogCancel>
+                            <AlertDialogAction 
+                              onClick={handleCancelSubscription}
+                              className="bg-red-600 hover:bg-red-700"
+                              disabled={cancelMutation.isPending}
+                            >
+                              {cancelMutation.isPending ? 'Cancelling...' : 'Yes, Cancel'}
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="text-center py-4">
+                  <p className="text-muted-foreground mb-3">No active subscription</p>
+                  <Link href="/subscription-plans">
+                    <Button size="sm">
+                      <CreditCard className="w-4 h-4 mr-2" />
+                      View Plans
+                    </Button>
+                  </Link>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Menu Items */}
         <Card>
