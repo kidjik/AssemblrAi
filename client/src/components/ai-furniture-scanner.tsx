@@ -236,28 +236,28 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
 
     setIsProcessingCash(true);
     try {
-      // Process cash sale
+      // Process cash sale using inventory price
+      const inventoryPrice = parseFloat(currentInventory.sellPrice || currentInventory.costPrice || '0');
       const saleData = {
         sku: currentInventory.sku,
         quantity: sellQuantity,
         paymentMethod: 'cash',
-        unitPrice: currentInventory.unitPrice || 0,
-        totalAmount: (currentInventory.unitPrice || 0) * sellQuantity,
+        unitPrice: inventoryPrice,
+        totalAmount: inventoryPrice * sellQuantity,
         itemName: scanResult.identification.name,
         brand: scanResult.identification.brand || '',
         customerId: null, // Cash customers may not have accounts
       };
 
-      console.log('💰 Processing cash payment:', saleData);
+      console.log('💰 Processing cash sale:', saleData);
 
       // Record the sale and update inventory
-      const response = await apiRequest('POST', '/api/process-cash-payment', saleData);
+      const result = await apiRequest('/api/process-cash-payment', 'POST', saleData);
       
-      if (response.ok) {
-        const result = await response.json();
+      if (result.success) {
         toast({
-          title: "Cash Sale Successful! 💰",
-          description: `Sold ${sellQuantity}x ${scanResult.identification.name} for $${saleData.totalAmount.toFixed(2)}`,
+          title: "Cash Sale Recorded! 💰",
+          description: `Inventory updated: Sold ${sellQuantity}x ${scanResult.identification.name} for $${saleData.totalAmount.toFixed(2)}`,
         });
 
         // Reset states
@@ -269,13 +269,13 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
           onClose();
         }, 2000);
       } else {
-        throw new Error('Cash payment processing failed');
+        throw new Error(result.message || 'Cash sale recording failed');
       }
     } catch (error) {
       console.error('💥 Cash payment error:', error);
       toast({
-        title: "Cash Payment Failed",
-        description: "Unable to process cash payment. Please try again.",
+        title: "Sale Recording Failed",
+        description: "Unable to record cash sale. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -1472,7 +1472,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                             size="sm"
                           >
                             <DollarSign className="h-4 w-4" />
-                            {isProcessingCash ? 'Processing...' : 'Pay by Cash'}
+                            {isProcessingCash ? 'Recording...' : 'Record Cash Sale'}
                           </Button>
                         </div>
                       </div>
