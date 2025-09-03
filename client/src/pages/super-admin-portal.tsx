@@ -513,40 +513,37 @@ export default function SuperAdminPortal() {
       <div className="max-w-7xl mx-auto p-3 sm:p-6">
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
           {/* Mobile scrollable tab list */}
-          <div className="w-full overflow-x-auto pb-2">
-            <TabsList className="flex min-w-max sm:grid sm:grid-cols-7 sm:w-full gap-1">
-              <TabsTrigger value="dashboard" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
-                <BarChart3 className="h-3 w-3 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">Dashboard</span>
-                <span className="sm:hidden">Dash</span>
+          <div className="w-full overflow-x-auto pb-2 scrollbar-hide">
+            <div className="flex space-x-1 min-w-max">
+              <TabsTrigger value="dashboard" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
+                <BarChart3 className="h-3 w-3" />
+                Dash
               </TabsTrigger>
-              <TabsTrigger value="users" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
-                <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+              <TabsTrigger value="users" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
+                <Users className="h-3 w-3" />
                 Users
               </TabsTrigger>
-              <TabsTrigger value="quality" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
-                <Shield className="h-3 w-3 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">Quality Control</span>
-                <span className="sm:hidden">Quality</span>
+              <TabsTrigger value="quality" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
+                <Shield className="h-3 w-3" />
+                Quality
               </TabsTrigger>
-              <TabsTrigger value="partnerships" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
-                <Building2 className="h-3 w-3 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline">Partnerships</span>
-                <span className="sm:hidden">Partners</span>
+              <TabsTrigger value="partnerships" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
+                <Building2 className="h-3 w-3" />
+                Partners
               </TabsTrigger>
-              <TabsTrigger value="analytics" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
-                <Activity className="h-3 w-3 sm:h-4 sm:w-4" />
+              <TabsTrigger value="analytics" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
+                <Activity className="h-3 w-3" />
                 Analytics
               </TabsTrigger>
-              <TabsTrigger value="system" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
-                <Database className="h-3 w-3 sm:h-4 sm:w-4" />
+              <TabsTrigger value="system" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
+                <Database className="h-3 w-3" />
                 System
               </TabsTrigger>
-              <TabsTrigger value="finance" className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm">
-                <DollarSign className="h-3 w-3 sm:h-4 sm:w-4" />
+              <TabsTrigger value="finance" className="flex items-center gap-1 text-xs px-2 py-2 whitespace-nowrap">
+                <DollarSign className="h-3 w-3" />
                 Finance
               </TabsTrigger>
-            </TabsList>
+            </div>
           </div>
 
           {/* Dashboard Tab */}
