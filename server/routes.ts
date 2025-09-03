@@ -732,10 +732,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       console.log(`🔍 Sale record before save:`, saleRecord);
+      console.log(`📦 Inventory item:`, inventoryItem);
       console.log(`📦 Inventory item ID:`, inventoryItem.id);
 
-      // Save to database
-      const savedSale = await storage.createSalesRecord(saleRecord);
+      // Save to database using explicit field mapping
+      const savedSale = await storage.createSalesRecord({
+        businessId: saleRecord.businessId,
+        inventoryId: saleRecord.inventoryId, 
+        productName: saleRecord.productName,
+        brand: saleRecord.brand,
+        category: saleRecord.category,
+        quantitySold: saleRecord.quantitySold,
+        unitPrice: saleRecord.unitPrice,
+        totalAmount: saleRecord.totalAmount,
+        currency: saleRecord.currency,
+        saleMethod: saleRecord.saleMethod,
+        customerName: saleRecord.customerName,
+        notes: saleRecord.notes
+      });
 
       console.log(`✅ Cash sale saved to database:`, savedSale);
       console.log(`📦 Inventory updated: ${sku} quantity ${inventoryItem.quantityOnHand} → ${newQuantity}`);
