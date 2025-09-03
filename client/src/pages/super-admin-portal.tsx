@@ -80,12 +80,12 @@ function DiscountCodeManager() {
   // Fetch discount codes
   const { data: discountCodes = [], isLoading: codesLoading, refetch: refetchCodes } = useQuery({
     queryKey: ['/api/admin/discount-codes'],
-    queryFn: () => apiRequest('GET', '/api/admin/discount-codes').catch(() => [])
+    queryFn: () => apiRequest('/api/admin/discount-codes', 'GET').catch(() => [])
   });
 
   // Create discount code mutation
   const createCodeMutation = useMutation({
-    mutationFn: (codeData: any) => apiRequest('POST', '/api/admin/discount-codes', codeData),
+    mutationFn: (codeData: any) => apiRequest('/api/admin/discount-codes', 'POST', codeData),
     onSuccess: () => {
       toast({
         title: "Success",
@@ -114,7 +114,7 @@ function DiscountCodeManager() {
 
   // Deactivate discount code mutation
   const deactivateCodeMutation = useMutation({
-    mutationFn: (id: number) => apiRequest('DELETE', `/api/admin/discount-codes/${id}`),
+    mutationFn: (id: number) => apiRequest(`/api/admin/discount-codes/${id}`, 'DELETE'),
     onSuccess: () => {
       toast({
         title: "Success",
@@ -370,20 +370,20 @@ export default function SuperAdminPortal() {
   // Fetch all users
   const { data: users = [], isLoading: usersLoading } = useQuery({
     queryKey: ['/api/admin/users'],
-    queryFn: () => apiRequest('GET', '/api/admin/users').catch(() => []),
+    queryFn: () => apiRequest('/api/admin/users', 'GET').catch(() => []),
     enabled: true
   });
 
   // Fetch system statistics
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ['/api/admin/system-stats'],
-    queryFn: () => apiRequest('GET', '/api/admin/system-stats').catch(() => ({}))
+    queryFn: () => apiRequest('/api/admin/system-stats', 'GET').catch(() => ({}))
   });
 
   // Fetch cache statistics 
   const { data: cacheStats = { totalEntries: 0, totalSize: 0, hitRate: 0 } } = useQuery({
     queryKey: ['/api/cache/statistics'],
-    queryFn: () => apiRequest('GET', '/api/cache/statistics').catch(() => ({ totalEntries: 0, totalSize: 0, hitRate: 0 })),
+    queryFn: () => apiRequest('/api/cache/statistics', 'GET').catch(() => ({ totalEntries: 0, totalSize: 0, hitRate: 0 })),
     enabled: true
   });
 
@@ -434,7 +434,7 @@ export default function SuperAdminPortal() {
   // Quality flags queries and mutations
   const { data: qualityFlags = [], isLoading: qualityFlagsLoading } = useQuery({
     queryKey: ['/api/admin/quality-flags'],
-    queryFn: () => apiRequest('GET', '/api/admin/quality-flags?pending=true').catch(() => []),
+    queryFn: () => apiRequest('/api/admin/quality-flags?pending=true', 'GET').catch(() => []),
     enabled: selectedTab === 'quality'
   });
 
