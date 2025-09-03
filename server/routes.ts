@@ -691,7 +691,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`💰 Processing cash payment for user ${user.email}: ${quantity}x ${itemName} = $${totalAmount}`);
 
       // Find the inventory item by SKU
-      const inventoryItems = await storage.getVilsLocalInventory(user.id);
+      const inventoryItems = await storage.getInventoryByBusiness(user.id);
       const inventoryItem = inventoryItems.find(item => item.sku === sku);
 
       if (!inventoryItem) {
@@ -711,7 +711,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Update inventory (reduce quantity)
       const newQuantity = inventoryItem.quantityOnHand - quantity;
-      const updatedInventory = await storage.updateVilsLocalInventory(inventoryItem.id, {
+      const updatedInventory = await storage.updateLocalInventory(inventoryItem.id, {
         quantityOnHand: newQuantity
       });
 
