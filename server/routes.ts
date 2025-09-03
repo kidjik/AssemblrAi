@@ -1895,6 +1895,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log('✅ Feedback recorded successfully');
+      
+      // Return a complete corrected scan result that can be used immediately
+      const correctedResult = {
+        name: correctedModel || originalModel,
+        brand: correctedBrand || originalBrand,
+        model: correctedModel || originalModel,
+        category: correctedCategory || originalCategory,
+        productType: correctedProductType || originalProductType,
+        description: correctedDescription || originalDescription,
+        confidence: confidence || 0.8,
+        searchTerms: [], // Keep existing search terms if available
+        serialNumber: undefined,
+        tagFound: false
+      };
+      
       res.json({ 
         message: 'Feedback recorded successfully',
         feedbackType,
@@ -1904,7 +1919,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           productType: correctedProductType,
           category: correctedCategory,
           description: correctedDescription
-        } : null
+        } : null,
+        correctedResult: correctedResult // Add the complete corrected result
       });
     } catch (error) {
       console.error('Error recording feedback:', error);

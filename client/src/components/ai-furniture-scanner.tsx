@@ -2001,6 +2001,28 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
 
                     if (response.ok) {
                       console.log('✅ Correction submitted successfully');
+                      
+                      // Get the corrected result from the API response
+                      const responseData = await response.json();
+                      if (responseData.correctedResult && scanResult) {
+                        // Update the scan result with corrected data immediately
+                        const updatedScanResult = {
+                          ...scanResult,
+                          identification: {
+                            ...scanResult.identification,
+                            name: responseData.correctedResult.name,
+                            brand: responseData.correctedResult.brand,
+                            model: responseData.correctedResult.model,
+                            category: responseData.correctedResult.category,
+                            productType: responseData.correctedResult.productType,
+                            description: responseData.correctedResult.description,
+                          }
+                        };
+                        
+                        setScanResult(updatedScanResult);
+                        console.log('🎯 Scan result updated with corrections:', updatedScanResult.identification);
+                      }
+                      
                       setShowCorrection(false);
                       setCorrectedBrand('');
                       setCorrectedModel('');
