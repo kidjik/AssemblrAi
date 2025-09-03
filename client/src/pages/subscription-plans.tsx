@@ -81,8 +81,8 @@ const businessPlans: SubscriptionPlan[] = [
     name: 'Tier 1 Lite Business',
     monthlyProductId: 'assemblrai_business_lite_monthly',
     yearlyProductId: 'assemblrai_business_lite_yearly',
-    monthlyPrice: '$19.99',
-    yearlyPrice: '$191.88',
+    monthlyPrice: '$10.99',
+    yearlyPrice: '$105.48',
     scans: 'Unlimited AI scans',
     features: [
       'Up to 5 employees with unlimited scans',
