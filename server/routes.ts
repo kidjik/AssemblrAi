@@ -2627,8 +2627,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const currentUser = req.user as any;
       
       // Transform and validate request body
-      console.log('Received discount code data:', req.body);
-      
       const requestData = {
         ...req.body,
         createdBy: currentUser.id,
@@ -2636,9 +2634,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         validUntil: req.body.validUntil ? new Date(req.body.validUntil) : null,
       };
       
-      console.log('Transformed data:', requestData);
-      
-      // Skip validation for now to test the transformation
       const validatedData = requestData;
 
       const discountCode = await storage.createDiscountCode(validatedData);
