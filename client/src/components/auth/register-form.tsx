@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
-import { Eye, EyeOff, User, Mail, Lock, UserPlus, Building, Crown, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, User, Mail, Lock, UserPlus, Building, Crown, ArrowRight, Star, Scan, Zap } from "lucide-react";
 import type { RegisterData } from "@shared/schema";
 import { useLanguage } from "@/hooks/useLanguage";
 import { BusinessRegisterForm } from "./business-register-form";
@@ -19,7 +19,7 @@ interface RegisterFormProps {
 }
 
 export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) {
-  const [accountTypeSelected, setAccountTypeSelected] = useState<'personal' | 'business' | null>(null);
+  const [accountTypeSelected, setAccountTypeSelected] = useState<'personal' | 'tier1' | 'tier2' | 'tier3' | 'business' | null>(null);
   const [formData, setFormData] = useState<RegisterData>({
     email: "",
     username: "",
@@ -58,6 +58,14 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Create the registration data with proper account type and tier info
+    const registrationData = {
+      ...formData,
+      // For tier plans, store the tier info in a way the backend can process
+      selectedTier: accountTypeSelected === 'personal' ? null : accountTypeSelected
+    };
+    
     registerMutation.mutate(formData);
   };
 
@@ -70,6 +78,21 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
   // Show business registration form if business account is selected
   if (accountTypeSelected === 'business') {
     return <BusinessRegisterForm onSuccess={onSuccess} onSwitchToLogin={onSwitchToLogin} />;
+  }
+
+  // Show subscription selection forms for tier plans
+  if (accountTypeSelected === 'tier1' || accountTypeSelected === 'tier2' || accountTypeSelected === 'tier3') {
+    // For tier plans, we keep accountType as 'personal' but track the selected tier separately
+    const tierNames = {
+      tier1: 'Starter Plan ($3.99/mo)',
+      tier2: 'Pro Plan ($7.99/mo)', 
+      tier3: 'Premium Plan ($15.99/mo)'
+    };
+    
+    // Ensure account type is set to personal for tier plans
+    if (formData.accountType !== 'personal') {
+      setFormData(prev => ({ ...prev, accountType: 'personal' }));
+    }
   }
 
   // Show account type selection if no type is selected
@@ -85,100 +108,218 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
               </CardDescription>
             </CardHeader>
             <CardContent className="pb-6">
-              <div className="flex flex-col md:grid md:grid-cols-2 gap-6">
-                {/* Personal Account Option */}
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {/* Free Personal Account */}
                 <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-blue-200">
-                  <CardContent className="p-6">
-                    <div className="text-center space-y-4">
-                  <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto">
-                    <User className="h-8 w-8 text-blue-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold mb-2">Personal Account</h3>
-                    <p className="text-muted-foreground text-sm">
-                      Perfect for individuals who want to scan products and access assembly videos
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Badge variant="secondary" className="mr-2">5 Free AI Scans</Badge>
-                    <Badge variant="secondary">Assembly Videos</Badge>
-                    <div className="text-sm text-muted-foreground mt-2">
-                      • Product identification
-                      • Assembly video access
-                      • Basic features
+                  <CardContent className="p-4">
+                    <div className="text-center space-y-3">
+                      <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mx-auto">
+                        <User className="h-6 w-6 text-blue-600" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold mb-1">Free Account</h3>
+                        <p className="text-muted-foreground text-sm">
+                          Perfect for trying out AssemblrAI
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        <Badge variant="secondary" className="text-xs">5 Free AI Scans</Badge>
+                        <div className="text-xs text-muted-foreground">
+                          • Product identification<br/>
+                          • Assembly video access<br/>
+                          • Basic features
+                        </div>
+                        <div className="text-xl font-bold text-blue-600">
+                          Free
+                        </div>
+                      </div>
+                      <Button 
+                        className="w-full text-sm"
+                        onClick={() => setAccountTypeSelected('personal')}
+                        data-testid="button-select-personal"
+                      >
+                        Get Started Free
+                      </Button>
                     </div>
-                  </div>
-                  <Button 
-                    className="w-full"
-                    onClick={() => setAccountTypeSelected('personal')}
-                    data-testid="button-select-personal"
-                  >
-                    Get Started Free
-                    <ArrowRight className="h-4 w-4 ml-2" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+                  </CardContent>
+                </Card>
 
-              {/* Business Account Option */}
-              <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-purple-200 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950 dark:to-blue-950">
-              <div className="absolute top-4 right-4">
-                <Badge className="bg-gradient-to-r from-purple-500 to-blue-500 text-white">
-                  <Crown className="h-3 w-3 mr-1" />
-                  Pro
-                </Badge>
+                {/* Tier 1 - Most Popular */}
+                <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 border-green-300 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950 dark:to-emerald-950">
+                  <div className="absolute top-3 right-3">
+                    <Badge className="bg-gradient-to-r from-green-500 to-emerald-500 text-white text-xs">
+                      <Star className="h-3 w-3 mr-1" />
+                      Most Popular
+                    </Badge>
+                  </div>
+                  <CardContent className="p-4">
+                    <div className="text-center space-y-3">
+                      <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-emerald-100 dark:from-green-900 dark:to-emerald-900 rounded-full flex items-center justify-center mx-auto">
+                        <Scan className="h-6 w-6 text-green-600" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold mb-1">Starter Plan</h3>
+                        <p className="text-muted-foreground text-sm">
+                          Great for regular users
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        <Badge variant="secondary" className="text-xs">50 AI Scans/month</Badge>
+                        <div className="text-xs text-muted-foreground">
+                          • All app features<br/>
+                          • Priority support<br/>
+                          • Advanced scanning
+                        </div>
+                        <div className="text-xl font-bold text-green-600">
+                          $3.99<span className="text-sm font-normal text-muted-foreground">/mo</span>
+                        </div>
+                      </div>
+                      <Button 
+                        className="w-full text-sm bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
+                        onClick={() => setAccountTypeSelected('tier1')}
+                        data-testid="button-select-tier1"
+                      >
+                        Choose Starter
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Tier 2 */}
+                <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-orange-200">
+                  <CardContent className="p-4">
+                    <div className="text-center space-y-3">
+                      <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900 rounded-full flex items-center justify-center mx-auto">
+                        <Zap className="h-6 w-6 text-orange-600" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold mb-1">Pro Plan</h3>
+                        <p className="text-muted-foreground text-sm">
+                          For power users
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        <Badge variant="secondary" className="text-xs">100 AI Scans/month</Badge>
+                        <div className="text-xs text-muted-foreground">
+                          • Enhanced features<br/>
+                          • Priority support<br/>
+                          • Advanced tools
+                        </div>
+                        <div className="text-xl font-bold text-orange-600">
+                          $7.99<span className="text-sm font-normal text-muted-foreground">/mo</span>
+                        </div>
+                      </div>
+                      <Button 
+                        className="w-full text-sm"
+                        onClick={() => setAccountTypeSelected('tier2')}
+                        data-testid="button-select-tier2"
+                      >
+                        Choose Pro
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Tier 3 */}
+                <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-indigo-200">
+                  <CardContent className="p-4">
+                    <div className="text-center space-y-3">
+                      <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center mx-auto">
+                        <Crown className="h-6 w-6 text-indigo-600" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold mb-1">Premium Plan</h3>
+                        <p className="text-muted-foreground text-sm">
+                          Unlimited everything
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        <Badge variant="secondary" className="text-xs">Unlimited Scans</Badge>
+                        <div className="text-xs text-muted-foreground">
+                          • Exclusive features<br/>
+                          • VIP support<br/>
+                          • Early access
+                        </div>
+                        <div className="text-xl font-bold text-indigo-600">
+                          $15.99<span className="text-sm font-normal text-muted-foreground">/mo</span>
+                        </div>
+                      </div>
+                      <Button 
+                        className="w-full text-sm"
+                        onClick={() => setAccountTypeSelected('tier3')}
+                        data-testid="button-select-tier3"
+                      >
+                        Choose Premium
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Business Account */}
+                <Card className="relative overflow-hidden hover:shadow-lg transition-shadow cursor-pointer border-2 hover:border-purple-200 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-purple-950 dark:to-blue-950 md:col-span-2 xl:col-span-1">
+                  <div className="absolute top-3 right-3">
+                    <Badge className="bg-gradient-to-r from-purple-500 to-blue-500 text-white text-xs">
+                      <Building className="h-3 w-3 mr-1" />
+                      Business
+                    </Badge>
+                  </div>
+                  <CardContent className="p-4">
+                    <div className="text-center space-y-3">
+                      <div className="w-12 h-12 bg-gradient-to-br from-purple-100 to-blue-100 dark:from-purple-900 dark:to-blue-900 rounded-full flex items-center justify-center mx-auto">
+                        <Building className="h-6 w-6 text-purple-600" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold mb-1">Business Plan</h3>
+                        <p className="text-muted-foreground text-sm">
+                          Advanced business tools
+                        </p>
+                      </div>
+                      <div className="space-y-2">
+                        <Badge variant="secondary" className="text-xs">Unlimited + VILS</Badge>
+                        <div className="text-xs text-muted-foreground">
+                          • Inventory management<br/>
+                          • Sales analytics<br/>
+                          • Team collaboration
+                        </div>
+                        <div className="text-xl font-bold text-purple-600">
+                          $39.99<span className="text-sm font-normal text-muted-foreground">/mo</span>
+                        </div>
+                      </div>
+                      <Button 
+                        className="w-full text-sm bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+                        onClick={() => setAccountTypeSelected('business')}
+                        data-testid="button-select-business"
+                      >
+                        Start Business Trial
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
-              <CardContent className="p-6">
-                <div className="text-center space-y-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-blue-100 dark:from-purple-900 dark:to-blue-900 rounded-full flex items-center justify-center mx-auto">
-                    <Building className="h-8 w-8 text-purple-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold mb-2">Business Account</h3>
-                    <p className="text-muted-foreground text-sm">
-                      Advanced inventory management and unlimited AI scanning for businesses
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Badge variant="secondary" className="mr-2">Unlimited AI Scans</Badge>
-                    <Badge variant="secondary">VILS Dashboard</Badge>
-                    <div className="text-sm text-muted-foreground mt-2">
-                      • Inventory management
-                      • Sales analytics
-                      • Employee management
-                      • Priority support
-                    </div>
-                    <div className="text-lg font-bold text-purple-600">
-                      Starting at $39.99/month
-                    </div>
-                  </div>
-                  <Button 
-                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
-                    onClick={() => setAccountTypeSelected('business')}
-                    data-testid="button-select-business"
-                  >
-                    Start Business Trial
-                    <ArrowRight className="h-4 w-4 ml-2" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+              
+              <div className="mt-4 text-center">
+                <p className="text-xs text-muted-foreground mb-2">
+                  💡 Save 20% with annual billing on all paid plans
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Need more scans? Add 25 scans for just $1.75
+                </p>
+              </div>
 
-          <div className="text-center mt-6">
-            <p className="text-sm text-muted-foreground">
-              Already have an account?{" "}
-              <Button
-                type="button"
-                variant="link"
-                className="p-0 h-auto font-normal"
-                onClick={onSwitchToLogin}
-                data-testid="button-switch-to-login"
-              >
-                Sign in
-              </Button>
-            </p>
-          </div>
+              <div className="text-center mt-6">
+                <p className="text-sm text-muted-foreground">
+                  Already have an account?{" "}
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="p-0 h-auto font-normal"
+                    onClick={onSwitchToLogin}
+                    data-testid="button-switch-to-login"
+                  >
+                    Sign in
+                  </Button>
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -187,14 +328,34 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
   }
 
   // Show personal account registration form
+  const getTierTitle = () => {
+    const tierTitles = {
+      personal: 'Create Free Account',
+      tier1: 'Create Starter Account',
+      tier2: 'Create Pro Account', 
+      tier3: 'Create Premium Account'
+    };
+    return tierTitles[accountTypeSelected as keyof typeof tierTitles] || 'Create Account';
+  };
+
+  const getTierDescription = () => {
+    const descriptions = {
+      personal: 'Join AssemblrAI with 5 free scans',
+      tier1: 'Start your subscription with 50 scans/month for $3.99',
+      tier2: 'Upgrade to Pro with 100 scans/month for $7.99',
+      tier3: 'Go Premium with unlimited scans for $15.99'
+    };
+    return descriptions[accountTypeSelected as keyof typeof descriptions] || 'Join AssemblrAI';
+  };
+
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader className="space-y-1">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-2xl font-bold">Create Personal Account</CardTitle>
+            <CardTitle className="text-2xl font-bold">{getTierTitle()}</CardTitle>
             <CardDescription>
-              Join AssemblrAI to scan products and access assembly guides
+              {getTierDescription()}
             </CardDescription>
           </div>
           <Button
