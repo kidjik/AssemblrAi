@@ -2004,7 +2004,11 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                       
                       // Get the corrected result from the API response
                       const responseData = await response.json();
+                      console.log('📨 Frontend received response:', responseData);
+                      
                       if (responseData.correctedResult && scanResult) {
+                        console.log('🔄 Applying corrections to scan result...');
+                        
                         // Update the scan result with corrected data immediately
                         const updatedScanResult = {
                           ...scanResult,
@@ -2021,6 +2025,10 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                         
                         setScanResult(updatedScanResult);
                         console.log('🎯 Scan result updated with corrections:', updatedScanResult.identification);
+                      } else {
+                        console.log('❌ No correctedResult found in response or scanResult missing');
+                        console.log('Response has correctedResult:', !!responseData.correctedResult);
+                        console.log('scanResult exists:', !!scanResult);
                       }
                       
                       setShowCorrection(false);
