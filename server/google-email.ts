@@ -39,7 +39,7 @@ function createTransporter(): Transporter {
   console.log('  Gmail password exists:', !!process.env.GMAIL_APP_PASSWORD);
   console.log('  Gmail password first 5 chars:', process.env.GMAIL_APP_PASSWORD?.substring(0, 5) + '...');
 
-  transporter = nodemailer.createTransporter({
+  transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
       user: process.env.GMAIL_USER, // Your Google Workspace email
