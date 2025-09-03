@@ -22,8 +22,15 @@ export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessReg
   // Check URL parameters for pre-selected plan
   const urlParams = new URLSearchParams(window.location.search);
   const preSelectedPlan = urlParams.get('plan');
+  
+  // Determine account type and subscription tier from URL parameter
+  const isBusinessPlan = preSelectedPlan === 'business-lite' || preSelectedPlan === 'business-tier1';
+  const initialAccountType = isBusinessPlan ? 'business' : 'personal';
   const initialSubscriptionTier = preSelectedPlan === 'business-lite' ? 'business-lite' as const :
                                  preSelectedPlan === 'business-tier1' ? 'business-tier1' as const :
+                                 preSelectedPlan === 'tier1' ? 'tier1' as const :
+                                 preSelectedPlan === 'tier2' ? 'tier2' as const :
+                                 preSelectedPlan === 'tier3' ? 'tier3' as const :
                                  undefined;
   
   const [formData, setFormData] = useState<RegisterData>({
@@ -32,7 +39,7 @@ export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessReg
     firstName: "",
     lastName: "",
     password: "",
-    accountType: "personal",
+    accountType: initialAccountType,
     companyName: "",
     businessType: "",
     address: {

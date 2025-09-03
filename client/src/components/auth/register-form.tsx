@@ -86,10 +86,8 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
     setFormData(prev => ({ ...prev, [field]: e.target.value }));
   };
 
-  // Show business registration form if business account is selected
-  if (accountTypeSelected === 'business' || accountTypeSelected === 'business-lite') {
-    return <BusinessRegisterForm onSuccess={onSuccess} onSwitchToLogin={onSwitchToLogin} />;
-  }
+  // Always use the unified BusinessRegisterForm which handles both personal and business accounts
+  return <BusinessRegisterForm onSuccess={onSuccess} onSwitchToLogin={onSwitchToLogin} />;
 
   // Show subscription selection forms for tier plans
   if (accountTypeSelected === 'tier1' || accountTypeSelected === 'tier2' || accountTypeSelected === 'tier3') {
