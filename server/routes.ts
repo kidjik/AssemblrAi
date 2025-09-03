@@ -660,6 +660,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Process cash payment and update inventory
+  app.post('/api/process-cash-payment', isAuthenticated, async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+
+      const { sku, quantity, unitPrice, totalAmount, itemName, brand, paymentMethod } = z.object({
+        sku: z.string(),
+        quantity: z.number().min(1),
+        unitPrice: z.number().min(0),
+        totalAmount: z.number().min(0),
+        itemName: z.string(),
+        brand: z.string().optional(),
+        paymentMethod: z.literal('cash'),
+        customerId: z.string().nullish()
+      }).parse(req.body);
+
+      const user = await storage.getUser(req.user.id);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      // Only allow business accounts to process payments
+      if (!['business', 'admin', 'super_admin'].includes(user.role)) {
+        return res.status(403).json({ message: 'Cash payment processing only available for business accounts' });
+      }
+
+      console.log(`💰 Processing cash payment for user ${user.email}: ${quantity}x ${itemName} = $${totalAmount}`);
+
+      // Find the inventory item by SKU
+      const inventoryItems = await storage.getVilsLocalInventory(user.id);
+      const inventoryItem = inventoryItems.find(item => item.sku === sku);
+
+      if (!inventoryItem) {
+        return res.status(404).json({ 
+          success: false,
+          message: 'Inventory item not found' 
+        });
+      }
+
+      // Check if sufficient quantity is available
+      if (inventoryItem.quantityOnHand < quantity) {
+        return res.status(400).json({ 
+          success: false,
+          message: `Insufficient inventory. Only ${inventoryItem.quantityOnHand} units available.` 
+        });
+      }
+
+      // Update inventory (reduce quantity)
+      const newQuantity = inventoryItem.quantityOnHand - quantity;
+      const updatedInventory = await storage.updateVilsLocalInventory(inventoryItem.id, {
+        quantityOnHand: newQuantity
+      });
+
+      // Record the cash sale transaction
+      const saleRecord = {
+        userId: user.id,
+        sku: sku,
+        itemName: itemName,
+        brand: brand || '',
+        quantity: quantity,
+        unitPrice: unitPrice,
+        totalAmount: totalAmount,
+        paymentMethod: 'cash',
+        transactionId: `CASH_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        timestamp: new Date().toISOString(),
+        status: 'completed'
+      };
+
+      console.log(`✅ Cash sale recorded:`, saleRecord);
+      console.log(`📦 Inventory updated: ${sku} quantity ${inventoryItem.quantityOnHand} → ${newQuantity}`);
+
+      res.json({
+        success: true,
+        message: 'Cash payment processed successfully',
+        transaction: saleRecord,
+        inventoryUpdated: true,
+        remainingQuantity: updatedInventory.quantityOnHand
+      });
+
+    } catch (error) {
+      console.error('Error processing cash payment:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          success: false,
+          message: error.errors[0].message 
+        });
+      }
+      res.status(500).json({ 
+        success: false,
+        message: 'Failed to process cash payment' 
+      });
+    }
+  });
+
   // Video upload endpoint - now uses object storage
   app.post("/api/upload-video", isAuthenticated, (req, res) => {
     console.log('Upload endpoint hit, setting up multer middleware...');

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/hooks/useLanguage';
-import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin, ThumbsUp, ThumbsDown, Edit, Plus, Minus, ShoppingCart, Package, CreditCard } from 'lucide-react';
+import { Camera, Upload, X, Search, Loader2, CheckCircle, AlertCircle, Navigation, MapPin, ThumbsUp, ThumbsDown, Edit, Plus, Minus, ShoppingCart, Package, CreditCard, DollarSign } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,8 @@ import { Label } from '@/components/ui/label';
 import { useGeolocation, type GeolocationData } from '../hooks/useGeolocation';
 import { ActiveLearningFeedback } from './active-learning-feedback';
 import NFCPaymentFlow from './nfc-payment-flow';
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface FurnitureIdentification {
   name: string;
@@ -51,6 +53,7 @@ interface AIProductScannerProps {
 export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProductScannerProps) {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const { toast } = useToast();
   const [isScanning, setIsScanning] = useState(false);
   const [isCheckingQuality, setIsCheckingQuality] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
@@ -74,6 +77,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const [isCheckingInventory, setIsCheckingInventory] = useState(false);
   // Payment flow state
   const [showPaymentFlow, setShowPaymentFlow] = useState(false);
+  const [isProcessingCash, setIsProcessingCash] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -226,6 +230,59 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
     }
   };
 
+  // Handle cash payment processing
+  const handleCashPayment = async () => {
+    if (!scanResult || !user || !currentInventory) return;
+
+    setIsProcessingCash(true);
+    try {
+      // Process cash sale
+      const saleData = {
+        sku: currentInventory.sku,
+        quantity: sellQuantity,
+        paymentMethod: 'cash',
+        unitPrice: currentInventory.unitPrice || 0,
+        totalAmount: (currentInventory.unitPrice || 0) * sellQuantity,
+        itemName: scanResult.identification.name,
+        brand: scanResult.identification.brand || '',
+        customerId: null, // Cash customers may not have accounts
+      };
+
+      console.log('💰 Processing cash payment:', saleData);
+
+      // Record the sale and update inventory
+      const response = await apiRequest('POST', '/api/process-cash-payment', saleData);
+      
+      if (response.ok) {
+        const result = await response.json();
+        toast({
+          title: "Cash Sale Successful! 💰",
+          description: `Sold ${sellQuantity}x ${scanResult.identification.name} for $${saleData.totalAmount.toFixed(2)}`,
+        });
+
+        // Reset states
+        setSellQuantity(1);
+        setCurrentInventory(null);
+        
+        // Close scanner after successful sale
+        setTimeout(() => {
+          onClose();
+        }, 2000);
+      } else {
+        throw new Error('Cash payment processing failed');
+      }
+    } catch (error) {
+      console.error('💥 Cash payment error:', error);
+      toast({
+        title: "Cash Payment Failed",
+        description: "Unable to process cash payment. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessingCash(false);
+    }
+  };
+
   // Open payment flow for selling from inventory
   const handleSellFromInventory = async () => {
     if (!scanResult || !user) return;
@@ -301,7 +358,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
     
     // Refresh inventory to show updated quantities
     if (currentInventory) {
-      checkExistingInventory();
+      checkCurrentInventory(scanResult!);
     }
     
     // Show success message
@@ -1398,15 +1455,26 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                             <Plus className="h-3 w-3" />
                           </Button>
                         </div>
-                        <Button
-                          onClick={() => handleSellFromInventory()}
-                          disabled={isSelling}
-                          className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
-                          size="sm"
-                        >
-                          <CreditCard className="h-4 w-4" />
-                          {isSelling ? 'Checking...' : 'Sell with NFC Payment'}
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => handleSellFromInventory()}
+                            disabled={isSelling}
+                            className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
+                            size="sm"
+                          >
+                            <CreditCard className="h-4 w-4" />
+                            {isSelling ? 'Checking...' : 'NFC Payment'}
+                          </Button>
+                          <Button
+                            onClick={() => handleCashPayment()}
+                            disabled={isProcessingCash || !currentInventory}
+                            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white"
+                            size="sm"
+                          >
+                            <DollarSign className="h-4 w-4" />
+                            {isProcessingCash ? 'Processing...' : 'Pay by Cash'}
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </CardContent>
