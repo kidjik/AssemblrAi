@@ -520,8 +520,8 @@ export default function SuperAdminPortal() {
       <div className="max-w-7xl mx-auto p-3 sm:p-6">
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="w-full">
           {/* Mobile scrollable tab list */}
-          <div className="w-full overflow-x-auto pb-2 scrollbar-hide">
-            <TabsList className="inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground min-w-max">
+          <div className="w-full overflow-x-auto pb-2">
+            <TabsList className="inline-flex h-10 items-center justify-start rounded-md bg-muted p-1 text-muted-foreground w-max min-w-full">
               <TabsTrigger value="dashboard" className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">
                 <BarChart3 className="h-3 w-3 mr-1" />
                 Dash
