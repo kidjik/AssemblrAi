@@ -215,11 +215,12 @@ export async function identifyFurniture(
   detailedLocation?: any,
   storage?: any
 ): Promise<FurnitureIdentification> {
-  console.log('🎯🎯🎯 AI.TS IDENTIFY FUNCTION CALLED - VERSION 19:40 UTC 🎯🎯🎯');
+  console.log('🎯🎯🎯 AI.TS IDENTIFY FUNCTION CALLED - VERSION 19:50 UTC 🎯🎯🎯');
   console.log('Starting AI identification process...');
   console.log('Base64 image length:', base64Image.length);
   console.log('User ID for scan:', userId);
   console.log('Location data:', location, detailedLocation ? 'with details' : 'no details');
+  console.log('🔄 Will run validation on ALL results (cached and fresh)');
   
   // Check user subscription and role-based AI scan limits
   if (userId && storage) {
@@ -338,6 +339,53 @@ export async function identifyFurniture(
     console.log('🎯 CACHE HIT: Using cached result with user corrections applied - NO API CALL MADE');
     console.log('✅ Cache saved $0.0015 by avoiding Anthropic API call');
     console.log('✅ Returning cached brand:', cachedResult.identificationResult?.brand);
+    
+    // ✅ VALIDATION: Run validation on cached results too!
+    console.log('🔍 VALIDATION: Running validation on CACHED result...');
+    const cachedValidationResult = validateIdentificationConsistency(cachedResult.identificationResult);
+    
+    if (cachedValidationResult.hasMismatch) {
+      console.log('⚠️ CACHED RESULT VALIDATION WARNING: Mismatch detected in cached data!', {
+        cachedName: cachedResult.identificationResult?.name,
+        cachedBrand: cachedResult.identificationResult?.brand,
+        detectedIssues: cachedValidationResult.issues,
+        suggestedCorrection: cachedValidationResult.correction
+      });
+      
+      // Apply correction to cached result if confident
+      if (cachedValidationResult.correction && cachedValidationResult.correction.confidence > 0.7) {
+        console.log('🔧 APPLYING AUTO-CORRECTION to cached result');
+        const correctedResult = {
+          ...cachedResult.identificationResult,
+          name: cachedValidationResult.correction.name,
+          brand: cachedValidationResult.correction.brand,
+          model: cachedValidationResult.correction.model,
+          category: cachedValidationResult.correction.category || cachedResult.identificationResult?.category,
+          productType: cachedValidationResult.correction.productType || cachedResult.identificationResult?.productType,
+          confidence: Math.min(cachedResult.identificationResult?.confidence * 0.8, cachedValidationResult.correction.confidence),
+          description: cachedResult.identificationResult?.description + ' [Auto-corrected cached result due to mismatch]'
+        };
+        
+        console.log('✅ Applied correction to cached result:', {
+          originalName: cachedResult.identificationResult?.name,
+          correctedName: correctedResult.name,
+          adjustedConfidence: correctedResult.confidence
+        });
+        
+        return correctedResult;
+      } else {
+        // Reduce confidence but return cached result
+        console.log('⬇️ REDUCING CONFIDENCE of cached result due to mismatch');
+        return {
+          ...cachedResult.identificationResult,
+          confidence: Math.min(cachedResult.identificationResult?.confidence * 0.3, 0.4),
+          description: cachedResult.identificationResult?.description + ' [Warning: Cached result shows potential mismatch]'
+        };
+      }
+    } else {
+      console.log('✅ CACHED RESULT VALIDATION PASSED: Identification appears consistent');
+    }
+    
     return cachedResult.identificationResult;
   }
   
