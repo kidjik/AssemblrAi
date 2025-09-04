@@ -4301,10 +4301,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
       });
       priceId = price.id;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating Stripe price:', error);
+      console.error('Full Stripe error details:', error.message, error.type, error.code);
       return res.status(500).json({ 
-        error: { message: 'Failed to create subscription pricing' } 
+        error: { message: `Stripe price creation failed: ${error.message}` } 
       });
     }
 
