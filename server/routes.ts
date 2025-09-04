@@ -4381,8 +4381,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const subscription = await stripe.subscriptions.create(subscriptionData);
       console.log('✅ Stripe subscription created successfully:', subscription.id);
 
+      console.log('💾 Updating user with subscription info...');
       // Update user with subscription info
       await storage.updateUserStripeInfo(user.id, customer.id as string, subscription.id);
+      console.log('✅ User updated with subscription info');
       
       // Record discount code usage if applicable
       if (validatedDiscount) {
@@ -4399,7 +4401,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
   
+      console.log('🧾 Processing subscription invoice...');
       const invoice = subscription.latest_invoice;
+      console.log('📋 Invoice details:', invoice);
       if (invoice && typeof invoice === 'object' && (invoice as any).payment_intent) {
         const paymentIntent = (invoice as any).payment_intent;
         if (typeof paymentIntent === 'object') {
