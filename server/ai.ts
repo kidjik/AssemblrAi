@@ -51,7 +51,7 @@ function validateIdentificationConsistency(result: any): {
     'washer': ['washing machine', 'washer'],
     'dryer': ['clothes dryer', 'dryer'],
     'microwave': ['microwave', 'microwave oven'],
-    'chair': ['chair', 'armchair', 'recliner'],
+    'chair': ['chair', 'armchair', 'recliner', 'dining chair', 'bentwood chair', 'cafe chair'],
     'table': ['table', 'dining table', 'coffee table'],
     'sofa': ['sofa', 'couch', 'sectional'],
     'bed': ['bed', 'bedroom', 'mattress'],
@@ -96,15 +96,16 @@ function validateIdentificationConsistency(result: any): {
     if (detectedProductType) break;
   }
   
-  // Check for obvious mismatches (like keychain vs appliance)
+  // Check for obvious mismatches (like keychain vs appliance/furniture)
   const smallItems = ['keychain', 'bracelet', 'jewelry', 'accessory', 'ornament'];
-  const largeAppliances = ['range', 'refrigerator', 'dishwasher', 'stove', 'oven', 'cooktop'];
+  const largeItems = ['range', 'refrigerator', 'dishwasher', 'stove', 'oven', 'cooktop', 'chair', 'table', 'sofa', 'bed', 'desk'];
   
   const nameHasSmallItem = smallItems.some(item => name.includes(item));
-  const descHasLargeAppliance = largeAppliances.some(item => description.includes(item));
+  const descHasLargeItem = largeItems.some(item => description.includes(item));
   
-  if (nameHasSmallItem && descHasLargeAppliance) {
-    issues.push('Critical mismatch: Small item identification vs large appliance description');
+  if (nameHasSmallItem && descHasLargeItem) {
+    issues.push('Critical mismatch: Small item identification vs large item description');
+    console.log('🚨 CRITICAL MISMATCH DETECTED:', { name, descriptionSnippet: description.substring(0, 50) });
   }
   
   // Generate correction if we have strong evidence
@@ -567,6 +568,11 @@ Look for model numbers, product tags, or distinctive design elements that match 
 
       // ✅ VALIDATION: Detect mismatches between identification and description
       console.log('🔍 VALIDATION: Checking identification consistency...');
+      console.log('🔍 VALIDATION INPUT:', {
+        name: identificationResult.name,
+        brand: identificationResult.brand,
+        description: identificationResult.description.substring(0, 100) + '...'
+      });
       const validationResult = validateIdentificationConsistency(identificationResult);
       
       if (validationResult.hasMismatch) {
