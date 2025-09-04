@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
 import { Eye, EyeOff, User, Mail, Lock, UserPlus, Building, Crown, ArrowRight, Star, Scan, Zap } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import type { RegisterData } from "@shared/schema";
 import { useLanguage } from "@/hooks/useLanguage";
 import { BusinessRegisterForm } from "./business-register-form";
@@ -518,10 +519,51 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
             </p>
           </div>
 
+          {/* Terms Acceptance - Required for ALL users */}
+          <div className="space-y-4">
+            <div className="flex items-start space-x-2">
+              <Checkbox
+                id="termsAccepted"
+                checked={formData.termsAccepted}
+                onCheckedChange={(checked) => 
+                  setFormData(prev => ({ ...prev, termsAccepted: checked as boolean }))
+                }
+                data-testid="checkbox-terms"
+                className="mt-1"
+              />
+              <Label htmlFor="termsAccepted" className="text-sm leading-relaxed cursor-pointer">
+                I agree to the{" "}
+                <a href="/terms-of-service" target="_blank" className="text-app-primary hover:underline font-medium">
+                  Terms of Service
+                </a>
+                {" "}and{" "}
+                <a href="/privacy-policy" target="_blank" className="text-app-primary hover:underline font-medium">
+                  Privacy Policy
+                </a>
+                {" "}(required)
+              </Label>
+            </div>
+            
+            <div className="flex items-start space-x-2">
+              <Checkbox
+                id="marketingConsent"
+                checked={formData.marketingEmailConsent}
+                onCheckedChange={(checked) => 
+                  setFormData(prev => ({ ...prev, marketingEmailConsent: checked as boolean }))
+                }
+                data-testid="checkbox-marketing"
+                className="mt-1"
+              />
+              <Label htmlFor="marketingConsent" className="text-sm leading-relaxed cursor-pointer text-muted-foreground">
+                I would like to receive promotional emails about new features and updates (optional)
+              </Label>
+            </div>
+          </div>
+
           <Button
             type="submit"
             className="w-full"
-            disabled={registerMutation.isPending}
+            disabled={registerMutation.isPending || !formData.termsAccepted}
           >
             {registerMutation.isPending ? (
               <>
@@ -531,7 +573,7 @@ export function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFormProps) 
             ) : (
               <>
                 <UserPlus className="h-4 w-4 mr-2" />
-                Create Account
+                {formData.termsAccepted ? 'Create Account' : 'Accept Terms to Continue'}
               </>
             )}
           </Button>
