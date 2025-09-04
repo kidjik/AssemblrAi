@@ -99,21 +99,32 @@ export class ImageCacheService {
         let corrections = scanCorrections;
         let feedbackData = null;
         
-        // For now, use the most recent feedback as it's likely for the same user/item
-        // This is a simplified approach - in production you'd want better image matching
+        // FIXED: Only apply feedback corrections that are actually for THIS specific image
+        // Don't blindly apply the most recent correction to all images
+        console.log('🔍 Looking for image-specific feedback corrections only (not generic recent ones)');
         if (feedbackCorrections.length > 0) {
-          // Find the most recent feedback with meaningful corrections
+          // Only use feedback if it has a matching image hash or clear relevance
           for (const feedback of feedbackCorrections) {
             if (feedback.userCorrectedBrand || feedback.userCorrectedName || feedback.userCorrectedCategory) {
-              feedbackData = feedback;
-              console.log('✏️ Using recent feedback correction:', {
-                brand: feedback.userCorrectedBrand,
-                model: feedback.userCorrectedName,
-                category: feedback.userCorrectedCategory,
-                feedbackId: feedback.id,
-                timestamp: feedback.feedbackTimestamp
-              });
-              break;
+              // Check if this feedback is actually for this specific image
+              if (feedback.imageHash === imageHash) {
+                feedbackData = feedback;
+                console.log('✏️ Using EXACT image hash match feedback correction:', {
+                  brand: feedback.userCorrectedBrand,
+                  model: feedback.userCorrectedName,
+                  category: feedback.userCorrectedCategory,
+                  feedbackId: feedback.id,
+                  timestamp: feedback.feedbackTimestamp,
+                  imageHash: feedback.imageHash
+                });
+                break;
+              } else {
+                console.log('🚫 Skipping feedback correction - different image hash:', {
+                  feedbackHash: feedback.imageHash,
+                  currentHash: imageHash,
+                  feedbackName: feedback.userCorrectedName
+                });
+              }
             }
           }
         }
