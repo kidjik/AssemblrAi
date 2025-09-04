@@ -4403,19 +4403,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
       console.log('🧾 Processing subscription invoice...');
       const invoice = subscription.latest_invoice;
-      console.log('📋 Invoice details:', invoice);
-      if (invoice && typeof invoice === 'object' && (invoice as any).payment_intent) {
+      
+      if (invoice && typeof invoice === 'object') {
         const paymentIntent = (invoice as any).payment_intent;
-        if (typeof paymentIntent === 'object') {
+        
+        if (paymentIntent && typeof paymentIntent === 'object') {
+          // Payment intent exists - return it
+          console.log('✅ Payment intent found, returning client secret');
           res.json({
             subscriptionId: subscription.id,
             clientSecret: paymentIntent.client_secret,
           });
         } else {
-          res.status(500).json({ error: { message: 'Invalid payment intent structure' } });
+          // No payment intent yet - subscription is incomplete, need to create one
+          console.log('⚠️ No payment intent found - creating one for incomplete subscription');
+          
+          try {
+            const newPaymentIntent = await stripe.paymentIntents.create({
+              amount: (invoice as any).amount_due,
+              currency: 'usd',
+              customer: customer.id,
+              setup_future_usage: 'off_session',
+              metadata: {
+                subscription_id: subscription.id,
+              },
+            });
+            
+            console.log('✅ Payment intent created for incomplete subscription');
+            res.json({
+              subscriptionId: subscription.id,
+              clientSecret: newPaymentIntent.client_secret,
+            });
+          } catch (piError: any) {
+            console.error('❌ Failed to create payment intent:', piError);
+            res.status(500).json({ 
+              error: { message: `Payment intent creation failed: ${piError.message}` } 
+            });
+          }
         }
       } else {
-        res.status(500).json({ error: { message: 'Invalid subscription invoice structure' } });
+        res.status(500).json({ error: { message: 'No invoice found for subscription' } });
       }
     } catch (error: any) {
       console.error('Subscription creation error:', error);
