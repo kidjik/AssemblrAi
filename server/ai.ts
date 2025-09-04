@@ -395,23 +395,10 @@ export async function identifyFurniture(
   let userFeedbackContext = '';
   if (storage) {
     try {
-      const feedback = await storage.getUserFeedbackForAI();
-      if (feedback && feedback.length > 0) {
-        console.log(`📚 Found ${feedback.length} user corrections to enhance AI accuracy`);
-        
-        userFeedbackContext = `
-
-CRITICAL USER CORRECTIONS - MUST FOLLOW THESE:
-The user has provided explicit corrections that you MUST respect:
-${feedback.map((fb: any, index: number) => {
-          const tags = fb.userSubmittedTags ? (Array.isArray(fb.userSubmittedTags) ? fb.userSubmittedTags : JSON.parse(fb.userSubmittedTags || '[]')) : [];
-          return `${index + 1}. WRONG: AI said "${fb.aiPredictedName}"${fb.aiPredictedBrand ? ` by ${fb.aiPredictedBrand}` : ''}
-   CORRECT: User says it's actually "${fb.userCorrectedCategory}"${fb.userCorrectedName ? ` - ${fb.userCorrectedName}` : ''}
-   ${tags.length > 0 ? `   User description: ${tags.join(', ')}` : ''}`;
-        }).join('\n')}
-
-MANDATORY RULE: If you see an item that looks similar to any of the corrected items above, YOU MUST identify it according to the user's correction, NOT your initial visual assessment. The user's corrections are authoritative and override visual similarity to furniture.`;
-      }
+      console.log('🚫 DISABLED user feedback context injection to prevent keychain override');
+      // DISABLED: const feedback = await storage.getUserFeedbackForAI();
+      // This was forcing AI to apply keychain corrections to all scans
+      userFeedbackContext = ''; // Keep empty to allow fresh AI identification
     } catch (error) {
       console.log('Warning: Could not retrieve user feedback for AI enhancement:', error);
     }
