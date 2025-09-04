@@ -557,7 +557,7 @@ export default function Home() {
               </p>
               <Button
                 onClick={() => {
-                  console.log("🛒 Checkout button clicked - Opening AI scanner in checkout mode");
+                  console.log("🛒 Checkout button clicked - Opening camera directly for checkout");
                   setIsCheckoutMode(true);
                   setShowAIScanner(true);
                 }}
@@ -654,6 +654,7 @@ export default function Home() {
         }}
         onProductSelect={isCheckoutMode ? handleAddToCart : handleProductSelect}
         isCheckoutMode={isCheckoutMode}
+        autoOpenCamera={isCheckoutMode}
       />
 
       {/* Business Checkout Cart */}

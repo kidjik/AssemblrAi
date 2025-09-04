@@ -50,9 +50,10 @@ interface AIProductScannerProps {
   onClose: () => void;
   onProductSelect: (product: any) => void;
   isCheckoutMode?: boolean;
+  autoOpenCamera?: boolean;
 }
 
-export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutMode = false }: AIProductScannerProps) {
+export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutMode = false, autoOpenCamera = false }: AIProductScannerProps) {
   const { user } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -106,6 +107,17 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
       setIsBusinessMode(false);
     }
   }, [user]);
+
+  // Auto-trigger camera when opening in checkout mode
+  useEffect(() => {
+    if (isOpen && autoOpenCamera && !isScanning) {
+      console.log('🚀 Auto-triggering camera for checkout mode');
+      // Small delay to ensure DOM is ready
+      setTimeout(() => {
+        handleCameraCapture();
+      }, 100);
+    }
+  }, [isOpen, autoOpenCamera, isScanning]);
 
   // Check current inventory status after successful scan
   const checkCurrentInventory = async (scanResult: ScanResult) => {
