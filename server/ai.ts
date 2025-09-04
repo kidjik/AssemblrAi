@@ -667,7 +667,8 @@ Look for model numbers, product tags, or distinctive design elements that match 
       if (storage && userId) {
         try {
           console.log('🔍 Checking for recent user corrections to apply...');
-          const recentFeedback = await storage.getRecentUserCorrections(userId, 5); // Get last 5 corrections
+          console.log('⚠️ DISABLED aggressive user corrections to prevent chair→keychain override');
+          const recentFeedback = []; // DISABLED: await storage.getRecentUserCorrections(userId, 5); // Get last 5 corrections
           
           if (recentFeedback && recentFeedback.length > 0) {
             // Apply the most recent correction that matches this item type
