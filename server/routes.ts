@@ -4216,7 +4216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Get or create subscription for business plans
   app.post('/api/get-or-create-subscription', isAuthenticated, async (req: any, res) => {
-    const user = req.user;
+    let user = req.user;
       if (!user?.id) {
         return res.status(400).json({ error: { message: 'User ID not found' } });
       }
@@ -4329,10 +4329,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
 
         // Update user with customer ID
-        const updatedUser = await storage.updateStripeCustomerId(user.id, customer.id);
-        if (updatedUser) {
-          Object.assign(user, updatedUser);
-        }
+        await storage.updateStripeCustomerId(user.id, customer.id);
       }
 
       // Create subscription with the selected plan and billing cycle
