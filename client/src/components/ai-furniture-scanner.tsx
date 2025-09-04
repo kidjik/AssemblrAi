@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { useGeolocation, type GeolocationData } from '../hooks/useGeolocation';
 import { ActiveLearningFeedback } from './active-learning-feedback';
 import NFCPaymentFlow from './nfc-payment-flow';
+import { BusinessCheckoutCart } from './business-checkout-cart';
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -78,6 +79,12 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   // Payment flow state
   const [showPaymentFlow, setShowPaymentFlow] = useState(false);
   const [isProcessingCash, setIsProcessingCash] = useState(false);
+  
+  // Business checkout cart state
+  const [cartItems, setCartItems] = useState<any[]>([]);
+  const [showCheckoutCart, setShowCheckoutCart] = useState(false);
+  const [isBusinessMode, setIsBusinessMode] = useState(false);
+  
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -88,6 +95,15 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
       onClose();
     }
   }, [user, isOpen, onClose]);
+
+  // Set business mode based on user role
+  useEffect(() => {
+    if (user && (user.role === 'business' || user.role === 'employee')) {
+      setIsBusinessMode(true);
+    } else {
+      setIsBusinessMode(false);
+    }
+  }, [user]);
 
   // Check current inventory status after successful scan
   const checkCurrentInventory = async (scanResult: ScanResult) => {
@@ -139,6 +155,87 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
     // Simple hash generation - in production this would be SHA-256 from server
     const hash = btoa(scannedImageUrl.substring(0, 100)).replace(/[^a-zA-Z0-9]/g, '').substring(0, 32);
     return hash;
+  };
+
+  // Business cart functions
+  const addToCart = (item: any) => {
+    const cartItem = {
+      id: `${item.name}-${item.brand}-${Date.now()}`,
+      name: item.identification.name,
+      brand: item.identification.brand || 'Unknown',
+      category: item.identification.category,
+      unitPrice: parseFloat(unitPrice) || 0,
+      quantity: sellQuantity,
+      availableStock: currentInventory?.quantityOnHand || 0,
+      imageUrl: scannedImageUrl
+    };
+
+    setCartItems(prev => [...prev, cartItem]);
+    
+    toast({
+      title: "Added to Cart",
+      description: `${cartItem.name} x${cartItem.quantity}`,
+    });
+
+    // Reset form
+    setSellQuantity(1);
+    setUnitPrice('');
+    setScanResult(null);
+    setCurrentInventory(null);
+  };
+
+  const removeFromCart = (itemId: string) => {
+    setCartItems(prev => prev.filter(item => item.id !== itemId));
+  };
+
+  const updateCartQuantity = (itemId: string, newQuantity: number) => {
+    setCartItems(prev =>
+      prev.map(item =>
+        item.id === itemId ? { ...item, quantity: newQuantity } : item
+      )
+    );
+  };
+
+  const handleCheckout = async (total: number, items: any[]) => {
+    try {
+      // Process the sale and update inventory
+      for (const item of items) {
+        // Update inventory quantities
+        const inventoryItem = await fetch(`/api/vils/inventory/check-existing?businessId=${encodeURIComponent(user!.id)}&productName=${encodeURIComponent(item.name)}&brand=${encodeURIComponent(item.brand)}&category=${encodeURIComponent(item.category)}`, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+        });
+
+        if (inventoryItem.ok) {
+          const inventory = await inventoryItem.json();
+          if (inventory) {
+            // Reduce inventory by sold quantity
+            await fetch(`/api/vils/inventory/${inventory.id}/quantity`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${localStorage.getItem('authToken')}`,
+                'Content-Type': 'application/json',
+              },
+              credentials: 'include',
+              body: JSON.stringify({
+                quantityChange: -item.quantity // Negative to reduce stock
+              })
+            });
+          }
+        }
+      }
+
+      // Clear cart and close
+      setCartItems([]);
+      setShowCheckoutCart(false);
+      
+    } catch (error) {
+      throw error;
+    }
   };
 
   // Handle adding to inventory
@@ -1477,52 +1574,73 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                         </Button>
                       </div>
 
-                      {/* Sell from Inventory */}
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2">
-                          <Button
-                            onClick={() => setSellQuantity(Math.max(1, sellQuantity - 1))}
-                            variant="outline"
-                            size="sm"
-                            className="h-8 w-8 p-0"
-                          >
-                            <Minus className="h-3 w-3" />
-                          </Button>
-                          <input
-                            type="number"
-                            value={sellQuantity}
-                            onChange={(e) => setSellQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                            className="w-16 h-8 text-center border rounded text-sm"
-                            min="1"
-                          />
-                          <Button
-                            onClick={() => setSellQuantity(sellQuantity + 1)}
-                            variant="outline"
-                            size="sm"
-                            className="h-8 w-8 p-0"
-                          >
-                            <Plus className="h-3 w-3" />
-                          </Button>
+                      {/* Sell - Add to Checkout Cart */}
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3 flex-wrap">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm text-app-medium min-w-[50px]">Sell Qty:</span>
+                            <Button
+                              onClick={() => setSellQuantity(Math.max(1, sellQuantity - 1))}
+                              variant="outline"
+                              size="sm"
+                              className="h-8 w-8 p-0"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </Button>
+                            <input
+                              type="number"
+                              value={sellQuantity}
+                              onChange={(e) => setSellQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                              className="w-16 h-8 text-center border rounded text-sm"
+                              min="1"
+                              max={currentInventory?.quantityOnHand || 999}
+                            />
+                            <Button
+                              onClick={() => setSellQuantity(sellQuantity + 1)}
+                              variant="outline"
+                              size="sm"
+                              className="h-8 w-8 p-0"
+                              disabled={sellQuantity >= (currentInventory?.quantityOnHand || 999)}
+                            >
+                              <Plus className="h-3 w-3" />
+                            </Button>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm text-app-medium min-w-[50px]">Price:</span>
+                            <div className="relative">
+                              <span className="absolute left-2 top-1/2 transform -translate-y-1/2 text-sm text-app-medium">$</span>
+                              <input
+                                type="number"
+                                value={unitPrice}
+                                onChange={(e) => setUnitPrice(e.target.value)}
+                                placeholder="0.00"
+                                className="w-20 h-8 pl-6 pr-2 border rounded text-sm"
+                                min="0"
+                                step="0.01"
+                              />
+                            </div>
+                          </div>
                         </div>
                         <div className="flex gap-2">
                           <Button
-                            onClick={() => handleSellFromInventory()}
-                            disabled={isSelling}
-                            className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
+                            onClick={() => addToCart(scanResult)}
+                            disabled={!unitPrice || !currentInventory || currentInventory.quantityOnHand < sellQuantity}
+                            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white flex-1"
                             size="sm"
                           >
-                            <CreditCard className="h-4 w-4" />
-                            {isSelling ? 'Checking...' : 'NFC Payment'}
+                            <ShoppingCart className="h-4 w-4" />
+                            Add to Cart
                           </Button>
-                          <Button
-                            onClick={() => handleCashPayment()}
-                            disabled={isProcessingCash || !currentInventory}
-                            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white"
-                            size="sm"
-                          >
-                            <DollarSign className="h-4 w-4" />
-                            {isProcessingCash ? 'Recording...' : 'Record Cash Sale'}
-                          </Button>
+                          {cartItems.length > 0 && (
+                            <Button
+                              onClick={() => setShowCheckoutCart(true)}
+                              className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
+                              size="sm"
+                            >
+                              <CreditCard className="h-4 w-4" />
+                              Checkout ({cartItems.length})
+                            </Button>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -2096,6 +2214,23 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
           inventoryItemId={currentInventory.id}
         />
       )}
+
+      {/* Business Checkout Cart */}
+      <BusinessCheckoutCart
+        isOpen={showCheckoutCart}
+        onClose={() => setShowCheckoutCart(false)}
+        items={cartItems}
+        onUpdateQuantity={updateCartQuantity}
+        onRemoveItem={removeFromCart}
+        onScanMore={() => {
+          setShowCheckoutCart(false);
+          // Reset scanner for next scan
+          setScanResult(null);
+          setCurrentInventory(null);
+        }}
+        onCheckout={handleCheckout}
+        isScanning={isScanning}
+      />
     </Dialog>
   );
 }
