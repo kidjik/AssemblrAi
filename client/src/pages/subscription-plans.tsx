@@ -427,6 +427,28 @@ export default function SubscriptionPlans() {
             </span>
           </div>
         </div>
+
+        {/* Payment Security Information */}
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mt-6">
+          <div className="text-center space-y-3">
+            <h4 className="text-sm font-semibold text-gray-900">🔒 Secure Payment Processing</h4>
+            <div className="space-y-2">
+              <p className="text-xs text-gray-600">
+                All payments are securely processed by <strong>Stripe</strong>, a leading payment processor trusted by millions of businesses worldwide.
+              </p>
+              <div className="flex justify-center items-center gap-4 text-xs text-gray-500">
+                <span>🔐 256-bit SSL Encryption</span>
+                <span>•</span>
+                <span>💳 PCI DSS Compliant</span>
+                <span>•</span>
+                <span>🛡️ Fraud Protection</span>
+              </div>
+              <p className="text-xs text-gray-500">
+                Your payment information is never stored on our servers.
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
