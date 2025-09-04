@@ -49,9 +49,10 @@ interface AIProductScannerProps {
   isOpen: boolean;
   onClose: () => void;
   onProductSelect: (product: any) => void;
+  isCheckoutMode?: boolean;
 }
 
-export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProductScannerProps) {
+export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutMode = false }: AIProductScannerProps) {
   const { user } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -981,6 +982,13 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
         }
         
         setScanResult(result);
+        
+        // If in checkout mode, automatically add to cart
+        if (isCheckoutMode) {
+          console.log('🛒 Checkout mode detected - automatically adding to cart');
+          onProductSelect(result);
+          return; // Exit early to avoid further processing
+        }
       }
       console.log('State updated with scan result');
       

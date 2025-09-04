@@ -11,6 +11,7 @@ import {
   Camera,
   X,
   Store,
+  ShoppingCart,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import QRScanner from "@/components/qr-scanner";
@@ -38,6 +39,18 @@ import { MedianCameraButton } from "@/components/MedianCameraButton";
 import { MedianQRScanner } from "@/components/MedianQRScanner";
 import { useMedianBridge } from "@/hooks/useMedianBridge";
 import { useLanguage } from "@/hooks/useLanguage";
+import { BusinessCheckoutCart } from "@/components/business-checkout-cart";
+
+interface CartItem {
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
+  unitPrice: number;
+  quantity: number;
+  availableStock: number;
+  imageUrl?: string;
+}
 
 export default function Home() {
   const { user } = useAuth();
@@ -53,6 +66,9 @@ export default function Home() {
   const [showBusinessManagement, setShowBusinessManagement] = useState(false);
   const [showAIScanner, setShowAIScanner] = useState(false);
   const [showSignUpDialog, setShowSignUpDialog] = useState(false);
+  const [showCheckoutCart, setShowCheckoutCart] = useState(false);
+  const [isCheckoutMode, setIsCheckoutMode] = useState(false);
+  const [checkoutItems, setCheckoutItems] = useState<CartItem[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
@@ -204,6 +220,54 @@ export default function Home() {
       setCurrentView("all");
       setShowSearch(false);
     }
+  };
+
+  // Checkout cart handlers
+  const handleAddToCart = (aiResult: any) => {
+    console.log("🛒 Adding AI result to checkout cart:", aiResult);
+    
+    // Convert AI result to cart item
+    const cartItem: CartItem = {
+      id: `ai_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      name: aiResult.identification?.name || 'Unknown Item',
+      brand: aiResult.identification?.brand || 'Unknown',
+      category: aiResult.identification?.category || 'miscellaneous',
+      unitPrice: 25.00, // Default price - could be enhanced with price detection
+      quantity: 1,
+      availableStock: 12, // Default stock - could be enhanced with inventory lookup
+      imageUrl: undefined
+    };
+    
+    setCheckoutItems(prev => [...prev, cartItem]);
+    setShowCheckoutCart(true);
+    setShowAIScanner(false);
+  };
+
+  const handleUpdateQuantity = (itemId: string, newQuantity: number) => {
+    setCheckoutItems(prev => 
+      prev.map(item => 
+        item.id === itemId ? { ...item, quantity: newQuantity } : item
+      )
+    );
+  };
+
+  const handleRemoveItem = (itemId: string) => {
+    setCheckoutItems(prev => prev.filter(item => item.id !== itemId));
+  };
+
+  const handleScanMore = () => {
+    console.log("📷 Scan More button clicked - reopening AI scanner in checkout mode");
+    setShowCheckoutCart(false);
+    setIsCheckoutMode(true);
+    setShowAIScanner(true);
+  };
+
+  const handleCheckoutComplete = async (total: number, items: CartItem[]) => {
+    console.log("💳 Processing checkout:", { total, items });
+    // TODO: Implement actual checkout processing
+    // Reset cart after successful checkout
+    setCheckoutItems([]);
+    setIsCheckoutMode(false);
   };
 
   // Render different views based on current view
@@ -480,27 +544,52 @@ export default function Home() {
             </Button>
           </div>
 
-          {/* Video Upload */}
-          <div
-            className="gradient-secondary rounded-xl p-3 text-white shadow-sm animate-fade-in-up"
-            style={{ animationDelay: "0.1s" }}
-          >
-            <Upload className="w-6 h-6 mb-2" />
-            <h3 className="font-bold text-xs mb-1 truncate">{t('home.share')}</h3>
-            <p className="text-green-100 text-xs mb-2 leading-relaxed line-clamp-2">
-              {t('home.uploadVideo')}
-            </p>
-            <Button
-              onClick={() => {
-                window.location.href = "/manufacturer";
-              }}
-              size="sm"
-              className="bg-white text-app-secondary hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
+          {/* Checkout for Business Users / Video Upload for Others */}
+          {user && (user.role === "business" || user.role === "employee") ? (
+            <div
+              className="bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl p-3 text-white shadow-sm animate-fade-in-up"
+              style={{ animationDelay: "0.1s" }}
             >
-              <Upload className="w-3 h-3 mr-1" />
-              {t('home.share')}
-            </Button>
-          </div>
+              <ShoppingCart className="w-6 h-6 mb-2" />
+              <h3 className="font-bold text-xs mb-1 truncate">Checkout</h3>
+              <p className="text-green-100 text-xs mb-2 leading-relaxed line-clamp-2">
+                Scan items for quick sale
+              </p>
+              <Button
+                onClick={() => {
+                  console.log("🛒 Checkout button clicked - Opening AI scanner in checkout mode");
+                  setIsCheckoutMode(true);
+                  setShowAIScanner(true);
+                }}
+                size="sm"
+                className="bg-white text-green-600 hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
+              >
+                <ShoppingCart className="w-3 h-3 mr-1" />
+                Checkout
+              </Button>
+            </div>
+          ) : (
+            <div
+              className="gradient-secondary rounded-xl p-3 text-white shadow-sm animate-fade-in-up"
+              style={{ animationDelay: "0.1s" }}
+            >
+              <Upload className="w-6 h-6 mb-2" />
+              <h3 className="font-bold text-xs mb-1 truncate">{t('home.share')}</h3>
+              <p className="text-green-100 text-xs mb-2 leading-relaxed line-clamp-2">
+                {t('home.uploadVideo')}
+              </p>
+              <Button
+                onClick={() => {
+                  window.location.href = "/manufacturer";
+                }}
+                size="sm"
+                className="bg-white text-app-secondary hover:bg-gray-50 text-xs font-semibold w-full py-1 rounded-lg shadow-sm"
+              >
+                <Upload className="w-3 h-3 mr-1" />
+                {t('home.share')}
+              </Button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -559,8 +648,24 @@ export default function Home() {
 
       <AIProductScanner
         isOpen={showAIScanner}
-        onClose={() => setShowAIScanner(false)}
-        onProductSelect={handleProductSelect}
+        onClose={() => {
+          setShowAIScanner(false);
+          setIsCheckoutMode(false);
+        }}
+        onProductSelect={isCheckoutMode ? handleAddToCart : handleProductSelect}
+        isCheckoutMode={isCheckoutMode}
+      />
+
+      {/* Business Checkout Cart */}
+      <BusinessCheckoutCart
+        isOpen={showCheckoutCart}
+        onClose={() => setShowCheckoutCart(false)}
+        items={checkoutItems}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveItem={handleRemoveItem}
+        onScanMore={handleScanMore}
+        onCheckout={handleCheckoutComplete}
+        isScanning={isCheckoutMode && showAIScanner}
       />
 
       {/* Sign Up Dialog for AI Scanner */}
