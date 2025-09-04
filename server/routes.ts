@@ -4289,6 +4289,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Get or create the price in Stripe
       let priceId: string;
+      console.log('💰 Creating Stripe price for:', {
+        plan: selectedPlan,
+        amount: billing === 'yearly' ? selectedPlan.yearly : selectedPlan.monthly,
+        billing
+      });
       try {
         // Create price dynamically to ensure it exists
         const price = await stripe.prices.create({
@@ -4302,6 +4307,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
       });
       priceId = price.id;
+      console.log('✅ Stripe price created successfully:', priceId);
     } catch (error: any) {
       console.error('Error creating Stripe price:', error);
       console.error('Full Stripe error details:', error.message, error.type, error.code);
@@ -4312,6 +4318,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     try {
       let customer;
+      console.log('👤 Creating/retrieving Stripe customer for user:', user.email);
       
       // Check if user already has a Stripe customer ID
       if ((user as any).stripeCustomerId) {
