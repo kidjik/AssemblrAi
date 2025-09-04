@@ -88,6 +88,13 @@ export function StripeSubscriptionForm({ plan, isYearly, onSuccess }: StripeSubs
       </div>
 
       <div className="border border-gray-200 rounded-lg p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h4 className="text-sm font-medium text-gray-900">Payment Details</h4>
+          <div className="flex items-center gap-1 text-xs text-gray-500">
+            <span>🔒 Secured by</span>
+            <span className="font-semibold text-blue-600">Stripe</span>
+          </div>
+        </div>
         <PaymentElement 
           options={{
             layout: 'tabs'
@@ -111,9 +118,12 @@ export function StripeSubscriptionForm({ plan, isYearly, onSuccess }: StripeSubs
         )}
       </Button>
 
-      <p className="text-xs text-gray-600 text-center">
-        Your subscription will automatically renew. Cancel anytime from your account settings.
-      </p>
+      <div className="text-xs text-gray-600 text-center space-y-1">
+        <p>Your subscription will automatically renew. Cancel anytime from your account settings.</p>
+        <p className="text-gray-500">
+          Payment processed securely by Stripe. Your card details are never stored on our servers.
+        </p>
+      </div>
     </form>
   );
 }

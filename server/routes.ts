@@ -4269,7 +4269,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { planId, billing } = req.body;
-      console.log('📋 Subscription request received:', { planId, billing, body: req.body });
       
       // Define plan pricing information
       const planPricing: { [key: string]: { name: string; monthly: number; yearly: number } } = {
@@ -4289,11 +4288,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Get or create the price in Stripe
       let priceId: string;
-      console.log('💰 Creating Stripe price for:', {
-        plan: selectedPlan,
-        amount: billing === 'yearly' ? selectedPlan.yearly : selectedPlan.monthly,
-        billing
-      });
       try {
         // Create price dynamically to ensure it exists
         const price = await stripe.prices.create({
@@ -4307,7 +4301,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
       });
       priceId = price.id;
-      console.log('✅ Stripe price created successfully:', priceId);
     } catch (error: any) {
       console.error('Error creating Stripe price:', error);
       console.error('Full Stripe error details:', error.message, error.type, error.code);
@@ -4318,14 +4311,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     try {
       let customer;
-      console.log('👤 Creating/retrieving Stripe customer for user:', user.email);
       
       // Check if user already has a Stripe customer ID
       if ((user as any).stripeCustomerId) {
-        console.log('🔍 User has existing Stripe customer ID:', (user as any).stripeCustomerId);
         try {
           customer = await stripe.customers.retrieve((user as any).stripeCustomerId);
-          console.log('✅ Retrieved existing Stripe customer successfully');
         } catch (error) {
           console.error('Error retrieving existing customer:', error);
           // Create new customer if existing one not found
@@ -4334,19 +4324,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       if (!customer) {
-        console.log('🆕 Creating new Stripe customer for:', user.email);
         const customerData = {
           email: user.email,
           name: `${(user as any).firstName || ''} ${(user as any).lastName || ''}`.trim() || user.username || user.email!,
         };
-        console.log('📝 Customer data:', customerData);
         
         customer = await stripe.customers.create(customerData);
-        console.log('✅ Stripe customer created successfully:', customer.id);
-
         // Update user with customer ID
         await storage.updateStripeCustomerId(user.id, customer.id);
-        console.log('✅ Updated user with Stripe customer ID');
       }
 
       // Create subscription with the selected plan and billing cycle
@@ -4377,14 +4362,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      console.log('🔄 Creating Stripe subscription with data:', subscriptionData);
       const subscription = await stripe.subscriptions.create(subscriptionData);
-      console.log('✅ Stripe subscription created successfully:', subscription.id);
 
-      console.log('💾 Updating user with subscription info...');
       // Update user with subscription info
       await storage.updateUserStripeInfo(user.id, customer.id as string, subscription.id);
-      console.log('✅ User updated with subscription info');
       
       // Record discount code usage if applicable
       if (validatedDiscount) {
@@ -4401,7 +4382,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
   
-      console.log('🧾 Processing subscription invoice...');
       const invoice = subscription.latest_invoice;
       
       if (invoice && typeof invoice === 'object') {
