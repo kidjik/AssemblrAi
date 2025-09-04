@@ -4215,84 +4215,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get or create subscription for business plans
-  app.post('/api/get-or-create-subscription', isAuthenticated, async (req, res) => {
+  app.post('/api/get-or-create-subscription', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = req.user;
+      if (!user?.id) {
+        return res.status(400).json({ error: { message: 'User ID not found' } });
+      }
 
-    let user = req.user;
-    if (!user?.id) {
-      return res.status(400).json({ error: { message: 'User ID not found' } });
-    }
+      const { discountCode } = req.body;
+      let validatedDiscount = null;
 
-    const { discountCode } = req.body;
-    let validatedDiscount = null;
-
-    // Validate discount code if provided
-    if (discountCode) {
-      try {
-        const validation = await storage.validateDiscountCode(discountCode, user.id);
-        if (!validation.valid) {
-          return res.status(400).json({ 
-            error: { message: validation.error || "Invalid discount code" }
+      // Validate discount code if provided
+      if (discountCode) {
+        try {
+          const validation = await storage.validateDiscountCode(discountCode, user.id);
+          if (!validation.valid) {
+            return res.status(400).json({ 
+              error: { message: validation.error || "Invalid discount code" }
+            });
+          }
+          validatedDiscount = validation.discountCode;
+        } catch (error) {
+          console.error('Error validating discount code:', error);
+          return res.status(500).json({ 
+            error: { message: "Failed to validate discount code" }
           });
         }
-        validatedDiscount = validation.discountCode;
-      } catch (error) {
-        console.error('Error validating discount code:', error);
-        return res.status(500).json({ 
-          error: { message: "Failed to validate discount code" }
+      }
+
+      // Check if user already has a subscription
+      if ((user as any).stripeSubscriptionId) {
+        try {
+          const subscription = await stripe.subscriptions.retrieve((user as any).stripeSubscriptionId);
+          
+          if (subscription.latest_invoice && typeof subscription.latest_invoice === 'object') {
+            const invoice = subscription.latest_invoice;
+            if ((invoice as any).payment_intent && typeof (invoice as any).payment_intent === 'object') {
+              const paymentIntent = (invoice as any).payment_intent;
+              res.json({
+                subscriptionId: subscription.id,
+                clientSecret: paymentIntent.client_secret,
+              });
+              return;
+            }
+          }
+        } catch (error) {
+          console.error('Error retrieving existing subscription:', error);
+          // Continue to create new subscription
+        }
+      }
+      
+      if (!user.email) {
+        return res.status(400).json({ error: { message: 'No user email on file' } });
+      }
+
+      const { planId, billing } = req.body;
+      
+      // Define plan pricing information
+      const planPricing: { [key: string]: { name: string; monthly: number; yearly: number } } = {
+        'tier1': { name: 'Tier 1 - 50 AI Scans', monthly: 399, yearly: 3899 }, // $3.99, $38.99
+        'tier2': { name: 'Tier 2 - 100 AI Scans', monthly: 799, yearly: 7699 }, // $7.99, $76.99
+        'tier3': { name: 'Tier 3 - Unlimited Scans', monthly: 1599, yearly: 15399 }, // $15.99, $153.99
+        'business_lite': { name: 'Business Lite', monthly: 1099, yearly: 10548 }, // $10.99, $105.48
+        'business_tier1': { name: 'Small Business', monthly: 1999, yearly: 19199 } // $19.99, $191.99
+      };
+
+      const selectedPlan = planPricing[planId];
+      if (!selectedPlan) {
+        return res.status(400).json({ 
+          error: { message: `Invalid plan: ${planId}` } 
         });
       }
-    }
 
-    // Check if user already has a subscription
-    if ((user as any).stripeSubscriptionId) {
+      // Get or create the price in Stripe
+      let priceId: string;
       try {
-        const subscription = await stripe.subscriptions.retrieve((user as any).stripeSubscriptionId);
-        
-        if (subscription.latest_invoice && typeof subscription.latest_invoice === 'object') {
-          const invoice = subscription.latest_invoice;
-          if ((invoice as any).payment_intent && typeof (invoice as any).payment_intent === 'object') {
-            const paymentIntent = (invoice as any).payment_intent;
-            res.json({
-              subscriptionId: subscription.id,
-              clientSecret: paymentIntent.client_secret,
-            });
-            return;
-          }
-        }
-      } catch (error) {
-        console.error('Error retrieving existing subscription:', error);
-        // Continue to create new subscription
-      }
-    }
-    
-    if (!user.email) {
-      return res.status(400).json({ error: { message: 'No user email on file' } });
-    }
-
-    const { planId, billing } = req.body;
-    
-    // Define plan pricing information
-    const planPricing: { [key: string]: { name: string; monthly: number; yearly: number } } = {
-      'tier1': { name: 'Tier 1 - 50 AI Scans', monthly: 399, yearly: 3899 }, // $3.99, $38.99
-      'tier2': { name: 'Tier 2 - 100 AI Scans', monthly: 799, yearly: 7699 }, // $7.99, $76.99
-      'tier3': { name: 'Tier 3 - Unlimited Scans', monthly: 1599, yearly: 15399 }, // $15.99, $153.99
-      'business_lite': { name: 'Business Lite', monthly: 1099, yearly: 10548 }, // $10.99, $105.48
-      'business_tier1': { name: 'Small Business', monthly: 1999, yearly: 19199 } // $19.99, $191.99
-    };
-
-    const selectedPlan = planPricing[planId];
-    if (!selectedPlan) {
-      return res.status(400).json({ 
-        error: { message: `Invalid plan: ${planId}` } 
-      });
-    }
-
-    // Get or create the price in Stripe
-    let priceId: string;
-    try {
-      // Create price dynamically to ensure it exists
-      const price = await stripe.prices.create({
-        unit_amount: billing === 'yearly' ? selectedPlan.yearly : selectedPlan.monthly,
+        // Create price dynamically to ensure it exists
+        const price = await stripe.prices.create({
+          unit_amount: billing === 'yearly' ? selectedPlan.yearly : selectedPlan.monthly,
         currency: 'usd',
         recurring: {
           interval: billing === 'yearly' ? 'year' : 'month',
