@@ -4216,8 +4216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Get or create subscription for business plans
   app.post('/api/get-or-create-subscription', isAuthenticated, async (req: any, res) => {
-    try {
-      const user = req.user;
+    const user = req.user;
       if (!user?.id) {
         return res.status(400).json({ error: { message: 'User ID not found' } });
       }
