@@ -314,24 +314,41 @@ export default function Home() {
               >
                 <Search className="w-4 h-4" />
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
-                onClick={() => {
-                  console.log("🔍 AI Scanner button clicked - User:", user, "isAuthenticated:", !!user);
-                  if (!user) {
-                    console.log("🚫 ACCESS DENIED - Guest user attempting to access AI scanner - showing sign-up dialog");
-                    setShowSignUpDialog(true);
-                    return;
-                  }
-                  console.log("✅ ACCESS GRANTED - Opening AI scanner for authenticated user");
-                  setShowAIScanner(true);
-                }}
-                title="AI Product Scanner"
-              >
-                <Bolt className="w-4 h-4" />
-              </Button>
+{/* AI Scanner - Different for business vs regular users */}
+              {user && (user.role === "business" || user.role === "employee") ? (
+                <Button
+                  variant="ghost" 
+                  size="sm"
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md px-2 py-1"
+                  onClick={() => {
+                    console.log("🔍 Business AI Scanner button clicked - User:", user.email, "Role:", user.role);
+                    setShowAIScanner(true);
+                  }}
+                  title="AI Scan - Inventory & Sales"
+                >
+                  <Camera className="w-4 h-4 mr-1" />
+                  <span className="text-xs font-medium">AI Scan</span>
+                </Button>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-app-medium hover:text-app-dark hover:bg-app-light/50 rounded-md p-1 min-w-0"
+                  onClick={() => {
+                    console.log("🔍 AI Scanner button clicked - User:", user, "isAuthenticated:", !!user);
+                    if (!user) {
+                      console.log("🚫 ACCESS DENIED - Guest user attempting to access AI scanner - showing sign-up dialog");
+                      setShowSignUpDialog(true);
+                      return;
+                    }
+                    console.log("✅ ACCESS GRANTED - Opening AI scanner for authenticated user");
+                    setShowAIScanner(true);
+                  }}
+                  title="AI Product Scanner"
+                >
+                  <Bolt className="w-4 h-4" />
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="sm"
