@@ -4331,7 +4331,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Update user with customer ID
         const updatedUser = await storage.updateStripeCustomerId(user.id, customer.id);
         if (updatedUser) {
-          user = updatedUser as any;
+          Object.assign(user, updatedUser);
         }
       }
 
