@@ -21,13 +21,25 @@ export default function PrivacyPolicy() {
         <div className="bg-white rounded-lg shadow-lg p-8 space-y-8">
           <div className="border-b pb-4">
             <h2 className="text-2xl font-semibold text-app-dark mb-2">Privacy Policy for AssemblrAI</h2>
-            <p className="text-gray-600">Last Updated: August 26, 2025</p>
+            <p className="text-gray-600">Last Updated: September 4, 2025</p>
           </div>
 
           <div className="prose prose-gray max-w-none">
+            <div className="bg-blue-50 dark:bg-blue-950 border-l-4 border-blue-400 p-4 mb-6">
+              <div className="flex">
+                <div className="ml-3">
+                  <h3 className="text-lg font-medium text-blue-800 dark:text-blue-200">Quebec Law 25 Compliance</h3>
+                  <p className="text-blue-700 dark:text-blue-300 text-sm mt-1">
+                    This Privacy Policy is fully compliant with Quebec's <strong>An Act to modernize legislative provisions as regards the protection of personal information (Law 25)</strong>. 
+                    We are committed to protecting your privacy rights under Quebec law and maintaining the highest standards of data security.
+                  </p>
+                </div>
+              </div>
+            </div>
             <p className="text-gray-700 leading-relaxed">
               At AssemblrAI, we take your privacy seriously. This Privacy Policy describes how we collect, use, and share your personal information 
-              when you use our AI-powered assembly video tutorial platform.
+              when you use our AI-powered assembly video tutorial platform. <strong>We do not sell your personal data</strong> and implement robust security 
+              measures to protect your information in accordance with Quebec Law 25.
             </p>
 
             <section className="mt-8">
@@ -87,30 +99,62 @@ export default function PrivacyPolicy() {
             </section>
 
             <section className="mt-8">
-              <h3 className="text-xl font-semibold text-app-dark mb-4">4. Data Storage and Security</h3>
-              <p className="text-gray-700 leading-relaxed mb-4">
-                We implement appropriate security measures to protect your personal information:
-              </p>
-              <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
-                <li>Encrypted data transmission and storage</li>
-                <li>Regular security audits and monitoring</li>
-                <li>Limited access controls and authentication</li>
-                <li>Secure cloud infrastructure with reputable providers</li>
-              </ul>
+              <h3 className="text-xl font-semibold text-app-dark mb-4">4. Data Storage and Security (Quebec Law 25 Compliant)</h3>
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-medium text-app-dark mb-2">4.1. Security Measures</h4>
+                  <p className="text-gray-700 leading-relaxed mb-4">
+                    We implement appropriate technical and organizational security measures to protect your personal information in accordance with Quebec Law 25:
+                  </p>
+                  <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
+                    <li><strong>Encrypted data transmission and storage:</strong> All data is encrypted in transit (TLS 1.3) and at rest (AES-256)</li>
+                    <li><strong>Access controls:</strong> Role-based access with multi-factor authentication for administrative functions</li>
+                    <li><strong>Regular security audits:</strong> Quarterly security assessments and vulnerability testing</li>
+                    <li><strong>Data minimization:</strong> We collect only the personal information necessary for our services</li>
+                    <li><strong>Secure infrastructure:</strong> Data stored in secure, certified cloud facilities with 24/7 monitoring</li>
+                    <li><strong>Incident response:</strong> Comprehensive breach detection and response procedures</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-medium text-app-dark mb-2">4.2. Data Commercialization Policy</h4>
+                  <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 p-4 rounded-lg">
+                    <p className="text-green-800 dark:text-green-200 font-medium">
+                      <strong>WE DO NOT SELL YOUR PERSONAL DATA.</strong> AssemblrAI will never sell, rent, lease, or otherwise monetize your personal information 
+                      to third parties for their commercial purposes. Your data security and privacy are fundamental to our business.
+                    </p>
+                  </div>
+                </div>
+                <div>
+                  <h4 className="font-medium text-app-dark mb-2">4.3. Data Retention</h4>
+                  <p className="text-gray-700 leading-relaxed">
+                    Personal information is retained only as long as necessary to fulfill the purposes for which it was collected, 
+                    in accordance with Quebec Law 25 and our legitimate business interests. Account data is automatically deleted 
+                    24 months after account closure unless required to be retained by law.
+                  </p>
+                </div>
+              </div>
             </section>
 
             <section className="mt-8">
-              <h3 className="text-xl font-semibold text-app-dark mb-4">5. Your Rights and Choices</h3>
+              <h3 className="text-xl font-semibold text-app-dark mb-4">5. Your Rights and Choices (Quebec Law 25)</h3>
               <p className="text-gray-700 leading-relaxed mb-4">
-                You have the following rights regarding your personal information:
+                Under Quebec Law 25 and our commitment to privacy, you have the following rights regarding your personal information:
               </p>
               <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
-                <li><strong>Access:</strong> Request a copy of your personal data</li>
-                <li><strong>Correction:</strong> Update or correct inaccurate information</li>
-                <li><strong>Deletion:</strong> Request deletion of your account and data</li>
-                <li><strong>Portability:</strong> Export your data in a machine-readable format</li>
+                <li><strong>Right to Information:</strong> Be informed about our collection and use of your personal information</li>
+                <li><strong>Right of Access:</strong> Request a copy of your personal data we hold</li>
+                <li><strong>Right of Rectification:</strong> Update or correct inaccurate information</li>
+                <li><strong>Right of Deletion:</strong> Request deletion of your account and personal data ("right to be forgotten")</li>
+                <li><strong>Right to Data Portability:</strong> Export your data in a structured, machine-readable format</li>
+                <li><strong>Right to Object:</strong> Object to processing of your personal information for certain purposes</li>
+                <li><strong>Right to Withdrawal:</strong> Withdraw consent for data processing at any time</li>
                 <li><strong>Marketing Opt-out:</strong> Unsubscribe from promotional communications</li>
+                <li><strong>Right to Complain:</strong> File a complaint with the Commission d'accès à l'information du Québec (CAI)</li>
               </ul>
+              <p className="text-gray-700 leading-relaxed mt-4">
+                To exercise these rights, please contact us at <a href="mailto:hello@assemblrai.ca" className="text-app-primary hover:underline">hello@assemblrai.ca</a> 
+                with the subject line "Privacy Rights Request". We will respond within 30 days as required by Quebec Law 25.
+              </p>
             </section>
 
             <section className="mt-8">
@@ -138,11 +182,17 @@ export default function PrivacyPolicy() {
             </section>
 
             <section className="mt-8">
-              <h3 className="text-xl font-semibold text-app-dark mb-4">9. International Data Transfers</h3>
-              <p className="text-gray-700 leading-relaxed">
-                As a Canadian company, your data may be stored and processed in Canada and other countries where our service providers operate. 
-                We ensure appropriate safeguards are in place for international data transfers.
+              <h3 className="text-xl font-semibold text-app-dark mb-4">9. International Data Transfers & Quebec Law 25</h3>
+              <p className="text-gray-700 leading-relaxed mb-4">
+                As a Quebec-based Canadian company, we prioritize keeping your data within jurisdictions with adequate privacy protections:
               </p>
+              <ul className="list-disc list-inside text-gray-700 space-y-2 ml-4">
+                <li><strong>Primary Storage:</strong> All user data is primarily stored within Canada</li>
+                <li><strong>Service Providers:</strong> We carefully vet all third-party processors for adequate privacy protections</li>
+                <li><strong>Safeguards:</strong> Any international transfers include appropriate contractual safeguards and adequacy assessments</li>
+                <li><strong>Quebec Residency:</strong> Quebec residents' data receives enhanced protection under Law 25</li>
+                <li><strong>Breach Notification:</strong> Any data breaches affecting Quebec residents will be reported to the CAI within 72 hours</li>
+              </ul>
             </section>
 
             <section className="mt-8">

@@ -21,7 +21,7 @@ export default function TermsOfService() {
         <div className="bg-white rounded-lg shadow-lg p-8 space-y-8">
           <div className="border-b pb-4">
             <h2 className="text-2xl font-semibold text-app-dark mb-2">Terms of Service for AssemblrAI</h2>
-            <p className="text-gray-600">Last Updated: August 26, 2025</p>
+            <p className="text-gray-600">Last Updated: September 4, 2025</p>
             <p className="text-sm text-gray-500 mt-2 italic">
               The parties have expressly requested that these Terms of Service and all related documents be drawn up in English. 
               Les parties ont expressément exigé que les présentes conditions d'utilisation et tous les documents connexes soient rédigés en anglais.
@@ -66,34 +66,65 @@ export default function TermsOfService() {
                 <div>
                   <h4 className="font-medium text-app-dark mb-2">3.1. Service Tiers</h4>
                   <p className="text-gray-700 leading-relaxed">
-                    We may offer a free tier with limited access and several paid subscription tiers ("Subscription") with enhanced features.
+                    We may offer a free tier with limited access and several paid subscription tiers ("Subscription") with enhanced features. Current subscription plans include:
+                  </p>
+                  <ul className="list-disc list-inside text-gray-700 space-y-1 ml-4 mt-2">
+                    <li><strong>Tier 1:</strong> $3.99/month for 50 AI scans + all app features</li>
+                    <li><strong>Tier 2:</strong> $7.99/month for 100 AI scans + enhanced features</li>
+                    <li><strong>Tier 3:</strong> $15.99/month for unlimited scans + exclusive features</li>
+                    <li><strong>Business Plans:</strong> Unlimited scanning for business users and employees</li>
+                    <li><strong>Scan Add-ons:</strong> $1.75 for 25 additional scans</li>
+                  </ul>
+                  <p className="text-gray-700 leading-relaxed mt-2 font-medium">
+                    <strong>PRICING NOTICE:</strong> All subscription prices and plan features are subject to change at any time. 
+                    We will provide at least 30 days' advance notice of any price increases for existing subscribers.
                   </p>
                 </div>
                 <div>
                   <h4 className="font-medium text-app-dark mb-2">3.2. Billing and Automatic Renewal</h4>
                   <p className="text-gray-700 leading-relaxed">
-                    Subscriptions are billed on a recurring basis (e.g., monthly). Your Subscription will automatically renew at the end of each billing cycle 
+                    Subscriptions are billed on a recurring basis (monthly or yearly). Your Subscription will automatically renew at the end of each billing cycle 
                     unless you cancel it through your account settings before the end of the current period. By subscribing, you authorize us to charge your payment method 
-                    for the renewal term. All fees are quoted in Canadian Dollars (CAD) unless otherwise specified.
+                    for the renewal term. All fees are quoted in Canadian Dollars (CAD) unless otherwise specified. Annual subscriptions receive a 20% discount.
                   </p>
                 </div>
                 <div>
                   <h4 className="font-medium text-app-dark mb-2">3.3. Cancellations and Refunds</h4>
                   <p className="text-gray-700 leading-relaxed">
                     You may cancel your Subscription at any time through your account settings. The cancellation will take effect at the end of the current billing cycle. 
-                    Subscription fees are non-refundable, except where required by applicable law in your jurisdiction.
+                    Subscription fees are generally non-refundable, except where required by applicable law in your jurisdiction or Quebec consumer protection laws.
                   </p>
                 </div>
               </div>
             </section>
 
             <section className="mt-8">
-              <h3 className="text-xl font-semibold text-app-dark mb-4">4. Notice for Quebec Consumers</h3>
-              <p className="text-gray-700 leading-relaxed">
-                If you are a consumer residing in Quebec and using the Service, please be aware that certain provisions of these Terms may be modified or rendered 
-                inapplicable by the Quebec Consumer Protection Act. For example, the Act may affect provisions related to the disclaimer of warranties and limitation of liability. 
-                Any such provisions will be applied to you only to the fullest extent permitted by the Act.
-              </p>
+              <h3 className="text-xl font-semibold text-app-dark mb-4">4. Quebec Consumer Protection & Law 25 Compliance</h3>
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-medium text-app-dark mb-2">4.1. Quebec Consumer Protection</h4>
+                  <p className="text-gray-700 leading-relaxed">
+                    If you are a consumer residing in Quebec and using the Service, please be aware that certain provisions of these Terms may be modified or rendered 
+                    inapplicable by the Quebec Consumer Protection Act. For example, the Act may affect provisions related to the disclaimer of warranties and limitation of liability. 
+                    Any such provisions will be applied to you only to the fullest extent permitted by the Act.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-medium text-app-dark mb-2">4.2. Personal Information Protection (Law 25)</h4>
+                  <p className="text-gray-700 leading-relaxed">
+                    AssemblrAI is fully compliant with Quebec's <strong>An Act to modernize legislative provisions as regards the protection of personal information (Law 25)</strong>. 
+                    We implement appropriate technical and organizational measures to protect your personal information and respect your privacy rights under Quebec law. 
+                    This includes data minimization, purpose limitation, consent management, and breach notification requirements.
+                  </p>
+                </div>
+                <div>
+                  <h4 className="font-medium text-app-dark mb-2">4.3. Data Commercialization Policy</h4>
+                  <p className="text-gray-700 leading-relaxed font-medium">
+                    <strong>WE DO NOT SELL YOUR PERSONAL DATA.</strong> AssemblrAI will never sell, rent, or otherwise monetize your personal information to third parties. 
+                    Your data remains yours, and we use it solely to provide and improve our services as outlined in our Privacy Policy.
+                  </p>
+                </div>
+              </div>
             </section>
 
             <section className="mt-8">
