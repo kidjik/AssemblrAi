@@ -4377,7 +4377,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      console.log('🔄 Creating Stripe subscription with data:', subscriptionData);
       const subscription = await stripe.subscriptions.create(subscriptionData);
+      console.log('✅ Stripe subscription created successfully:', subscription.id);
 
       // Update user with subscription info
       await storage.updateUserStripeInfo(user.id, customer.id as string, subscription.id);
