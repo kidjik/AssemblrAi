@@ -4322,8 +4322,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check if user already has a Stripe customer ID
       if ((user as any).stripeCustomerId) {
+        console.log('🔍 User has existing Stripe customer ID:', (user as any).stripeCustomerId);
         try {
           customer = await stripe.customers.retrieve((user as any).stripeCustomerId);
+          console.log('✅ Retrieved existing Stripe customer successfully');
         } catch (error) {
           console.error('Error retrieving existing customer:', error);
           // Create new customer if existing one not found
@@ -4332,13 +4334,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       if (!customer) {
-        customer = await stripe.customers.create({
+        console.log('🆕 Creating new Stripe customer for:', user.email);
+        const customerData = {
           email: user.email,
           name: `${(user as any).firstName || ''} ${(user as any).lastName || ''}`.trim() || user.username || user.email!,
-        });
+        };
+        console.log('📝 Customer data:', customerData);
+        
+        customer = await stripe.customers.create(customerData);
+        console.log('✅ Stripe customer created successfully:', customer.id);
 
         // Update user with customer ID
         await storage.updateStripeCustomerId(user.id, customer.id);
+        console.log('✅ Updated user with Stripe customer ID');
       }
 
       // Create subscription with the selected plan and billing cycle
