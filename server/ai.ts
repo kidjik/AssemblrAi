@@ -24,10 +24,12 @@ function validateIdentificationConsistency(result: any): {
     confidence: number;
   };
 } {
+  console.log('🚨 VALIDATION FUNCTION CALLED!', { resultName: result.name, resultDesc: result.description?.substring(0, 50) });
   const issues: string[] = [];
   const name = (result.name || '').toLowerCase();
   const brand = (result.brand || '').toLowerCase();
   const description = (result.description || '').toLowerCase();
+  console.log('🔍 VALIDATION ANALYSIS:', { name, description: description.substring(0, 80) });
   
   // Known brand patterns to detect in descriptions
   const brandPatterns = {
