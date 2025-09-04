@@ -4397,7 +4397,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     } catch (error: any) {
       console.error('Subscription creation error:', error);
-      return res.status(400).json({ error: { message: error.message } });
+      console.error('Full error details:', {
+        message: error.message,
+        type: error.type,
+        code: error.code,
+        param: error.param,
+        stack: error.stack
+      });
+      return res.status(500).json({ error: { message: `Subscription failed: ${error.message}` } });
     }
   });
 
