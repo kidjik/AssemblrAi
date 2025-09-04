@@ -4215,10 +4215,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get or create subscription for business plans
-  app.post('/api/get-or-create-subscription', authenticate, async (req, res) => {
-    if (!req.isAuthenticated()) {
-      return res.sendStatus(401);
-    }
+  app.post('/api/get-or-create-subscription', isAuthenticated, async (req, res) => {
 
     let user = req.user;
     if (!user?.id) {
@@ -4370,7 +4367,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const subscription = await stripe.subscriptions.create(subscriptionData);
 
       // Update user with subscription info
-      await storage.updateUserStripeInfo(user.id, customer.id, subscription.id);
+      await storage.updateUserStripeInfo(user.id, customer.id as string, subscription.id);
       
       // Record discount code usage if applicable
       if (validatedDiscount) {
@@ -4378,7 +4375,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await storage.recordDiscountCodeUsage(
             validatedDiscount.id, 
             user.id, 
-            subscription.id
+            subscription.id as string
           );
           console.log(`Discount code ${validatedDiscount.code} applied successfully to subscription ${subscription.id}`);
         } catch (error) {
@@ -4436,7 +4433,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: 'Subscription scheduled for cancellation at end of billing period',
         subscriptionId: subscription.id,
         cancelAt: subscription.cancel_at,
-        currentPeriodEnd: subscription.current_period_end,
+        currentPeriodEnd: (subscription as any).current_period_end,
       });
     } catch (error: any) {
       console.error('Subscription cancellation error:', error);
