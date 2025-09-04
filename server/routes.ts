@@ -4269,6 +4269,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { planId, billing } = req.body;
+      console.log('📋 Subscription request received:', { planId, billing, body: req.body });
       
       // Define plan pricing information
       const planPricing: { [key: string]: { name: string; monthly: number; yearly: number } } = {
