@@ -1798,11 +1798,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { 
         imageHash, 
         feedbackType, 
+        correctedName,
         correctedBrand, 
         correctedModel, 
         correctedProductType,
         correctedCategory,
         correctedDescription,
+        originalName,
         originalBrand, 
         originalModel, 
         originalProductType,
@@ -1858,6 +1860,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         imageHash: imageHash?.substring(0, 10) + '...',
         feedbackType,
         corrections: {
+          name: { original: originalName, corrected: correctedName },
           brand: { original: originalBrand, corrected: correctedBrand },
           model: { original: originalModel, corrected: correctedModel },
           productType: { original: originalProductType, corrected: correctedProductType },
@@ -1880,6 +1883,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await db
             .update(scanHistory)
             .set({
+              userCorrectedName: correctedName,
               userCorrectedBrand: correctedBrand,
               userCorrectedModel: correctedModel,
               feedbackType,
@@ -1898,7 +1902,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Return a complete corrected scan result that can be used immediately
       const correctedResult = {
-        name: correctedModel || originalModel,
+        name: correctedName || originalName,
         brand: correctedBrand || originalBrand,
         model: correctedModel || originalModel,
         category: correctedCategory || originalCategory,
@@ -1915,7 +1919,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ 
         message: 'Feedback recorded successfully',
         feedbackType,
-        corrections: (correctedBrand || correctedModel || correctedProductType || correctedCategory || correctedDescription) ? {
+        corrections: (correctedName || correctedBrand || correctedModel || correctedProductType || correctedCategory || correctedDescription) ? {
+          name: correctedName,
           brand: correctedBrand,
           model: correctedModel,
           productType: correctedProductType,
