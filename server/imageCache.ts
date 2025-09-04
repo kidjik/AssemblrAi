@@ -548,6 +548,21 @@ export class ImageCacheService {
       return 0;
     }
   }
+
+  // Delete specific image hash from cache
+  async clearCacheByHash(imageHash: string): Promise<boolean> {
+    try {
+      const result = await db
+        .delete(imageCacheEntries)
+        .where(eq(imageCacheEntries.imageHash, imageHash));
+
+      console.log(`🗑️ Cleared cache entry for hash: ${imageHash.substring(0, 15)}... (deleted ${result.rowCount || 0} entries)`);
+      return (result.rowCount || 0) > 0;
+    } catch (error) {
+      console.error('Error clearing cache entry:', error);
+      return false;
+    }
+  }
 }
 
 export const imageCacheService = new ImageCacheService();

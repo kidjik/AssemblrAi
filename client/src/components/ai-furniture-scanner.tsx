@@ -61,6 +61,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
   const [error, setError] = useState<string | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const [showCorrection, setShowCorrection] = useState(false);
+  const [correctedName, setCorrectedName] = useState('');
   const [correctedBrand, setCorrectedBrand] = useState('');
   const [correctedModel, setCorrectedModel] = useState('');
   const [correctedProductType, setCorrectedProductType] = useState('');
@@ -2021,10 +2022,21 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
           
           <div className="space-y-3">
             <div className="space-y-1">
+              <Label htmlFor="corrected-name" className="text-sm">Product Name</Label>
+              <Input
+                id="corrected-name"
+                placeholder="e.g., Frigidaire Electric Range, IKEA LACK Table..."
+                value={correctedName}
+                onChange={(e) => setCorrectedName(e.target.value)}
+                className="text-sm h-9"
+              />
+            </div>
+            
+            <div className="space-y-1">
               <Label htmlFor="corrected-brand" className="text-sm">Brand</Label>
               <Input
                 id="corrected-brand"
-                placeholder="e.g., IKEA, Wayfair, Unknown..."
+                placeholder="e.g., IKEA, Wayfair, Frigidaire..."
                 value={correctedBrand}
                 onChange={(e) => setCorrectedBrand(e.target.value)}
                 className="text-sm h-9"
@@ -2103,11 +2115,13 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                       body: JSON.stringify({
                         imageHash,
                         feedbackType: 'correction',
+                        originalName: scanResult.identification.name,
                         originalBrand: scanResult.identification.brand,
                         originalModel: scanResult.identification.model,
                         originalProductType: scanResult.identification.category,
                         originalCategory: scanResult.identification.category,
                         originalDescription: scanResult.identification.description,
+                        correctedName: correctedName || null,
                         correctedBrand: correctedBrand || null,
                         correctedModel: correctedModel || null,
                         correctedProductType: correctedProductType || null,
@@ -2150,6 +2164,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                       }
                       
                       setShowCorrection(false);
+                      setCorrectedName('');
                       setCorrectedBrand('');
                       setCorrectedModel('');
                       setCorrectedProductType('');
@@ -2171,6 +2186,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect }: AIProduct
                 variant="outline"
                 onClick={() => {
                   setShowCorrection(false);
+                  setCorrectedName('');
                   setCorrectedBrand('');
                   setCorrectedModel('');
                   setCorrectedProductType('');
