@@ -85,9 +85,6 @@ export function StripeSubscriptionForm({ plan, isYearly, onSuccess }: StripeSubs
             Save 20% with annual billing!
           </p>
         )}
-        <p className="text-xs text-blue-600 mt-1">
-          * Tax will be calculated at checkout based on your location
-        </p>
       </div>
 
       <div className="border border-gray-200 rounded-lg p-4">

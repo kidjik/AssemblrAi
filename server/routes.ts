@@ -4345,9 +4345,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           save_default_payment_method: 'on_subscription',
         },
         expand: ['latest_invoice.payment_intent'],
-        automatic_tax: {
-          enabled: true
-        },
+        // Only enable automatic tax if customer has address information
+        // automatic_tax: {
+        //   enabled: true
+        // },
       };
 
       // Apply discount if validated
@@ -4497,9 +4498,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         currency: 'usd',
         customer: customer.id,
         setup_future_usage: 'off_session',
-        automatic_tax: {
-          enabled: true
-        },
+        // Only enable automatic tax if customer has address information
+        // automatic_tax: {
+        //   enabled: true
+        // },
         metadata: {
           type: 'scan_pack',
           pack_id: packId,
