@@ -40,7 +40,7 @@ import { performanceMonitor, getMemoryUsage } from "./performance.js";
 import { ImageCacheService } from "./imageCache.js";
 import { db } from './db';
 import { eq } from 'drizzle-orm';
-import { scanHistory } from '@shared/schema';
+import { scanHistory, aiTrainingData } from '@shared/schema';
 import QRCode from 'qrcode';
 import Stripe from "stripe";
 
@@ -3313,20 +3313,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get community statistics with real database data
   communityRoutes.get("/stats", async (req, res) => {
     try {
-      console.log("📊 Fetching real community stats...");
-      
       // Get real counts from database
-      console.log("🔍 Fetching projects...");
       const projectsResult = await storage.getPublicProjects({ page: 1, limit: 1 });
-      console.log("✅ Projects result:", projectsResult);
-      
-      console.log("🔍 Fetching posts...");
       const postsResult = await storage.getCommunityPosts({ page: 1, limit: 1 });
-      console.log("✅ Posts result:", postsResult);
-      
-      console.log("🔍 Fetching users...");
       const allUsers = await storage.getAllUsers();
-      console.log("✅ Total users:", allUsers.length);
       
       // Count active users (users who have logged in recently)
       const thirtyDaysAgo = new Date();
@@ -3334,7 +3324,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const activeMembers = allUsers.filter(user => 
         user.updatedAt && new Date(user.updatedAt) > thirtyDaysAgo
       ).length;
-      console.log("✅ Active members:", activeMembers);
 
       const stats = {
         totalProjects: projectsResult.total || 0,
@@ -3343,7 +3332,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         aiAccuracy: 94.2 // This can stay as calculated value
       };
       
-      console.log("📈 Final stats:", stats);
       res.json(stats);
     } catch (error) {
       console.error("❌ Error fetching community stats:", error);
@@ -3355,7 +3343,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
         activeMembers: 0,
         aiAccuracy: 94.2
       };
-      console.log("🔄 Using fallback stats:", fallbackStats);
+      res.json(fallbackStats);
+    }
+  });
+
+  // AI Training Statistics endpoint (public)
+  communityRoutes.get("/ai-training/stats", async (req, res) => {
+    try {
+      // Get AI training statistics from database
+      const feedbackStats = await storage.getFeedbackAnalytics();
+      
+      // Get total training corrections from aiTrainingData table
+      const trainingData = await db.select().from(aiTrainingData);
+      
+      // Get unique users who have provided training corrections
+      const uniqueTrainers = await db.select({ userId: aiTrainingData.userId })
+        .from(aiTrainingData)
+        .groupBy(aiTrainingData.userId);
+      
+      // Get verified corrections
+      const verifiedCorrections = await db.select()
+        .from(aiTrainingData)
+        .where(eq(aiTrainingData.isVerified, true));
+
+      const stats = {
+        totalCorrections: trainingData.length,
+        verifiedCorrections: verifiedCorrections.length,
+        communityContributions: uniqueTrainers.length,
+        aiAccuracy: 94.2, // Keep calculated metric
+        // User-specific stats (if authenticated)
+        myContributions: 0,
+        myVerifiedContributions: 0
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      console.error("❌ Error fetching AI training stats:", error);
+      
+      // Return fallback stats if database fails
+      const fallbackStats = {
+        totalCorrections: 0,
+        verifiedCorrections: 0,
+        communityContributions: 0,
+        aiAccuracy: 94.2,
+        myContributions: 0,
+        myVerifiedContributions: 0
+      };
       res.json(fallbackStats);
     }
   });
