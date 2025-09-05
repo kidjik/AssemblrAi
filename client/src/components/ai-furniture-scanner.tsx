@@ -119,6 +119,14 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
     }
   }, [isOpen, autoOpenCamera, isScanning]);
 
+  // Auto-populate unit price from VILS inventory when currentInventory is found
+  useEffect(() => {
+    if (currentInventory && currentInventory.costPrice && !unitPrice) {
+      console.log('💰 Auto-populating price from VILS inventory:', currentInventory.costPrice);
+      setUnitPrice(currentInventory.costPrice);
+    }
+  }, [currentInventory, unitPrice]);
+
   // Check current inventory status after successful scan
   const checkCurrentInventory = async (scanResult: ScanResult) => {
     if (!user || (user.role !== 'business' && user.role !== 'employee')) {
@@ -178,7 +186,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
       name: item.identification.name,
       brand: item.identification.brand || 'Unknown',
       category: item.identification.category,
-      unitPrice: parseFloat(unitPrice) || 0,
+      unitPrice: currentInventory?.costPrice ? parseFloat(currentInventory.costPrice) : (parseFloat(unitPrice) || 0),
       quantity: sellQuantity,
       availableStock: currentInventory?.quantityOnHand || 0,
       imageUrl: scannedImageUrl
