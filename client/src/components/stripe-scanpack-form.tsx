@@ -77,6 +77,9 @@ export function StripeScanPackForm({ packData, onSuccess }: StripeScanPackFormPr
         <p className="text-sm text-green-700">
           One-time purchase • {packData.scans} AI scans will be added to your account
         </p>
+        <p className="text-xs text-green-600 mt-1">
+          * Tax will be calculated at checkout based on your location
+        </p>
       </div>
 
       <div className="border border-gray-200 rounded-lg p-4">
