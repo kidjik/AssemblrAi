@@ -24,6 +24,7 @@ import {
 
 export default function Community() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeTab, setActiveTab] = useState("discover");
 
   const { user } = useAuth();
 
@@ -118,14 +119,14 @@ export default function Community() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Tabs defaultValue="discover" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-4 lg:grid-cols-6">
-            <TabsTrigger value="discover">Discover</TabsTrigger>
-            <TabsTrigger value="projects">Projects</TabsTrigger>
-            <TabsTrigger value="discussions">Discussions</TabsTrigger>
-            <TabsTrigger value="ai-training">AI Training</TabsTrigger>
-            <TabsTrigger value="leaderboard" className="hidden lg:flex">Leaderboard</TabsTrigger>
-            <TabsTrigger value="my-activity" className="hidden lg:flex">My Activity</TabsTrigger>
+            <TabsTrigger value="discover" className="cursor-pointer">Discover</TabsTrigger>
+            <TabsTrigger value="projects" className="cursor-pointer">Projects</TabsTrigger>
+            <TabsTrigger value="discussions" className="cursor-pointer">Discussions</TabsTrigger>
+            <TabsTrigger value="ai-training" className="cursor-pointer">AI Training</TabsTrigger>
+            <TabsTrigger value="leaderboard" className="hidden lg:flex cursor-pointer">Leaderboard</TabsTrigger>
+            <TabsTrigger value="my-activity" className="hidden lg:flex cursor-pointer">My Activity</TabsTrigger>
           </TabsList>
 
           {/* Discover Tab */}
@@ -168,11 +169,14 @@ export default function Community() {
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                   Featured Assembly Projects
                 </h2>
-                <Link href="/community/projects">
-                  <Button variant="outline" size="sm" className="flex items-center gap-2">
-                    View All <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </Link>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="flex items-center gap-2"
+                  onClick={() => setActiveTab("projects")}
+                >
+                  View All <ChevronRight className="h-4 w-4" />
+                </Button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {featuredProjects.map((project: any) => (
@@ -217,11 +221,12 @@ export default function Community() {
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                   Recent Discussions
                 </h2>
-                <Button variant="outline" size="sm" className="flex items-center gap-2" onClick={() => {
-                  // Switch to discussions tab
-                  const tabTrigger = document.querySelector('[value="discussions"]') as HTMLElement;
-                  tabTrigger?.click();
-                }}>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="flex items-center gap-2" 
+                  onClick={() => setActiveTab("discussions")}
+                >
                   View All <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
