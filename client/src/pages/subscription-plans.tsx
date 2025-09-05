@@ -8,6 +8,7 @@ import { Check, Star, Crown, User, CheckCircle, ArrowLeft } from 'lucide-react';
 import { Elements } from '@stripe/react-stripe-js';
 import { loadStripe } from '@stripe/stripe-js';
 import { StripeSubscriptionForm } from '@/components/stripe-subscription-form';
+import { StripeScanPackForm } from '@/components/stripe-scanpack-form';
 import { apiRequest } from '@/lib/queryClient';
 
 // Initialize Stripe
@@ -139,10 +140,46 @@ export default function SubscriptionPlans() {
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [creatingPlanId, setCreatingPlanId] = useState<string | null>(null);
+  // Scan pack purchase states
+  const [purchasingPackId, setPurchasingPackId] = useState<string | null>(null);
+  const [scanPackSecret, setScanPackSecret] = useState<string | null>(null);
+  const [scanPackData, setScanPackData] = useState<{ name: string; scans: number } | null>(null);
 
   const handlePurchaseSuccess = (purchaseData: any) => {
     console.log('Subscription activated:', purchaseData);
     // Redirect to success page or refresh user data
+  };
+
+  const handleScanPackPurchase = async (pack: { id: string; title: string; price: string; description: string }) => {
+    if (!user) {
+      window.location.href = '/register';
+      return;
+    }
+
+    setPurchasingPackId(pack.id);
+
+    try {
+      const response = await apiRequest('/api/purchase-scan-pack', 'POST', {
+        packId: pack.id
+      });
+
+      if (response.clientSecret) {
+        setScanPackSecret(response.clientSecret);
+        setScanPackData({ name: response.packName, scans: response.scans });
+      } else {
+        throw new Error('No client secret received');
+      }
+    } catch (error) {
+      console.error('Failed to create scan pack purchase:', error);
+      setPurchasingPackId(null);
+    }
+  };
+
+  const handleScanPackSuccess = () => {
+    setScanPackSecret(null);
+    setScanPackData(null);
+    setPurchasingPackId(null);
+    // Optionally refresh user data or show success message
   };
 
   const handleStripeSubscribe = async (plan: SubscriptionPlan) => {
@@ -395,19 +432,12 @@ export default function SubscriptionPlans() {
                   </div>
                   
                   <Button
-                    onClick={() => {
-                      // For scan packs, redirect to registration if not authenticated
-                      if (!user) {
-                        window.location.href = '/register';
-                        return;
-                      }
-                      // Handle scan pack purchase with Stripe
-                      console.log('Scan pack purchase:', pack.id);
-                    }}
+                    onClick={() => handleScanPackPurchase(pack)}
                     className="w-full"
+                    disabled={!!purchasingPackId}
                     data-testid={`button-buy-${pack.id}`}
                   >
-                    Buy {pack.title} - {pack.price}
+                    {purchasingPackId === pack.id ? 'Setting up...' : `Buy ${pack.title} - ${pack.price}`}
                   </Button>
                 </CardContent>
               </Card>
@@ -450,6 +480,38 @@ export default function SubscriptionPlans() {
           </div>
         </div>
       </div>
+
+      {/* Modal for Stripe scan pack payment */}
+      {scanPackSecret && scanPackData && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-xl font-semibold">Complete Purchase</h2>
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={() => {
+                    setScanPackSecret(null);
+                    setScanPackData(null);
+                    setPurchasingPackId(null);
+                  }}
+                  data-testid="button-close-scanpack"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </Button>
+              </div>
+              
+              <Elements stripe={stripePromise} options={{ clientSecret: scanPackSecret }}>
+                <StripeScanPackForm 
+                  packData={scanPackData}
+                  onSuccess={handleScanPackSuccess}
+                />
+              </Elements>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
