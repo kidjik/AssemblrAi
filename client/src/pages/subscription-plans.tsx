@@ -350,6 +350,13 @@ export default function SubscriptionPlans() {
           </div>
         </div>
 
+        {/* Subtle Currency Disclaimer */}
+        <div className="text-center mb-3">
+          <p className="text-xs text-gray-500">
+            All prices shown in USD • International payment processing fees may apply
+          </p>
+        </div>
+
         {/* Subscription Plans */}
         <div className="space-y-3 mb-6">
           {plansToShow.map((plan) => (
