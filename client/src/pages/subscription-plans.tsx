@@ -144,6 +144,8 @@ export default function SubscriptionPlans() {
   const [purchasingPackId, setPurchasingPackId] = useState<string | null>(null);
   const [scanPackSecret, setScanPackSecret] = useState<string | null>(null);
   const [scanPackData, setScanPackData] = useState<{ name: string; scans: number } | null>(null);
+  // Discount code state
+  const [appliedDiscount, setAppliedDiscount] = useState<any>(null);
 
   const handlePurchaseSuccess = (purchaseData: any) => {
     console.log('Subscription activated:', purchaseData);
@@ -230,6 +232,39 @@ export default function SubscriptionPlans() {
   const handleBackToPlans = () => {
     setSelectedPlan(null);
     setClientSecret(null);
+    setAppliedDiscount(null);
+  };
+
+  const handleDiscountApplied = (discount: any) => {
+    setAppliedDiscount(discount);
+    
+    // If a discount is applied/removed after the payment intent is created, 
+    // we need to recreate the payment intent with the new discount
+    if (selectedPlan && (discount || appliedDiscount)) {
+      recreatePaymentIntentWithDiscount(selectedPlan, discount);
+    }
+  };
+
+  const recreatePaymentIntentWithDiscount = async (plan: SubscriptionPlan, discount: any) => {
+    try {
+      setCreatingPlanId(plan.id);
+      
+      const requestData: any = {
+        planId: plan.id,
+        billing: billingCycle
+      };
+      
+      if (discount) {
+        requestData.discountCode = discount.code;
+      }
+      
+      const response = await apiRequest('/api/get-or-create-subscription', 'POST', requestData);
+      setClientSecret(response.clientSecret);
+    } catch (error) {
+      console.error('Failed to recreate subscription with discount:', error);
+    } finally {
+      setCreatingPlanId(null);
+    }
   };
 
   // Business roles get access to business plans
@@ -264,6 +299,7 @@ export default function SubscriptionPlans() {
               plan={selectedPlan}
               isYearly={billingCycle === 'yearly'}
               onSuccess={handleSubscriptionSuccess}
+              onDiscountApplied={handleDiscountApplied}
             />
           </Elements>
         </div>

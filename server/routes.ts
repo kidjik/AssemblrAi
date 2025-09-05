@@ -4421,13 +4421,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (validatedDiscount.type === 'free_trial' && validatedDiscount.trialDays) {
           // Apply free trial period
           subscriptionData.trial_period_days = validatedDiscount.trialDays;
+          console.log(`Applied ${validatedDiscount.trialDays} day free trial`);
         } else if (validatedDiscount.type === 'percentage' && validatedDiscount.value) {
-          // For percentage discounts, we would need to create a Stripe coupon
-          // This is simplified - in production you'd create/manage Stripe coupons
-          console.log(`Would apply ${validatedDiscount.value}% discount`);
+          // Create Stripe coupon for percentage discount
+          try {
+            const discountPercent = parseFloat(validatedDiscount.value);
+            const coupon = await stripe.coupons.create({
+              percent_off: discountPercent,
+              duration: 'once', // Apply only to first payment
+              name: validatedDiscount.name,
+              metadata: {
+                discount_code_id: validatedDiscount.id.toString(),
+                discount_code: validatedDiscount.code
+              }
+            });
+            subscriptionData.coupon = coupon.id;
+            console.log(`Applied ${discountPercent}% discount coupon: ${coupon.id}`);
+          } catch (error) {
+            console.error('Error creating percentage discount coupon:', error);
+          }
         } else if (validatedDiscount.type === 'fixed_amount' && validatedDiscount.value) {
-          // For fixed amount discounts, we would need to create a Stripe coupon
-          console.log(`Would apply $${validatedDiscount.value} discount`);
+          // Create Stripe coupon for fixed amount discount
+          try {
+            const discountAmount = Math.round(parseFloat(validatedDiscount.value) * 100); // Convert to cents
+            const coupon = await stripe.coupons.create({
+              amount_off: discountAmount,
+              currency: 'usd',
+              duration: 'once', // Apply only to first payment
+              name: validatedDiscount.name,
+              metadata: {
+                discount_code_id: validatedDiscount.id.toString(),
+                discount_code: validatedDiscount.code
+              }
+            });
+            subscriptionData.coupon = coupon.id;
+            console.log(`Applied $${validatedDiscount.value} discount coupon: ${coupon.id}`);
+          } catch (error) {
+            console.error('Error creating fixed amount discount coupon:', error);
+          }
         }
       }
 
