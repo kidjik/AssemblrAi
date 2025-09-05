@@ -309,7 +309,7 @@ function DiscountCodeManager() {
                 <SelectContent>
                   <SelectItem value="percentage">Percentage Discount</SelectItem>
                   <SelectItem value="fixed_amount">Fixed Amount Discount</SelectItem>
-                  <SelectItem value="free_trial">Business 30-Day Free Trial</SelectItem>
+                  <SelectItem value="free_trial">Free Trial</SelectItem>
                 </SelectContent>
               </Select>
             </div>
