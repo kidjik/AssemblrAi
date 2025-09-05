@@ -307,16 +307,10 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
             stopCamera();
             return;
           } else {
-            // If no product found, try finding any product (fallback for demo)
-            const fallbackResponse = await fetch("/api/products");
-            if (fallbackResponse.ok) {
-              const products: Product[] = await fallbackResponse.json();
-              if (products.length > 0) {
-                onScanResult(products[0]);
-                stopCamera();
-                return;
-              }
-            }
+            // QR code not found in database - show error message
+            alert(`QR code not found in our database. This QR code may not be associated with any product yet.`);
+            setIsScanning(false);
+            return;
           }
         } catch (error) {
           console.error("Error fetching product:", error);
@@ -380,7 +374,7 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                           if (product) {
                             onScanResult(product);
                           } else {
-                            alert(`QR code "${qrCode}" not found. Try one of the test codes provided.`);
+                            alert(`QR code "${qrCode}" not found in our database. This QR code may not be associated with any product yet.`);
                           }
                         })
                         .catch(error => {
@@ -513,7 +507,7 @@ export default function QRScanner({ isOpen, onClose, onScanResult }: QRScannerPr
                                 if (product) {
                                   onScanResult(product);
                                 } else {
-                                  alert(`QR code "${qrCode}" not found. Try one of the test codes provided.`);
+                                  alert(`QR code "${qrCode}" not found in our database. This QR code may not be associated with any product yet.`);
                                 }
                               })
                               .catch(error => {
