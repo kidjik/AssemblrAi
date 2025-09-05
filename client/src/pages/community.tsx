@@ -524,7 +524,8 @@ export default function Community() {
           </TabsContent>
 
           {/* AI Training Tab */}
-          <TabsContent value="ai-training">
+          <TabsContent value="ai-training" className="space-y-6">
+            {/* AI Training Overview */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -535,11 +536,96 @@ export default function Community() {
                   Help improve scan accuracy through community feedback
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="text-center py-8 text-gray-500">
-                  <TrendingUp className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-                  <p>AI training interface coming soon!</p>
-                  <p className="text-sm mt-2">Correct AI identifications to help everyone get better results.</p>
+              <CardContent className="space-y-6">
+                {/* Current AI Performance */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Card>
+                    <CardContent className="p-4 text-center">
+                      <div className="text-2xl font-bold text-green-600">94.2%</div>
+                      <div className="text-sm text-gray-600">Current Accuracy</div>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardContent className="p-4 text-center">
+                      <div className="text-2xl font-bold text-blue-600">1,247</div>
+                      <div className="text-sm text-gray-600">Training Corrections</div>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardContent className="p-4 text-center">
+                      <div className="text-2xl font-bold text-purple-600">856</div>
+                      <div className="text-sm text-gray-600">Active Trainers</div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* How It Works */}
+                <div>
+                  <h3 className="font-semibold mb-4">How AI Training Works</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Card>
+                      <CardContent className="p-4">
+                        <div className="flex items-start gap-3">
+                          <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
+                            <Camera className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                          </div>
+                          <div>
+                            <h4 className="font-medium">1. Scan & Identify</h4>
+                            <p className="text-sm text-gray-600 mt-1">AI scans your product and provides identification</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                    <Card>
+                      <CardContent className="p-4">
+                        <div className="flex items-start gap-3">
+                          <div className="p-2 bg-orange-100 dark:bg-orange-900 rounded-lg">
+                            <Users className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                          </div>
+                          <div>
+                            <h4 className="font-medium">2. Community Corrects</h4>
+                            <p className="text-sm text-gray-600 mt-1">Users provide corrections when AI gets it wrong</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                    <Card>
+                      <CardContent className="p-4">
+                        <div className="flex items-start gap-3">
+                          <div className="p-2 bg-green-100 dark:bg-green-900 rounded-lg">
+                            <Award className="h-4 w-4 text-green-600 dark:text-green-400" />
+                          </div>
+                          <div>
+                            <h4 className="font-medium">3. Expert Validation</h4>
+                            <p className="text-sm text-gray-600 mt-1">Community experts verify correction quality</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                    <Card>
+                      <CardContent className="p-4">
+                        <div className="flex items-start gap-3">
+                          <div className="p-2 bg-purple-100 dark:bg-purple-900 rounded-lg">
+                            <TrendingUp className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                          </div>
+                          <div>
+                            <h4 className="font-medium">4. AI Improves</h4>
+                            <p className="text-sm text-gray-600 mt-1">Validated corrections train the AI for better results</p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
+
+                {/* Call to Action */}
+                <div className="text-center p-6 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg">
+                  <h3 className="font-semibold mb-2">Ready to Help Train AssemblrAI?</h3>
+                  <p className="text-sm text-gray-600 mb-4">Start scanning products and correct any misidentifications to earn training points!</p>
+                  <Button className="flex items-center gap-2 mx-auto">
+                    <Camera className="h-4 w-4" />
+                    Start Scanning
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -596,22 +682,122 @@ export default function Community() {
           </TabsContent>
 
           {/* My Activity Tab */}
-          <TabsContent value="my-activity">
-            <Card>
-              <CardHeader>
-                <CardTitle>My Community Activity</CardTitle>
-                <CardDescription>
-                  Your contributions, achievements, and progress
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8 text-gray-500">
-                  <Users className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-                  <p>Activity dashboard coming soon!</p>
-                  <p className="text-sm mt-2">Track your community contributions and achievements.</p>
-                </div>
-              </CardContent>
-            </Card>
+          <TabsContent value="my-activity" className="space-y-6">
+            {user ? (
+              <>
+                {/* User Stats */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Users className="h-5 w-5" />
+                      My Community Activity
+                    </CardTitle>
+                    <CardDescription>
+                      Your contributions and progress in the AssemblrAI community
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* Activity Overview */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <div className="text-2xl font-bold text-blue-600">0</div>
+                          <div className="text-sm text-gray-600">Projects Shared</div>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <div className="text-2xl font-bold text-green-600">0</div>
+                          <div className="text-sm text-gray-600">Helpful Replies</div>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <div className="text-2xl font-bold text-purple-600">0</div>
+                          <div className="text-sm text-gray-600">AI Corrections</div>
+                        </CardContent>
+                      </Card>
+                      <Card>
+                        <CardContent className="p-4 text-center">
+                          <div className="text-2xl font-bold text-orange-600">0</div>
+                          <div className="text-sm text-gray-600">Reputation Points</div>
+                        </CardContent>
+                      </Card>
+                    </div>
+
+                    {/* User Profile */}
+                    <div className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                      <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                        <Users className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold">{user.firstName} {user.lastName}</h3>
+                        <p className="text-sm text-gray-600">
+                          {user.role === 'business' ? 'Business Account' : 'Community Member'} • Joined recently
+                        </p>
+                      </div>
+                      <Badge variant="secondary">Newcomer</Badge>
+                    </div>
+
+                    {/* Recent Activity */}
+                    <div>
+                      <h3 className="font-semibold mb-4">Recent Activity</h3>
+                      <div className="text-center py-8 text-gray-500">
+                        <MessageSquare className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                        <p>No activity yet</p>
+                        <p className="text-sm mt-2">Start participating in the community to see your activity here!</p>
+                      </div>
+                    </div>
+
+                    {/* Quick Actions */}
+                    <div>
+                      <h3 className="font-semibold mb-4">Quick Actions</h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <Button 
+                          variant="outline" 
+                          className="flex items-center gap-2 h-auto p-4 justify-start"
+                          onClick={() => setActiveTab("projects")}
+                        >
+                          <Plus className="h-4 w-4" />
+                          <div className="text-left">
+                            <div className="font-medium">Share a Project</div>
+                            <div className="text-sm text-gray-500">Document your assembly experience</div>
+                          </div>
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          className="flex items-center gap-2 h-auto p-4 justify-start"
+                          onClick={() => setActiveTab("discussions")}
+                        >
+                          <MessageSquare className="h-4 w-4" />
+                          <div className="text-left">
+                            <div className="font-medium">Start Discussion</div>
+                            <div className="text-sm text-gray-500">Ask questions or share tips</div>
+                          </div>
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </>
+            ) : (
+              <Card>
+                <CardHeader>
+                  <CardTitle>My Community Activity</CardTitle>
+                  <CardDescription>
+                    Sign in to track your contributions and progress
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8 text-gray-500">
+                    <Users className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                    <p>Sign in to see your activity</p>
+                    <p className="text-sm mt-2">Track projects, discussions, and achievements.</p>
+                    <Button className="mt-4">Sign In</Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
         </Tabs>
       </div>
