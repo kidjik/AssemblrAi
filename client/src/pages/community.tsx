@@ -58,6 +58,12 @@ export default function Community() {
     enabled: true
   }) as { data: any[], isLoading: boolean };
 
+  // Fetch AI training statistics
+  const { data: aiTrainingStats } = useQuery({
+    queryKey: ["/api/community/ai-training/stats"],
+    enabled: true
+  }) as { data: any };
+
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty.toLowerCase()) {
       case "easy":
@@ -547,13 +553,13 @@ export default function Community() {
                   </Card>
                   <Card>
                     <CardContent className="p-4 text-center">
-                      <div className="text-2xl font-bold text-blue-600">1,247</div>
+                      <div className="text-2xl font-bold text-blue-600">{aiTrainingStats?.totalCorrections?.toLocaleString() || '0'}</div>
                       <div className="text-sm text-gray-600">Training Corrections</div>
                     </CardContent>
                   </Card>
                   <Card>
                     <CardContent className="p-4 text-center">
-                      <div className="text-2xl font-bold text-purple-600">856</div>
+                      <div className="text-2xl font-bold text-purple-600">{aiTrainingStats?.communityContributions || '0'}</div>
                       <div className="text-sm text-gray-600">Active Trainers</div>
                     </CardContent>
                   </Card>
