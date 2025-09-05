@@ -223,8 +223,40 @@ export default function Home() {
   };
 
   // Checkout cart handlers
-  const handleAddToCart = (aiResult: any) => {
+  const handleAddToCart = async (aiResult: any) => {
     console.log("🛒 Adding AI result to checkout cart:", aiResult);
+    
+    let unitPrice = 25.00; // Default fallback
+    let availableStock = 12; // Default fallback
+    
+    // For business users, check VILS inventory first
+    if (user && (user.role === 'business' || user.role === 'employee')) {
+      try {
+        const token = localStorage.getItem('authToken');
+        const headers: any = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = `Bearer ${token}`;
+        
+        const checkResponse = await fetch(
+          `/api/vils/inventory/check-existing?businessId=${encodeURIComponent(user.id)}&productName=${encodeURIComponent(aiResult.identification?.name || 'Unknown')}&brand=${encodeURIComponent(aiResult.identification?.brand || 'Unknown')}&category=${encodeURIComponent(aiResult.identification?.category || 'miscellaneous')}&refresh=${Date.now()}`, 
+          {
+            method: 'GET',
+            headers,
+            credentials: 'include',
+          }
+        );
+        
+        if (checkResponse.ok) {
+          const existingItem = await checkResponse.json();
+          if (existingItem) {
+            console.log('💰 Using VILS inventory data:', existingItem);
+            unitPrice = existingItem.costPrice ? parseFloat(existingItem.costPrice) : unitPrice;
+            availableStock = existingItem.quantityOnHand || availableStock;
+          }
+        }
+      } catch (error) {
+        console.error('Failed to check VILS inventory for cart:', error);
+      }
+    }
     
     // Convert AI result to cart item
     const cartItem: CartItem = {
@@ -232,9 +264,9 @@ export default function Home() {
       name: aiResult.identification?.name || 'Unknown Item',
       brand: aiResult.identification?.brand || 'Unknown',
       category: aiResult.identification?.category || 'miscellaneous',
-      unitPrice: 25.00, // Default price - could be enhanced with price detection
+      unitPrice: unitPrice,
       quantity: 1,
-      availableStock: 12, // Default stock - could be enhanced with inventory lookup
+      availableStock: availableStock,
       imageUrl: undefined
     };
     
