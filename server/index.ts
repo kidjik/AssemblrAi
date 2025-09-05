@@ -1,3 +1,10 @@
+/*
+ * AssemblrAI - AI Powered Consumer & Business Platform
+ * Copyright (c) 2025 Mitchell Cayer Chabot, Founder and Owner
+ * All rights reserved. Unauthorized copying or distribution is prohibited.
+ * Contact: hello@assemblrai.ca
+ */
+
 import express, { type Request, Response, NextFunction } from "express";
 import helmet from "helmet";
 import cors from "cors";

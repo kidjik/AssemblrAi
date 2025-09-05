@@ -1,3 +1,10 @@
+/*
+ * AssemblrAI - AI Powered Consumer & Business Platform
+ * Copyright (c) 2025 Mitchell Cayer Chabot, Founder and Owner
+ * All rights reserved. Unauthorized copying or distribution is prohibited.
+ * Contact: hello@assemblrai.ca
+ */
+
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";

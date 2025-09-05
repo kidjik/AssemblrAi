@@ -1,3 +1,12 @@
+/*
+ * AssemblrAI - AI Powered Consumer & Business Platform
+ * Database Schema - PROPRIETARY AND CONFIDENTIAL
+ * Copyright (c) 2025 Mitchell Cayer Chabot, Founder and Owner
+ * All rights reserved. Contains trade secrets and proprietary VILS technology.
+ * Unauthorized copying, reverse engineering, or distribution is strictly prohibited.
+ * Contact: hello@assemblrai.ca
+ */
+
 import {
   pgTable,
   text,
