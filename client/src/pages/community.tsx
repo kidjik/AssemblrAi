@@ -59,9 +59,13 @@ export default function Community() {
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty.toLowerCase()) {
-      case "easy": return "bg-green-100 text-green-800";
-      case "medium": return "bg-yellow-100 text-yellow-800";
-      case "hard": return "bg-red-100 text-red-800";
+      case "easy":
+      case "beginner": return "bg-green-100 text-green-800";
+      case "medium":
+      case "intermediate": return "bg-yellow-100 text-yellow-800";
+      case "hard":
+      case "advanced":
+      case "expert": return "bg-red-100 text-red-800";
       default: return "bg-gray-100 text-gray-800";
     }
   };
@@ -186,7 +190,7 @@ export default function Community() {
                     <CardContent className="p-4">
                       <h3 className="font-semibold mb-2 line-clamp-2">{project.title}</h3>
                       <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 mb-3">
-                        <span>by {project.author}</span>
+                        <span>by {project.userId}</span>
                       </div>
                       <div className="flex flex-wrap gap-1 mb-3">
                         {project.tags && project.tags.map((tag: any) => (
@@ -341,6 +345,11 @@ export default function Community() {
                       {project.estimatedTime && (
                         <div className="absolute top-3 right-3 bg-black/50 text-white px-2 py-1 rounded text-sm">
                           {project.estimatedTime}m
+                        </div>
+                      )}
+                      {!project.coverImageUrl && (
+                        <div className="flex items-center justify-center h-full">
+                          <Camera className="h-12 w-12 text-gray-400" />
                         </div>
                       )}
                     </div>
