@@ -3350,9 +3350,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI Training Statistics endpoint (public)
   communityRoutes.get("/ai-training/stats", async (req, res) => {
     try {
-      // Get AI training statistics from database
-      const feedbackStats = await storage.getFeedbackAnalytics();
-      
       // Get total training corrections from aiTrainingData table
       const trainingData = await db.select().from(aiTrainingData);
       
