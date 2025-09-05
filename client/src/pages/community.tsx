@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { Link } from "wouter";
+import { useQuery, useMutation, queryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,66 +26,38 @@ import {
 export default function Community() {
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Sample community data for demonstration
-  const featuredProjects = [
-    {
-      id: 1,
-      title: "Complete IKEA HEMNES Daybed Assembly",
-      author: "BuilderMike",
-      difficulty: "Medium",
-      estimatedTime: 45,
-      likes: 23,
-      views: 156,
-      coverImage: "/api/placeholder/300/200",
-      tags: ["ikea", "bedroom", "tools-required"]
-    },
-    {
-      id: 2,
-      title: "Quick TV Stand Setup - No Tools Needed",
-      author: "DIYSarah",
-      difficulty: "Easy",
-      estimatedTime: 15,
-      likes: 18,
-      views: 89,
-      coverImage: "/api/placeholder/300/200",
-      tags: ["living-room", "no-tools", "quick-setup"]
-    }
-  ];
+  const { user } = useAuth();
 
-  const recentPosts = [
-    {
-      id: 1,
-      title: "Help identifying this cabinet door handle",
-      author: "HomeOwner123",
-      type: "question",
-      replies: 3,
-      timeAgo: "2 hours ago",
-      isAnswered: false
-    },
-    {
-      id: 2,
-      title: "Pro tip: Use magnetic screwdriver for IKEA assembly",
-      author: "ExpertBuilder",
-      type: "tip",
-      helpful: 15,
-      timeAgo: "4 hours ago",
-      isExpert: true
-    },
-    {
-      id: 3,
-      title: "My finished living room setup with AI-scanned items",
-      author: "DesignLover",
-      type: "showcase",
-      likes: 28,
-      timeAgo: "6 hours ago"
-    }
-  ];
+  // Fetch real community data
+  const { data: featuredProjects = [], isLoading: loadingProjects } = useQuery({
+    queryKey: ["/api/community/projects/featured"],
+    enabled: true
+  });
 
-  const topContributors = [
-    { name: "BuilderMike", points: 2340, rank: "Expert", badge: "AI Trainer" },
-    { name: "DIYSarah", points: 1890, rank: "Expert", badge: "Project Master" },
-    { name: "ExpertBuilder", points: 1650, rank: "Contributor", badge: "Helper" }
-  ];
+  const { data: allProjects = [], isLoading: loadingAllProjects } = useQuery({
+    queryKey: ["/api/community/projects"],
+    enabled: true
+  });
+
+  const { data: communityStats = {} } = useQuery({
+    queryKey: ["/api/community/stats"],
+    enabled: true
+  });
+
+  const { data: recentPosts = [], isLoading: loadingPosts } = useQuery({
+    queryKey: ["/api/community/posts"],
+    enabled: true
+  });
+
+  const { data: allPosts = [], isLoading: loadingAllPosts } = useQuery({
+    queryKey: ["/api/community/posts"],
+    enabled: true
+  });
+
+  const { data: topContributors = [], isLoading: loadingLeaderboard } = useQuery({
+    queryKey: ["/api/community/leaderboard"],
+    enabled: true
+  });
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty.toLowerCase()) {
@@ -158,28 +133,28 @@ export default function Community() {
               <Card>
                 <CardContent className="p-4 text-center">
                   <Wrench className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">342</div>
+                  <div className="text-2xl font-bold">{communityStats.totalProjects || 0}</div>
                   <div className="text-sm text-gray-600">Assembly Guides</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
                   <MessageSquare className="h-8 w-8 text-green-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">1,203</div>
+                  <div className="text-2xl font-bold">{communityStats.totalPosts || 0}</div>
                   <div className="text-sm text-gray-600">Community Posts</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
                   <Users className="h-8 w-8 text-purple-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">856</div>
+                  <div className="text-2xl font-bold">{communityStats.activeMembers || 0}</div>
                   <div className="text-sm text-gray-600">Active Members</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
                   <TrendingUp className="h-8 w-8 text-orange-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">94%</div>
+                  <div className="text-2xl font-bold">{communityStats.aiAccuracy || 0}%</div>
                   <div className="text-sm text-gray-600">AI Accuracy</div>
                 </CardContent>
               </Card>
@@ -240,109 +215,300 @@ export default function Community() {
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                   Recent Discussions
                 </h2>
-                <Link href="/community/discussions">
-                  <Button variant="outline" size="sm" className="flex items-center gap-2">
-                    View All <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </Link>
+                <Button variant="outline" size="sm" className="flex items-center gap-2" onClick={() => {
+                  // Switch to discussions tab
+                  const tabTrigger = document.querySelector('[value="discussions"]') as HTMLElement;
+                  tabTrigger?.click();
+                }}>
+                  View All <ChevronRight className="h-4 w-4" />
+                </Button>
               </div>
+              {loadingPosts ? (
+                <div className="text-center py-4">
+                  <div className="w-6 h-6 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                  <p className="text-sm text-gray-600">Loading discussions...</p>
+                </div>
+              ) : recentPosts.length > 0 ? (
+                <div className="space-y-4">
+                  {recentPosts.slice(0, 5).map((post: any) => (
+                    <Card key={post.id} className="hover:shadow-md transition-shadow cursor-pointer">
+                      <CardContent className="p-4">
+                        <div className="flex items-start gap-3">
+                          <div className="p-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                            {getPostTypeIcon(post.postType || 'discussion')}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between">
+                              <h3 className="font-medium text-gray-900 dark:text-white line-clamp-1">
+                                {post.title}
+                              </h3>
+                              {post.isSolved && (
+                                <Badge className="bg-green-100 text-green-800 ml-2">
+                                  Solved
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-4 mt-1 text-sm text-gray-600 dark:text-gray-400">
+                              <span>by {post.userId}</span>
+                              <span>{new Date(post.createdAt).toLocaleDateString()}</span>
+                              {post.replyCount > 0 && (
+                                <span className="flex items-center gap-1">
+                                  <MessageSquare className="h-3 w-3" />
+                                  {post.replyCount} replies
+                                </span>
+                              )}
+                              {post.helpfulCount > 0 && (
+                                <span className="flex items-center gap-1">
+                                  <Lightbulb className="h-3 w-3" />
+                                  {post.helpfulCount} helpful
+                                </span>
+                              )}
+                              {post.likeCount > 0 && (
+                                <span className="flex items-center gap-1">
+                                  <Star className="h-3 w-3" />
+                                  {post.likeCount} likes
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <Card>
+                  <CardContent className="p-6 text-center text-gray-500">
+                    <MessageSquare className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                    <p>No discussions yet</p>
+                    <p className="text-sm mt-1">Be the first to start a conversation!</p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </TabsContent>
+
+          {/* Projects Tab */}
+          <TabsContent value="projects" className="space-y-6">
+            {/* Project Creation */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <Wrench className="h-5 w-5" />
+                      Community Projects
+                    </CardTitle>
+                    <CardDescription>
+                      Step-by-step assembly guides created by the community
+                    </CardDescription>
+                  </div>
+                  {user && (
+                    <Button className="flex items-center gap-2">
+                      <Plus className="h-4 w-4" />
+                      Share Project
+                    </Button>
+                  )}
+                </div>
+              </CardHeader>
+            </Card>
+
+            {/* Projects Grid */}
+            {loadingAllProjects ? (
+              <div className="text-center py-8">
+                <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                <p className="text-gray-600">Loading projects...</p>
+              </div>
+            ) : allProjects.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {allProjects.map((project: any) => (
+                  <Card key={project.id} className="overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
+                    <div className="aspect-video bg-gray-200 dark:bg-gray-700 relative">
+                      {project.coverImageUrl ? (
+                        <img 
+                          src={project.coverImageUrl} 
+                          alt={project.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex items-center justify-center h-full">
+                          <Camera className="h-12 w-12 text-gray-400" />
+                        </div>
+                      )}
+                      <div className="absolute top-3 left-3">
+                        <Badge className={getDifficultyColor(project.difficulty)}>
+                          {project.difficulty}
+                        </Badge>
+                      </div>
+                      {project.estimatedTime && (
+                        <div className="absolute top-3 right-3 bg-black/50 text-white px-2 py-1 rounded text-sm">
+                          {project.estimatedTime}m
+                        </div>
+                      )}
+                    </div>
+                    <CardContent className="p-4">
+                      <h3 className="font-semibold mb-2 line-clamp-2">{project.title}</h3>
+                      <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 mb-3">
+                        <span>by {project.userId}</span>
+                      </div>
+                      {project.tags && project.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mb-3">
+                          {project.tags.slice(0, 3).map((tag: string) => (
+                            <Badge key={tag} variant="secondary" className="text-xs">
+                              {tag}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
+                        <span className="flex items-center gap-1">
+                          <Star className="h-4 w-4" /> {project.likeCount || 0}
+                        </span>
+                        <span>{project.viewCount || 0} views</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card>
+                <CardContent className="p-8 text-center text-gray-500">
+                  <Camera className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                  <p>No projects shared yet!</p>
+                  <p className="text-sm mt-2">Be the first to share your assembly experience.</p>
+                  {user && (
+                    <Button className="mt-4 flex items-center gap-2 mx-auto">
+                      <Plus className="h-4 w-4" />
+                      Share Your First Project
+                    </Button>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
+
+          {/* Discussions Tab */}
+          <TabsContent value="discussions" className="space-y-6">
+            {/* Discussion Creation */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2">
+                      <MessageSquare className="h-5 w-5" />
+                      Community Discussions
+                    </CardTitle>
+                    <CardDescription>
+                      Ask questions, share tips, and connect with other builders
+                    </CardDescription>
+                  </div>
+                  {user && (
+                    <Button className="flex items-center gap-2">
+                      <Plus className="h-4 w-4" />
+                      Start Discussion
+                    </Button>
+                  )}
+                </div>
+              </CardHeader>
+            </Card>
+
+            {/* Post Categories Filter */}
+            <div className="flex gap-2 overflow-x-auto pb-2">
+              <Badge variant="outline" className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">All</Badge>
+              <Badge variant="outline" className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">Questions</Badge>
+              <Badge variant="outline" className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">Tips</Badge>
+              <Badge variant="outline" className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">Showcases</Badge>
+              <Badge variant="outline" className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">Help Requests</Badge>
+            </div>
+
+            {/* Discussions List */}
+            {loadingAllPosts ? (
+              <div className="text-center py-8">
+                <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                <p className="text-gray-600">Loading discussions...</p>
+              </div>
+            ) : allPosts.length > 0 ? (
               <div className="space-y-4">
-                {recentPosts.map((post) => (
-                  <Card key={post.id}>
+                {allPosts.map((post: any) => (
+                  <Card key={post.id} className="hover:shadow-md transition-shadow cursor-pointer">
                     <CardContent className="p-4">
                       <div className="flex items-start gap-3">
                         <div className="p-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
-                          {getPostTypeIcon(post.type)}
+                          {getPostTypeIcon(post.postType || 'discussion')}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between">
-                            <h3 className="font-medium text-gray-900 dark:text-white line-clamp-1">
+                            <h3 className="font-medium text-gray-900 dark:text-white line-clamp-2">
                               {post.title}
                             </h3>
-                            {post.isAnswered && (
+                            {post.isSolved && (
                               <Badge className="bg-green-100 text-green-800 ml-2">
                                 Solved
                               </Badge>
                             )}
+                            {post.isPinned && (
+                              <Badge className="bg-blue-100 text-blue-800 ml-2">
+                                Pinned
+                              </Badge>
+                            )}
                           </div>
-                          <div className="flex items-center gap-4 mt-1 text-sm text-gray-600 dark:text-gray-400">
-                            <span className="flex items-center gap-1">
-                              by {post.author}
-                              {post.isExpert && (
-                                <Award className="h-3 w-3 text-yellow-500" />
-                              )}
-                            </span>
-                            <span>{post.timeAgo}</span>
-                            {post.replies && (
+                          {post.content && (
+                            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">
+                              {post.content}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-4 mt-2 text-sm text-gray-600 dark:text-gray-400">
+                            <span>by {post.userId}</span>
+                            <span>{new Date(post.createdAt).toLocaleDateString()}</span>
+                            {post.replyCount > 0 && (
                               <span className="flex items-center gap-1">
                                 <MessageSquare className="h-3 w-3" />
-                                {post.replies} replies
+                                {post.replyCount} replies
                               </span>
                             )}
-                            {post.helpful && (
+                            {post.helpfulCount > 0 && (
                               <span className="flex items-center gap-1">
                                 <Lightbulb className="h-3 w-3" />
-                                {post.helpful} helpful
+                                {post.helpfulCount} helpful
                               </span>
                             )}
-                            {post.likes && (
+                            {post.likeCount > 0 && (
                               <span className="flex items-center gap-1">
                                 <Star className="h-3 w-3" />
-                                {post.likes} likes
+                                {post.likeCount} likes
                               </span>
                             )}
                           </div>
+                          {post.tags && post.tags.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mt-2">
+                              {post.tags.slice(0, 3).map((tag: string) => (
+                                <Badge key={tag} variant="secondary" className="text-xs">
+                                  {tag}
+                                </Badge>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </CardContent>
                   </Card>
                 ))}
               </div>
-            </div>
-          </TabsContent>
-
-          {/* Projects Tab */}
-          <TabsContent value="projects">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Wrench className="h-5 w-5" />
-                  Assembly Projects
-                </CardTitle>
-                <CardDescription>
-                  Step-by-step guides created by the community
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8 text-gray-500">
-                  <Camera className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-                  <p>Project gallery coming soon!</p>
-                  <p className="text-sm mt-2">Share your assembly experiences with photos and tips.</p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Discussions Tab */}
-          <TabsContent value="discussions">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <MessageSquare className="h-5 w-5" />
-                  Community Discussions
-                </CardTitle>
-                <CardDescription>
-                  Ask questions, share tips, and help others
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8 text-gray-500">
+            ) : (
+              <Card>
+                <CardContent className="p-8 text-center text-gray-500">
                   <MessageSquare className="h-12 w-12 mx-auto mb-4 text-gray-400" />
-                  <p>Discussion forum coming soon!</p>
-                  <p className="text-sm mt-2">Connect with other builders and share your knowledge.</p>
-                </div>
-              </CardContent>
-            </Card>
+                  <p>No discussions yet!</p>
+                  <p className="text-sm mt-2">Start the conversation by asking a question or sharing a tip.</p>
+                  {user && (
+                    <Button className="mt-4 flex items-center gap-2 mx-auto">
+                      <Plus className="h-4 w-4" />
+                      Start First Discussion
+                    </Button>
+                  )}
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
 
           {/* AI Training Tab */}
@@ -380,24 +546,39 @@ export default function Community() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {topContributors.map((contributor, index) => (
-                    <div key={contributor.name} className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                      <div className="text-2xl font-bold text-gray-500">#{index + 1}</div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-semibold">{contributor.name}</h3>
-                          <Badge variant="secondary">{contributor.rank}</Badge>
-                          <Badge className="bg-yellow-100 text-yellow-800">{contributor.badge}</Badge>
+                {loadingLeaderboard ? (
+                  <div className="text-center py-8">
+                    <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                    <p className="text-gray-600">Loading leaderboard...</p>
+                  </div>
+                ) : topContributors.length > 0 ? (
+                  <div className="space-y-4">
+                    {topContributors.map((contributor: any, index: number) => (
+                      <div key={contributor.userId || index} className="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                        <div className="text-2xl font-bold text-gray-500">#{index + 1}</div>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-semibold">{contributor.userId}</h3>
+                            <Badge variant="secondary">{contributor.rank || 'Member'}</Badge>
+                            {contributor.badge && (
+                              <Badge className="bg-yellow-100 text-yellow-800">{contributor.badge}</Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-gray-600 dark:text-gray-400">
+                            {(contributor.points || contributor.totalPoints || 0).toLocaleString()} points
+                          </p>
                         </div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                          {contributor.points.toLocaleString()} points
-                        </p>
+                        {index === 0 && <Award className="h-6 w-6 text-yellow-500" />}
                       </div>
-                      {index === 0 && <Award className="h-6 w-6 text-yellow-500" />}
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-gray-500">
+                    <Award className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                    <p>No leaderboard data yet</p>
+                    <p className="text-sm mt-2">Start contributing to see community leaders!</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
