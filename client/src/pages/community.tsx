@@ -25,6 +25,7 @@ import {
 export default function Community() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("discover");
+  const [discussionFilter, setDiscussionFilter] = useState("all");
 
   const { user } = useAuth();
 
@@ -50,8 +51,13 @@ export default function Community() {
     enabled: true
   });
   const recentPosts = (postsResponse as any)?.data || [];
-  const allPosts = (postsResponse as any)?.data || [];
+  const allPostsData = (postsResponse as any)?.data || [];
   const loadingAllPosts = loadingPosts;
+
+  // Filter posts based on selected discussion filter
+  const allPosts = discussionFilter === "all" 
+    ? allPostsData 
+    : allPostsData.filter((post: any) => post.postType === discussionFilter);
 
   const { data: topContributors = [], isLoading: loadingLeaderboard } = useQuery({
     queryKey: ["/api/community/leaderboard"],
@@ -115,7 +121,10 @@ export default function Community() {
                   className="pl-10"
                 />
               </div>
-              <Button className="flex items-center gap-2">
+              <Button 
+                className="flex items-center gap-2"
+                onClick={() => setActiveTab("projects")}
+              >
                 <Plus className="h-4 w-4" />
                 Create
               </Button>
@@ -317,7 +326,10 @@ export default function Community() {
                     </CardDescription>
                   </div>
                   {user && (
-                    <Button className="flex items-center gap-2">
+                    <Button 
+                      className="flex items-center gap-2"
+                      onClick={() => alert("Project creation form coming soon!")}
+                    >
                       <Plus className="h-4 w-4" />
                       Share Project
                     </Button>
@@ -395,7 +407,10 @@ export default function Community() {
                   <p>No projects shared yet!</p>
                   <p className="text-sm mt-2">Be the first to share your assembly experience.</p>
                   {user && (
-                    <Button className="mt-4 flex items-center gap-2 mx-auto">
+                    <Button 
+                      className="mt-4 flex items-center gap-2 mx-auto"
+                      onClick={() => alert("Project creation form coming soon!")}
+                    >
                       <Plus className="h-4 w-4" />
                       Share Your First Project
                     </Button>
@@ -421,7 +436,10 @@ export default function Community() {
                     </CardDescription>
                   </div>
                   {user && (
-                    <Button className="flex items-center gap-2">
+                    <Button 
+                      className="flex items-center gap-2"
+                      onClick={() => alert("Discussion creation form coming soon!")}
+                    >
                       <Plus className="h-4 w-4" />
                       Start Discussion
                     </Button>
@@ -432,11 +450,41 @@ export default function Community() {
 
             {/* Post Categories Filter */}
             <div className="flex gap-2 overflow-x-auto pb-2">
-              <Badge variant="outline" className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">All</Badge>
-              <Badge variant="outline" className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">Questions</Badge>
-              <Badge variant="outline" className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">Tips</Badge>
-              <Badge variant="outline" className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">Showcases</Badge>
-              <Badge variant="outline" className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800">Help Requests</Badge>
+              <Badge 
+                variant={discussionFilter === "all" ? "default" : "outline"} 
+                className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
+                onClick={() => setDiscussionFilter("all")}
+              >
+                All
+              </Badge>
+              <Badge 
+                variant={discussionFilter === "question" ? "default" : "outline"} 
+                className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
+                onClick={() => setDiscussionFilter("question")}
+              >
+                Questions
+              </Badge>
+              <Badge 
+                variant={discussionFilter === "tip" ? "default" : "outline"} 
+                className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
+                onClick={() => setDiscussionFilter("tip")}
+              >
+                Tips
+              </Badge>
+              <Badge 
+                variant={discussionFilter === "showcase" ? "default" : "outline"} 
+                className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
+                onClick={() => setDiscussionFilter("showcase")}
+              >
+                Showcases
+              </Badge>
+              <Badge 
+                variant={discussionFilter === "help" ? "default" : "outline"} 
+                className="cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800"
+                onClick={() => setDiscussionFilter("help")}
+              >
+                Help Requests
+              </Badge>
             </div>
 
             {/* Discussions List */}
