@@ -1679,10 +1679,10 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                       {scanResult.identification.brand && <span> by {scanResult.identification.brand}</span>}.
                       Is this correct?
                     </p>
-                    <div className="flex gap-3">
+                    <div className="space-y-2">
                       <Button
                         onClick={() => handleQuickFeedback('CONFIRMED')}
-                        className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white"
+                        className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white w-full"
                         size="sm"
                       >
                         <ThumbsUp className="h-4 w-4" />
@@ -1691,7 +1691,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                       <Button
                         onClick={() => setShowCorrection(true)}
                         variant="outline"
-                        className="flex items-center gap-2 border-red-200 text-red-700 hover:bg-red-50"
+                        className="flex items-center gap-2 border-red-200 text-red-700 hover:bg-red-50 w-full"
                         size="sm"
                       >
                         <Edit className="h-4 w-4" />
