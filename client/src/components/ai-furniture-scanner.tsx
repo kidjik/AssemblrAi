@@ -1221,7 +1221,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[90vw] max-w-md mx-auto max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[85vw] max-w-sm mx-auto max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-app-dark flex items-center gap-2">
             <Search className="w-5 h-5" />
@@ -1232,7 +1232,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 p-1">
+        <div className="space-y-4 p-2 overflow-hidden">
           {!scanResult && !isScanning && (
             <div className="space-y-4">
               <div className="text-center space-y-3">
@@ -1250,7 +1250,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                   ) : location ? (
                     <>
                       <MapPin className="h-4 w-4 text-green-600" />
-                      <span className="text-xs text-green-700 dark:text-green-400">
+                      <span className="text-xs text-green-700 dark:text-green-400 truncate">
                         📍 {location.city ? `${location.city}, ` : ''}{location.region ? `${location.region} ` : ''}{location.postalCode ? `${location.postalCode}` : location.country || 'Location detected'}
                       </span>
                       <Button 
@@ -1370,19 +1370,19 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
 
           {scanResult && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-app-dark">Identification Result</h3>
-                <Button variant="outline" size="sm" onClick={handleReset}>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-semibold text-app-dark flex-1 truncate">Identification Result</h3>
+                <Button variant="outline" size="sm" onClick={handleReset} className="flex-shrink-0 text-xs px-2">
                   Scan Again
                 </Button>
               </div>
 
               <Card>
-                <CardContent className="p-4">
+                <CardContent className="p-3">
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-medium text-app-dark">{scanResult.identification.name}</h4>
-                      <Badge className={getConfidenceColor(scanResult.identification.confidence)}>
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="font-medium text-app-dark flex-1 truncate">{scanResult.identification.name}</h4>
+                      <Badge className={`${getConfidenceColor(scanResult.identification.confidence)} flex-shrink-0 text-xs`}>
                         {getConfidenceText(scanResult.identification.confidence)}
                       </Badge>
                     </div>
@@ -1442,7 +1442,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                     </p>
                     
                     {scanResult.identification.description && (
-                      <p className="text-sm text-app-dark">{scanResult.identification.description}</p>
+                      <p className="text-sm text-app-dark break-words">{scanResult.identification.description}</p>
                     )}
                   </div>
                 </CardContent>
