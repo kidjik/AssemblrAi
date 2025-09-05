@@ -40,10 +40,10 @@ export default function Community() {
   });
   const allProjects = (projectsResponse as any)?.data || [];
 
-  const { data: communityStats, isLoading: loadingStats } = useQuery({
+  const { data: communityStats } = useQuery({
     queryKey: ["/api/community/stats"],
     enabled: true
-  }) as { data: any, isLoading: boolean };
+  }) as { data: any };
 
   const { data: postsResponse, isLoading: loadingPosts } = useQuery({
     queryKey: ["/api/community/posts"],
@@ -136,52 +136,28 @@ export default function Community() {
               <Card>
                 <CardContent className="p-4 text-center">
                   <Wrench className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">
-                    {loadingStats ? (
-                      <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-                    ) : (
-                      (communityStats as any)?.totalProjects || 0
-                    )}
-                  </div>
+                  <div className="text-2xl font-bold">{(communityStats as any)?.totalProjects || 0}</div>
                   <div className="text-sm text-gray-600">Assembly Guides</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
                   <MessageSquare className="h-8 w-8 text-green-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">
-                    {loadingStats ? (
-                      <div className="w-8 h-8 border-2 border-green-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-                    ) : (
-                      (communityStats as any)?.totalPosts || 0
-                    )}
-                  </div>
+                  <div className="text-2xl font-bold">{(communityStats as any)?.totalPosts || 0}</div>
                   <div className="text-sm text-gray-600">Community Posts</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
                   <Users className="h-8 w-8 text-purple-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">
-                    {loadingStats ? (
-                      <div className="w-8 h-8 border-2 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-                    ) : (
-                      (communityStats as any)?.activeMembers || 0
-                    )}
-                  </div>
+                  <div className="text-2xl font-bold">{(communityStats as any)?.activeMembers || 0}</div>
                   <div className="text-sm text-gray-600">Active Members</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
                   <TrendingUp className="h-8 w-8 text-orange-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">
-                    {loadingStats ? (
-                      <div className="w-8 h-8 border-2 border-orange-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-                    ) : (
-                      `${(communityStats as any)?.aiAccuracy || 0}%`
-                    )}
-                  </div>
+                  <div className="text-2xl font-bold">{(communityStats as any)?.aiAccuracy || 0}%</div>
                   <div className="text-sm text-gray-600">AI Accuracy</div>
                 </CardContent>
               </Card>
