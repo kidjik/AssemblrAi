@@ -53,17 +53,11 @@ export function StripeSubscriptionForm({ plan, isYearly, onSuccess }: StripeSubs
     setDiscountError('');
 
     try {
-      const response = await fetch('/api/validate-discount-code', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ code: code.trim() }),
+      const data = await apiRequest('/api/validate-discount-code', 'POST', {
+        code: code.trim()
       });
 
-      const data = await response.json();
-
-      if (response.ok && data.valid) {
+      if (data.valid) {
         setValidatedDiscount(data.discountCode);
         toast({
           title: "Discount Applied!",
@@ -73,10 +67,10 @@ export function StripeSubscriptionForm({ plan, isYearly, onSuccess }: StripeSubs
         setValidatedDiscount(null);
         setDiscountError(data.error || 'Invalid discount code');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error validating discount code:', error);
       setValidatedDiscount(null);
-      setDiscountError('Unable to validate discount code. Please try again.');
+      setDiscountError(error.message || 'Unable to validate discount code. Please try again.');
     } finally {
       setIsValidatingCode(false);
     }
