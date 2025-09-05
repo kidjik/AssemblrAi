@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
+import VideoTutorialModal from "@/components/VideoTutorialModal";
 import { 
   Users, 
   MessageSquare, 
@@ -121,13 +122,16 @@ export default function Community() {
                   className="pl-10"
                 />
               </div>
-              <Button 
-                className="flex items-center gap-2"
-                onClick={() => setActiveTab("projects")}
+              <VideoTutorialModal
+                onSuccess={() => {
+                  setActiveTab("projects");
+                }}
               >
-                <Plus className="h-4 w-4" />
-                Create
-              </Button>
+                <Button className="flex items-center gap-2">
+                  <Plus className="h-4 w-4" />
+                  Create Tutorial
+                </Button>
+              </VideoTutorialModal>
             </div>
           </div>
         </div>
@@ -326,13 +330,16 @@ export default function Community() {
                     </CardDescription>
                   </div>
                   {user && (
-                    <Button 
-                      className="flex items-center gap-2"
-                      onClick={() => alert("Project creation form coming soon!")}
+                    <VideoTutorialModal
+                      onSuccess={() => {
+                        // Refresh the projects list
+                      }}
                     >
-                      <Plus className="h-4 w-4" />
-                      Share Project
-                    </Button>
+                      <Button className="flex items-center gap-2">
+                        <Plus className="h-4 w-4" />
+                        Share Video Tutorial
+                      </Button>
+                    </VideoTutorialModal>
                   )}
                 </div>
               </CardHeader>
@@ -407,13 +414,16 @@ export default function Community() {
                   <p>No projects shared yet!</p>
                   <p className="text-sm mt-2">Be the first to share your assembly experience.</p>
                   {user && (
-                    <Button 
-                      className="mt-4 flex items-center gap-2 mx-auto"
-                      onClick={() => alert("Project creation form coming soon!")}
+                    <VideoTutorialModal
+                      onSuccess={() => {
+                        // Refresh will happen automatically via React Query
+                      }}
                     >
-                      <Plus className="h-4 w-4" />
-                      Share Your First Project
-                    </Button>
+                      <Button className="mt-4 flex items-center gap-2 mx-auto">
+                        <Plus className="h-4 w-4" />
+                        Share Your First Video Tutorial
+                      </Button>
+                    </VideoTutorialModal>
                   )}
                 </CardContent>
               </Card>
