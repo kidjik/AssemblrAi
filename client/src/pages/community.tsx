@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import VideoTutorialModal from "@/components/VideoTutorialModal";
+import DiscussionModal from "@/components/DiscussionModal";
 import { 
   Users, 
   MessageSquare, 
@@ -308,6 +309,18 @@ export default function Community() {
                     <MessageSquare className="h-8 w-8 mx-auto mb-2 text-gray-400" />
                     <p>No discussions yet</p>
                     <p className="text-sm mt-1">Be the first to start a conversation!</p>
+                    {user && (
+                      <DiscussionModal
+                        onSuccess={() => {
+                          setActiveTab("discussions");
+                        }}
+                      >
+                        <Button className="mt-4 flex items-center gap-2 mx-auto">
+                          <Plus className="h-4 w-4" />
+                          Start Your First Discussion
+                        </Button>
+                      </DiscussionModal>
+                    )}
                   </CardContent>
                 </Card>
               )}
@@ -446,13 +459,16 @@ export default function Community() {
                     </CardDescription>
                   </div>
                   {user && (
-                    <Button 
-                      className="flex items-center gap-2"
-                      onClick={() => alert("Discussion creation form coming soon!")}
+                    <DiscussionModal
+                      onSuccess={() => {
+                        setActiveTab("discussions");
+                      }}
                     >
-                      <Plus className="h-4 w-4" />
-                      Start Discussion
-                    </Button>
+                      <Button className="flex items-center gap-2">
+                        <Plus className="h-4 w-4" />
+                        Start Discussion
+                      </Button>
+                    </DiscussionModal>
                   )}
                 </div>
               </CardHeader>
