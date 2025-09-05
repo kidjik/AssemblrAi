@@ -223,25 +223,28 @@ export function BusinessRegisterForm({ onSuccess, onSwitchToLogin }: BusinessReg
           </div>
         </div>
         
-        <div className="flex items-center space-x-3 border rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer">
-          <RadioGroupItem value="business" id="business" />
+        <div className="flex items-center space-x-3 border rounded-lg p-4 bg-gray-100 dark:bg-gray-900 opacity-60 cursor-not-allowed">
+          <RadioGroupItem value="business" id="business" disabled />
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <Building className="h-5 w-5 text-purple-600" />
-              <Label htmlFor="business" className="font-medium cursor-pointer">Business Account</Label>
-              <Badge className="bg-gradient-to-r from-purple-500 to-blue-500 text-white text-xs">
+              <Building className="h-5 w-5 text-gray-500" />
+              <Label htmlFor="business" className="font-medium cursor-not-allowed text-gray-600 dark:text-gray-400">Business Account</Label>
+              <Badge className="bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs">
                 <Crown className="h-3 w-3 mr-1" />
-                Pro
+                Coming Soon
               </Badge>
             </div>
-            <p className="text-sm text-muted-foreground mt-1">
-              Advanced inventory management, unlimited AI scans, and VILS system access
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              Business features are currently under development. Invitation-only beta testing available.
             </p>
             <div className="flex items-center gap-2 mt-2">
-              <Badge variant="secondary" className="text-xs">Unlimited AI Scans</Badge>
-              <Badge variant="secondary" className="text-xs">VILS Dashboard</Badge>
-              <Badge variant="secondary" className="text-xs">Business Tools</Badge>
+              <Badge variant="outline" className="text-xs text-gray-500 border-gray-300">Unlimited AI Scans</Badge>
+              <Badge variant="outline" className="text-xs text-gray-500 border-gray-300">VILS Dashboard</Badge>
+              <Badge variant="outline" className="text-xs text-gray-500 border-gray-300">Business Tools</Badge>
             </div>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+              Interested in business features? Email <span className="font-medium">hello@assemblrai.ca</span> to request testing access.
+            </p>
           </div>
         </div>
       </RadioGroup>
