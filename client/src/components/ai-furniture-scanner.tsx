@@ -1221,7 +1221,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] max-w-lg mx-auto max-h-[95vh] overflow-y-auto">
+      <DialogContent className="w-[90vw] max-w-md mx-auto max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-app-dark flex items-center gap-2">
             <Search className="w-5 h-5" />
@@ -1468,7 +1468,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                             ✓ Found
                           </Badge>
                         </div>
-                        <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                           <div>
                             <span className="text-blue-600 font-medium">Current Stock:</span>
                             <div className="text-2xl font-bold text-blue-900">
@@ -1539,9 +1539,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                       
                       {/* Add to Inventory */}
                       <div className="space-y-3">
-                        <div className="flex items-center gap-3 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm text-app-medium min-w-[50px]">Qty:</span>
+                            <span className="text-sm text-app-medium min-w-[40px]">Qty:</span>
                             <Button
                               onClick={() => setAddQuantity(Math.max(1, addQuantity - 1))}
                               variant="outline"
@@ -1554,7 +1554,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                               type="number"
                               value={addQuantity}
                               onChange={(e) => setAddQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                              className="w-16 h-8 text-center border rounded text-sm"
+                              className="w-12 h-8 text-center border rounded text-sm"
                               min="1"
                             />
                             <Button
@@ -1567,7 +1567,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                             </Button>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm text-app-medium min-w-[50px]">Price:</span>
+                            <span className="text-sm text-app-medium min-w-[40px]">Price:</span>
                             <div className="relative">
                               <span className="absolute left-2 top-1/2 transform -translate-y-1/2 text-sm text-app-medium">$</span>
                               <input
@@ -1575,7 +1575,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                                 value={unitPrice}
                                 onChange={(e) => setUnitPrice(e.target.value)}
                                 placeholder="0.00"
-                                className="w-20 h-8 pl-6 pr-2 border rounded text-sm"
+                                className="w-16 h-8 pl-6 pr-2 border rounded text-sm"
                                 min="0"
                                 step="0.01"
                                 data-testid="input-unit-price"
@@ -1597,9 +1597,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
 
                       {/* Sell - Add to Checkout Cart */}
                       <div className="space-y-3">
-                        <div className="flex items-center gap-3 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm text-app-medium min-w-[50px]">Sell Qty:</span>
+                            <span className="text-sm text-app-medium min-w-[40px]">Sell:</span>
                             <Button
                               onClick={() => setSellQuantity(Math.max(1, sellQuantity - 1))}
                               variant="outline"
@@ -1612,7 +1612,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                               type="number"
                               value={sellQuantity}
                               onChange={(e) => setSellQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                              className="w-16 h-8 text-center border rounded text-sm"
+                              className="w-12 h-8 text-center border rounded text-sm"
                               min="1"
                               max={currentInventory?.quantityOnHand || 999}
                             />
@@ -1627,7 +1627,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                             </Button>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-sm text-app-medium min-w-[50px]">Price:</span>
+                            <span className="text-sm text-app-medium min-w-[40px]">Price:</span>
                             <div className="relative">
                               <span className="absolute left-2 top-1/2 transform -translate-y-1/2 text-sm text-app-medium">$</span>
                               <input
@@ -1635,7 +1635,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                                 value={unitPrice}
                                 onChange={(e) => setUnitPrice(e.target.value)}
                                 placeholder="0.00"
-                                className="w-20 h-8 pl-6 pr-2 border rounded text-sm"
+                                className="w-16 h-8 pl-6 pr-2 border rounded text-sm"
                                 min="0"
                                 step="0.01"
                               />
