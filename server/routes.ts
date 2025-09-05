@@ -4437,6 +4437,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Purchase scan pack (one-time payment) endpoint
+  app.post('/api/purchase-scan-pack', authenticate, async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.sendStatus(401);
+    }
+
+    const user = req.user;
+    if (!user?.id || !user.email) {
+      return res.status(400).json({ error: { message: 'User information not found' } });
+    }
+
+    const { packId } = req.body;
+    
+    // Define scan pack pricing
+    const scanPackPricing: { [key: string]: { name: string; price: number; scans: number } } = {
+      'assemblrai_scan_pack_25': { name: '25 AI Scans Add-on', price: 175, scans: 25 }, // $1.75
+    };
+
+    const selectedPack = scanPackPricing[packId];
+    if (!selectedPack) {
+      return res.status(400).json({ 
+        error: { message: `Invalid scan pack: ${packId}` } 
+      });
+    }
+
+    try {
+      let customer;
+      
+      // Check if user already has a Stripe customer ID
+      if ((user as any).stripeCustomerId) {
+        try {
+          customer = await stripe.customers.retrieve((user as any).stripeCustomerId);
+        } catch (error) {
+          console.error('Error retrieving existing customer:', error);
+          customer = null;
+        }
+      }
+
+      if (!customer) {
+        // Create new customer
+        const customerData = {
+          email: user.email,
+          name: `${(user as any).firstName || ''} ${(user as any).lastName || ''}`.trim() || user.username || user.email,
+        };
+        
+        customer = await stripe.customers.create(customerData);
+        
+        // Update user with customer ID
+        await storage.updateStripeCustomerId(user.id, customer.id);
+      }
+
+      // Create a one-time payment intent for the scan pack
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: selectedPack.price,
+        currency: 'usd',
+        customer: customer.id,
+        setup_future_usage: 'off_session',
+        metadata: {
+          type: 'scan_pack',
+          pack_id: packId,
+          user_id: user.id,
+          scans: selectedPack.scans.toString(),
+        },
+        description: `${selectedPack.name} - ${selectedPack.scans} AI scans`,
+      });
+
+      res.json({
+        clientSecret: paymentIntent.client_secret,
+        packName: selectedPack.name,
+        scans: selectedPack.scans,
+      });
+
+    } catch (error: any) {
+      console.error('Scan pack purchase error:', error);
+      return res.status(500).json({ 
+        error: { message: `Scan pack purchase failed: ${error.message}` } 
+      });
+    }
+  });
+
   // Cancel subscription endpoint
   app.post('/api/cancel-subscription', authenticate, async (req, res) => {
     if (!req.isAuthenticated()) {
