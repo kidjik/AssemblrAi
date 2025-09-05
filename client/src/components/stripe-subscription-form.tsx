@@ -16,6 +16,7 @@ interface StripeSubscriptionFormProps {
   };
   isYearly: boolean;
   onSuccess?: () => void;
+  onDiscountApplied?: (discount: DiscountCode | null) => void;
 }
 
 interface DiscountCode {
@@ -28,7 +29,7 @@ interface DiscountCode {
   trialDays?: number;
 }
 
-export function StripeSubscriptionForm({ plan, isYearly, onSuccess }: StripeSubscriptionFormProps) {
+export function StripeSubscriptionForm({ plan, isYearly, onSuccess, onDiscountApplied }: StripeSubscriptionFormProps) {
   const stripe = useStripe();
   const elements = useElements();
   const { toast } = useToast();
@@ -59,12 +60,14 @@ export function StripeSubscriptionForm({ plan, isYearly, onSuccess }: StripeSubs
 
       if (data.valid) {
         setValidatedDiscount(data.discountCode);
+        onDiscountApplied?.(data.discountCode);
         toast({
           title: "Discount Applied!",
           description: `${data.discountCode.name} has been applied to your subscription.`,
         });
       } else {
         setValidatedDiscount(null);
+        onDiscountApplied?.(null);
         setDiscountError(data.error || 'Invalid discount code');
       }
     } catch (error: any) {
@@ -100,6 +103,7 @@ export function StripeSubscriptionForm({ plan, isYearly, onSuccess }: StripeSubs
     setDiscountCode('');
     setValidatedDiscount(null);
     setDiscountError('');
+    onDiscountApplied?.(null);
   };
 
   // Calculate discounted price
