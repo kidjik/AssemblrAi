@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { useQuery, useMutation, queryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,31 +31,31 @@ export default function Community() {
   const { data: featuredProjects = [], isLoading: loadingProjects } = useQuery({
     queryKey: ["/api/community/projects/featured"],
     enabled: true
-  });
+  }) as { data: any[], isLoading: boolean };
 
   const { data: projectsResponse, isLoading: loadingAllProjects } = useQuery({
     queryKey: ["/api/community/projects"],
     enabled: true
   });
-  const allProjects = projectsResponse?.data || [];
+  const allProjects = (projectsResponse as any)?.data || [];
 
   const { data: communityStats = {} } = useQuery({
     queryKey: ["/api/community/stats"],
     enabled: true
-  });
+  }) as { data: any };
 
   const { data: postsResponse, isLoading: loadingPosts } = useQuery({
     queryKey: ["/api/community/posts"],
     enabled: true
   });
-  const recentPosts = postsResponse?.data || [];
-  const allPosts = postsResponse?.data || [];
+  const recentPosts = (postsResponse as any)?.data || [];
+  const allPosts = (postsResponse as any)?.data || [];
   const loadingAllPosts = loadingPosts;
 
   const { data: topContributors = [], isLoading: loadingLeaderboard } = useQuery({
     queryKey: ["/api/community/leaderboard"],
     enabled: true
-  });
+  }) as { data: any[], isLoading: boolean };
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty.toLowerCase()) {
@@ -132,28 +131,28 @@ export default function Community() {
               <Card>
                 <CardContent className="p-4 text-center">
                   <Wrench className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">{communityStats.totalProjects || 0}</div>
+                  <div className="text-2xl font-bold">{(communityStats as any).totalProjects || 0}</div>
                   <div className="text-sm text-gray-600">Assembly Guides</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
                   <MessageSquare className="h-8 w-8 text-green-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">{communityStats.totalPosts || 0}</div>
+                  <div className="text-2xl font-bold">{(communityStats as any).totalPosts || 0}</div>
                   <div className="text-sm text-gray-600">Community Posts</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
                   <Users className="h-8 w-8 text-purple-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">{communityStats.activeMembers || 0}</div>
+                  <div className="text-2xl font-bold">{(communityStats as any).activeMembers || 0}</div>
                   <div className="text-sm text-gray-600">Active Members</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
                   <TrendingUp className="h-8 w-8 text-orange-600 mx-auto mb-2" />
-                  <div className="text-2xl font-bold">{communityStats.aiAccuracy || 0}%</div>
+                  <div className="text-2xl font-bold">{(communityStats as any).aiAccuracy || 0}%</div>
                   <div className="text-sm text-gray-600">AI Accuracy</div>
                 </CardContent>
               </Card>
@@ -172,7 +171,7 @@ export default function Community() {
                 </Link>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {featuredProjects.map((project) => (
+                {featuredProjects.map((project: any) => (
                   <Card key={project.id} className="overflow-hidden hover:shadow-lg transition-shadow">
                     <div className="aspect-video bg-gray-200 dark:bg-gray-700 relative">
                       <div className="absolute top-3 left-3">
@@ -190,7 +189,7 @@ export default function Community() {
                         <span>by {project.author}</span>
                       </div>
                       <div className="flex flex-wrap gap-1 mb-3">
-                        {project.tags.map((tag) => (
+                        {project.tags && project.tags.map((tag: any) => (
                           <Badge key={tag} variant="secondary" className="text-xs">
                             {tag}
                           </Badge>
@@ -198,9 +197,9 @@ export default function Community() {
                       </div>
                       <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
                         <span className="flex items-center gap-1">
-                          <Star className="h-4 w-4" /> {project.likes}
+                          <Star className="h-4 w-4" /> {project.likeCount || 0}
                         </span>
-                        <span>{project.views} views</span>
+                        <span>{project.viewCount || 0} views</span>
                       </div>
                     </CardContent>
                   </Card>
