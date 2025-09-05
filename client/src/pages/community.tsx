@@ -34,25 +34,24 @@ export default function Community() {
     enabled: true
   });
 
-  const { data: allProjects = [], isLoading: loadingAllProjects } = useQuery({
+  const { data: projectsResponse, isLoading: loadingAllProjects } = useQuery({
     queryKey: ["/api/community/projects"],
     enabled: true
   });
+  const allProjects = projectsResponse?.data || [];
 
   const { data: communityStats = {} } = useQuery({
     queryKey: ["/api/community/stats"],
     enabled: true
   });
 
-  const { data: recentPosts = [], isLoading: loadingPosts } = useQuery({
+  const { data: postsResponse, isLoading: loadingPosts } = useQuery({
     queryKey: ["/api/community/posts"],
     enabled: true
   });
-
-  const { data: allPosts = [], isLoading: loadingAllPosts } = useQuery({
-    queryKey: ["/api/community/posts"],
-    enabled: true
-  });
+  const recentPosts = postsResponse?.data || [];
+  const allPosts = postsResponse?.data || [];
+  const loadingAllPosts = loadingPosts;
 
   const { data: topContributors = [], isLoading: loadingLeaderboard } = useQuery({
     queryKey: ["/api/community/leaderboard"],
