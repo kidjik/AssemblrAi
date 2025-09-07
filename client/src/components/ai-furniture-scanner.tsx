@@ -1227,8 +1227,46 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
     return 'general';
   };
 
+  // Handle dialog close with proper state cleanup
+  const handleDialogClose = (open: boolean) => {
+    if (!open) {
+      console.log('🔄 Clearing AI scanner state on dialog close');
+      // Reset all scan-related state
+      setScanResult(null);
+      setError(null);
+      setIsScanning(false);
+      setScannedImageUrl('');
+      setShowFeedback(false);
+      setShowCorrection(false);
+      
+      // Reset correction form state
+      setCorrectedName('');
+      setCorrectedBrand('');
+      setCorrectedModel('');
+      setCorrectedProductType('');
+      setCorrectedCategory('');
+      setCorrectedDescription('');
+      
+      // Reset inventory and business state
+      setCurrentInventory(null);
+      setAddQuantity(1);
+      setSellQuantity(1);
+      setUnitPrice('');
+      setIsAddingToInventory(false);
+      setIsSelling(false);
+      setIsCheckingInventory(false);
+      
+      // Reset payment flow state
+      setShowPaymentFlow(false);
+      setIsProcessingCash(false);
+      
+      // Call the original onClose prop
+      onClose();
+    }
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={handleDialogClose}>
       <DialogContent className="w-[85vw] max-w-sm mx-auto max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-app-dark flex items-center gap-2">
