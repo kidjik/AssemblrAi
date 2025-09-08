@@ -1172,6 +1172,9 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
       'baseboard heater', 'electric heater', 'electrical heater',
       'ceiling fan', 'light fixture', 'electrical fixture',
       'range hood', 'hood', 'exhaust fan', 'ventilation hood',
+      'bathroom fan', 'vent fan', 'exhaust vent', 'ventilation fan',
+      'fan light', 'exhaust light', 'bathroom vent', 'bathroom exhaust',
+      'ceiling vent', 'wall fan', 'inline fan', 'ducted fan',
       'thermostat', 'electrical outlet', 'power outlet',
       'circuit breaker', 'electrical panel', 'junction box',
       'wiring', 'electrical wiring', 'conduit',
@@ -1207,9 +1210,14 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
     if (name.includes('electric') || name.includes('electrical') || 
         name.includes('baseboard heater') || name.includes('ceiling fan') ||
         name.includes('range hood') || name.includes('hood') || name.includes('exhaust fan') ||
+        name.includes('bathroom fan') || name.includes('vent fan') || name.includes('exhaust vent') ||
+        name.includes('ventilation fan') || name.includes('fan light') || name.includes('exhaust light') ||
+        name.includes('bathroom vent') || name.includes('bathroom exhaust') || name.includes('ceiling vent') ||
+        name.includes('wall fan') || name.includes('inline fan') || name.includes('ducted fan') ||
         name.includes('thermostat') || name.includes('outlet') ||
         description.includes('electric') || description.includes('wiring') ||
-        description.includes('exhaust') || description.includes('ventilation')) {
+        description.includes('exhaust') || description.includes('ventilation') || description.includes('bathroom fan') ||
+        description.includes('vent fan') || description.includes('fan light')) {
       return 'electrical';
     }
     
