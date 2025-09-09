@@ -180,30 +180,79 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
   };
 
   // Business cart functions
-  const addToCart = (item: any) => {
-    const cartItem = {
-      id: `${item.name}-${item.brand}-${Date.now()}`,
-      name: item.identification.name,
-      brand: item.identification.brand || 'Unknown',
-      category: item.identification.category,
-      unitPrice: currentInventory?.costPrice ? parseFloat(currentInventory.costPrice) : (parseFloat(unitPrice) || 0),
-      quantity: sellQuantity,
-      availableStock: currentInventory?.quantityOnHand || 0,
-      imageUrl: scannedImageUrl
-    };
-
-    setCartItems(prev => [...prev, cartItem]);
+  const addToCart = async (item: any) => {
+    if (!scanResult || !user) return;
     
-    toast({
-      title: "Added to Cart",
-      description: `${cartItem.name} x${cartItem.quantity}`,
-    });
+    try {
+      // Fetch fresh inventory data before adding to cart
+      const token = localStorage.getItem('authToken');
+      const headers: any = {
+        'Content-Type': 'application/json',
+      };
 
-    // Reset form
-    setSellQuantity(1);
-    setUnitPrice('');
-    setScanResult(null);
-    setCurrentInventory(null);
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      console.log('🔄 Fetching fresh inventory data for cart...');
+      const checkResponse = await fetch(`/api/vils/inventory/check-existing?businessId=${encodeURIComponent(user.id)}&productName=${encodeURIComponent(scanResult.identification.name)}&brand=${encodeURIComponent(scanResult.identification.brand || 'Unknown')}&category=${encodeURIComponent(scanResult.identification.category)}&refresh=${Date.now()}`, {
+        method: 'GET',
+        headers,
+        credentials: 'include',
+      });
+
+      let freshInventory = null;
+      if (checkResponse.ok) {
+        freshInventory = await checkResponse.json();
+        console.log('📦 Fresh inventory data for cart:', freshInventory);
+      }
+
+      // Use correct pricing hierarchy: sellPrice > costPrice > manual input
+      let finalPrice = parseFloat(unitPrice) || 0;
+      if (freshInventory) {
+        if (freshInventory.sellPrice && parseFloat(freshInventory.sellPrice) > 0) {
+          finalPrice = parseFloat(freshInventory.sellPrice);
+          console.log('💰 Using sell price:', finalPrice);
+        } else if (freshInventory.costPrice && parseFloat(freshInventory.costPrice) > 0) {
+          finalPrice = parseFloat(freshInventory.costPrice);
+          console.log('💰 Using cost price:', finalPrice);
+        }
+      }
+
+      const cartItem = {
+        id: `${item.identification.name}-${item.identification.brand}-${Date.now()}`,
+        name: item.identification.name,
+        brand: item.identification.brand || 'Unknown',
+        category: item.identification.category,
+        unitPrice: finalPrice,
+        quantity: sellQuantity,
+        availableStock: freshInventory?.quantityOnHand || 0,
+        imageUrl: scannedImageUrl
+      };
+
+      console.log('🛒 Adding to cart with fresh data:', cartItem);
+
+      setCartItems(prev => [...prev, cartItem]);
+      
+      toast({
+        title: "Added to Cart",
+        description: `${cartItem.name} x${cartItem.quantity} @ $${finalPrice.toFixed(2)}`,
+      });
+
+      // Reset form
+      setSellQuantity(1);
+      setUnitPrice('');
+      setScanResult(null);
+      setCurrentInventory(null);
+      
+    } catch (error) {
+      console.error('❌ Failed to add to cart:', error);
+      toast({
+        title: "Failed to Add to Cart",
+        description: "Could not fetch current inventory data",
+        variant: "destructive"
+      });
+    }
   };
 
   const removeFromCart = (itemId: string) => {
@@ -1698,7 +1747,7 @@ export function AIProductScanner({ isOpen, onClose, onProductSelect, isCheckoutM
                         </div>
                         <div className="flex gap-2">
                           <Button
-                            onClick={() => addToCart(scanResult)}
+                            onClick={async () => await addToCart(scanResult)}
                             disabled={!unitPrice || !currentInventory || currentInventory.quantityOnHand < sellQuantity}
                             className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white flex-1"
                             size="sm"
