@@ -154,12 +154,26 @@ Please provide specific recommendations with:
     const aiResponse = response.choices[0]?.message?.content;
     if (aiResponse) {
       try {
-        const recommendations = JSON.parse(aiResponse);
+        // Strip markdown code block wrapper if present
+        const cleanResponse = aiResponse.replace(/```json\n?|\n?```/g, '').trim();
+        console.log('🧠 AI Response (cleaned):', cleanResponse);
+        
+        const recommendations = JSON.parse(cleanResponse);
         console.log('🧠 GPT-4 generated', recommendations.length, 'smart inventory recommendations');
         return Array.isArray(recommendations) ? recommendations : [];
       } catch (parseError) {
         console.error('Failed to parse AI recommendations:', parseError);
-        return [];
+        console.error('Raw AI response:', aiResponse);
+        // Try one more time with more aggressive cleaning
+        try {
+          const aggressiveClean = aiResponse.replace(/```[a-z]*\n?|\n?```/g, '').replace(/^[^[{]*/, '').replace(/[^}\]]*$/, '').trim();
+          const fallbackRecommendations = JSON.parse(aggressiveClean);
+          console.log('🧠 GPT-4 parsed with aggressive cleaning:', fallbackRecommendations.length, 'recommendations');
+          return Array.isArray(fallbackRecommendations) ? fallbackRecommendations : [];
+        } catch (secondParseError) {
+          console.error('All parsing attempts failed:', secondParseError);
+          return [];
+        }
       }
     }
   } catch (error) {
