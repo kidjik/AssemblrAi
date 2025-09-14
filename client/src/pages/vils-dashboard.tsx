@@ -34,6 +34,22 @@ const systemSchema = z.object({
 
 type SystemFormData = z.infer<typeof systemSchema>;
 
+const editInventoryFormSchema = z.object({
+  productName: z.string().min(1, "Product name is required"),
+  brand: z.string().optional(),
+  category: z.string().optional(),
+  costPrice: z.string().min(1, "Cost price is required"),
+  sellPrice: z.string().optional(),
+  reorderPoint: z.number().min(0, "Reorder point must be non-negative"),
+});
+
+const restockFormSchema = z.object({
+  quantityToAdd: z.number().min(1, "Quantity must be at least 1"),
+});
+
+type EditInventoryFormData = z.infer<typeof editInventoryFormSchema>;
+type RestockFormData = z.infer<typeof restockFormSchema>;
+
 interface AiPcSystem {
   id: number;
   systemName: string;
@@ -108,6 +124,10 @@ export default function VilsDashboard() {
   const [editingSystem, setEditingSystem] = useState<AiPcSystem | null>(null);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<LocalInventory | null>(null);
+  const [isEditInventoryDialogOpen, setIsEditInventoryDialogOpen] = useState(false);
+  const [isRestockDialogOpen, setIsRestockDialogOpen] = useState(false);
+  const [editingInventoryItem, setEditingInventoryItem] = useState<LocalInventory | null>(null);
+  const [restockingItem, setRestockingItem] = useState<LocalInventory | null>(null);
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -131,6 +151,25 @@ export default function VilsDashboard() {
       systemType: "mobile_device",
       status: "active",
       ipAddress: "",
+    },
+  });
+
+  const editInventoryForm = useForm<EditInventoryFormData>({
+    resolver: zodResolver(editInventoryFormSchema),
+    defaultValues: {
+      productName: "",
+      brand: "",
+      category: "",
+      costPrice: "",
+      sellPrice: "",
+      reorderPoint: 0,
+    },
+  });
+
+  const restockForm = useForm<RestockFormData>({
+    resolver: zodResolver(restockFormSchema),
+    defaultValues: {
+      quantityToAdd: 1,
     },
   });
 
@@ -267,6 +306,54 @@ export default function VilsDashboard() {
       toast({
         title: "Error",
         description: error.message || "Failed to delete inventory item",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Edit inventory item mutation
+  const editInventoryMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: EditInventoryFormData }) => {
+      return await apiRequest(`/api/vils/inventory/${id}`, 'PUT', data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vils/inventory"] });
+      setIsEditInventoryDialogOpen(false);
+      setEditingInventoryItem(null);
+      editInventoryForm.reset();
+      toast({
+        title: "Success",
+        description: "Inventory item updated successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update inventory item",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Restock inventory item mutation
+  const restockInventoryMutation = useMutation({
+    mutationFn: async ({ id, quantityToAdd }: { id: number; quantityToAdd: number }) => {
+      return await apiRequest(`/api/vils/inventory/${id}/quantity`, 'POST', { quantityChange: quantityToAdd });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vils/inventory"] });
+      setIsRestockDialogOpen(false);
+      setRestockingItem(null);
+      restockForm.reset();
+      toast({
+        title: "Success",
+        description: "Inventory restocked successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to restock inventory",
         variant: "destructive",
       });
     },
@@ -897,6 +984,18 @@ export default function VilsDashboard() {
                                 variant="outline" 
                                 size="sm" 
                                 className="flex-1 text-xs"
+                                onClick={() => {
+                                  setEditingInventoryItem(item);
+                                  editInventoryForm.reset({
+                                    productName: item.productName,
+                                    brand: item.brand || "",
+                                    category: item.category || "",
+                                    costPrice: item.costPrice?.toString() || "",
+                                    sellPrice: item.sellPrice?.toString() || "",
+                                    reorderPoint: item.reorderPoint || 0,
+                                  });
+                                  setIsEditInventoryDialogOpen(true);
+                                }}
                                 data-testid={`button-edit-${item.id}`}
                               >
                                 <Edit className="h-3 w-3 mr-1" />
@@ -906,6 +1005,11 @@ export default function VilsDashboard() {
                                 variant="outline" 
                                 size="sm" 
                                 className="flex-1 text-xs"
+                                onClick={() => {
+                                  setRestockingItem(item);
+                                  restockForm.reset({ quantityToAdd: 1 });
+                                  setIsRestockDialogOpen(true);
+                                }}
                                 data-testid={`button-restock-${item.id}`}
                               >
                                 <Plus className="h-3 w-3 mr-1" />
@@ -1481,6 +1585,184 @@ export default function VilsDashboard() {
               {deleteInventoryMutation.isPending ? "Deleting..." : "Delete"}
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Inventory Dialog */}
+      <Dialog open={isEditInventoryDialogOpen} onOpenChange={setIsEditInventoryDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Inventory Item</DialogTitle>
+            <DialogDescription>
+              Update the details for "{editingInventoryItem?.productName}".
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...editInventoryForm}>
+            <form onSubmit={editInventoryForm.handleSubmit((data) => {
+              if (editingInventoryItem) {
+                editInventoryMutation.mutate({ id: editingInventoryItem.id, data });
+              }
+            })} className="space-y-4">
+              <FormField
+                control={editInventoryForm.control}
+                name="productName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Product Name</FormLabel>
+                    <FormControl>
+                      <Input {...field} data-testid="input-edit-product-name" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editInventoryForm.control}
+                name="brand"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Brand</FormLabel>
+                    <FormControl>
+                      <Input {...field} data-testid="input-edit-brand" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={editInventoryForm.control}
+                name="category"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Category</FormLabel>
+                    <FormControl>
+                      <Input {...field} data-testid="input-edit-category" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={editInventoryForm.control}
+                  name="costPrice"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Cost Price</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="0.00" data-testid="input-edit-cost-price" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={editInventoryForm.control}
+                  name="sellPrice"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Sell Price</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="0.00" data-testid="input-edit-sell-price" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={editInventoryForm.control}
+                name="reorderPoint"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Reorder Point</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        {...field}
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        data-testid="input-edit-reorder-point"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex justify-end gap-2 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsEditInventoryDialogOpen(false)}
+                  data-testid="button-cancel-edit"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={editInventoryMutation.isPending}
+                  data-testid="button-save-edit"
+                >
+                  {editInventoryMutation.isPending ? "Saving..." : "Save Changes"}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Restock Dialog */}
+      <Dialog open={isRestockDialogOpen} onOpenChange={setIsRestockDialogOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Restock Inventory</DialogTitle>
+            <DialogDescription>
+              Add quantity to "{restockingItem?.productName}". Current stock: {restockingItem?.quantity}
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...restockForm}>
+            <form onSubmit={restockForm.handleSubmit((data) => {
+              if (restockingItem) {
+                restockInventoryMutation.mutate({ id: restockingItem.id, quantityToAdd: data.quantityToAdd });
+              }
+            })} className="space-y-4">
+              <FormField
+                control={restockForm.control}
+                name="quantityToAdd"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Quantity to Add</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min="1"
+                        {...field}
+                        onChange={(e) => field.onChange(parseInt(e.target.value) || 1)}
+                        data-testid="input-restock-quantity"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex justify-end gap-2 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsRestockDialogOpen(false)}
+                  data-testid="button-cancel-restock"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={restockInventoryMutation.isPending}
+                  data-testid="button-confirm-restock"
+                >
+                  {restockInventoryMutation.isPending ? "Restocking..." : "Add Stock"}
+                </Button>
+              </div>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>
