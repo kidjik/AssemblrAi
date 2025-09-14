@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Monitor, Package, Truck, AlertTriangle, Activity, Plus, Settings, Users, Edit, MoreHorizontal, Brain, BarChart3, TrendingUp, TrendingDown, Target, Zap } from "lucide-react";
+import { Monitor, Package, Truck, AlertTriangle, Activity, Plus, Settings, Users, Edit, MoreHorizontal, Brain, BarChart3, TrendingUp, TrendingDown, Target, Zap, Trash2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -106,6 +106,8 @@ export default function VilsDashboard() {
   const [isCreateSystemDialogOpen, setIsCreateSystemDialogOpen] = useState(false);
   const [isEditSystemDialogOpen, setIsEditSystemDialogOpen] = useState(false);
   const [editingSystem, setEditingSystem] = useState<AiPcSystem | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<LocalInventory | null>(null);
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -242,6 +244,29 @@ export default function VilsDashboard() {
       toast({
         title: "Error", 
         description: error.message || "Failed to process scan request",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete inventory item mutation
+  const deleteInventoryMutation = useMutation({
+    mutationFn: async (inventoryId: number) => {
+      return await apiRequest(`/api/vils/inventory/${inventoryId}`, 'DELETE');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vils/inventory"] });
+      setDeleteConfirmOpen(false);
+      setItemToDelete(null);
+      toast({
+        title: "Success",
+        description: "Product deleted from inventory",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete inventory item",
         variant: "destructive",
       });
     },
@@ -886,6 +911,19 @@ export default function VilsDashboard() {
                                 <Plus className="h-3 w-3 mr-1" />
                                 Restock
                               </Button>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="flex-1 text-xs text-red-600 hover:text-red-700 hover:bg-red-50"
+                                onClick={() => {
+                                  setItemToDelete(item);
+                                  setDeleteConfirmOpen(true);
+                                }}
+                                data-testid={`button-delete-${item.id}`}
+                              >
+                                <Trash2 className="h-3 w-3 mr-1" />
+                                Delete
+                              </Button>
                             </div>
                           </CardContent>
                         </div>
@@ -1410,6 +1448,39 @@ export default function VilsDashboard() {
               </div>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Inventory Item</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete "{itemToDelete?.productName}" from your inventory? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2 pt-4">
+            <Button
+              variant="outline"
+              onClick={() => setDeleteConfirmOpen(false)}
+              data-testid="button-cancel-delete"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (itemToDelete) {
+                  deleteInventoryMutation.mutate(itemToDelete.id);
+                }
+              }}
+              disabled={deleteInventoryMutation.isPending}
+              data-testid="button-confirm-delete"
+            >
+              {deleteInventoryMutation.isPending ? "Deleting..." : "Delete"}
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

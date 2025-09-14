@@ -266,6 +266,7 @@ export interface IStorage {
   createLocalInventory(inventory: InsertLocalInventory): Promise<LocalInventory>;
   updateLocalInventory(id: number, updates: Partial<LocalInventory>): Promise<LocalInventory | undefined>;
   updateInventoryQuantity(id: number, quantityChange: number): Promise<LocalInventory | undefined>;
+  deleteLocalInventory(id: number): Promise<void>;
   getLowStockItems(aiPcSystemId: number): Promise<LocalInventory[]>;
   
   // Sales History management
@@ -2429,6 +2430,10 @@ export class DatabaseStorage implements IStorage {
       .where(eq(localInventory.id, id))
       .returning();
     return updatedInventory;
+  }
+
+  async deleteLocalInventory(id: number): Promise<void> {
+    await db.delete(localInventory).where(eq(localInventory.id, id));
   }
 
   // Alias for backward compatibility
