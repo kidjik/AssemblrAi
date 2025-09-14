@@ -314,7 +314,14 @@ export default function VilsDashboard() {
   // Edit inventory item mutation
   const editInventoryMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: EditInventoryFormData }) => {
-      return await apiRequest(`/api/vils/inventory/${id}`, 'PUT', data);
+      // Convert empty strings to null for numeric fields
+      const cleanedData = {
+        ...data,
+        sellPrice: data.sellPrice === "" ? null : data.sellPrice,
+        brand: data.brand === "" ? null : data.brand,
+        category: data.category === "" ? null : data.category,
+      };
+      return await apiRequest(`/api/vils/inventory/${id}`, 'PUT', cleanedData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/vils/inventory"] });
