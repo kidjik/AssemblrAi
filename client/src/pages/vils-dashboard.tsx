@@ -766,26 +766,42 @@ export default function VilsDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {analytics.recommendations.slice(0, 8).map((rec, index) => (
-                      <div key={index} className="flex items-start space-x-3 p-3 rounded-lg bg-gray-50">
-                        <div className={`w-2 h-2 rounded-full mt-2 ${
+                    {analytics.recommendations.slice(0, 8).map((rec: any, index: number) => (
+                      <div key={index} className="flex items-start space-x-3 p-4 rounded-lg border" data-testid={`recommendation-${index}`}>
+                        <div className={`w-3 h-3 rounded-full mt-1 ${
                           rec.priority === 'high' ? 'bg-red-500' :
                           rec.priority === 'medium' ? 'bg-yellow-500' :
                           'bg-green-500'
                         }`} />
                         <div className="flex-1">
-                          <div className="flex items-center justify-between">
-                            <h4 className="font-medium text-sm">{rec.productName || rec.sku}</h4>
-                            <Badge variant={rec.priority === 'high' ? 'destructive' : 'secondary'} className="text-xs">
+                          <div className="flex items-center justify-between mb-2">
+                            <h4 className="font-semibold text-sm">{rec.productName || rec.sku}</h4>
+                            <Badge variant={rec.priority === 'high' ? 'destructive' : rec.priority === 'medium' ? 'default' : 'secondary'} className="text-xs">
                               {rec.priority}
                             </Badge>
                           </div>
-                          <p className="text-xs text-muted-foreground mt-1">{rec.reasoning}</p>
-                          <div className="flex items-center space-x-4 mt-2 text-xs">
-                            <span className="text-muted-foreground">Current: {rec.currentValue}</span>
-                            <span className="text-green-600 font-medium">→ Recommended: {rec.recommendedValue}</span>
+                          
+                          {/* Clear Action Recommendation */}
+                          <div className="mb-2">
+                            <p className="font-medium text-sm text-blue-700">
+                              💡 {rec.recommendation}
+                            </p>
+                          </div>
+                          
+                          {/* Clear Business Reasoning */}
+                          <p className="text-xs text-gray-600 mb-3">{rec.businessReasoning}</p>
+                          
+                          {/* Cost/Savings Information */}
+                          <div className="flex flex-wrap gap-2 text-xs">
+                            {rec.estimatedCost && (
+                              <span className="bg-orange-100 text-orange-800 px-2 py-1 rounded">
+                                💰 {rec.estimatedCost}
+                              </span>
+                            )}
                             {rec.estimatedSavings && (
-                              <span className="text-blue-600">Saves: {rec.estimatedSavings}</span>
+                              <span className="bg-green-100 text-green-800 px-2 py-1 rounded">
+                                💵 Saves: {rec.estimatedSavings}
+                              </span>
                             )}
                           </div>
                         </div>
