@@ -3974,6 +3974,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete("/api/vils/inventory/:id", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      
+      // Get the inventory item for logging before deletion
+      const inventoryItem = await storage.getLocalInventory(id);
+      if (!inventoryItem) {
+        return res.status(404).json({ error: "Inventory item not found" });
+      }
+      
+      await storage.deleteLocalInventory(id);
+      console.log(`🗑️ Inventory item deleted: ${inventoryItem.productName} (${inventoryItem.sku})`);
+      
+      res.json({ message: "Inventory item deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting inventory item:", error);
+      res.status(500).json({ error: "Failed to delete inventory item" });
+    }
+  });
+
   app.get("/api/vils/inventory/low-stock/:aiPcSystemId", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
     try {
       const aiPcSystemId = parseInt(req.params.aiPcSystemId);
