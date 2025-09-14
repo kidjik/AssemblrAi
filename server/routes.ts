@@ -4256,8 +4256,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('🧠 Generating VILS analytics for AI PC system:', aiPcSystemId);
       
-      // Get data for analytics
-      const inventory = await storage.getInventoryByAiPcSystem(parseInt(aiPcSystemId as string));
+      // Get data for analytics - show all business inventory, not just system-specific
+      const inventory = await storage.getInventoryByBusinessId(user.id);
       const scanHistory = await storage.getVilsScanRequestsByAiPc(parseInt(aiPcSystemId as string));
       const supplyOrders = await storage.getSupplyOrdersByAiPc(parseInt(aiPcSystemId as string));
       
