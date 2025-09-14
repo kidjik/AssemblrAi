@@ -1590,7 +1590,7 @@ export default function VilsDashboard() {
 
       {/* Edit Inventory Dialog */}
       <Dialog open={isEditInventoryDialogOpen} onOpenChange={setIsEditInventoryDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Inventory Item</DialogTitle>
             <DialogDescription>
@@ -1712,11 +1712,11 @@ export default function VilsDashboard() {
 
       {/* Restock Dialog */}
       <Dialog open={isRestockDialogOpen} onOpenChange={setIsRestockDialogOpen}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-sm max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Restock Inventory</DialogTitle>
             <DialogDescription>
-              Add quantity to "{restockingItem?.productName}". Current stock: {restockingItem?.quantity}
+              Add quantity to "{restockingItem?.productName}". Current stock: {restockingItem?.currentQuantity}
             </DialogDescription>
           </DialogHeader>
           <Form {...restockForm}>
