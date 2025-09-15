@@ -471,24 +471,35 @@ export class DatabaseStorage implements IStorage {
     const lastReset = user.lastAnalyticsReset || new Date();
     const weeksSinceReset = Math.floor((now.getTime() - lastReset.getTime()) / (7 * 24 * 60 * 60 * 1000));
 
+    // Set analytics limits based on subscription tier
+    let callsLimit: number;
+    const businessLiteTiers = ['business_lite'];
+    const businessTier1Tiers = ['business_tier1', 'tier1-small-business'];
+    const hasAdminAccess = user.role === 'admin' || user.role === 'super_admin';
+    
+    if (hasAdminAccess) {
+      callsLimit = 999; // Unlimited for admin roles
+    } else if (businessLiteTiers.includes(user.subscriptionTier || '')) {
+      callsLimit = 1; // 1 call per week for Business Lite
+    } else if (businessTier1Tiers.includes(user.subscriptionTier || '')) {
+      callsLimit = 7; // 7 calls per week (1 per day) for Business Tier 1
+    } else {
+      callsLimit = user.analyticsCallsLimit || 1; // Default to 1 for other tiers
+    }
+
     // Reset weekly counters if a week has passed
     if (weeksSinceReset >= 1) {
       await this.resetAnalyticsUsage(userId);
       return { 
         canUseAnalytics: true, 
-        remainingCalls: (user.analyticsCallsLimit || 1) - 1,
+        remainingCalls: callsLimit - 1,
         resetDate: new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000))
       };
     }
 
     const callsUsed = user.analyticsCallsUsed || 0;
-    const callsLimit = user.analyticsCallsLimit || 1;
     
-    // Business lite users get 1 call per week, unlimited for higher tiers
-    const businessLiteTiers = ['business_lite', 'tier1-small-business', 'tier1'];
-    const isBusinessLite = businessLiteTiers.includes(user.subscriptionTier || '');
-    const hasAdminAccess = user.role === 'admin' || user.role === 'super_admin';
-    const hasUnlimitedAnalytics = !isBusinessLite || hasAdminAccess;
+    const hasUnlimitedAnalytics = hasAdminAccess;
     
     if (hasUnlimitedAnalytics) {
       return { 
