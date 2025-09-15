@@ -485,8 +485,10 @@ export class DatabaseStorage implements IStorage {
     const callsLimit = user.analyticsCallsLimit || 4;
     
     // Business lite users get 4 calls per week, unlimited for higher tiers
-    const isBusinessLite = user.subscriptionTier === 'business_lite' || user.subscriptionTier === 'tier1-small-business';
-    const hasUnlimitedAnalytics = !isBusinessLite && (user.role === 'business' || user.role === 'admin' || user.role === 'super_admin');
+    const businessLiteTiers = ['business_lite', 'tier1-small-business', 'tier1'];
+    const isBusinessLite = businessLiteTiers.includes(user.subscriptionTier || '');
+    const hasAdminAccess = user.role === 'admin' || user.role === 'super_admin';
+    const hasUnlimitedAnalytics = !isBusinessLite || hasAdminAccess;
     
     if (hasUnlimitedAnalytics) {
       return { 
