@@ -4253,8 +4253,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!aiPcSystem || (user.role !== USER_ROLES.ADMIN && user.role !== USER_ROLES.SUPER_ADMIN && aiPcSystem.businessId !== user.id)) {
         return res.status(403).json({ error: "Access denied to this AI PC system" });
       }
+
+      // Check analytics usage limits for Business Lite users
+      const analyticsLimitCheck = await storage.checkAnalyticsLimit(user.id);
+      if (!analyticsLimitCheck.canUseAnalytics) {
+        const resetDate = analyticsLimitCheck.resetDate.toISOString().split('T')[0];
+        return res.status(429).json({ 
+          error: "Analytics limit exceeded", 
+          message: `You've reached your weekly analytics limit. Limit resets on ${resetDate}. Upgrade to Business Tier 1 for unlimited analytics.`,
+          remainingCalls: analyticsLimitCheck.remainingCalls,
+          resetDate: analyticsLimitCheck.resetDate
+        });
+      }
       
       console.log('🧠 Generating VILS analytics for AI PC system:', aiPcSystemId);
+      console.log('📊 Analytics usage:', {
+        remaining: analyticsLimitCheck.remainingCalls,
+        resetDate: analyticsLimitCheck.resetDate
+      });
       
       // Get data for analytics - show all business inventory, not just system-specific
       const inventory = await storage.getInventoryByBusiness(user.id);
@@ -4264,6 +4280,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate intelligent analytics using GPT-4
       const analysis = await analyzeVilsInventory(inventory, scanHistory, supplyOrders);
       
+      // Increment analytics usage after successful analysis
+      await storage.incrementAnalyticsUsage(user.id);
+      
       console.log('✅ VILS analytics complete:', {
         items: inventory.length,
         scans: scanHistory.length,
@@ -4271,7 +4290,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         recommendations: analysis.recommendations.length
       });
       
-      res.json(analysis);
+      // Add usage info to response
+      const updatedLimitCheck = await storage.checkAnalyticsLimit(user.id);
+      res.json({
+        ...analysis,
+        analyticsUsage: {
+          remainingCalls: updatedLimitCheck.remainingCalls,
+          resetDate: updatedLimitCheck.resetDate
+        }
+      });
     } catch (error) {
       console.error('❌ VILS analytics generation failed:', error);
       res.status(500).json({ 
