@@ -625,7 +625,7 @@ export default function VilsDashboard() {
 
       {/* System Details */}
       {selectedSystem && (
-        <Tabs defaultValue="analytics" className="space-y-4">
+        <Tabs defaultValue="inventory" className="space-y-4">
           <TabsList className="grid w-full grid-cols-6 h-auto">
             <TabsTrigger value="analytics" className="flex flex-col items-center p-2 text-xs">
               <Brain className="w-4 h-4 mb-1" />
@@ -919,7 +919,7 @@ export default function VilsDashboard() {
               </Card>
             )}
 
-            {!analytics && !analyticsLoading && selectedSystemId && (
+            {!analytics && !analyticsLoading && selectedSystemId && !analyticsError && (
               <Card>
                 <CardContent className="flex items-center justify-center py-8">
                   <div className="text-center">
