@@ -97,7 +97,7 @@ const businessPlans: SubscriptionPlan[] = [
       'Full VILS inventory management',
       'NFC payment processing',
       'Sales tracking & analytics',
-      'AI analytics (once per week)',
+      'AI analytics (1 per week)',
       'Business dashboard',
       'Email support',
       'QR code generation'
@@ -118,7 +118,7 @@ const businessPlans: SubscriptionPlan[] = [
       'VILS Inventory Management Dashboard',
       'Mobile & AI PC System Integration',
       'Sales Analytics & Reporting',
-      'Unlimited AI analytics',
+      'AI analytics (7 per week)',
       'Employee Management (Up to 10)',
       'Priority Customer Support'
     ],
