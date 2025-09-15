@@ -476,15 +476,15 @@ export class DatabaseStorage implements IStorage {
       await this.resetAnalyticsUsage(userId);
       return { 
         canUseAnalytics: true, 
-        remainingCalls: (user.analyticsCallsLimit || 4) - 1,
+        remainingCalls: (user.analyticsCallsLimit || 1) - 1,
         resetDate: new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000))
       };
     }
 
     const callsUsed = user.analyticsCallsUsed || 0;
-    const callsLimit = user.analyticsCallsLimit || 4;
+    const callsLimit = user.analyticsCallsLimit || 1;
     
-    // Business lite users get 4 calls per week, unlimited for higher tiers
+    // Business lite users get 1 call per week, unlimited for higher tiers
     const businessLiteTiers = ['business_lite', 'tier1-small-business', 'tier1'];
     const isBusinessLite = businessLiteTiers.includes(user.subscriptionTier || '');
     const hasAdminAccess = user.role === 'admin' || user.role === 'super_admin';
