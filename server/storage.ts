@@ -460,6 +460,70 @@ export class DatabaseStorage implements IStorage {
     return user || undefined;
   }
 
+  // Analytics tracking methods for ChatGPT-4 inventory analysis
+  async checkAnalyticsLimit(userId: string): Promise<{ canUseAnalytics: boolean; remainingCalls: number; resetDate: Date }> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    const now = new Date();
+    const lastReset = user.lastAnalyticsReset || new Date();
+    const weeksSinceReset = Math.floor((now.getTime() - lastReset.getTime()) / (7 * 24 * 60 * 60 * 1000));
+
+    // Reset weekly counters if a week has passed
+    if (weeksSinceReset >= 1) {
+      await this.resetAnalyticsUsage(userId);
+      return { 
+        canUseAnalytics: true, 
+        remainingCalls: (user.analyticsCallsLimit || 4) - 1,
+        resetDate: new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000))
+      };
+    }
+
+    const callsUsed = user.analyticsCallsUsed || 0;
+    const callsLimit = user.analyticsCallsLimit || 4;
+    
+    // Business lite users get 4 calls per week, unlimited for higher tiers
+    const isBusinessLite = user.subscriptionTier === 'business_lite' || user.subscriptionTier === 'tier1-small-business';
+    const hasUnlimitedAnalytics = !isBusinessLite && (user.role === 'business' || user.role === 'admin' || user.role === 'super_admin');
+    
+    if (hasUnlimitedAnalytics) {
+      return { 
+        canUseAnalytics: true, 
+        remainingCalls: 999,
+        resetDate: new Date(lastReset.getTime() + (7 * 24 * 60 * 60 * 1000))
+      };
+    }
+
+    const canUse = callsUsed < callsLimit;
+    return { 
+      canUseAnalytics: canUse, 
+      remainingCalls: Math.max(0, callsLimit - callsUsed),
+      resetDate: new Date(lastReset.getTime() + (7 * 24 * 60 * 60 * 1000))
+    };
+  }
+
+  async incrementAnalyticsUsage(userId: string): Promise<User | undefined> {
+    const user = await this.getUser(userId);
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    const newUsage = (user.analyticsCallsUsed || 0) + 1;
+    
+    return await this.updateUser(userId, {
+      analyticsCallsUsed: newUsage
+    });
+  }
+
+  async resetAnalyticsUsage(userId: string): Promise<User | undefined> {
+    return await this.updateUser(userId, {
+      analyticsCallsUsed: 0,
+      lastAnalyticsReset: new Date()
+    });
+  }
+
   async deleteUser(id: string): Promise<void> {
     try {
       await db.delete(users).where(eq(users.id, id));

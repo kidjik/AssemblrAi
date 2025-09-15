@@ -251,9 +251,20 @@ export default function VilsDashboard() {
   });
 
   // Fetch VILS Analytics - The "Brain" of smart inventory
-  const { data: analytics, isLoading: analyticsLoading } = useQuery({
+  const { data: analytics, isLoading: analyticsLoading, error: analyticsError } = useQuery({
     queryKey: ["/api/vils/analytics", selectedSystemId],
-    queryFn: async () => selectedSystemId ? await apiRequest(`/api/vils/analytics?aiPcSystemId=${selectedSystemId}`, 'GET') : null,
+    queryFn: async () => {
+      if (!selectedSystemId) return null;
+      try {
+        return await apiRequest(`/api/vils/analytics?aiPcSystemId=${selectedSystemId}`, 'GET');
+      } catch (error: any) {
+        // Handle analytics limit exceeded error
+        if (error.message && error.message.includes('analytics limit')) {
+          throw new Error(error.message);
+        }
+        throw new Error('Failed to load analytics');
+      }
+    },
     enabled: !!selectedSystemId,
     refetchOnWindowFocus: false, // Don't refetch on focus to save GPT-4 costs
     staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
@@ -651,6 +662,56 @@ export default function VilsDashboard() {
 
           {/* VILS Smart Analytics - GPT-4 Powered Intelligence */}
           <TabsContent value="analytics" className="space-y-4">
+            {/* Analytics Usage Display */}
+            {analytics?.analyticsUsage && (
+              <Card className="border-blue-200 bg-blue-50">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <Brain className="w-4 h-4 text-blue-600" />
+                      <span className="text-sm font-medium">AI Analytics Usage</span>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-sm font-semibold text-blue-700">
+                        {analytics.analyticsUsage.remainingCalls === 999 ? 'Unlimited' : `${analytics.analyticsUsage.remainingCalls} calls remaining`}
+                      </div>
+                      {analytics.analyticsUsage.remainingCalls !== 999 && (
+                        <div className="text-xs text-blue-600">
+                          Resets: {new Date(analytics.analyticsUsage.resetDate).toLocaleDateString()}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Analytics Error Handling */}
+            {analyticsError && (
+              <Card className="border-red-200 bg-red-50">
+                <CardContent className="p-4">
+                  <div className="flex items-start space-x-3">
+                    <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5" />
+                    <div className="flex-1">
+                      <h4 className="font-medium text-red-900">Analytics Limit Reached</h4>
+                      <p className="text-sm text-red-700 mt-1">
+                        {analyticsError.message || 'Failed to load analytics'}
+                      </p>
+                      {analyticsError.message?.includes('weekly analytics limit') && (
+                        <div className="mt-3">
+                          <Button size="sm" variant="outline" className="text-blue-600 border-blue-300 hover:bg-blue-50">
+                            <Link href="/subscription-plans" className="flex items-center space-x-1">
+                              <span>Upgrade to Business Tier 1</span>
+                            </Link>
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               {/* Overall Stats */}
               {analytics?.overallTrends && (

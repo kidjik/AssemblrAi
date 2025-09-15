@@ -56,6 +56,10 @@ export const users = pgTable("users", {
   aiScansLimit: integer("ai_scans_limit").default(5), // Monthly AI scan limit (5 free for new users)
   scanAddOnsRemaining: integer("scan_add_ons_remaining").default(0), // Purchased scan add-ons
   lastScanReset: timestamp("last_scan_reset").defaultNow(), // When monthly scans were last reset
+  // Analytics tracking fields for ChatGPT-4 inventory analysis
+  analyticsCallsUsed: integer("analytics_calls_used").default(0), // Weekly analytics calls used
+  analyticsCallsLimit: integer("analytics_calls_limit").default(4), // Weekly analytics limit (4 for business_lite, unlimited for higher tiers)
+  lastAnalyticsReset: timestamp("last_analytics_reset").defaultNow(), // When weekly analytics calls were last reset
   // Business account fields (optional for personal accounts)
   accountType: text("account_type").default("personal"), // personal, business
   companyName: text("company_name"), // Business name
