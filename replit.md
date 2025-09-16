@@ -26,7 +26,15 @@ Brand name: "AssemblrAI" with slogan "Scan. Shop. Build." used throughout the ap
 - **Business Rationale**: Manufacturers need unlimited scanning for product analysis and video creation
 - **Implementation**: Role-based bypass in AI identification function with proper logging
 
-## Recent Updates - User Role Terminology Update
+## Recent Updates - Video Upload Access Control
+**Date: September 16, 2025**
+- ✅ **Subscription-Required Video Uploads**: Free account users can no longer upload videos - subscription required
+- ✅ **Clear Upgrade Messaging**: Free users get helpful error message directing them to subscription page
+- ✅ **Business Access Maintained**: Business, admin, and super admin users retain unlimited video upload privileges
+- ✅ **Freemium Funnel Optimization**: Free users can consume content (browse, watch videos) but need subscription to contribute content
+- ✅ **Revenue Model Enhancement**: Creates clear value proposition for paid subscriptions beyond AI scanning limits
+
+**Previous Updates - User Role Terminology Update**
 **Date: August 29, 2025**
 - ✅ **User Role Update**: Changed "manufacturer" role to "business" throughout entire application for better terminology
 - ✅ **Database Migration**: Updated all user role references from "manufacturer" to "business" in database and authentication system
