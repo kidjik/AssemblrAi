@@ -794,7 +794,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Video upload endpoint - now uses object storage
+  // Video upload endpoint - now uses object storage (subscription required)
   app.post("/api/upload-video", isAuthenticated, (req, res) => {
     console.log('Upload endpoint hit, setting up multer middleware...');
     
@@ -803,6 +803,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (err) {
           console.error('Multer error:', err.message);
           return res.status(400).json({ error: err.message });
+        }
+        
+        // Check if user has subscription or business access for video uploads
+        const userId = req.user?.id;
+        if (!userId) {
+          return res.status(401).json({ error: 'Unauthorized' });
+        }
+
+        const user = await storage.getUser(userId);
+        if (!user) {
+          return res.status(404).json({ error: 'User not found' });
+        }
+
+        // Allow business users and users with active subscriptions
+        const hasBusinessAccess = user.role === "business" || user.role === "admin" || user.role === "super_admin";
+        const hasActiveSubscription = user.subscriptionTier && user.subscriptionTier !== 'free';
+        
+        if (!hasBusinessAccess && !hasActiveSubscription) {
+          return res.status(403).json({ 
+            error: 'Subscription required',
+            message: 'Video upload requires an active subscription. Please upgrade your account to upload videos.',
+            upgradeUrl: '/subscription'
+          });
         }
         
         if (!req.file) {
