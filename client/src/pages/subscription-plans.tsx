@@ -75,8 +75,7 @@ const plans: SubscriptionPlan[] = [
       'Unlimited scanning',
       'Exclusive video content',
       'Priority support',
-      'Early feature access',
-      'API access (coming soon)'
+      'Early feature access'
     ],
     premium: true
   }
