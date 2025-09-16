@@ -64,15 +64,15 @@ export default function Landing() {
           
           {/* App Introduction */}
           <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 mb-4 text-left">
-            <h2 className="text-sm font-bold text-gray-800 mb-3 text-center">{t('landing.aboutTitle')}</h2>
-            <div className="text-xs text-gray-700 leading-relaxed mb-3">
+            <h2 className="text-base md:text-lg font-bold text-gray-800 mb-3 text-center">{t('landing.aboutTitle')}</h2>
+            <div className="text-sm text-gray-700 leading-relaxed mb-3">
               <p className="mb-2">{t('landing.aboutDescription1')}</p>
               
               <p>{t('landing.aboutDescription2')}</p>
             </div>
             
-            <h3 className="text-xs font-bold text-gray-800 mb-2">{t('landing.perfectFor')}</h3>
-            <div className="space-y-2 text-xs text-gray-700">
+            <h3 className="text-sm font-bold text-gray-800 mb-2">{t('landing.perfectFor')}</h3>
+            <div className="space-y-2 text-sm text-gray-700">
               <div className="flex items-start space-x-2">
                 <span className="text-purple-600 font-bold">🏠</span>
                 <p><strong>{t('landing.homeBuilders.title')}</strong> {t('landing.homeBuilders.description')}</p>
@@ -95,7 +95,7 @@ export default function Landing() {
 
         {/* How It Works */}
         <div className="space-y-3 mb-6">
-          <h3 className="text-center font-bold text-gray-800 text-sm mb-3">{t('landing.howItWorks')}</h3>
+          <h3 className="text-center font-bold text-gray-800 text-base md:text-lg mb-3">{t('landing.howItWorks')}</h3>
           
           <Card className="border-0 shadow-md bg-gradient-to-r from-purple-500 to-purple-600 text-white">
             <CardContent className="p-3 flex items-center space-x-3">
@@ -103,8 +103,8 @@ export default function Landing() {
                 <Camera className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-xs">{t('landing.scan.title')}</h4>
-                <p className="text-xs opacity-90">{t('landing.scan.description')}</p>
+                <h4 className="font-semibold text-sm">{t('landing.scan.title')}</h4>
+                <p className="text-sm opacity-90">{t('landing.scan.description')}</p>
               </div>
             </CardContent>
           </Card>
@@ -115,8 +115,8 @@ export default function Landing() {
                 <Smartphone className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-xs">{t('landing.shop.title')}</h4>
-                <p className="text-xs opacity-90">{t('landing.shop.description')}</p>
+                <h4 className="font-semibold text-sm">{t('landing.shop.title')}</h4>
+                <p className="text-sm opacity-90">{t('landing.shop.description')}</p>
               </div>
             </CardContent>
           </Card>
@@ -127,8 +127,8 @@ export default function Landing() {
                 <Play className="w-4 h-4" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-xs">{t('landing.build.title')}</h4>
-                <p className="text-xs opacity-90">{t('landing.build.description')}</p>
+                <h4 className="font-semibold text-sm">{t('landing.build.title')}</h4>
+                <p className="text-sm opacity-90">{t('landing.build.description')}</p>
               </div>
             </CardContent>
           </Card>
@@ -141,10 +141,10 @@ export default function Landing() {
               <div className="w-10 h-10 bg-gradient-to-r from-purple-100 to-blue-100 rounded-lg flex items-center justify-center mx-auto mb-2">
                 <Zap className="w-5 h-5 text-purple-600" />
               </div>
-              <h3 className="font-bold text-gray-900 text-sm">{t('landing.aiPoweredDiscovery')}</h3>
+              <h3 className="font-bold text-gray-900 text-base md:text-lg">{t('landing.aiPoweredDiscovery')}</h3>
             </div>
             
-            <div className="space-y-2 text-xs text-gray-700">
+            <div className="space-y-2 text-sm text-gray-700">
               <div className="bg-purple-50 rounded-lg p-2.5">
                 <p className="font-medium text-purple-800 mb-1">💜 {t('landing.scenario1.title')}</p>
                 <p className="text-purple-700">{t('landing.scenario1.description')}</p>
@@ -233,7 +233,7 @@ export default function Landing() {
             </Button>
             
             <div className="bg-gray-50 rounded-lg p-3">
-              <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div>
                   <p className="font-medium text-gray-700 mb-1">{t('landing.guest')}</p>
                   <ul className="text-gray-600 space-y-0.5">
@@ -258,13 +258,13 @@ export default function Landing() {
 
 
         {/* Legal Footer */}
-        <div className="mt-8 text-center text-xs text-gray-500 space-y-2 border-t border-gray-100 pt-4">
+        <div className="mt-8 text-center text-sm text-gray-500 space-y-2 border-t border-gray-100 pt-4">
           {/* Beta Disclaimer */}
           <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mb-3">
-            <p className="text-orange-800 font-medium text-xs">
+            <p className="text-orange-800 font-medium text-sm">
               🚧 {t('footer.betaPhase')}
             </p>
-            <p className="text-orange-700 text-xs mt-1">
+            <p className="text-orange-700 text-sm mt-1">
               {t('footer.betaMessage')}
             </p>
           </div>
