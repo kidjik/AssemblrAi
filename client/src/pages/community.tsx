@@ -21,7 +21,8 @@ import {
   Plus,
   Lightbulb,
   Award,
-  ChevronRight
+  ChevronRight,
+  Brain
 } from "lucide-react";
 
 export default function Community() {
@@ -701,11 +702,13 @@ export default function Community() {
                 {/* Call to Action */}
                 <div className="text-center p-6 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg">
                   <h3 className="font-semibold mb-2">Ready to Help Train AssemblrAI?</h3>
-                  <p className="text-sm text-gray-600 mb-4">Start scanning products and correct any misidentifications to earn training points!</p>
-                  <Button className="flex items-center gap-2 mx-auto">
-                    <Camera className="h-4 w-4" />
-                    Start Scanning
-                  </Button>
+                  <p className="text-sm text-gray-600 mb-4">Start correcting AI misidentifications to earn training points!</p>
+                  <Link href="/community-training">
+                    <Button className="flex items-center gap-2 mx-auto">
+                      <Brain className="h-4 w-4" />
+                      Start Training
+                    </Button>
+                  </Link>
                 </div>
               </CardContent>
             </Card>
