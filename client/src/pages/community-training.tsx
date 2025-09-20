@@ -227,21 +227,21 @@ export default function CommunityTraining() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-4">
-            <Brain className="h-8 w-8 text-blue-600" />
-            <h1 className="text-3xl font-bold">Community AI Training</h1>
+        <div className="mb-6 sm:mb-8">
+          <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+            <Brain className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600" />
+            <h1 className="text-2xl sm:text-3xl font-bold">Community AI Training</h1>
           </div>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-sm sm:text-lg text-muted-foreground">
             Help improve our AI by correcting misidentified products. Every correction makes our system smarter!
           </p>
         </div>
 
         {/* User Contributions Overview */}
         {user && userContributions && (
-          <Card className="mb-6" data-testid="user-contributions-overview">
+          <Card className="mb-4 sm:mb-6" data-testid="user-contributions-overview">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Award className="h-5 w-5" />
@@ -249,7 +249,7 @@ export default function CommunityTraining() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-blue-600" data-testid="text-corrections-submitted">{userContributions.correctionsSubmitted}</div>
                   <div className="text-sm text-muted-foreground">Corrections Submitted</div>
@@ -272,16 +272,22 @@ export default function CommunityTraining() {
           </Card>
         )}
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="flagged-scans" data-testid="tab-flagged-scans">Flagged Scans</TabsTrigger>
-            <TabsTrigger value="my-corrections" data-testid="tab-my-corrections">My Corrections</TabsTrigger>
-            <TabsTrigger value="leaderboard" data-testid="tab-leaderboard">Leaderboard</TabsTrigger>
-            <TabsTrigger value="stats" data-testid="tab-stats">Statistics</TabsTrigger>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4 sm:space-y-6">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+            <TabsTrigger value="flagged-scans" data-testid="tab-flagged-scans" className="text-xs sm:text-sm">
+              <span className="hidden sm:inline">Flagged Scans</span>
+              <span className="sm:hidden">Scans</span>
+            </TabsTrigger>
+            <TabsTrigger value="my-corrections" data-testid="tab-my-corrections" className="text-xs sm:text-sm">
+              <span className="hidden sm:inline">My Corrections</span>
+              <span className="sm:hidden">Corrections</span>
+            </TabsTrigger>
+            <TabsTrigger value="leaderboard" data-testid="tab-leaderboard" className="text-xs sm:text-sm">Leaderboard</TabsTrigger>
+            <TabsTrigger value="stats" data-testid="tab-stats" className="text-xs sm:text-sm">Statistics</TabsTrigger>
           </TabsList>
 
           {/* Flagged Scans Tab */}
-          <TabsContent value="flagged-scans" className="space-y-6">
+          <TabsContent value="flagged-scans" className="space-y-4 sm:space-y-6">
             {/* Filters */}
             <Card data-testid="card-filters">
               <CardHeader>
@@ -291,7 +297,7 @@ export default function CommunityTraining() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                   <div>
                     <Label htmlFor="search">Search</Label>
                     <div className="relative">
