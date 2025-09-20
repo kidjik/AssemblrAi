@@ -80,10 +80,7 @@ export default function UserManagementDashboard({ isOpen, onClose }: UserManagem
   // Update user role mutation
   const updateUserMutation = useMutation({
     mutationFn: async ({ userId, updates }: { userId: string; updates: Partial<User> }) => {
-      return apiRequest(`/api/admin/users/${userId}`, {
-        method: "PATCH",
-        body: JSON.stringify(updates)
-      });
+      return apiRequest(`/api/admin/users/${userId}`, "PATCH", updates);
     },
     onSuccess: () => {
       toast({
@@ -106,9 +103,7 @@ export default function UserManagementDashboard({ isOpen, onClose }: UserManagem
   // Delete user mutation
   const deleteUserMutation = useMutation({
     mutationFn: async (userId: string) => {
-      return apiRequest(`/api/admin/users/${userId}`, {
-        method: "DELETE"
-      });
+      return apiRequest(`/api/admin/users/${userId}`, "DELETE");
     },
     onSuccess: () => {
       toast({
