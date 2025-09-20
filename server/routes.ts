@@ -3413,6 +3413,191 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ================
+  // COMMUNITY TRAINING ROUTES
+  // ================
+
+  // Get flagged scans that need community correction
+  communityRoutes.get("/training/scans", async (req, res) => {
+    try {
+      const priority = req.query.priority as string;
+      const flagReason = req.query.flagReason as string;
+      const isResolved = req.query.isResolved === 'true' ? true : req.query.isResolved === 'false' ? false : undefined;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const offset = parseInt(req.query.offset as string) || 0;
+
+      const scans = await storage.getFlaggedScans({
+        priority,
+        flagReason,
+        isResolved,
+        limit,
+        offset
+      });
+
+      res.json(scans);
+    } catch (error) {
+      console.error("Error fetching flagged scans:", error);
+      res.status(500).json({ message: "Failed to fetch flagged scans" });
+    }
+  });
+
+  // Get specific flagged scan details
+  communityRoutes.get("/training/scans/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const scan = await storage.getFlaggedScan(id);
+      
+      if (!scan) {
+        return res.status(404).json({ message: "Flagged scan not found" });
+      }
+
+      res.json(scan);
+    } catch (error) {
+      console.error("Error fetching flagged scan:", error);
+      res.status(500).json({ message: "Failed to fetch flagged scan" });
+    }
+  });
+
+  // Create a flagged scan (requires authentication)
+  communityRoutes.post("/training/scans", isAuthenticated, async (req: express.Request, res) => {
+    try {
+      const user = req.user as User;
+      const flaggedScanData = {
+        ...req.body,
+        flaggedByUserId: user.id,
+        flaggedAt: new Date()
+      };
+
+      const flaggedScan = await storage.createFlaggedScan(flaggedScanData);
+      res.status(201).json(flaggedScan);
+    } catch (error) {
+      console.error("Error creating flagged scan:", error);
+      res.status(500).json({ message: "Failed to create flagged scan" });
+    }
+  });
+
+  // Submit a community correction (requires authentication)
+  communityRoutes.post("/training/correct", isAuthenticated, async (req: express.Request, res) => {
+    try {
+      const user = req.user as User;
+      const correctionData = {
+        ...req.body,
+        userId: user.id,
+        submittedAt: new Date(),
+        status: 'pending' as const
+      };
+
+      const correction = await storage.createCommunityCorrection(correctionData);
+      res.status(201).json(correction);
+    } catch (error) {
+      console.error("Error submitting community correction:", error);
+      res.status(500).json({ message: "Failed to submit correction" });
+    }
+  });
+
+  // Get corrections for a flagged scan
+  communityRoutes.get("/training/corrections/:flaggedScanId", async (req, res) => {
+    try {
+      const flaggedScanId = parseInt(req.params.flaggedScanId);
+      const corrections = await storage.getCommunityCorrections(flaggedScanId);
+      res.json(corrections);
+    } catch (error) {
+      console.error("Error fetching corrections:", error);
+      res.status(500).json({ message: "Failed to fetch corrections" });
+    }
+  });
+
+  // Validate a community correction (admin/super admin only)
+  communityRoutes.post("/training/validate/:correctionId", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const user = req.user as User;
+      const correctionId = parseInt(req.params.correctionId);
+      const { status } = req.body; // 'validated' or 'rejected'
+
+      if (!['validated', 'rejected'].includes(status)) {
+        return res.status(400).json({ message: "Invalid status. Must be 'validated' or 'rejected'" });
+      }
+
+      const correction = await storage.validateCommunityCorrection(correctionId, user.id, status);
+      
+      if (!correction) {
+        return res.status(404).json({ message: "Correction not found" });
+      }
+
+      res.json(correction);
+    } catch (error) {
+      console.error("Error validating correction:", error);
+      res.status(500).json({ message: "Failed to validate correction" });
+    }
+  });
+
+  // Get user contributions and reputation
+  communityRoutes.get("/training/contributions/:userId", async (req, res) => {
+    try {
+      const userId = req.params.userId;
+      const contributions = await storage.getCommunityContributions(userId);
+      
+      if (!contributions) {
+        return res.json({
+          userId,
+          correctionsSubmitted: 0,
+          correctionsValidated: 0,
+          reputationPoints: 0,
+          contributionLevel: 'newcomer'
+        });
+      }
+
+      res.json(contributions);
+    } catch (error) {
+      console.error("Error fetching user contributions:", error);
+      res.status(500).json({ message: "Failed to fetch user contributions" });
+    }
+  });
+
+  // Get community training leaderboard
+  communityRoutes.get("/training/leaderboard", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 10;
+      const contributors = await storage.getTopContributors(limit);
+      res.json(contributors);
+    } catch (error) {
+      console.error("Error fetching training leaderboard:", error);
+      res.status(500).json({ message: "Failed to fetch training leaderboard" });
+    }
+  });
+
+  // Get user's correction history (requires authentication)
+  communityRoutes.get("/training/my-corrections", isAuthenticated, async (req: express.Request, res) => {
+    try {
+      const user = req.user as User;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const corrections = await storage.getUserCorrections(user.id, limit);
+      res.json(corrections);
+    } catch (error) {
+      console.error("Error fetching user corrections:", error);
+      res.status(500).json({ message: "Failed to fetch user corrections" });
+    }
+  });
+
+  // Resolve a flagged scan (admin/super admin only)
+  communityRoutes.post("/training/resolve/:flaggedScanId", isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: express.Request, res) => {
+    try {
+      const user = req.user as User;
+      const flaggedScanId = parseInt(req.params.flaggedScanId);
+      
+      const resolvedScan = await storage.resolveFlaggedScan(flaggedScanId, user.id);
+      
+      if (!resolvedScan) {
+        return res.status(404).json({ message: "Flagged scan not found" });
+      }
+
+      res.json(resolvedScan);
+    } catch (error) {
+      console.error("Error resolving flagged scan:", error);
+      res.status(500).json({ message: "Failed to resolve flagged scan" });
+    }
+  });
+
   // Mount community routes under /api/community
   app.use("/api/community", communityRoutes);
 
