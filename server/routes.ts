@@ -2132,6 +2132,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log('✅✅✅ SCAN HISTORY SAVED SUCCESSFULLY ✅✅✅');
           console.log('Saved scan ID:', savedScan?.id);
 
+          // === NEW: Automatic flagging for low confidence scans ===
+          if (savedScan) {
+            try {
+              // flagLowConfidenceScan handles confidence conversion and NaN guard internally
+              const flaggedScan = await storage.flagLowConfidenceScan(savedScan);
+              if (flaggedScan) {
+                console.log(`🎯 Auto-flagged low confidence scan: ID ${savedScan.id} → Flagged scan ID ${flaggedScan.id}`);
+              }
+            } catch (flagError) {
+              console.error('Warning: Failed to auto-flag low confidence scan:', flagError);
+            }
+          }
+
           // VILS Integration: Check if user is an employee and create VILS scan requests
           try {
             const user = await storage.getUser(userId);

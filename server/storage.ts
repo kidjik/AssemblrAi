@@ -213,6 +213,9 @@ export interface IStorage {
   getTopContributors(limit?: number): Promise<Array<CommunityContributions & { user: User }>>;
   calculateUserReputation(userId: string): Promise<number>;
 
+  // Automatic flagging based on AI confidence thresholds
+  flagLowConfidenceScan(aiScanResult: AiScanResult): Promise<FlaggedScan | null>;
+
   // === COMMUNITY FEATURES STORAGE INTERFACE ===
 
   // User Projects operations
@@ -2146,6 +2149,65 @@ export class DatabaseStorage implements IStorage {
           reviewStatus: 'pending',
           isResolved: false
         });
+
+        // === NEW: Create flagged scan for community training ===
+        // Only create flagged scan if the shouldFlag condition was met
+        
+        // Find the related AI scan result
+        const lastAiScans = await db
+          .select()
+          .from(aiScanResults)
+          .where(eq(aiScanResults.imageHash, imageHash))
+          .orderBy(desc(aiScanResults.createdAt))
+          .limit(1);
+
+        if (lastAiScans.length > 0) {
+          const aiScan = lastAiScans[0];
+          
+          // Check if already flagged for community training
+          const existingCommunityFlag = await db
+            .select()
+            .from(flaggedScans)
+            .where(eq(flaggedScans.aiScanResultId, aiScan.id));
+
+          if (existingCommunityFlag.length === 0) {
+            // Determine priority based on feedback severity (aligned with 3+ thumbs down policy)
+            let priority = 'medium';
+            if ((cacheEntry.thumbsDownCount || 0) >= 10 || negativeRatio >= 0.9) {
+              priority = 'urgent'; // Extremely severe feedback
+            } else if ((cacheEntry.thumbsDownCount || 0) >= 5 || negativeRatio >= 0.8) {
+              priority = 'high'; // Very severe feedback
+            }
+
+            // Convert AI scan confidence from string to number with NaN guard
+            const originalConfidence = parseFloat(aiScan.confidence);
+            const numericConfidence = isNaN(originalConfidence) ? 0 : originalConfidence;
+
+            // Create flagged scan for community correction
+            const flaggedScan = await this.createFlaggedScan({
+              aiScanResultId: aiScan.id,
+              flagReason: 'community_feedback',
+              priority,
+              correctionCount: 0,
+              isResolved: false,
+              flaggedByUserId: null, // System-generated flag (use null instead of 'system')
+              metadata: {
+                negativeFeedbackCount: cacheEntry.thumbsDownCount,
+                negativeRatio: Math.round(negativeRatio * 100),
+                totalVotes,
+                imageHash,
+                originalConfidence: numericConfidence,
+                flagTrigger: 'negative_feedback_threshold',
+                aiPredictedName: aiScan.identifiedName,
+                aiPredictedBrand: aiScan.identifiedBrand,
+                aiPredictedModel: aiScan.identifiedModel,
+                aiPredictedCategory: aiScan.category
+              }
+            });
+
+            console.log(`✅ Created community training flagged scan #${flaggedScan.id} for AI scan #${aiScan.id} (${priority} priority)`);
+          }
+        }
       }
     } catch (error) {
       console.error("Database error in checkAndFlagForQuality:", error);
@@ -3159,6 +3221,69 @@ export class DatabaseStorage implements IStorage {
       return contributions?.reputationPoints || 0;
     } catch (error) {
       console.error("Database error in calculateUserReputation:", error);
+      throw error;
+    }
+  }
+
+  // Automatic flagging based on AI confidence thresholds
+  async flagLowConfidenceScan(aiScanResult: AiScanResult): Promise<FlaggedScan | null> {
+    try {
+      const LOW_CONFIDENCE_THRESHOLD = 0.6; // Flag scans with confidence below 60%
+      
+      // Convert confidence from string to number with NaN guard
+      const numericConfidence = parseFloat(aiScanResult.confidence);
+      if (isNaN(numericConfidence)) {
+        console.warn(`Skipping flagging for scan ${aiScanResult.id}: invalid confidence value '${aiScanResult.confidence}'`);
+        return null; // Skip flagging for invalid confidence
+      }
+      
+      // Check if confidence is below threshold
+      if (numericConfidence >= LOW_CONFIDENCE_THRESHOLD) {
+        return null; // Confidence is acceptable, no need to flag
+      }
+
+      // Check if already flagged for community training
+      const existingFlag = await db
+        .select()
+        .from(flaggedScans)
+        .where(eq(flaggedScans.aiScanResultId, aiScanResult.id));
+
+      if (existingFlag.length > 0) {
+        return null; // Already flagged
+      }
+
+      // Determine priority based on confidence level (check most urgent first)
+      let priority = 'medium';
+      if (numericConfidence < 0.3) {
+        priority = 'urgent'; // Extremely low confidence
+      } else if (numericConfidence < 0.4) {
+        priority = 'high'; // Very low confidence
+      }
+
+      // Create flagged scan for community correction
+      const flaggedScan = await this.createFlaggedScan({
+        aiScanResultId: aiScanResult.id,
+        flagReason: 'low_confidence',
+        priority,
+        correctionCount: 0,
+        isResolved: false,
+        flaggedByUserId: 'system', // System-generated flag
+        metadata: {
+          originalConfidence: numericConfidence,
+          confidenceThreshold: LOW_CONFIDENCE_THRESHOLD,
+          flagTrigger: 'confidence_threshold',
+          aiPredictedName: aiScanResult.identifiedName,
+          aiPredictedBrand: aiScanResult.identifiedBrand,
+          aiPredictedModel: aiScanResult.identifiedModel,
+          aiPredictedCategory: aiScanResult.category,
+          imageHash: aiScanResult.imageHash
+        }
+      });
+
+      console.log(`🎯 Auto-flagged scan #${aiScanResult.id} for low confidence (${(numericConfidence * 100).toFixed(1)}%) - created flagged scan #${flaggedScan.id}`);
+      return flaggedScan;
+    } catch (error) {
+      console.error("Database error in flagLowConfidenceScan:", error);
       throw error;
     }
   }

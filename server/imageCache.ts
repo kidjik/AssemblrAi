@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { db } from './db';
 import { imageCacheEntries, cacheStatistics, aiScanResults, identificationFeedback, type InsertImageCacheEntry, type ImageCacheEntry, type InsertAiScanResult } from '@shared/schema';
 import { eq, and, or, gt, isNotNull, lt, desc, sql } from 'drizzle-orm';
+import { storage } from './storage';
 
 // Cost per API call to Anthropic (estimated)
 const ANTHROPIC_API_COST = 0.0015; // $0.0015 per request
@@ -406,8 +407,22 @@ export class ImageCacheService {
           isSuccessfulScan: true
         };
 
-        await db.insert(aiScanResults).values(scanResultData);
-        console.log(`✓ Saved cached scan result (confidence: ${identification.confidence}, API cost saved) to AI scan results`);
+        // Use storage layer to save and get the result back for flagging
+        const savedScan = await storage.createAiScanResult(scanResultData);
+        console.log(`✓ Saved cached scan result (confidence: ${identification.confidence}, API cost saved) to AI scan results - ID: ${savedScan.id}`);
+
+        // === NEW: Automatic flagging for low confidence cached scans ===
+        if (savedScan) {
+          try {
+            // flagLowConfidenceScan handles confidence conversion and NaN guard internally
+            const flaggedScan = await storage.flagLowConfidenceScan(savedScan);
+            if (flaggedScan) {
+              console.log(`🎯 Auto-flagged low confidence cached scan: ID ${savedScan.id} → Flagged scan ID ${flaggedScan.id}`);
+            }
+          } catch (flagError) {
+            console.error('Warning: Failed to auto-flag low confidence cached scan:', flagError);
+          }
+        }
       } catch (saveError) {
         console.error('Warning: Failed to save cached scan result:', saveError);
       }
