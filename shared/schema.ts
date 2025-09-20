@@ -1098,6 +1098,95 @@ export type ScanHistory = typeof scanHistory.$inferSelect;
 export type InsertFeedbackConsensus = z.infer<typeof insertFeedbackConsensusSchema>;
 export type FeedbackConsensus = typeof feedbackConsensus.$inferSelect;
 
+// === COMMUNITY TRAINING SCHEMA ===
+
+// Flagged Scans - Scans that need community correction
+export const flaggedScans = pgTable("flagged_scans", {
+  id: serial("id").primaryKey(),
+  imageHash: varchar("image_hash").notNull(), // Reference to cached scan
+  scanImageUrl: text("scan_image_url").notNull(), // Original image URL
+  aiIdentificationId: integer("ai_identification_id").references(() => identificationFeedback.id),
+  // Current AI result
+  currentName: text("current_name").notNull(),
+  currentBrand: text("current_brand"),
+  currentCategory: text("current_category").notNull(),
+  currentConfidence: decimal("current_confidence", { precision: 5, scale: 4 }),
+  currentDescription: text("current_description"),
+  // Flag reasons
+  flagReason: text("flag_reason").notNull(), // "low_confidence", "negative_feedback", "inconsistent"
+  negativeVoteCount: integer("negative_vote_count").default(0),
+  totalVoteCount: integer("total_vote_count").default(0),
+  confidenceScore: decimal("confidence_score", { precision: 5, scale: 4 }),
+  // Community correction tracking
+  correctionCount: integer("correction_count").default(0), // How many corrections submitted
+  consensusReached: boolean("consensus_reached").default(false), // 2+ users agree on correction
+  isResolved: boolean("is_resolved").default(false), // Admin approved or auto-resolved
+  priority: text("priority").default("medium"), // low, medium, high, urgent
+  // Metadata
+  flaggedByUserId: varchar("flagged_by_user_id").references(() => users.id),
+  flaggedAt: timestamp("flagged_at").defaultNow().notNull(),
+  resolvedAt: timestamp("resolved_at"),
+  resolvedByUserId: varchar("resolved_by_user_id").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Community Corrections - User-submitted corrections for flagged scans  
+export const communityCorrections = pgTable("community_corrections", {
+  id: serial("id").primaryKey(),
+  flaggedScanId: integer("flagged_scan_id").references(() => flaggedScans.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  // Corrected identification
+  correctedName: text("corrected_name").notNull(),
+  correctedBrand: text("corrected_brand"),
+  correctedCategory: text("corrected_category").notNull(),
+  correctedDescription: text("corrected_description"),
+  userTags: text("user_tags"), // Additional user-provided tags
+  // Confidence and validation
+  userConfidence: decimal("user_confidence", { precision: 3, scale: 2 }), // User's confidence in their correction
+  validationScore: decimal("validation_score", { precision: 3, scale: 2 }), // Computed validation score
+  agreementCount: integer("agreement_count").default(0), // Other users who agree with this correction
+  disagreementCount: integer("disagreement_count").default(0), // Other users who disagree
+  // Status
+  status: text("status").default("pending"), // pending, validated, rejected, consensus
+  isConsensusChoice: boolean("is_consensus_choice").default(false), // Chosen as the agreed correction
+  qualityRating: integer("quality_rating"), // 1-5 rating from other users
+  // Metadata
+  submissionNotes: text("submission_notes"), // Optional explanation from user
+  moderatorNotes: text("moderator_notes"), // Admin/moderator notes
+  submittedAt: timestamp("submitted_at").defaultNow().notNull(),
+  validatedAt: timestamp("validated_at"),
+  validatedByUserId: varchar("validated_by_user_id").references(() => users.id),
+});
+
+// Community Contributions - Track user participation and reputation
+export const communityContributions = pgTable("community_contributions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id).notNull().unique(),
+  // Contribution statistics
+  correctionsSubmitted: integer("corrections_submitted").default(0),
+  correctionsValidated: integer("corrections_validated").default(0),
+  correctionsRejected: integer("corrections_rejected").default(0),
+  consensusAchieved: integer("consensus_achieved").default(0), // How many times user's correction became consensus
+  // Quality metrics
+  averageQualityRating: decimal("average_quality_rating", { precision: 3, scale: 2 }),
+  accuracyScore: decimal("accuracy_score", { precision: 3, scale: 2 }), // Percentage of validated corrections
+  helpfulnessRating: decimal("helpfulness_rating", { precision: 3, scale: 2 }), // Community rating
+  // Reputation and gamification
+  reputationPoints: integer("reputation_points").default(0),
+  contributionLevel: text("contribution_level").default("newcomer"), // newcomer, contributor, expert, master
+  badges: text("badges").array(), // Array of earned badges
+  achievements: text("achievements").array(), // Special achievements
+  streakDays: integer("streak_days").default(0), // Consecutive days with contributions
+  longestStreak: integer("longest_streak").default(0),
+  // Temporal tracking
+  lastContributionAt: timestamp("last_contribution_at"),
+  firstContributionAt: timestamp("first_contribution_at"),
+  currentStreakStartAt: timestamp("current_streak_start_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // === COMMUNITY FEATURES SCHEMA ===
 
 // User Projects - Assembly projects shared by users
@@ -1334,6 +1423,37 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
   id: true,
   createdAt: true,
 });
+
+// === INSERT SCHEMAS FOR COMMUNITY TRAINING ===
+
+export const insertFlaggedScanSchema = createInsertSchema(flaggedScans).omit({
+  id: true,
+  flaggedAt: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCommunityCorrectionsSchema = createInsertSchema(communityCorrections).omit({
+  id: true,
+  submittedAt: true,
+});
+
+export const insertCommunityContributionsSchema = createInsertSchema(communityContributions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// === TYPES FOR COMMUNITY TRAINING ===
+
+export type InsertFlaggedScan = z.infer<typeof insertFlaggedScanSchema>;
+export type FlaggedScan = typeof flaggedScans.$inferSelect;
+
+export type InsertCommunityCorrections = z.infer<typeof insertCommunityCorrectionsSchema>;
+export type CommunityCorrections = typeof communityCorrections.$inferSelect;
+
+export type InsertCommunityContributions = z.infer<typeof insertCommunityContributionsSchema>;
+export type CommunityContributions = typeof communityContributions.$inferSelect;
 
 // === TYPES FOR COMMUNITY FEATURES ===
 
