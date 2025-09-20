@@ -29,6 +29,7 @@ import { AdminLogin } from "@/pages/admin-login";
 import ScanHistory from "@/pages/scan-history";
 import Community from "@/pages/community";
 import AITraining from "@/pages/ai-training";
+import CommunityTraining from "@/pages/community-training";
 import ManufacturerPortal from "@/pages/manufacturer-portal";
 import SuperAdminPortal from "@/pages/super-admin-portal";
 import SubscriptionPlans from "@/pages/subscription-plans";
@@ -83,6 +84,7 @@ function Router() {
         </Route>
         <Route path="/scan-history" component={ScanHistory} />
         <Route path="/community" component={Community} />
+        <Route path="/community-training" component={CommunityTraining} />
         <Route path="/ai-training" component={AITraining} />
         <Route path="/admin/login" component={AdminLogin} />
         <Route path="/admin/scan-analytics" component={AdminScanAnalytics} />
