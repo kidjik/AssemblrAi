@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, aiPcSystems, employees, localInventory, vilsScanRequests, productSourcingRules, supplyOrders, salesHistory, discountCodes, discountCodeUsage, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken, type AiPcSystem, type InsertAiPcSystem, type Employee, type InsertEmployee, type LocalInventory, type InsertLocalInventory, type VilsScanRequest, type InsertVilsScanRequest, type DiscountCode, type InsertDiscountCode, type DiscountCodeUsage, type InsertDiscountCodeUsage, type SalesHistory, type InsertSalesHistory, type ProductSourcingRule, type InsertProductSourcingRule, type SupplyOrder, type InsertSupplyOrder } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, flaggedScans, communityCorrections, communityContributions, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, aiPcSystems, employees, localInventory, vilsScanRequests, productSourcingRules, supplyOrders, salesHistory, discountCodes, discountCodeUsage, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type FlaggedScan, type InsertFlaggedScan, type CommunityCorrections, type InsertCommunityCorrections, type CommunityContributions, type InsertCommunityContributions, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken, type AiPcSystem, type InsertAiPcSystem, type Employee, type InsertEmployee, type LocalInventory, type InsertLocalInventory, type VilsScanRequest, type InsertVilsScanRequest, type DiscountCode, type InsertDiscountCode, type DiscountCodeUsage, type InsertDiscountCodeUsage, type SalesHistory, type InsertSalesHistory, type ProductSourcingRule, type InsertProductSourcingRule, type SupplyOrder, type InsertSupplyOrder } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql, isNotNull, or } from "drizzle-orm";
@@ -184,6 +184,34 @@ export interface IStorage {
   checkAndFlagForQuality(imageHash: string): Promise<void>;
   updateCacheFeedback(imageHash: string, feedbackType: 'thumbs_up' | 'thumbs_down' | 'correction'): Promise<void>;
   recordScanFeedback(data: { scanId: number; feedbackType: 'positive' | 'negative'; userId: string; timestamp: string }): Promise<{ flaggedForReview?: boolean }>;
+
+  // === COMMUNITY TRAINING STORAGE INTERFACE ===
+  
+  // Flagged Scans operations - scans that need community correction
+  getFlaggedScans(options?: { 
+    priority?: string; 
+    flagReason?: string; 
+    isResolved?: boolean; 
+    limit?: number; 
+    offset?: number; 
+  }): Promise<FlaggedScan[]>;
+  getFlaggedScan(id: number): Promise<FlaggedScan | undefined>;
+  createFlaggedScan(flaggedScan: InsertFlaggedScan): Promise<FlaggedScan>;
+  updateFlaggedScan(id: number, updates: Partial<FlaggedScan>): Promise<FlaggedScan | undefined>;
+  resolveFlaggedScan(id: number, resolvedByUserId: string): Promise<FlaggedScan | undefined>;
+  
+  // Community Corrections operations - user-submitted corrections
+  getCommunityCorrections(flaggedScanId: number): Promise<CommunityCorrections[]>;
+  createCommunityCorrection(correction: InsertCommunityCorrections): Promise<CommunityCorrections>;
+  validateCommunityCorrection(id: number, validatedByUserId: string, status: 'validated' | 'rejected'): Promise<CommunityCorrections | undefined>;
+  getUserCorrections(userId: string, limit?: number): Promise<CommunityCorrections[]>;
+  
+  // Community Contributions operations - user participation tracking
+  getCommunityContributions(userId: string): Promise<CommunityContributions | undefined>;
+  createOrUpdateCommunityContributions(userId: string, updates: Partial<CommunityContributions>): Promise<CommunityContributions>;
+  incrementUserContributions(userId: string, actionType: 'correction_submitted' | 'correction_validated' | 'consensus_achieved'): Promise<void>;
+  getTopContributors(limit?: number): Promise<Array<CommunityContributions & { user: User }>>;
+  calculateUserReputation(userId: string): Promise<number>;
 
   // === COMMUNITY FEATURES STORAGE INTERFACE ===
 
@@ -2824,6 +2852,315 @@ export class DatabaseStorage implements IStorage {
       .update(discountCodes)
       .set({ isActive: false, updatedAt: new Date() })
       .where(eq(discountCodes.id, id));
+  }
+
+  // === COMMUNITY TRAINING STORAGE IMPLEMENTATION ===
+
+  // Flagged Scans operations - scans that need community correction
+  async getFlaggedScans(options?: { 
+    priority?: string; 
+    flagReason?: string; 
+    isResolved?: boolean; 
+    limit?: number; 
+    offset?: number; 
+  }): Promise<FlaggedScan[]> {
+    try {
+      let query = db.select().from(flaggedScans);
+      
+      const conditions = [];
+      
+      if (options?.priority) {
+        conditions.push(eq(flaggedScans.priority, options.priority));
+      }
+      
+      if (options?.flagReason) {
+        conditions.push(eq(flaggedScans.flagReason, options.flagReason));
+      }
+      
+      if (options?.isResolved !== undefined) {
+        conditions.push(eq(flaggedScans.isResolved, options.isResolved));
+      }
+      
+      if (conditions.length > 0) {
+        query = query.where(and(...conditions));
+      }
+      
+      query = query.orderBy(desc(flaggedScans.flaggedAt));
+      
+      if (options?.limit) {
+        query = query.limit(options.limit);
+      }
+      
+      if (options?.offset) {
+        query = query.offset(options.offset);
+      }
+      
+      return await query;
+    } catch (error) {
+      console.error("Database error in getFlaggedScans:", error);
+      throw error;
+    }
+  }
+
+  async getFlaggedScan(id: number): Promise<FlaggedScan | undefined> {
+    try {
+      const [scan] = await db.select().from(flaggedScans).where(eq(flaggedScans.id, id));
+      return scan;
+    } catch (error) {
+      console.error("Database error in getFlaggedScan:", error);
+      throw error;
+    }
+  }
+
+  async createFlaggedScan(flaggedScan: InsertFlaggedScan): Promise<FlaggedScan> {
+    try {
+      const [scan] = await db.insert(flaggedScans).values(flaggedScan).returning();
+      return scan;
+    } catch (error) {
+      console.error("Database error in createFlaggedScan:", error);
+      throw error;
+    }
+  }
+
+  async updateFlaggedScan(id: number, updates: Partial<FlaggedScan>): Promise<FlaggedScan | undefined> {
+    try {
+      const [scan] = await db
+        .update(flaggedScans)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(flaggedScans.id, id))
+        .returning();
+      return scan;
+    } catch (error) {
+      console.error("Database error in updateFlaggedScan:", error);
+      throw error;
+    }
+  }
+
+  async resolveFlaggedScan(id: number, resolvedByUserId: string): Promise<FlaggedScan | undefined> {
+    try {
+      const [scan] = await db
+        .update(flaggedScans)
+        .set({
+          isResolved: true,
+          resolvedAt: new Date(),
+          resolvedByUserId,
+          updatedAt: new Date()
+        })
+        .where(eq(flaggedScans.id, id))
+        .returning();
+      return scan;
+    } catch (error) {
+      console.error("Database error in resolveFlaggedScan:", error);
+      throw error;
+    }
+  }
+
+  // Community Corrections operations - user-submitted corrections
+  async getCommunityCorrections(flaggedScanId: number): Promise<CommunityCorrections[]> {
+    try {
+      return await db
+        .select()
+        .from(communityCorrections)
+        .where(eq(communityCorrections.flaggedScanId, flaggedScanId))
+        .orderBy(desc(communityCorrections.submittedAt));
+    } catch (error) {
+      console.error("Database error in getCommunityCorrections:", error);
+      throw error;
+    }
+  }
+
+  async createCommunityCorrection(correction: InsertCommunityCorrections): Promise<CommunityCorrections> {
+    try {
+      const [result] = await db.insert(communityCorrections).values(correction).returning();
+      
+      // Increment user contributions
+      await this.incrementUserContributions(correction.userId, 'correction_submitted');
+      
+      // Update flagged scan correction count
+      await db
+        .update(flaggedScans)
+        .set({ 
+          correctionCount: sql`${flaggedScans.correctionCount} + 1`,
+          updatedAt: new Date()
+        })
+        .where(eq(flaggedScans.id, correction.flaggedScanId));
+      
+      return result;
+    } catch (error) {
+      console.error("Database error in createCommunityCorrection:", error);
+      throw error;
+    }
+  }
+
+  async validateCommunityCorrection(id: number, validatedByUserId: string, status: 'validated' | 'rejected'): Promise<CommunityCorrections | undefined> {
+    try {
+      const [correction] = await db
+        .update(communityCorrections)
+        .set({
+          status,
+          validatedAt: new Date(),
+          validatedByUserId
+        })
+        .where(eq(communityCorrections.id, id))
+        .returning();
+
+      if (correction && status === 'validated') {
+        // Increment user contributions for validated correction
+        await this.incrementUserContributions(correction.userId, 'correction_validated');
+      }
+
+      return correction;
+    } catch (error) {
+      console.error("Database error in validateCommunityCorrection:", error);
+      throw error;
+    }
+  }
+
+  async getUserCorrections(userId: string, limit: number = 50): Promise<CommunityCorrections[]> {
+    try {
+      return await db
+        .select()
+        .from(communityCorrections)
+        .where(eq(communityCorrections.userId, userId))
+        .orderBy(desc(communityCorrections.submittedAt))
+        .limit(limit);
+    } catch (error) {
+      console.error("Database error in getUserCorrections:", error);
+      throw error;
+    }
+  }
+
+  // Community Contributions operations - user participation tracking
+  async getCommunityContributions(userId: string): Promise<CommunityContributions | undefined> {
+    try {
+      const [contributions] = await db
+        .select()
+        .from(communityContributions)
+        .where(eq(communityContributions.userId, userId));
+      return contributions;
+    } catch (error) {
+      console.error("Database error in getCommunityContributions:", error);
+      throw error;
+    }
+  }
+
+  async createOrUpdateCommunityContributions(userId: string, updates: Partial<CommunityContributions>): Promise<CommunityContributions> {
+    try {
+      // Try to update existing record
+      const [existing] = await db
+        .update(communityContributions)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(communityContributions.userId, userId))
+        .returning();
+
+      if (existing) {
+        return existing;
+      }
+
+      // Create new record if none exists
+      const [newRecord] = await db
+        .insert(communityContributions)
+        .values({ userId, ...updates })
+        .returning();
+      return newRecord;
+    } catch (error) {
+      console.error("Database error in createOrUpdateCommunityContributions:", error);
+      throw error;
+    }
+  }
+
+  async incrementUserContributions(userId: string, actionType: 'correction_submitted' | 'correction_validated' | 'consensus_achieved'): Promise<void> {
+    try {
+      const existing = await this.getCommunityContributions(userId);
+      
+      const updates: Partial<CommunityContributions> = {
+        lastContributionAt: new Date()
+      };
+
+      if (!existing?.firstContributionAt) {
+        updates.firstContributionAt = new Date();
+      }
+
+      switch (actionType) {
+        case 'correction_submitted':
+          updates.correctionsSubmitted = (existing?.correctionsSubmitted || 0) + 1;
+          updates.reputationPoints = (existing?.reputationPoints || 0) + 5; // +5 points for submission
+          break;
+        case 'correction_validated':
+          updates.correctionsValidated = (existing?.correctionsValidated || 0) + 1;
+          updates.reputationPoints = (existing?.reputationPoints || 0) + 10; // +10 points for validation
+          break;
+        case 'consensus_achieved':
+          updates.consensusAchieved = (existing?.consensusAchieved || 0) + 1;
+          updates.reputationPoints = (existing?.reputationPoints || 0) + 25; // +25 points for consensus
+          break;
+      }
+
+      // Update contribution level based on points
+      const totalPoints = updates.reputationPoints || 0;
+      if (totalPoints >= 1000) {
+        updates.contributionLevel = 'master';
+      } else if (totalPoints >= 500) {
+        updates.contributionLevel = 'expert';
+      } else if (totalPoints >= 100) {
+        updates.contributionLevel = 'contributor';
+      } else {
+        updates.contributionLevel = 'newcomer';
+      }
+
+      await this.createOrUpdateCommunityContributions(userId, updates);
+    } catch (error) {
+      console.error("Database error in incrementUserContributions:", error);
+      throw error;
+    }
+  }
+
+  async getTopContributors(limit: number = 10): Promise<Array<CommunityContributions & { user: User }>> {
+    try {
+      const result = await db
+        .select({
+          id: communityContributions.id,
+          userId: communityContributions.userId,
+          correctionsSubmitted: communityContributions.correctionsSubmitted,
+          correctionsValidated: communityContributions.correctionsValidated,
+          correctionsRejected: communityContributions.correctionsRejected,
+          consensusAchieved: communityContributions.consensusAchieved,
+          averageQualityRating: communityContributions.averageQualityRating,
+          accuracyScore: communityContributions.accuracyScore,
+          helpfulnessRating: communityContributions.helpfulnessRating,
+          reputationPoints: communityContributions.reputationPoints,
+          contributionLevel: communityContributions.contributionLevel,
+          badges: communityContributions.badges,
+          achievements: communityContributions.achievements,
+          streakDays: communityContributions.streakDays,
+          longestStreak: communityContributions.longestStreak,
+          lastContributionAt: communityContributions.lastContributionAt,
+          firstContributionAt: communityContributions.firstContributionAt,
+          currentStreakStartAt: communityContributions.currentStreakStartAt,
+          createdAt: communityContributions.createdAt,
+          updatedAt: communityContributions.updatedAt,
+          user: users
+        })
+        .from(communityContributions)
+        .leftJoin(users, eq(communityContributions.userId, users.id))
+        .orderBy(desc(communityContributions.reputationPoints))
+        .limit(limit);
+
+      return result as Array<CommunityContributions & { user: User }>;
+    } catch (error) {
+      console.error("Database error in getTopContributors:", error);
+      throw error;
+    }
+  }
+
+  async calculateUserReputation(userId: string): Promise<number> {
+    try {
+      const contributions = await this.getCommunityContributions(userId);
+      return contributions?.reputationPoints || 0;
+    } catch (error) {
+      console.error("Database error in calculateUserReputation:", error);
+      throw error;
+    }
   }
 
 }
