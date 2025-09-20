@@ -48,7 +48,7 @@ interface UserManagementDashboardProps {
 
 const ROLE_OPTIONS = [
   { value: "user", label: "User", color: "bg-gray-100 text-gray-800" },
-  { value: "manufacturer", label: "Manufacturer", color: "bg-blue-100 text-blue-800" },
+  { value: "business", label: "Business", color: "bg-blue-100 text-blue-800" },
   { value: "sponsor", label: "Sponsor", color: "bg-green-100 text-green-800" },
   { value: "admin", label: "Admin", color: "bg-orange-100 text-orange-800" },
   { value: "super-admin", label: "Super Admin", color: "bg-red-100 text-red-800" }
