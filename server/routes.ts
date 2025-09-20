@@ -26,7 +26,8 @@ import {
   registerSchema,
   loginSchema,
   type RegisterData,
-  type LoginData
+  type LoginData,
+  type User
 } from "@shared/schema";
 import { z } from "zod";
 import { setupAuth } from "./replitAuth";
