@@ -5090,5 +5090,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({received: true});
   });
 
+  // TEST ENDPOINT - Remove in production
+  app.post('/api/test-webhook', express.json(), async (req, res) => {
+    console.log(`🧪 TEST WEBHOOK: Received test webhook event`);
+    const event = req.body;
+
+    try {
+      switch (event.type) {
+        case 'invoice.payment_succeeded':
+          const invoice = event.data.object;
+          console.log('🧪 TEST: Payment succeeded for invoice:', invoice.id);
+          
+          if (invoice.subscription && invoice.lines && invoice.lines.data && invoice.lines.data[0]) {
+            const priceId = invoice.lines.data[0].price.id;
+            await updateUserSubscription(
+              invoice.customer,
+              invoice.subscription,
+              priceId,
+              'active',
+              invoice.lines.data[0].period.end
+            );
+          }
+          break;
+        default:
+          console.log(`🧪 TEST: Unhandled event type ${event.type}`);
+      }
+      res.json({received: true, test: true});
+    } catch (error) {
+      console.error('🧪 TEST: Error processing webhook:', error);
+      res.status(500).json({ error: 'Test webhook processing failed' });
+    }
+  });
+
   return httpServer;
 }
