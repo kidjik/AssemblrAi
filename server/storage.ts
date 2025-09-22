@@ -18,6 +18,7 @@ export interface IStorage {
   updateStripeCustomerId(userId: string, customerId: string): Promise<User | undefined>;
   updateUserStripeInfo(userId: string, customerId: string, subscriptionId: string): Promise<User | undefined>;
   cancelUserSubscription(userId: string): Promise<User | undefined>;
+  getUserByStripeCustomerId(customerId: string): Promise<User | undefined>;
 
   // Password reset operations
   createPasswordResetToken(token: InsertPasswordResetToken): Promise<PasswordResetToken>;
@@ -477,6 +478,20 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId))
       .returning();
     return user || undefined;
+  }
+
+  async getUserByStripeCustomerId(customerId: string): Promise<User | undefined> {
+    try {
+      const [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.stripeCustomerId, customerId))
+        .limit(1);
+      return user || undefined;
+    } catch (error) {
+      console.error('Error getting user by Stripe customer ID:', error);
+      return undefined;
+    }
   }
 
   async updateUserPassword(userId: string, hashedPassword: string): Promise<User | undefined> {
