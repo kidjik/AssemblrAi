@@ -4975,21 +4975,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`Updating user ${user.email} to ${tierMapping.tier} (${tierMapping.scansLimit === -1 ? 'unlimited' : tierMapping.scansLimit} scans)`);
 
       // Update user's subscription in database
-      await storage.db.update(storage.users)
-        .set({
-          subscriptionTier: tierMapping.tier,
-          subscriptionStatus: status === 'active' ? 'active' : status,
-          subscriptionExpiresAt: expiryDate,
-          aiScansLimit: tierMapping.scansLimit === -1 ? 999999 : tierMapping.scansLimit, // Use large number for unlimited
-          aiScansUsed: 0, // Reset scan count
-          analyticsCallsLimit: tierMapping.analytics === -1 ? 999999 : (tierMapping.analytics || 1),
-          analyticsCallsUsed: 0, // Reset analytics count
-          lastScanReset: new Date(),
-          lastAnalyticsReset: new Date(),
-          stripeSubscriptionId: subscriptionId,
-          updatedAt: new Date()
-        })
-        .where(storage.eq(storage.users.id, user.id));
+      await storage.updateUser(user.id, {
+        subscriptionTier: tierMapping.tier,
+        subscriptionStatus: status === 'active' ? 'active' : status,
+        subscriptionExpiresAt: expiryDate,
+        aiScansLimit: tierMapping.scansLimit === -1 ? 999999 : tierMapping.scansLimit, // Use large number for unlimited
+        aiScansUsed: 0, // Reset scan count
+        analyticsCallsLimit: tierMapping.analytics === -1 ? 999999 : (tierMapping.analytics || 1),
+        analyticsCallsUsed: 0, // Reset analytics count
+        lastScanReset: new Date(),
+        lastAnalyticsReset: new Date(),
+        stripeSubscriptionId: subscriptionId,
+        updatedAt: new Date()
+      });
 
       console.log(`✅ Successfully updated user ${user.email} subscription to ${tierMapping.tier}`);
     } catch (error) {
@@ -5039,19 +5037,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Find user and downgrade to free tier
           const user = await storage.getUserByStripeCustomerId(deletedSubscription.customer);
           if (user) {
-            await storage.db.update(storage.users)
-              .set({
-                subscriptionTier: 'free',
-                subscriptionStatus: 'cancelled',
-                aiScansLimit: 5,
-                aiScansUsed: 0,
-                analyticsCallsLimit: 1,
-                analyticsCallsUsed: 0,
-                lastScanReset: new Date(),
-                lastAnalyticsReset: new Date(),
-                updatedAt: new Date()
-              })
-              .where(storage.eq(storage.users.id, user.id));
+            await storage.updateUser(user.id, {
+              subscriptionTier: 'free',
+              subscriptionStatus: 'cancelled',
+              aiScansLimit: 5,
+              aiScansUsed: 0,
+              analyticsCallsLimit: 1,
+              analyticsCallsUsed: 0,
+              lastScanReset: new Date(),
+              lastAnalyticsReset: new Date(),
+              updatedAt: new Date()
+            });
             console.log(`✅ Downgraded user ${user.email} to free tier`);
           }
           break;
