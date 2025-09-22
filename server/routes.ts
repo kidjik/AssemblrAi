@@ -4927,8 +4927,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Stripe price ID to subscription tier mapping
+  const priceIdToTierMapping: Record<string, { tier: string; scansLimit: number; isYearly: boolean; analytics?: number }> = {
+    // Tier 1 Plans
+    'assemblrai_tier1_monthly': { tier: 'tier1', scansLimit: 50, isYearly: false },
+    'assemblrai_tier1_yearly': { tier: 'tier1', scansLimit: 50, isYearly: true },
+    // Tier 2 Plans
+    'assemblrai_tier2_monthly': { tier: 'tier2', scansLimit: 100, isYearly: false },
+    'assemblrai_tier2_yearly': { tier: 'tier2', scansLimit: 100, isYearly: true },
+    // Tier 3 Plans
+    'assemblrai_tier3_monthly': { tier: 'tier3', scansLimit: -1, isYearly: false }, // -1 = unlimited
+    'assemblrai_tier3_yearly': { tier: 'tier3', scansLimit: -1, isYearly: true },
+    // Business Plans
+    'assemblrai_business_lite_monthly': { tier: 'business_lite', scansLimit: -1, isYearly: false, analytics: 1 },
+    'assemblrai_business_lite_yearly': { tier: 'business_lite', scansLimit: -1, isYearly: true, analytics: 1 },
+    'assemblrai_business_tier1_monthly': { tier: 'business_tier1', scansLimit: -1, isYearly: false, analytics: -1 },
+    'assemblrai_business_tier1_yearly': { tier: 'business_tier1', scansLimit: -1, isYearly: true, analytics: -1 },
+  };
+
+  // Helper function to update user subscription in database
+  async function updateUserSubscription(
+    customerId: string, 
+    subscriptionId: string, 
+    priceId: string, 
+    status: string,
+    currentPeriodEnd?: number
+  ) {
+    try {
+      // Find user by Stripe customer ID
+      const user = await storage.getUserByStripeCustomerId(customerId);
+      if (!user) {
+        console.error(`No user found for Stripe customer ID: ${customerId}`);
+        return;
+      }
+
+      // Get subscription tier mapping
+      const tierMapping = priceIdToTierMapping[priceId];
+      if (!tierMapping) {
+        console.error(`No tier mapping found for price ID: ${priceId}`);
+        return;
+      }
+
+      const expiryDate = currentPeriodEnd 
+        ? new Date(currentPeriodEnd * 1000) 
+        : new Date(Date.now() + (tierMapping.isYearly ? 365 * 24 * 60 * 60 * 1000 : 30 * 24 * 60 * 60 * 1000));
+
+      console.log(`Updating user ${user.email} to ${tierMapping.tier} (${tierMapping.scansLimit === -1 ? 'unlimited' : tierMapping.scansLimit} scans)`);
+
+      // Update user's subscription in database
+      await storage.db.update(storage.users)
+        .set({
+          subscriptionTier: tierMapping.tier,
+          subscriptionStatus: status === 'active' ? 'active' : status,
+          subscriptionExpiresAt: expiryDate,
+          aiScansLimit: tierMapping.scansLimit === -1 ? 999999 : tierMapping.scansLimit, // Use large number for unlimited
+          aiScansUsed: 0, // Reset scan count
+          analyticsCallsLimit: tierMapping.analytics === -1 ? 999999 : (tierMapping.analytics || 1),
+          analyticsCallsUsed: 0, // Reset analytics count
+          lastScanReset: new Date(),
+          lastAnalyticsReset: new Date(),
+          stripeSubscriptionId: subscriptionId,
+          updatedAt: new Date()
+        })
+        .where(storage.eq(storage.users.id, user.id));
+
+      console.log(`✅ Successfully updated user ${user.email} subscription to ${tierMapping.tier}`);
+    } catch (error) {
+      console.error('Error updating user subscription:', error);
+    }
+  }
+
   // Webhook to handle subscription status changes
-  app.post('/api/webhooks/stripe', express.raw({type: 'application/json'}), (req, res) => {
+  app.post('/api/webhooks/stripe', express.raw({type: 'application/json'}), async (req, res) => {
     const sig = req.headers['stripe-signature'];
     let event;
 
@@ -4940,24 +5010,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).send(`Webhook Error: ${err.message}`);
     }
 
+    console.log(`🔔 Received Stripe webhook: ${event.type}`);
+
     // Handle the event
-    switch (event.type) {
-      case 'customer.subscription.updated':
-      case 'customer.subscription.deleted':
-        const subscription = event.data.object;
-        // Update user subscription status in database
-        console.log('Subscription updated:', subscription.id);
-        break;
-      case 'invoice.payment_succeeded':
-        const invoice = event.data.object;
-        console.log('Payment succeeded:', invoice.id);
-        break;
-      case 'invoice.payment_failed':
-        const failedInvoice = event.data.object;
-        console.log('Payment failed:', failedInvoice.id);
-        break;
-      default:
-        console.log(`Unhandled event type ${event.type}`);
+    try {
+      switch (event.type) {
+        case 'customer.subscription.created':
+        case 'customer.subscription.updated':
+          const subscription = event.data.object as any;
+          console.log(`Subscription ${event.type.split('.').pop()}: ${subscription.id}`);
+          
+          if (subscription.items && subscription.items.data && subscription.items.data[0]) {
+            const priceId = subscription.items.data[0].price.id;
+            await updateUserSubscription(
+              subscription.customer,
+              subscription.id,
+              priceId,
+              subscription.status,
+              subscription.current_period_end
+            );
+          }
+          break;
+
+        case 'customer.subscription.deleted':
+          const deletedSubscription = event.data.object as any;
+          console.log('Subscription deleted:', deletedSubscription.id);
+          
+          // Find user and downgrade to free tier
+          const user = await storage.getUserByStripeCustomerId(deletedSubscription.customer);
+          if (user) {
+            await storage.db.update(storage.users)
+              .set({
+                subscriptionTier: 'free',
+                subscriptionStatus: 'cancelled',
+                aiScansLimit: 5,
+                aiScansUsed: 0,
+                analyticsCallsLimit: 1,
+                analyticsCallsUsed: 0,
+                lastScanReset: new Date(),
+                lastAnalyticsReset: new Date(),
+                updatedAt: new Date()
+              })
+              .where(storage.eq(storage.users.id, user.id));
+            console.log(`✅ Downgraded user ${user.email} to free tier`);
+          }
+          break;
+
+        case 'invoice.payment_succeeded':
+          const invoice = event.data.object as any;
+          console.log('Payment succeeded for invoice:', invoice.id);
+          
+          if (invoice.subscription && invoice.lines && invoice.lines.data && invoice.lines.data[0]) {
+            const priceId = invoice.lines.data[0].price.id;
+            await updateUserSubscription(
+              invoice.customer,
+              invoice.subscription,
+              priceId,
+              'active',
+              invoice.lines.data[0].period.end
+            );
+          }
+          break;
+
+        case 'invoice.payment_failed':
+          const failedInvoice = event.data.object as any;
+          console.log('Payment failed for invoice:', failedInvoice.id);
+          
+          // Could implement grace period logic here
+          const failedUser = await storage.getUserByStripeCustomerId(failedInvoice.customer);
+          if (failedUser) {
+            console.log(`⚠️ Payment failed for user ${failedUser.email} - subscription may be cancelled if retries fail`);
+          }
+          break;
+
+        default:
+          console.log(`Unhandled event type ${event.type}`);
+      }
+    } catch (error) {
+      console.error('Error processing webhook:', error);
+      return res.status(500).json({ error: 'Webhook processing failed' });
     }
 
     res.json({received: true});
