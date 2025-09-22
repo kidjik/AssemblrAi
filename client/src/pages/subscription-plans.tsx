@@ -217,6 +217,18 @@ export default function SubscriptionPlans() {
       setClientSecret(response.clientSecret);
     } catch (error) {
       console.error('Failed to create subscription:', error);
+      
+      // Check if this is an authentication error
+      if (error instanceof Error && (error.message.includes('401') || error.message.includes('Authentication required'))) {
+        // Redirect to login for authentication errors
+        const redirectUrl = `/register?plan=${plan.id}`;
+        console.log('Authentication required - redirecting to:', redirectUrl);
+        window.location.href = redirectUrl;
+        return;
+      }
+      
+      // Show error message for other errors
+      alert('Failed to start subscription process. Please try again or contact support.');
       setSelectedPlan(null);
     } finally {
       setCreatingPlanId(null);
@@ -263,6 +275,18 @@ export default function SubscriptionPlans() {
       setClientSecret(response.clientSecret);
     } catch (error) {
       console.error('Failed to recreate subscription with discount:', error);
+      
+      // Check if this is an authentication error
+      if (error instanceof Error && (error.message.includes('401') || error.message.includes('Authentication required'))) {
+        // Redirect to login for authentication errors
+        const redirectUrl = `/register?plan=${plan.id}`;
+        console.log('Authentication required - redirecting to:', redirectUrl);
+        window.location.href = redirectUrl;
+        return;
+      }
+      
+      // Show error message for other errors
+      alert('Failed to apply discount. Please try again or contact support.');
     } finally {
       setCreatingPlanId(null);
     }
