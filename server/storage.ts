@@ -1,4 +1,4 @@
-import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, flaggedScans, communityCorrections, communityContributions, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, aiPcSystems, employees, localInventory, vilsScanRequests, productSourcingRules, supplyOrders, salesHistory, discountCodes, discountCodeUsage, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type FlaggedScan, type InsertFlaggedScan, type CommunityCorrections, type InsertCommunityCorrections, type CommunityContributions, type InsertCommunityContributions, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken, type AiPcSystem, type InsertAiPcSystem, type Employee, type InsertEmployee, type LocalInventory, type InsertLocalInventory, type VilsScanRequest, type InsertVilsScanRequest, type DiscountCode, type InsertDiscountCode, type DiscountCodeUsage, type InsertDiscountCodeUsage, type SalesHistory, type InsertSalesHistory, type ProductSourcingRule, type InsertProductSourcingRule, type SupplyOrder, type InsertSupplyOrder } from "@shared/schema";
+import { users, products, reviews, sponsors, advertisements, manufacturerPartners, partnershipApplications, partnershipDocuments, affiliatePrograms, affiliateClicks, aiScanResults, imageCacheEntries, scanQualityFlags, identificationFeedback, feedbackAlternatives, feedbackConsensus, scanHistory, flaggedScans, communityCorrections, communityContributions, userProjects, projectPhotos, communityPosts, postReplies, userInteractions, aiTrainingData, userAchievements, userReputation, notifications, passwordResetTokens, aiPcSystems, employees, localInventory, vilsScanRequests, productSourcingRules, supplyOrders, salesHistory, discountCodes, discountCodeUsage, squarePaymentTransactions, squareWebhookEvents, type User, type InsertUser, type UpsertUser, type Product, type InsertProduct, type Review, type InsertReview, type Sponsor, type InsertSponsor, type Advertisement, type InsertAdvertisement, type ManufacturerPartner, type InsertManufacturerPartner, type PartnershipApplication, type InsertPartnershipApplication, type PartnershipDocument, type InsertPartnershipDocument, type AffiliateProgram, type InsertAffiliateProgram, type AffiliateClick, type InsertAffiliateClick, type AiScanResult, type InsertAiScanResult, type ScanQualityFlag, type InsertScanQualityFlag, type IdentificationFeedback, type InsertIdentificationFeedback, type FeedbackAlternatives, type InsertFeedbackAlternatives, type FeedbackConsensus, type InsertFeedbackConsensus, type ScanHistory, type InsertScanHistory, type FlaggedScan, type InsertFlaggedScan, type CommunityCorrections, type InsertCommunityCorrections, type CommunityContributions, type InsertCommunityContributions, type UserProject, type InsertUserProject, type ProjectPhoto, type InsertProjectPhoto, type CommunityPost, type InsertCommunityPost, type PostReply, type InsertPostReply, type UserInteraction, type InsertUserInteraction, type AiTrainingData, type InsertAiTrainingData, type UserAchievement, type InsertUserAchievement, type UserReputation, type InsertUserReputation, type Notification, type InsertNotification, type PasswordResetToken, type InsertPasswordResetToken, type AiPcSystem, type InsertAiPcSystem, type Employee, type InsertEmployee, type LocalInventory, type InsertLocalInventory, type VilsScanRequest, type InsertVilsScanRequest, type DiscountCode, type InsertDiscountCode, type DiscountCodeUsage, type InsertDiscountCodeUsage, type SalesHistory, type InsertSalesHistory, type ProductSourcingRule, type InsertProductSourcingRule, type SupplyOrder, type InsertSupplyOrder, type SquarePaymentTransaction, type InsertSquarePaymentTransaction, type SquareWebhookEvent, type InsertSquareWebhookEvent } from "@shared/schema";
 import { retailerManager } from "./integrations/retailer-apis";
 import { db } from "./db";
 import { eq, desc, and, sql, isNotNull, or } from "drizzle-orm";
@@ -19,6 +19,44 @@ export interface IStorage {
   updateUserStripeInfo(userId: string, customerId: string, subscriptionId: string): Promise<User | undefined>;
   cancelUserSubscription(userId: string): Promise<User | undefined>;
   getUserByStripeCustomerId(customerId: string): Promise<User | undefined>;
+
+  // Square payment integration operations
+  updateUserSquareConnection(userId: string, updates: {
+    squareApplicationId?: string;
+    squareAccessToken?: string;
+    squareRefreshToken?: string;
+    squareLocationId?: string;
+    squareAccountStatus?: string;
+    squareWebhookSignatureKey?: string;
+    squareTokenExpiresAt?: Date;
+    squareConnectedAt?: Date;
+  }): Promise<User | undefined>;
+  disconnectUserSquareAccount(userId: string): Promise<User | undefined>;
+  getUsersWithSquareAccounts(): Promise<User[]>;
+
+  // Square payment transaction operations
+  createSquareTransaction(transaction: InsertSquarePaymentTransaction): Promise<SquarePaymentTransaction>;
+  getSquareTransaction(id: number): Promise<SquarePaymentTransaction | undefined>;
+  getSquareTransactionBySquareId(squareTransactionId: string): Promise<SquarePaymentTransaction | undefined>;
+  getSquareTransactionsByBusiness(businessId: string): Promise<SquarePaymentTransaction[]>;
+  getSquareTransactionsByDateRange(businessId: string, startDate: Date, endDate: Date): Promise<SquarePaymentTransaction[]>;
+  updateSquareTransactionStatus(id: number, status: string, squarePaymentStatus?: string): Promise<SquarePaymentTransaction | undefined>;
+  refundSquareTransaction(id: number, refundAmount: string, refundReason: string, refundedBy: string): Promise<SquarePaymentTransaction | undefined>;
+  getSquareTransactionStats(businessId: string): Promise<{
+    totalTransactions: number;
+    totalAmount: string;
+    averageTransactionAmount: string;
+    successfulTransactions: number;
+    refundedAmount: string;
+  }>;
+
+  // Square webhook event operations
+  createSquareWebhookEvent(event: InsertSquareWebhookEvent): Promise<SquareWebhookEvent>;
+  getSquareWebhookEvent(id: number): Promise<SquareWebhookEvent | undefined>;
+  getSquareWebhookEventBySquareId(squareEventId: string): Promise<SquareWebhookEvent | undefined>;
+  updateSquareWebhookEventStatus(id: number, status: string, processingNotes?: string): Promise<SquareWebhookEvent | undefined>;
+  getPendingSquareWebhookEvents(): Promise<SquareWebhookEvent[]>;
+  getFailedSquareWebhookEvents(): Promise<SquareWebhookEvent[]>;
 
   // Password reset operations
   createPasswordResetToken(token: InsertPasswordResetToken): Promise<PasswordResetToken>;
@@ -491,6 +529,314 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Error getting user by Stripe customer ID:', error);
       return undefined;
+    }
+  }
+
+  // Square payment integration implementations
+  async updateUserSquareConnection(userId: string, updates: {
+    squareApplicationId?: string;
+    squareAccessToken?: string;
+    squareRefreshToken?: string;
+    squareLocationId?: string;
+    squareAccountStatus?: string;
+    squareWebhookSignatureKey?: string;
+    squareTokenExpiresAt?: Date;
+    squareConnectedAt?: Date;
+  }): Promise<User | undefined> {
+    try {
+      const updateData: any = { ...updates, updatedAt: new Date() };
+      if (updates.squareAccessToken || updates.squareLocationId) {
+        updateData.squareAccountConnected = true;
+      }
+      
+      const [updatedUser] = await db
+        .update(users)
+        .set(updateData)
+        .where(eq(users.id, userId))
+        .returning();
+      return updatedUser || undefined;
+    } catch (error) {
+      console.error('Error updating user Square connection:', error);
+      return undefined;
+    }
+  }
+
+  async disconnectUserSquareAccount(userId: string): Promise<User | undefined> {
+    try {
+      const [updatedUser] = await db
+        .update(users)
+        .set({
+          squareApplicationId: null,
+          squareAccessToken: null,
+          squareRefreshToken: null,
+          squareLocationId: null,
+          squareAccountConnected: false,
+          squareAccountStatus: 'disconnected',
+          squareWebhookSignatureKey: null,
+          squareTokenExpiresAt: null,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, userId))
+        .returning();
+      return updatedUser || undefined;
+    } catch (error) {
+      console.error('Error disconnecting user Square account:', error);
+      return undefined;
+    }
+  }
+
+  async getUsersWithSquareAccounts(): Promise<User[]> {
+    try {
+      return await db
+        .select()
+        .from(users)
+        .where(eq(users.squareAccountConnected, true));
+    } catch (error) {
+      console.error('Error getting users with Square accounts:', error);
+      return [];
+    }
+  }
+
+  // Square payment transaction implementations
+  async createSquareTransaction(transaction: InsertSquarePaymentTransaction): Promise<SquarePaymentTransaction> {
+    try {
+      const [createdTransaction] = await db
+        .insert(squarePaymentTransactions)
+        .values(transaction)
+        .returning();
+      return createdTransaction;
+    } catch (error) {
+      console.error('Error creating Square transaction:', error);
+      throw error;
+    }
+  }
+
+  async getSquareTransaction(id: number): Promise<SquarePaymentTransaction | undefined> {
+    try {
+      const [transaction] = await db
+        .select()
+        .from(squarePaymentTransactions)
+        .where(eq(squarePaymentTransactions.id, id))
+        .limit(1);
+      return transaction || undefined;
+    } catch (error) {
+      console.error('Error getting Square transaction:', error);
+      return undefined;
+    }
+  }
+
+  async getSquareTransactionBySquareId(squareTransactionId: string): Promise<SquarePaymentTransaction | undefined> {
+    try {
+      const [transaction] = await db
+        .select()
+        .from(squarePaymentTransactions)
+        .where(eq(squarePaymentTransactions.squareTransactionId, squareTransactionId))
+        .limit(1);
+      return transaction || undefined;
+    } catch (error) {
+      console.error('Error getting Square transaction by Square ID:', error);
+      return undefined;
+    }
+  }
+
+  async getSquareTransactionsByBusiness(businessId: string): Promise<SquarePaymentTransaction[]> {
+    try {
+      return await db
+        .select()
+        .from(squarePaymentTransactions)
+        .where(eq(squarePaymentTransactions.businessId, businessId))
+        .orderBy(desc(squarePaymentTransactions.createdAt));
+    } catch (error) {
+      console.error('Error getting Square transactions by business:', error);
+      return [];
+    }
+  }
+
+  async getSquareTransactionsByDateRange(businessId: string, startDate: Date, endDate: Date): Promise<SquarePaymentTransaction[]> {
+    try {
+      return await db
+        .select()
+        .from(squarePaymentTransactions)
+        .where(
+          and(
+            eq(squarePaymentTransactions.businessId, businessId),
+            sql`${squarePaymentTransactions.createdAt} >= ${startDate}`,
+            sql`${squarePaymentTransactions.createdAt} <= ${endDate}`
+          )
+        )
+        .orderBy(desc(squarePaymentTransactions.createdAt));
+    } catch (error) {
+      console.error('Error getting Square transactions by date range:', error);
+      return [];
+    }
+  }
+
+  async updateSquareTransactionStatus(id: number, status: string, squarePaymentStatus?: string): Promise<SquarePaymentTransaction | undefined> {
+    try {
+      const updateData: any = { status, updatedAt: new Date() };
+      if (squarePaymentStatus) {
+        updateData.squarePaymentStatus = squarePaymentStatus;
+      }
+      
+      const [updatedTransaction] = await db
+        .update(squarePaymentTransactions)
+        .set(updateData)
+        .where(eq(squarePaymentTransactions.id, id))
+        .returning();
+      return updatedTransaction || undefined;
+    } catch (error) {
+      console.error('Error updating Square transaction status:', error);
+      return undefined;
+    }
+  }
+
+  async refundSquareTransaction(id: number, refundAmount: string, refundReason: string, refundedBy: string): Promise<SquarePaymentTransaction | undefined> {
+    try {
+      const [updatedTransaction] = await db
+        .update(squarePaymentTransactions)
+        .set({
+          refundedAmount: refundAmount,
+          refundReason,
+          refundedAt: new Date(),
+          refundedBy,
+          status: 'refunded',
+          updatedAt: new Date()
+        })
+        .where(eq(squarePaymentTransactions.id, id))
+        .returning();
+      return updatedTransaction || undefined;
+    } catch (error) {
+      console.error('Error refunding Square transaction:', error);
+      return undefined;
+    }
+  }
+
+  async getSquareTransactionStats(businessId: string): Promise<{
+    totalTransactions: number;
+    totalAmount: string;
+    averageTransactionAmount: string;
+    successfulTransactions: number;
+    refundedAmount: string;
+  }> {
+    try {
+      const stats = await db
+        .select({
+          totalTransactions: sql<number>`count(*)`,
+          totalAmount: sql<string>`coalesce(sum(${squarePaymentTransactions.totalAmount}), 0)`,
+          successfulTransactions: sql<number>`count(case when ${squarePaymentTransactions.status} = 'completed' then 1 end)`,
+          refundedAmount: sql<string>`coalesce(sum(${squarePaymentTransactions.refundedAmount}), 0)`
+        })
+        .from(squarePaymentTransactions)
+        .where(eq(squarePaymentTransactions.businessId, businessId));
+
+      const result = stats[0];
+      const avgAmount = result.totalTransactions > 0 
+        ? (parseFloat(result.totalAmount) / result.totalTransactions).toFixed(2)
+        : '0.00';
+
+      return {
+        totalTransactions: result.totalTransactions,
+        totalAmount: result.totalAmount,
+        averageTransactionAmount: avgAmount,
+        successfulTransactions: result.successfulTransactions,
+        refundedAmount: result.refundedAmount
+      };
+    } catch (error) {
+      console.error('Error getting Square transaction stats:', error);
+      return {
+        totalTransactions: 0,
+        totalAmount: '0.00',
+        averageTransactionAmount: '0.00',
+        successfulTransactions: 0,
+        refundedAmount: '0.00'
+      };
+    }
+  }
+
+  // Square webhook event implementations
+  async createSquareWebhookEvent(event: InsertSquareWebhookEvent): Promise<SquareWebhookEvent> {
+    try {
+      const [createdEvent] = await db
+        .insert(squareWebhookEvents)
+        .values(event)
+        .returning();
+      return createdEvent;
+    } catch (error) {
+      console.error('Error creating Square webhook event:', error);
+      throw error;
+    }
+  }
+
+  async getSquareWebhookEvent(id: number): Promise<SquareWebhookEvent | undefined> {
+    try {
+      const [event] = await db
+        .select()
+        .from(squareWebhookEvents)
+        .where(eq(squareWebhookEvents.id, id))
+        .limit(1);
+      return event || undefined;
+    } catch (error) {
+      console.error('Error getting Square webhook event:', error);
+      return undefined;
+    }
+  }
+
+  async getSquareWebhookEventBySquareId(squareEventId: string): Promise<SquareWebhookEvent | undefined> {
+    try {
+      const [event] = await db
+        .select()
+        .from(squareWebhookEvents)
+        .where(eq(squareWebhookEvents.squareEventId, squareEventId))
+        .limit(1);
+      return event || undefined;
+    } catch (error) {
+      console.error('Error getting Square webhook event by Square ID:', error);
+      return undefined;
+    }
+  }
+
+  async updateSquareWebhookEventStatus(id: number, status: string, processingNotes?: string): Promise<SquareWebhookEvent | undefined> {
+    try {
+      const updateData: any = { status, processedAt: new Date() };
+      if (processingNotes) {
+        updateData.processingNotes = processingNotes;
+      }
+      
+      const [updatedEvent] = await db
+        .update(squareWebhookEvents)
+        .set(updateData)
+        .where(eq(squareWebhookEvents.id, id))
+        .returning();
+      return updatedEvent || undefined;
+    } catch (error) {
+      console.error('Error updating Square webhook event status:', error);
+      return undefined;
+    }
+  }
+
+  async getPendingSquareWebhookEvents(): Promise<SquareWebhookEvent[]> {
+    try {
+      return await db
+        .select()
+        .from(squareWebhookEvents)
+        .where(eq(squareWebhookEvents.status, 'pending'))
+        .orderBy(squareWebhookEvents.receivedAt);
+    } catch (error) {
+      console.error('Error getting pending Square webhook events:', error);
+      return [];
+    }
+  }
+
+  async getFailedSquareWebhookEvents(): Promise<SquareWebhookEvent[]> {
+    try {
+      return await db
+        .select()
+        .from(squareWebhookEvents)
+        .where(eq(squareWebhookEvents.status, 'failed'))
+        .orderBy(desc(squareWebhookEvents.receivedAt));
+    } catch (error) {
+      console.error('Error getting failed Square webhook events:', error);
+      return [];
     }
   }
 

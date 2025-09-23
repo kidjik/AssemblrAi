@@ -81,6 +81,16 @@ export const users = pgTable("users", {
   // AssemblrAI subscription management (different from business payment processing)
   stripeCustomerId: text("stripe_customer_id"), // Customer ID for AssemblrAI subscriptions
   stripeSubscriptionId: text("stripe_subscription_id"), // Active subscription ID
+  // Square NFC payment integration (for business checkout features)
+  squareApplicationId: text("square_application_id"), // Square application ID for OAuth
+  squareAccessToken: text("square_access_token"), // Encrypted Square OAuth access token
+  squareRefreshToken: text("square_refresh_token"), // Encrypted Square OAuth refresh token
+  squareLocationId: text("square_location_id"), // Primary Square location ID for payments
+  squareAccountConnected: boolean("square_account_connected").default(false), // Has business connected Square account
+  squareAccountStatus: text("square_account_status").default("disconnected"), // disconnected, connected, expired, error
+  squareWebhookSignatureKey: text("square_webhook_signature_key"), // Webhook verification key
+  squareTokenExpiresAt: timestamp("square_token_expires_at"), // When access token expires
+  squareConnectedAt: timestamp("square_connected_at"), // When Square account was first connected
   // Marketing and terms
   marketingEmailConsent: boolean("marketing_email_consent").default(false),
   termsAcceptedAt: timestamp("terms_accepted_at"), // When user accepted terms
@@ -368,6 +378,80 @@ export const purchases = pgTable("purchases", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Square Payment Transactions - Track NFC and digital wallet payments for business users
+export const squarePaymentTransactions = pgTable("square_payment_transactions", {
+  id: serial("id").primaryKey(),
+  businessId: varchar("business_id").notNull().references(() => users.id, { onDelete: "cascade" }), // Business owner's user ID
+  customerId: varchar("customer_id"), // AssemblrAI user ID if customer has account
+  squareTransactionId: text("square_transaction_id").notNull().unique(), // Square's transaction ID
+  squareOrderId: text("square_order_id"), // Square's order ID if applicable
+  squareLocationId: text("square_location_id").notNull(), // Square location where payment was processed
+  // Payment details
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(), // Total amount
+  currency: text("currency").default("USD"),
+  tipAmount: decimal("tip_amount", { precision: 10, scale: 2 }).default("0.00"), // Tip amount
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(), // Amount + tip + fees
+  squareApplicationFee: decimal("square_application_fee", { precision: 10, scale: 2 }), // Square's processing fee
+  // Payment method and type
+  paymentMethod: text("payment_method").notNull(), // "card", "apple_pay", "google_pay", "samsung_pay", "cash_app"
+  paymentType: text("payment_type").notNull(), // "nfc", "chip", "swipe", "keyed", "digital_wallet"
+  cardBrand: text("card_brand"), // "VISA", "MASTERCARD", "AMEX", "DISCOVER", etc.
+  lastFourDigits: text("last_four_digits"), // Last 4 digits of card
+  cardholderName: text("cardholder_name"), // If available
+  // Transaction status and processing
+  status: text("status").notNull().default("pending"), // pending, completed, failed, refunded, cancelled, disputed
+  squarePaymentStatus: text("square_payment_status"), // Square's internal status
+  receiptNumber: text("receipt_number"), // Square-generated receipt number
+  receiptUrl: text("receipt_url"), // Link to Square-hosted receipt
+  // Business context
+  productType: text("product_type"), // "inventory_item", "service", "assembly_fee", "consultation"
+  referenceOrderId: text("reference_order_id"), // Link to VILS supply order or inventory item
+  description: text("description"), // Transaction description
+  itemDetails: jsonb("item_details"), // Structured item data {items: [{name, price, quantity}]}
+  // Customer information (optional)
+  customerName: text("customer_name"), // Customer name if provided
+  customerEmail: text("customer_email"), // Customer email for receipt
+  customerPhone: text("customer_phone"), // Customer phone number
+  // Processing metadata
+  squareWebhookEventId: text("square_webhook_event_id"), // Square webhook event ID
+  deviceId: text("device_id"), // Square Terminal or mobile device ID
+  applicationId: text("application_id"), // Square application ID
+  processingNotes: text("processing_notes"), // Any additional notes
+  // Refund tracking
+  refundedAmount: decimal("refunded_amount", { precision: 10, scale: 2 }).default("0.00"),
+  refundReason: text("refund_reason"), // Reason for refund if applicable
+  refundedAt: timestamp("refunded_at"), // When refund was processed
+  refundedBy: varchar("refunded_by").references(() => users.id), // Who processed the refund
+  // Integration with VILS system
+  vilsScanRequestId: integer("vils_scan_request_id").references(() => vilsScanRequests.id), // Link to VILS scan if applicable
+  inventoryId: integer("inventory_id").references(() => localInventory.id), // Link to inventory item if selling from stock
+  // Timestamps
+  processedAt: timestamp("processed_at"), // When payment was actually processed by Square
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Square Webhook Events - Track and process Square webhook notifications
+export const squareWebhookEvents = pgTable("square_webhook_events", {
+  id: serial("id").primaryKey(),
+  businessId: varchar("business_id").notNull().references(() => users.id, { onDelete: "cascade" }), // Business owner's user ID
+  squareEventId: text("square_event_id").notNull().unique(), // Square's event ID
+  eventType: text("event_type").notNull(), // "payment.created", "payment.updated", "refund.created", etc.
+  eventData: jsonb("event_data").notNull(), // Full webhook payload from Square
+  // Processing status
+  status: text("status").notNull().default("pending"), // pending, processed, failed, ignored
+  processedAt: timestamp("processed_at"), // When event was processed
+  processingNotes: text("processing_notes"), // Any processing notes or errors
+  retryCount: integer("retry_count").default(0), // Number of processing attempts
+  // Related transaction
+  transactionId: integer("transaction_id").references(() => squarePaymentTransactions.id), // Link to our transaction record
+  squareTransactionId: text("square_transaction_id"), // Square's transaction ID from the event
+  // Timestamps
+  squareCreatedAt: timestamp("square_created_at"), // When Square created the event
+  receivedAt: timestamp("received_at").defaultNow(), // When we received the webhook
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const upsertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
   updatedAt: true,
@@ -405,12 +489,28 @@ export const insertDiscountCodeUsageSchema = createInsertSchema(discountCodeUsag
   appliedAt: true,
 });
 
+export const insertSquarePaymentTransactionSchema = createInsertSchema(squarePaymentTransactions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSquareWebhookEventSchema = createInsertSchema(squareWebhookEvents).omit({
+  id: true,
+  receivedAt: true,
+  createdAt: true,
+});
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type DiscountCode = typeof discountCodes.$inferSelect;
 export type InsertDiscountCode = z.infer<typeof insertDiscountCodeSchema>;
 export type DiscountCodeUsage = typeof discountCodeUsage.$inferSelect;
 export type InsertDiscountCodeUsage = z.infer<typeof insertDiscountCodeUsageSchema>;
+export type InsertSquarePaymentTransaction = z.infer<typeof insertSquarePaymentTransactionSchema>;
+export type SquarePaymentTransaction = typeof squarePaymentTransactions.$inferSelect;
+export type InsertSquareWebhookEvent = z.infer<typeof insertSquareWebhookEventSchema>;
+export type SquareWebhookEvent = typeof squareWebhookEvents.$inferSelect;
 
 // Authentication schemas for validation
 export const insertUserSchema = createInsertSchema(users).omit({
