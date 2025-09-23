@@ -30,6 +30,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import QRCodeManager from "@/components/qr-code-manager";
 import PaymentSettings from "@/components/payment-settings";
 import SquareIntegration from "@/components/square-integration";
+import SquareCheckout from "@/components/square-checkout";
 import type { User, Product } from "@shared/schema";
 
 interface VideoUploadFormData {
@@ -277,7 +278,7 @@ export default function BusinessPortal() {
         </Alert>
 
         <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-1">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 gap-1">
             <TabsTrigger value="upload" className="text-xs sm:text-sm px-1 sm:px-3">
               <Upload className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
               <span className="hidden sm:inline">Upload</span>
@@ -297,6 +298,11 @@ export default function BusinessPortal() {
               <CreditCard className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
               <span className="hidden sm:inline">Payments</span>
               <span className="sm:hidden">Pay</span>
+            </TabsTrigger>
+            <TabsTrigger value="checkout" className="text-xs sm:text-sm px-1 sm:px-3">
+              <Smartphone className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+              <span className="hidden sm:inline">Checkout</span>
+              <span className="sm:hidden">NFC</span>
             </TabsTrigger>
           </TabsList>
 
@@ -607,6 +613,25 @@ export default function BusinessPortal() {
               {/* Square Integration */}
               <SquareIntegration />
             </div>
+          </TabsContent>
+
+          {/* NFC Checkout Tab */}
+          <TabsContent value="checkout" className="space-y-6">
+            <SquareCheckout 
+              onPaymentSuccess={(payment) => {
+                toast({
+                  title: "Payment Processed!",
+                  description: `Payment of $${payment.amount} completed successfully.`,
+                });
+              }}
+              onPaymentError={(error) => {
+                toast({
+                  title: "Payment Failed",
+                  description: error.message || "Payment processing failed.",
+                  variant: "destructive",
+                });
+              }}
+            />
           </TabsContent>
         </Tabs>
       </main>

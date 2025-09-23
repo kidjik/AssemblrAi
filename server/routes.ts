@@ -5201,6 +5201,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/square/process-payment', isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { amount, currency, description, customerEmail, locationId } = req.body;
+      
+      // Validate required fields
+      if (!amount || !currency || !locationId) {
+        return res.status(400).json({ error: 'Missing required fields: amount, currency, locationId' });
+      }
+      
+      if (amount <= 0) {
+        return res.status(400).json({ error: 'Amount must be greater than 0' });
+      }
+      
+      const { SquareService } = await import('./services/square-service');
+      
+      const squareService = await SquareService.createForBusiness(userId);
+      if (!squareService) {
+        return res.status(400).json({ error: 'Square account not connected' });
+      }
+      
+      // For demo purposes, we'll simulate a successful payment
+      // In a real implementation, this would use Square's Web Payments SDK
+      // to get a payment source ID from the frontend
+      
+      // Generate a mock payment source ID (in production, this comes from the frontend)
+      const mockSourceId = `nonce-${crypto.randomBytes(16).toString('hex')}`;
+      
+      const paymentRequest = {
+        amount: amount,
+        currency: currency.toUpperCase(),
+        sourceId: mockSourceId,
+        locationId: locationId,
+        referenceId: `payment-${Date.now()}`,
+        note: description || 'Square payment via AssemblrAI',
+        buyerEmail: customerEmail,
+        autocomplete: true
+      };
+      
+      const result = await squareService.processPayment(paymentRequest, userId);
+      
+      if (result.success) {
+        res.json({
+          success: true,
+          transactionId: result.transactionId,
+          amount: (amount / 100).toFixed(2),
+          currency: currency.toUpperCase(),
+          description: description || 'Square payment',
+          payment: result.payment
+        });
+      } else {
+        res.status(400).json({ error: 'Payment processing failed' });
+      }
+      
+    } catch (error) {
+      console.error('Error processing Square payment:', error);
+      res.status(500).json({ error: 'Failed to process payment' });
+    }
+  });
+
   app.post('/api/square/webhook', express.raw({type: 'application/json'}), async (req, res) => {
     try {
       const signature = req.headers['x-square-signature'] as string;
