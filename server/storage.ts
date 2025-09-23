@@ -19,6 +19,7 @@ export interface IStorage {
   updateUserStripeInfo(userId: string, customerId: string, subscriptionId: string): Promise<User | undefined>;
   cancelUserSubscription(userId: string): Promise<User | undefined>;
   getUserByStripeCustomerId(customerId: string): Promise<User | undefined>;
+  getUserBySquareMerchantId(merchantId: string): Promise<User | undefined>;
 
   // Square payment integration operations
   updateUserSquareConnection(userId: string, updates: {
@@ -528,6 +529,20 @@ export class DatabaseStorage implements IStorage {
       return user || undefined;
     } catch (error) {
       console.error('Error getting user by Stripe customer ID:', error);
+      return undefined;
+    }
+  }
+
+  async getUserBySquareMerchantId(merchantId: string): Promise<User | undefined> {
+    try {
+      const [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.squareMerchantId, merchantId))
+        .limit(1);
+      return user || undefined;
+    } catch (error) {
+      console.error('Error getting user by Square merchant ID:', error);
       return undefined;
     }
   }

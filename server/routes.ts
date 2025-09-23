@@ -4995,6 +4995,277 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }
 
+  // Square OAuth and Payment Integration Routes
+  app.post('/api/square/oauth/authorize', isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      
+      // Generate state parameter for OAuth security
+      const state = crypto.randomBytes(32).toString('hex');
+      
+      // Store state temporarily (you might want to use Redis in production)
+      // For now we'll use the session or could store in database
+      (req.session as any).squareOAuthState = state;
+      (req.session as any).squareOAuthUserId = userId;
+      
+      // Square application credentials - these should be in environment variables
+      const squareApplicationId = process.env.SQUARE_APPLICATION_ID;
+      if (!squareApplicationId) {
+        return res.status(500).json({ error: 'Square application not configured' });
+      }
+      
+      // Import the service to get authorization URL
+      const { squareService } = await import('./services/square-service');
+      const authUrl = squareService.getAuthorizationUrl(squareApplicationId, state);
+      
+      res.json({ authorizationUrl: authUrl });
+    } catch (error) {
+      console.error('Error initiating Square OAuth:', error);
+      res.status(500).json({ error: 'Failed to initiate Square authorization' });
+    }
+  });
+
+  app.get('/api/square/oauth/callback', async (req, res) => {
+    try {
+      const { code, state, error } = req.query;
+      
+      // Check for OAuth error
+      if (error) {
+        console.error('Square OAuth error:', error);
+        return res.redirect('/business-dashboard?square_error=' + encodeURIComponent(error as string));
+      }
+      
+      // Verify state parameter
+      if (!(req.session as any)?.squareOAuthState || (req.session as any).squareOAuthState !== state) {
+        console.error('Invalid OAuth state parameter');
+        return res.redirect('/business-dashboard?square_error=invalid_state');
+      }
+      
+      const userId = (req.session as any).squareOAuthUserId;
+      if (!userId) {
+        console.error('No user ID in OAuth session');
+        return res.redirect('/business-dashboard?square_error=session_expired');
+      }
+      
+      const squareApplicationId = process.env.SQUARE_APPLICATION_ID;
+      const squareApplicationSecret = process.env.SQUARE_APPLICATION_SECRET;
+      
+      if (!squareApplicationId || !squareApplicationSecret) {
+        console.error('Square application credentials not configured');
+        return res.redirect('/business-dashboard?square_error=configuration_error');
+      }
+      
+      // Import the service
+      const { SquareService } = await import('./services/square-service');
+      
+      // Create temporary service instance for OAuth
+      const tempService = new SquareService({
+        applicationId: squareApplicationId,
+        environment: process.env.NODE_ENV === 'production' ? 
+          (await import('squareup')).Environment.Production : 
+          (await import('squareup')).Environment.Sandbox
+      });
+      
+      // Exchange authorization code for access token
+      const tokenData = await tempService.exchangeAuthorizationCode(
+        code as string,
+        squareApplicationId,
+        squareApplicationSecret
+      );
+      
+      // Update user with Square credentials using the Square connection method
+      await storage.updateUserSquareConnection(userId, {
+        squareAccessToken: tokenData.accessToken,
+        squareRefreshToken: tokenData.refreshToken,
+        squareTokenExpiresAt: tokenData.expiresAt ? new Date(tokenData.expiresAt) : undefined,
+        squareApplicationId: squareApplicationId
+      });
+      
+      // Update the merchant ID separately since it may not be in the connection method
+      await storage.updateUser(userId, {
+        squareMerchantId: tokenData.merchantId,
+        updatedAt: new Date()
+      } as any);
+      
+      // Test the connection
+      const userService = await SquareService.createForBusiness(userId);
+      if (userService) {
+        const isConnected = await userService.testConnection();
+        if (isConnected) {
+          console.log(`✅ Square account successfully connected for user ${userId}`);
+          
+          // Clean up session
+          delete (req.session as any).squareOAuthState;
+          delete (req.session as any).squareOAuthUserId;
+          
+          return res.redirect('/business-dashboard?square_success=connected');
+        }
+      }
+      
+      console.error('Square connection test failed');
+      res.redirect('/business-dashboard?square_error=connection_failed');
+      
+    } catch (error) {
+      console.error('Error processing Square OAuth callback:', error);
+      res.redirect('/business-dashboard?square_error=callback_failed');
+    }
+  });
+
+  app.get('/api/square/connection-status', isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const user = await storage.getUser(userId);
+      
+      if (!user || !user.squareAccessToken) {
+        return res.json({ 
+          connected: false, 
+          message: 'Square account not connected' 
+        });
+      }
+      
+      // Test the connection
+      const { SquareService } = await import('./services/square-service');
+      const squareService = await SquareService.createForBusiness(userId);
+      
+      if (!squareService) {
+        return res.json({ 
+          connected: false, 
+          message: 'Unable to create Square service connection' 
+        });
+      }
+      
+      const isConnected = await squareService.testConnection();
+      
+      if (isConnected) {
+        // Get locations for additional info
+        const locations = await squareService.getLocations();
+        
+        res.json({
+          connected: true,
+          merchantId: (user as any).squareMerchantId,
+          applicationId: user.squareApplicationId,
+          tokenExpiresAt: user.squareTokenExpiresAt,
+          locationsCount: locations.length,
+          locations: locations.map((loc: any) => ({
+            id: loc.id,
+            name: loc.name,
+            address: loc.address,
+            status: loc.status
+          }))
+        });
+      } else {
+        res.json({ 
+          connected: false, 
+          message: 'Square connection test failed' 
+        });
+      }
+      
+    } catch (error) {
+      console.error('Error checking Square connection status:', error);
+      res.status(500).json({ error: 'Failed to check connection status' });
+    }
+  });
+
+  app.post('/api/square/disconnect', isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      
+      // Clear Square credentials from user account using the disconnect method
+      await storage.disconnectUserSquareAccount(userId);
+      
+      console.log(`✅ Square account disconnected for user ${userId}`);
+      res.json({ success: true, message: 'Square account disconnected successfully' });
+      
+    } catch (error) {
+      console.error('Error disconnecting Square account:', error);
+      res.status(500).json({ error: 'Failed to disconnect Square account' });
+    }
+  });
+
+  app.get('/api/square/locations', isAuthenticated, authorize([USER_ROLES.BUSINESS, USER_ROLES.ADMIN, USER_ROLES.SUPER_ADMIN]), async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { SquareService } = await import('./services/square-service');
+      
+      const squareService = await SquareService.createForBusiness(userId);
+      if (!squareService) {
+        return res.status(400).json({ error: 'Square account not connected' });
+      }
+      
+      const locations = await squareService.getLocations();
+      res.json({ locations });
+      
+    } catch (error) {
+      console.error('Error fetching Square locations:', error);
+      res.status(500).json({ error: 'Failed to fetch locations' });
+    }
+  });
+
+  app.post('/api/square/webhook', express.raw({type: 'application/json'}), async (req, res) => {
+    try {
+      const signature = req.headers['x-square-signature'] as string;
+      const url = req.headers['x-square-webhook-url'] as string || `${req.protocol}://${req.get('host')}${req.originalUrl}`;
+      
+      if (!signature) {
+        console.error('Missing Square webhook signature');
+        return res.status(400).json({ error: 'Missing signature' });
+      }
+      
+      // Parse the request body
+      const body = req.body.toString('utf8');
+      let eventData;
+      
+      try {
+        eventData = JSON.parse(body);
+      } catch (parseError) {
+        console.error('Invalid JSON in Square webhook:', parseError);
+        return res.status(400).json({ error: 'Invalid JSON' });
+      }
+      
+      // Find the business user for this merchant
+      const merchantId = eventData.merchant_id;
+      if (!merchantId) {
+        console.error('Missing merchant_id in Square webhook');
+        return res.status(400).json({ error: 'Missing merchant_id' });
+      }
+      
+      const user = await storage.getUserBySquareMerchantId(merchantId);
+      if (!user) {
+        console.error(`No user found for Square merchant ID: ${merchantId}`);
+        return res.status(404).json({ error: 'Merchant not found' });
+      }
+      
+      if (!user.squareWebhookSignatureKey) {
+        console.error(`No webhook signature key configured for user: ${user.id}`);
+        return res.status(400).json({ error: 'Webhook not configured' });
+      }
+      
+      // Verify webhook signature
+      const { SquareService } = await import('./services/square-service');
+      const isValidSignature = SquareService.verifyWebhookSignature(
+        body,
+        signature,
+        user.squareWebhookSignatureKey,
+        url
+      );
+      
+      if (!isValidSignature) {
+        console.error('Invalid Square webhook signature');
+        return res.status(401).json({ error: 'Invalid signature' });
+      }
+      
+      // Process the webhook event
+      const result = await SquareService.processWebhookEvent(eventData, user.id);
+      
+      console.log(`✅ Square webhook processed successfully for merchant ${merchantId}`);
+      res.json({ success: true, eventId: result.eventId });
+      
+    } catch (error) {
+      console.error('Error processing Square webhook:', error);
+      res.status(500).json({ error: 'Webhook processing failed' });
+    }
+  });
+
   // Webhook to handle subscription status changes
   app.post('/api/webhooks/stripe', express.raw({type: 'application/json'}), async (req, res) => {
     const sig = req.headers['stripe-signature'];

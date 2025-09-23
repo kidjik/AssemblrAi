@@ -51,9 +51,5 @@ externalPort = 3001
 localPort = 44697
 externalPort = 3002
 
-[[ports]]
-localPort = 46519
-externalPort = 4200
-
 [agent]
 integrations = ["javascript_log_in_with_replit:1.0.0", "javascript_stripe:1.0.0"]
