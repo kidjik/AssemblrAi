@@ -499,7 +499,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         stripePublicKey: user.stripePublicKey || '',
         stripeSecretKey: user.stripeSecretKey ? '••••••••' : '', // Mask secret key for security
-        stripeAccountConnected: user.stripeAccountConnected || false
+        stripeAccountConnected: user.stripeAccountConnected || false,
+        preferredPaymentProvider: user.preferredPaymentProvider || 'auto'
       });
     } catch (error) {
       console.error('Error fetching payment settings:', error);
@@ -555,19 +556,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Process NFC payment and update inventory
+  // Update preferred payment provider for authenticated user
+  app.post('/api/user/preferred-provider', isAuthenticated, async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+
+      const { provider } = z.object({
+        provider: z.enum(['auto', 'stripe', 'square'], {
+          errorMap: () => ({ message: 'Provider must be auto, stripe, or square' })
+        })
+      }).parse(req.body);
+
+      const user = await storage.getUser(req.user!.id);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      // Only allow business accounts to set payment preferences
+      if (!['business', 'admin', 'super_admin'].includes(user.role)) {
+        return res.status(403).json({ message: 'Payment preferences only available for business accounts' });
+      }
+
+      // Update user with preferred payment provider
+      const updatedUser = await storage.updateUser(user.id, {
+        preferredPaymentProvider: provider
+      });
+
+      if (!updatedUser) {
+        return res.status(500).json({ message: 'Failed to update payment preference' });
+      }
+
+      console.log(`✅ Payment provider preference updated for ${user.email}: ${provider}`);
+
+      res.json({
+        message: 'Payment provider preference updated successfully',
+        preferredProvider: provider
+      });
+    } catch (error) {
+      console.error('Error updating payment provider preference:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: error.errors[0].message });
+      }
+      res.status(500).json({ message: 'Failed to update payment preference' });
+    }
+  });
+
+  // Enhanced NFC payment processing with Stripe and Square support
   app.post('/api/process-nfc-payment', isAuthenticated, async (req, res) => {
     try {
       if (!req.user) {
         return res.status(401).json({ message: 'Not authenticated' });
       }
 
-      const { inventoryItemId, quantity, unitPrice, totalAmount } = z.object({
+      // Enhanced request validation with provider support
+      const paymentSchema = z.object({
         inventoryItemId: z.number(),
         quantity: z.number().min(1),
         unitPrice: z.number().min(0),
-        totalAmount: z.number().min(0)
-      }).parse(req.body);
+        totalAmount: z.number().min(0),
+        provider: z.enum(['stripe', 'square', 'auto']).default('auto'),
+        scanSessionId: z.string().optional(),
+        // Provider-specific payment tokens
+        stripe: z.object({
+          paymentMethodId: z.string().optional(),
+          paymentIntentId: z.string().optional(),
+        }).optional(),
+        square: z.object({
+          sourceId: z.string(),
+          locationId: z.string(),
+        }).optional(),
+      });
+
+      const {
+        inventoryItemId,
+        quantity,
+        unitPrice,
+        totalAmount,
+        provider,
+        scanSessionId,
+        stripe: stripeData,
+        square: squareData,
+      } = paymentSchema.parse(req.body);
 
       const user = await storage.getUser(req.user!.id);
       if (!user) {
@@ -577,14 +648,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Only allow business accounts to process payments
       if (!['business', 'admin', 'super_admin'].includes(user.role)) {
         return res.status(403).json({ message: 'Payment processing only available for business accounts' });
-      }
-
-      // Check if user has payment settings configured
-      if (!user.stripeAccountConnected || !user.stripePublicKey || !user.stripeSecretKey) {
-        return res.status(400).json({ 
-          success: false,
-          message: 'Stripe account not configured. Please set up your payment settings first.' 
-        });
       }
 
       // Get inventory item and verify ownership  
@@ -611,50 +674,198 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // TODO: Integrate with actual Stripe Terminal API here
-      // For now, simulate payment processing
-      const paymentId = `pay_nfc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      // Server-side amount validation (never trust client prices)
+      const serverCalculatedAmount = Math.round(unitPrice * quantity * 100); // Convert to cents
+      const clientAmountCents = Math.round(totalAmount * 100);
       
-      // Update inventory quantity (reduce by sale amount)
-      const updatedInventory = await storage.updateLocalInventoryQuantity(inventoryItemId, -quantity);
-      if (!updatedInventory) {
-        return res.status(500).json({ 
+      if (Math.abs(serverCalculatedAmount - clientAmountCents) > 1) { // Allow 1 cent rounding difference
+        return res.status(400).json({
           success: false,
-          message: 'Failed to update inventory' 
+          message: 'Amount mismatch detected. Please refresh and try again.'
         });
       }
 
-      // Record the sale in sales history
-      await storage.createSalesHistory({
-        businessId: user.id,
-        inventoryId: inventoryItemId,
-        productName: inventoryItem.productName,
-        brand: inventoryItem.brand,
-        category: inventoryItem.category,
-        quantitySold: quantity,
-        unitPrice: unitPrice.toString(),
-        totalAmount: totalAmount.toString(),
-        saleMethod: 'nfc',
-        paymentId: paymentId,
-        customerInfo: null, // NFC payments are typically anonymous
-      });
+      // Determine which payment provider to use
+      let selectedProvider = provider;
+      const hasStripe = user.stripeAccountConnected && user.stripePublicKey && user.stripeSecretKey;
+      const hasSquare = user.squareAccessToken && user.squareApplicationId;
 
-      console.log(`✅ NFC payment processed successfully:`, {
-        business: user.companyName,
-        item: inventoryItem.productName,
-        quantity,
-        amount: totalAmount,
-        paymentId,
-        remainingInventory: updatedInventory.quantityOnHand
-      });
+      if (selectedProvider === 'auto') {
+        // Auto-select based on user's preferred provider or first available
+        selectedProvider = user.preferredPaymentProvider || (hasSquare ? 'square' : hasStripe ? 'stripe' : null);
+      }
 
-      res.json({
-        success: true,
-        message: 'Payment processed successfully',
-        paymentId,
-        inventoryUpdated: true,
-        remainingQuantity: updatedInventory.quantityOnHand
-      });
+      if (!selectedProvider) {
+        return res.status(400).json({
+          success: false,
+          message: 'No payment provider configured. Please set up Stripe or Square in your payment settings.'
+        });
+      }
+
+      // Validate provider-specific requirements
+      if (selectedProvider === 'stripe' && !hasStripe) {
+        return res.status(400).json({
+          success: false,
+          message: 'Stripe account not configured. Please set up your Stripe settings first.'
+        });
+      }
+
+      if (selectedProvider === 'square' && !hasSquare) {
+        return res.status(400).json({
+          success: false,
+          message: 'Square account not connected. Please connect your Square account first.'
+        });
+      }
+
+      // Create idempotency key for payment processing
+      const idempotencyKey = crypto.createHash('sha256')
+        .update(`${user.id}:${inventoryItemId}:${quantity}:${serverCalculatedAmount}:${scanSessionId || Date.now()}`)
+        .digest('hex');
+
+      let paymentResult;
+      let transactionId;
+      let receiptUrl;
+
+      // Process payment through selected provider
+      if (selectedProvider === 'stripe') {
+        console.log('🔵 Processing Stripe payment for NFC transaction');
+        
+        if (!stripeData?.paymentMethodId && !stripeData?.paymentIntentId) {
+          return res.status(400).json({
+            success: false,
+            message: 'Stripe payment method or intent ID required for Stripe payments.'
+          });
+        }
+
+        // Create Stripe payment
+        const paymentIntent = await stripe.paymentIntents.create({
+          amount: serverCalculatedAmount,
+          currency: 'usd',
+          payment_method: stripeData.paymentMethodId,
+          confirm: true,
+          description: `${inventoryItem.productName} - ${quantity} units`,
+          metadata: {
+            businessId: user.id,
+            inventoryItemId: inventoryItemId.toString(),
+            scanSessionId: scanSessionId || '',
+            quantity: quantity.toString(),
+          },
+        }, {
+          idempotencyKey: idempotencyKey,
+        });
+
+        if (paymentIntent.status === 'succeeded') {
+          transactionId = paymentIntent.id;
+          receiptUrl = paymentIntent.receipt_url;
+          paymentResult = { success: true, provider: 'stripe' };
+        } else {
+          return res.status(400).json({
+            success: false,
+            message: `Stripe payment ${paymentIntent.status}. Please try again.`
+          });
+        }
+
+      } else if (selectedProvider === 'square') {
+        console.log('🟩 Processing Square payment for NFC transaction');
+        
+        if (!squareData?.sourceId || !squareData?.locationId) {
+          return res.status(400).json({
+            success: false,
+            message: 'Square source ID and location ID required for Square payments.'
+          });
+        }
+
+        const { SquareService } = await import('./services/square-service');
+        const squareService = await SquareService.createForBusiness(user.id);
+        
+        if (!squareService) {
+          return res.status(400).json({
+            success: false,
+            message: 'Unable to connect to Square service. Please check your Square connection.'
+          });
+        }
+
+        const squarePaymentRequest = {
+          amount: serverCalculatedAmount,
+          currency: 'USD',
+          sourceId: squareData.sourceId,
+          locationId: squareData.locationId,
+          referenceId: scanSessionId || `scan-${Date.now()}`,
+          note: `${inventoryItem.productName} - ${quantity} units via AI Scanner`,
+          autocomplete: true
+        };
+
+        const squareResult = await squareService.processPayment(squarePaymentRequest, user.id);
+        
+        if (squareResult.success) {
+          transactionId = squareResult.transactionId;
+          receiptUrl = squareResult.payment?.receiptUrl;
+          paymentResult = { success: true, provider: 'square' };
+        } else {
+          return res.status(400).json({
+            success: false,
+            message: 'Square payment processing failed. Please try again.'
+          });
+        }
+      }
+
+      // Payment successful - proceed with inventory and sales recording
+      if (paymentResult?.success) {
+        // Update inventory quantity (reduce by sale amount)
+        const updatedInventory = await storage.updateLocalInventoryQuantity(inventoryItemId, -quantity);
+        if (!updatedInventory) {
+          console.error('⚠️ Payment succeeded but inventory update failed - manual reconciliation needed');
+          return res.status(500).json({ 
+            success: false,
+            message: 'Payment processed but inventory update failed. Please contact support.',
+            transactionId
+          });
+        }
+
+        // Record the sale in sales history
+        await storage.createSalesHistory({
+          businessId: user.id,
+          inventoryId: inventoryItemId,
+          productName: inventoryItem.productName,
+          brand: inventoryItem.brand,
+          category: inventoryItem.category,
+          quantitySold: quantity,
+          unitPrice: unitPrice.toString(),
+          totalAmount: totalAmount.toString(),
+          saleMethod: 'nfc',
+          paymentId: transactionId,
+          customerInfo: null, // NFC payments are typically anonymous
+          paymentProvider: selectedProvider,
+          receiptUrl: receiptUrl,
+        } as any);
+
+        console.log(`✅ ${selectedProvider.toUpperCase()} NFC payment processed successfully:`, {
+          business: user.companyName,
+          item: inventoryItem.productName,
+          quantity,
+          amount: totalAmount,
+          provider: selectedProvider,
+          transactionId,
+          remainingInventory: updatedInventory.quantityOnHand
+        });
+
+        res.json({
+          success: true,
+          message: 'Payment processed successfully',
+          paymentId: transactionId,
+          provider: selectedProvider,
+          receiptUrl: receiptUrl,
+          inventoryUpdated: true,
+          remainingQuantity: updatedInventory.quantityOnHand,
+          amount: totalAmount,
+          currency: 'USD'
+        });
+      } else {
+        return res.status(500).json({
+          success: false,
+          message: 'Payment processing failed unexpectedly.'
+        });
+      }
 
     } catch (error) {
       console.error('Error processing NFC payment:', error);

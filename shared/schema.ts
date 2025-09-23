@@ -91,6 +91,8 @@ export const users = pgTable("users", {
   squareWebhookSignatureKey: text("square_webhook_signature_key"), // Webhook verification key
   squareTokenExpiresAt: timestamp("square_token_expires_at"), // When access token expires
   squareConnectedAt: timestamp("square_connected_at"), // When Square account was first connected
+  // Payment provider preference for AI Scanner NFC payments
+  preferredPaymentProvider: text("preferred_payment_provider").default("auto"), // auto, stripe, square
   // Marketing and terms
   marketingEmailConsent: boolean("marketing_email_consent").default(false),
   termsAcceptedAt: timestamp("terms_accepted_at"), // When user accepted terms
