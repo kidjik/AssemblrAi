@@ -29,6 +29,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import QRCodeManager from "@/components/qr-code-manager";
 import PaymentSettings from "@/components/payment-settings";
+import SquareIntegration from "@/components/square-integration";
 import type { User, Product } from "@shared/schema";
 
 interface VideoUploadFormData {
@@ -587,19 +588,25 @@ export default function BusinessPortal() {
             </Card>
           </TabsContent>
 
-          {/* NFC Payments Tab */}
+          {/* Payment Integrations Tab */}
           <TabsContent value="payments" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <CreditCard className="w-5 h-5" />
-                  <span>NFC Payment Settings</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <PaymentSettings />
-              </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Stripe Integration */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <CreditCard className="w-5 h-5" />
+                    <span>Stripe Integration</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <PaymentSettings />
+                </CardContent>
+              </Card>
+
+              {/* Square Integration */}
+              <SquareIntegration />
+            </div>
           </TabsContent>
         </Tabs>
       </main>
