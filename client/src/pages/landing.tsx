@@ -584,7 +584,7 @@ export default function Landing() {
 
         {/* Authentication Dialog */}
         <Dialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
-          <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+          <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto p-0" aria-describedby="auth-dialog-description">
             <div className="p-6">
               {authMode === "login" ? (
                 <LoginForm 
