@@ -348,7 +348,7 @@ export default function Landing() {
                 </div>
                 <div className="text-center mb-4 sm:mb-6">
                   <h3 className="text-lg sm:text-xl font-bold text-purple-800 mb-2">🌟 Perfect for Most Shoppers</h3>
-                  <div className="text-2xl sm:text-3xl font-bold text-purple-600 mb-2">$3.19<span className="text-base sm:text-lg text-gray-600">/month</span></div>
+                  <div className="text-2xl sm:text-3xl font-bold text-purple-600 mb-2">$3.99<span className="text-base sm:text-lg text-gray-600">/month</span></div>
                   <p className="text-xs sm:text-sm text-gray-600">($38.30/year - 20% savings)</p>
                 </div>
                 <div className="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
@@ -397,7 +397,7 @@ export default function Landing() {
               <div className="border-2 border-blue-200 rounded-lg p-4 sm:p-6 bg-blue-50">
                 <div className="text-center mb-4 sm:mb-6">
                   <h3 className="text-lg sm:text-xl font-bold text-blue-800 mb-2">⚡ Power Shopper</h3>
-                  <div className="text-2xl sm:text-3xl font-bold text-blue-600 mb-2">$6.39<span className="text-base sm:text-lg text-gray-600">/month</span></div>
+                  <div className="text-2xl sm:text-3xl font-bold text-blue-600 mb-2">$7.99<span className="text-base sm:text-lg text-gray-600">/month</span></div>
                   <p className="text-xs sm:text-sm text-gray-600">($76.70/year - 20% savings)</p>
                 </div>
                 <div className="space-y-3 mb-6">
@@ -443,7 +443,7 @@ export default function Landing() {
                     <p>• Perfect for Home Stagers & Realtors</p>
                     <p>• Perfect for Set, Event & Retail Design</p>
                   </div>
-                  <div className="text-3xl font-bold text-green-600 mb-2">$12.79<span className="text-lg text-gray-600">/month</span></div>
+                  <div className="text-3xl font-bold text-green-600 mb-2">$15.99<span className="text-lg text-gray-600">/month</span></div>
                   <p className="text-sm text-gray-600">($153.50/year - 20% savings)</p>
                 </div>
                 <div className="space-y-3 mb-6">
