@@ -98,11 +98,12 @@ export default function Landing() {
             setAuthDialogOpen(true);
           }}
           size="lg"
-          className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-8 py-6 text-xl shadow-lg hover:shadow-xl transition-all duration-200"
+          className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-4 sm:px-6 py-3 sm:py-4 text-sm sm:text-base md:text-lg shadow-lg hover:shadow-xl transition-all duration-200 max-w-sm sm:max-w-none mx-auto"
           data-testid="button-start-scanning-hero"
         >
-          <Camera className="w-6 h-6 mr-3" />
-          START SCANNING NOW - IMMEDIATE ACCESS
+          <Camera className="w-5 h-5 sm:w-6 sm:h-6 mr-2" />
+          <span className="block sm:hidden">START SCANNING</span>
+          <span className="hidden sm:block">START SCANNING NOW - IMMEDIATE ACCESS</span>
         </Button>
       </div>
 
