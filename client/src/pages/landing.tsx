@@ -375,8 +375,8 @@ export default function Landing() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
               {/* Tier 1 - MOST POPULAR (Enhanced) */}
-              <div className="border-4 border-purple-400 rounded-2xl p-6 sm:p-8 pt-12 bg-gradient-to-br from-purple-50 to-purple-100 relative transform md:scale-105 shadow-2xl shadow-purple-200/50 z-10">
-                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-20">
+              <div className="border-4 border-purple-400 rounded-2xl p-6 sm:p-8 pt-12 bg-gradient-to-br from-purple-50 to-purple-100 relative transform md:scale-105 shadow-2xl shadow-purple-200/50 z-10 overflow-visible">
+                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-30 pointer-events-none">
                   <span className="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg whitespace-nowrap">✨ MOST POPULAR ✨</span>
                 </div>
                 <div className="absolute -top-2 -left-2 -right-2 -bottom-2 bg-gradient-to-r from-purple-400 to-blue-400 rounded-2xl opacity-20 blur-sm"></div>
@@ -416,13 +416,11 @@ export default function Landing() {
                   </div>
                 </div>
                 <Button 
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
+                  onClick={() => {
                     setAuthMode("register");
                     setAuthDialogOpen(true);
                   }}
-                  className="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 px-6 shadow-lg hover:shadow-xl transition-all duration-200 text-base"
+                  className="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 px-6 shadow-lg hover:shadow-xl transition-all duration-200 text-base z-50 relative"
                   data-testid="button-subscribe-tier1"
                 >
                   🚀 Choose Most Popular
