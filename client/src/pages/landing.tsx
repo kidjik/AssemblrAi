@@ -98,7 +98,7 @@ export default function Landing() {
             setAuthDialogOpen(true);
           }}
           size="lg"
-          className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-8 py-6 text-xl shadow-2xl transform hover:scale-105 transition-all duration-200"
+          className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-8 py-6 text-xl shadow-lg hover:shadow-xl transition-all duration-200"
           data-testid="button-start-scanning-hero"
         >
           <Camera className="w-6 h-6 mr-3" />
@@ -418,7 +418,7 @@ export default function Landing() {
                     setAuthMode("register");
                     setAuthDialogOpen(true);
                   }}
-                  className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-bold py-3 px-6 shadow-lg transform hover:scale-105 transition-all duration-200 text-base"
+                  className="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 px-6 shadow-lg hover:shadow-xl transition-all duration-200 text-base"
                   data-testid="button-subscribe-tier1"
                 >
                   🚀 Choose Most Popular
@@ -459,7 +459,7 @@ export default function Landing() {
                     setAuthMode("register");
                     setAuthDialogOpen(true);
                   }}
-                  className="w-full bg-blue-600 hover:bg-blue-700"
+                  className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 shadow-lg hover:shadow-xl transition-all duration-200 text-base"
                   data-testid="button-subscribe-tier2"
                 >
                   Subscribe Tier 2
@@ -509,7 +509,7 @@ export default function Landing() {
                     setAuthMode("register");
                     setAuthDialogOpen(true);
                   }}
-                  className="w-full bg-green-600 hover:bg-green-700"
+                  className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 shadow-lg hover:shadow-xl transition-all duration-200 text-base"
                   data-testid="button-subscribe-tier3"
                 >
                   Subscribe Tier 3
@@ -556,7 +556,7 @@ export default function Landing() {
                   setAuthDialogOpen(true);
                 }}
                 size="lg"
-                className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-4 sm:px-6 md:px-8 py-3 sm:py-4 text-sm sm:text-base md:text-lg lg:text-xl w-full sm:w-auto"
+                className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-6 py-4 text-lg shadow-lg hover:shadow-xl transition-all duration-200 w-full sm:w-auto"
                 data-testid="button-subscribe-main"
               >
                 <Camera className="w-6 h-6 mr-2" />
@@ -634,7 +634,7 @@ export default function Landing() {
                     className="text-gray-600 hover:text-gray-800"
                     data-testid="button-guest-mode"
                   >
-                    <ArrowRight className="w-5 h-5 mr-2" />
+                    <ArrowRight className="w-6 h-6 mr-2" />
                     Try Guest Mode (Limited Features)
                   </Button>
                 </div>
