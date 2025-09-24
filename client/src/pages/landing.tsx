@@ -431,7 +431,12 @@ export default function Landing() {
               {/* Tier 3 */}
               <div className="border-2 border-green-200 rounded-lg p-6 bg-green-50">
                 <div className="text-center mb-6">
-                  <h3 className="text-xl font-bold text-green-800 mb-2">💎 Unlimited Everything</h3>
+                  <h3 className="text-xl font-bold text-green-800 mb-2">💼 Professional Designer</h3>
+                  <div className="text-xs text-green-700 mb-3 space-y-1">
+                    <p>• Perfect for Interior Designers & Decorators</p>
+                    <p>• Perfect for Home Stagers & Realtors</p>
+                    <p>• Perfect for Set, Event & Retail Design</p>
+                  </div>
                   <div className="text-3xl font-bold text-green-600 mb-2">$153.50<span className="text-lg text-gray-600">/year</span></div>
                   <p className="text-sm text-gray-600">($12.79/month - 20% savings)</p>
                 </div>
@@ -446,15 +451,19 @@ export default function Landing() {
                   </div>
                   <div className="flex items-center space-x-2">
                     <CheckCircle className="w-5 h-5 text-green-600" />
-                    <span className="text-sm">VIP community status</span>
+                    <span className="text-sm">Professional portfolio tools</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <CheckCircle className="w-5 h-5 text-green-600" />
-                    <span className="text-sm">Exclusive design challenges</span>
+                    <span className="text-sm">Client project management</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <CheckCircle className="w-5 h-5 text-green-600" />
-                    <span className="text-sm">Direct access to design experts</span>
+                    <span className="text-sm">Commercial-grade scanning rights</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Priority professional support</span>
                   </div>
                 </div>
                 <Button 
