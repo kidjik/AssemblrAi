@@ -425,7 +425,7 @@ export default function Landing() {
                   className="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 px-6 shadow-lg hover:shadow-xl transition-all duration-200 text-base"
                   data-testid="button-subscribe-tier1"
                 >
-                  🚀 Choose Most Popular
+                  Subscribe Tier 1
                 </Button>
               </div>
 
