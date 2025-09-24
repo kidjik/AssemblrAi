@@ -372,11 +372,12 @@ export default function Landing() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-              {/* Tier 1 */}
-              <div className="border-2 border-purple-200 rounded-lg p-4 sm:p-6 bg-purple-50 relative">
-                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <span className="bg-purple-600 text-white px-3 sm:px-4 py-1 rounded-full text-xs sm:text-sm font-bold">MOST POPULAR</span>
+              {/* Tier 1 - MOST POPULAR (Enhanced) */}
+              <div className="border-4 border-purple-400 rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-purple-50 to-purple-100 relative transform md:scale-105 shadow-2xl shadow-purple-200/50 z-10">
+                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                  <span className="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg">✨ MOST POPULAR ✨</span>
                 </div>
+                <div className="absolute -top-2 -left-2 -right-2 -bottom-2 bg-gradient-to-r from-purple-400 to-blue-400 rounded-2xl opacity-20 blur-sm"></div>
                 <div className="text-center mb-4 sm:mb-6">
                   <h3 className="text-lg sm:text-xl font-bold text-purple-800 mb-2">🌟 Perfect for Most Shoppers</h3>
                   <div className="text-2xl sm:text-3xl font-bold text-purple-600 mb-2">$3.99<span className="text-base sm:text-lg text-gray-600">/month</span></div>
@@ -417,10 +418,10 @@ export default function Landing() {
                     setAuthMode("register");
                     setAuthDialogOpen(true);
                   }}
-                  className="w-full bg-purple-600 hover:bg-purple-700 text-sm sm:text-base"
+                  className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-bold py-3 px-6 shadow-lg transform hover:scale-105 transition-all duration-200 text-base"
                   data-testid="button-subscribe-tier1"
                 >
-                  Subscribe Tier 1
+                  🚀 Choose Most Popular
                 </Button>
               </div>
 
