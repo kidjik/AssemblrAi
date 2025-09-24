@@ -375,13 +375,13 @@ export default function Landing() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
               {/* Tier 1 - MOST POPULAR (Enhanced) */}
-              <div className="border-4 border-purple-400 rounded-2xl p-6 sm:p-8 bg-gradient-to-br from-purple-50 to-purple-100 relative transform md:scale-105 shadow-2xl shadow-purple-200/50 z-10">
-                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                  <span className="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-6 py-2 rounded-full text-sm font-bold shadow-lg">✨ MOST POPULAR ✨</span>
+              <div className="border-4 border-purple-400 rounded-2xl p-6 sm:p-8 pt-12 bg-gradient-to-br from-purple-50 to-purple-100 relative transform md:scale-105 shadow-2xl shadow-purple-200/50 z-10">
+                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-20">
+                  <span className="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg">✨ MOST POPULAR ✨</span>
                 </div>
                 <div className="absolute -top-2 -left-2 -right-2 -bottom-2 bg-gradient-to-r from-purple-400 to-blue-400 rounded-2xl opacity-20 blur-sm"></div>
                 <div className="text-center mb-4 sm:mb-6">
-                  <h3 className="text-lg sm:text-xl font-bold text-purple-800 mb-2">🌟 Perfect for Most Shoppers</h3>
+                  <h3 className="text-lg sm:text-xl font-bold text-purple-800 mb-2 mt-2">🌟 Perfect for Most Shoppers</h3>
                   <div className="text-2xl sm:text-3xl font-bold text-purple-600 mb-2">$3.99<span className="text-base sm:text-lg text-gray-600">/month</span></div>
                   <p className="text-xs sm:text-sm text-gray-600">($38.30/year - 20% savings)</p>
                 </div>
@@ -416,7 +416,9 @@ export default function Landing() {
                   </div>
                 </div>
                 <Button 
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
                     setAuthMode("register");
                     setAuthDialogOpen(true);
                   }}
