@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { QrCode, Camera, Zap, Star, Users, Play, Smartphone, Brain, Mail, ArrowRight, CheckCircle, Heart, Home, ShoppingBag, Scan, Upload, MessageCircle } from "lucide-react";
 import { RegisterForm } from "@/components/auth/register-form";
 import { LoginForm } from "@/components/auth/login-form";
@@ -574,7 +574,9 @@ export default function Landing() {
         {/* Authentication Dialog */}
         <Dialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
           <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto p-0" aria-describedby="auth-dialog-description">
+            <DialogTitle className="sr-only">Account Registration</DialogTitle>
             <div className="p-6">
+              <div id="auth-dialog-description" className="sr-only">Create your AssemblrAI account</div>
               {authMode === "login" ? (
                 <LoginForm 
                   onSuccess={handleAuthSuccess}
