@@ -545,7 +545,7 @@ export default function Landing() {
                 </div>
                 <div className="flex items-center space-x-2">
                   <CheckCircle className="w-5 h-5 text-green-300" />
-                  <span>Lock in launch pricing permanently</span>
+                  <span>Lock in launch pricing (first 500 annual subscribers)</span>
                 </div>
               </div>
             </div>
@@ -561,24 +561,9 @@ export default function Landing() {
                 data-testid="button-subscribe-main"
               >
                 <Camera className="w-6 h-6 mr-2" />
-                <span className="block sm:hidden">SUBSCRIBE & START TODAY</span>
-                <span className="hidden sm:block">SUBSCRIBE & START SCANNING TODAY</span>
+                <span className="block sm:hidden">SUBSCRIBE</span>
+                <span className="hidden sm:block">SUBSCRIBE & START SCANNING</span>
               </Button>
-              
-              <div className="text-center">
-                <Button 
-                  onClick={() => {
-                    setAuthMode("login");
-                    setAuthDialogOpen(true);
-                  }}
-                  variant="outline"
-                  className="bg-white bg-opacity-20 border-white text-white hover:bg-white hover:text-purple-600 text-sm sm:text-base w-full sm:w-auto"
-                  data-testid="button-demo"
-                >
-                  <span className="block sm:hidden">Try Demo</span>
-                  <span className="hidden sm:block">Try the Demo - See How It Works</span>
-                </Button>
-              </div>
             </div>
           </CardContent>
         </Card>
