@@ -41,7 +41,7 @@ export default function LanguageSelector({
   if (variant === "compact") {
     return (
       <Select value={language} onValueChange={handleLanguageChange}>
-        <SelectTrigger className="w-[60px] h-7 text-xs border-gray-300">
+        <SelectTrigger className="w-[50px] h-8 text-xs border-gray-300">
           <div className="flex items-center gap-1">
             <Languages className="w-3 h-3" />
             <SelectValue placeholder="EN" />
