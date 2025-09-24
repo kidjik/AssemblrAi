@@ -330,8 +330,14 @@ export default function Landing() {
         {/* Subscription Pricing */}
         <Card className="mb-6 sm:mb-8 border-0 shadow-xl bg-white">
           <CardHeader className="text-center">
-            <CardTitle className="text-xl sm:text-2xl md:text-3xl text-gray-900 mb-2">Subscribe & Start Scanning Immediately</CardTitle>
-            <CardDescription className="text-base sm:text-lg text-gray-600">First 500 Annual Subscribers Lock In Launch Pricing</CardDescription>
+            <CardTitle className="text-xl sm:text-2xl md:text-3xl text-gray-900 mb-2">The Founder's Launch Offer</CardTitle>
+            <CardDescription className="text-base sm:text-lg text-gray-600 mb-4">
+              This offer is exclusively for the first 500 people who sign up for an annual subscription. 
+              <br />
+              <span className="font-bold text-purple-600">Your annual subscription price is locked in for life.</span> 
+              <br />
+              It will never increase as long as you remain a subscriber.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
