@@ -52,8 +52,7 @@ export default function Landing() {
               <span className="text-green-600">Build.</span>
             </p>
           </div>
-          <div className="flex items-center space-x-3">
-            <LanguageSelector variant="compact" />
+          <div className="flex items-center space-x-2">
             <Button 
               variant="outline"
               size="sm"
@@ -62,6 +61,7 @@ export default function Landing() {
                 setAuthDialogOpen(true);
               }}
               data-testid="button-nav-login"
+              className="text-xs px-2 py-1"
             >
               Login
             </Button>
@@ -71,11 +71,12 @@ export default function Landing() {
                 setAuthMode("register");
                 setAuthDialogOpen(true);
               }}
-              className="bg-purple-600 hover:bg-purple-700"
+              className="bg-purple-600 hover:bg-purple-700 text-xs px-2 py-1"
               data-testid="button-nav-signup"
             >
               Sign Up
             </Button>
+            <LanguageSelector variant="compact" />
           </div>
         </div>
       </nav>
