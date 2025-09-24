@@ -123,7 +123,7 @@ export default function Landing() {
         {/* Pain Agitation - Before vs After */}
         <div className="grid md:grid-cols-2 gap-4 sm:gap-6 mb-6 sm:mb-8">
           {/* Before AssemblrAI */}
-          <Card className="border-2 border-red-200 bg-red-50">
+          <Card className="border-2 border-red-200 bg-red-50 rounded-2xl shadow-lg">
             <CardHeader className="text-center">
               <CardTitle className="text-red-800 text-xl">😤 Before AssemblrAI</CardTitle>
               <CardDescription className="text-red-600 font-medium">Diana Was Stuck in Shopping Limbo</CardDescription>
@@ -145,7 +145,7 @@ export default function Landing() {
           </Card>
 
           {/* After AssemblrAI */}
-          <Card className="border-2 border-green-200 bg-green-50">
+          <Card className="border-2 border-green-200 bg-green-50 rounded-2xl shadow-lg">
             <CardHeader className="text-center">
               <CardTitle className="text-green-800 text-xl">⚡ With AssemblrAI</CardTitle>
               <CardDescription className="text-green-600 font-medium">Diana Shops the World Around Her</CardDescription>
@@ -168,14 +168,14 @@ export default function Landing() {
         </div>
 
         {/* The Instant Workflow */}
-        <Card className="mb-6 sm:mb-8 border-0 shadow-lg bg-white">
+        <Card className="mb-6 sm:mb-8 border-0 shadow-xl bg-white rounded-2xl">
           <CardHeader className="text-center">
             <CardTitle className="text-xl sm:text-2xl md:text-3xl text-gray-900">Diana's Secret Shopping Weapon</CardTitle>
             <CardDescription className="text-base sm:text-lg text-gray-600">The 30-Second Workflow That Changed Everything</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-5">
-              <div className="text-center p-3 sm:p-4 bg-purple-50 rounded-lg">
+              <div className="text-center p-3 sm:p-4 bg-purple-50 rounded-xl">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
                   <span className="text-white font-bold">1</span>
                 </div>
@@ -184,36 +184,36 @@ export default function Landing() {
                 <p className="text-xs text-purple-600 mt-1">(2 seconds)</p>
               </div>
               
-              <div className="text-center p-3 sm:p-4 bg-blue-50 rounded-lg">
+              <div className="text-center p-3 sm:p-4 bg-blue-50 rounded-xl">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                  <Camera className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                  <Camera className="w-6 h-6 text-white" />
                 </div>
                 <h4 className="font-bold text-blue-800 mb-1 sm:mb-2 text-sm sm:text-base">SCAN IT</h4>
                 <p className="text-xs sm:text-sm text-blue-700">Point camera, AI analyzes instantly</p>
                 <p className="text-xs text-blue-600 mt-1">(2 seconds)</p>
               </div>
               
-              <div className="text-center p-3 sm:p-4 bg-green-50 rounded-lg">
+              <div className="text-center p-3 sm:p-4 bg-green-50 rounded-xl">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                  <Smartphone className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                  <Smartphone className="w-6 h-6 text-white" />
                 </div>
                 <h4 className="font-bold text-green-800 mb-1 sm:mb-2 text-sm sm:text-base">SHOP IT</h4>
                 <p className="text-xs sm:text-sm text-green-700">Get exact match + alternatives + prices</p>
                 <p className="text-xs text-green-600 mt-1">(10 seconds)</p>
               </div>
               
-              <div className="text-center p-3 sm:p-4 bg-orange-50 rounded-lg">
+              <div className="text-center p-3 sm:p-4 bg-orange-50 rounded-xl">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 bg-orange-600 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                  <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                  <ShoppingBag className="w-6 h-6 text-white" />
                 </div>
                 <h4 className="font-bold text-orange-800 mb-1 sm:mb-2 text-sm sm:text-base">BUY IT</h4>
                 <p className="text-xs sm:text-sm text-orange-700">Tap 'Buy Now', checkout complete</p>
                 <p className="text-xs text-orange-600 mt-1">(15 seconds)</p>
               </div>
               
-              <div className="text-center p-3 sm:p-4 bg-indigo-50 rounded-lg">
+              <div className="text-center p-3 sm:p-4 bg-indigo-50 rounded-xl">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 bg-indigo-600 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                  <Play className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                  <Play className="w-6 h-6 text-white" />
                 </div>
                 <h4 className="font-bold text-indigo-800 mb-1 sm:mb-2 text-sm sm:text-base">BUILD IT</h4>
                 <p className="text-xs sm:text-sm text-indigo-700">Assembly videos when it arrives</p>
@@ -316,7 +316,7 @@ export default function Landing() {
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div className="flex items-start space-x-3">
-                  <MessageCircle className="w-6 h-6 text-purple-600 mt-1" />
+                  <MessageCircle className="w-6 h-6 text-purple-600" />
                   <div>
                     <h4 className="font-bold text-purple-800">Share Your Discoveries</h4>
                     <p className="text-sm text-gray-700">Diana posts her best café finds and gets tons of 'where did you find that?' comments - now she actually has the answers to share!</p>
@@ -324,7 +324,7 @@ export default function Landing() {
                 </div>
                 
                 <div className="flex items-start space-x-3">
-                  <Heart className="w-6 h-6 text-pink-600 mt-1" />
+                  <Heart className="w-6 h-6 text-pink-600" />
                   <div>
                     <h4 className="font-bold text-pink-800">Get Styling Inspiration</h4>
                     <p className="text-sm text-gray-700">See how other members styled the same piece Diana scanned - endless inspiration for her own space.</p>
@@ -334,7 +334,7 @@ export default function Landing() {
               
               <div className="space-y-4">
                 <div className="flex items-start space-x-3">
-                  <Users className="w-6 h-6 text-blue-600 mt-1" />
+                  <Users className="w-6 h-6 text-blue-600" />
                   <div>
                     <h4 className="font-bold text-blue-800">Ask for Help</h4>
                     <p className="text-sm text-gray-700">'Should I get the $299 original or the $149 dupe?' Diana gets real feedback from people with great taste.</p>
@@ -342,7 +342,7 @@ export default function Landing() {
                 </div>
                 
                 <div className="flex items-start space-x-3">
-                  <Star className="w-6 h-6 text-yellow-600 mt-1" />
+                  <Star className="w-6 h-6 text-yellow-600" />
                   <div>
                     <h4 className="font-bold text-yellow-800">Show Off Your Space</h4>
                     <p className="text-sm text-gray-700">Diana's condo transformation posts always get featured - she loves inspiring others with her 'scanned and styled' room reveals.</p>
@@ -385,31 +385,31 @@ export default function Landing() {
                 </div>
                 <div className="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
                   <div className="flex items-center space-x-2">
-                    <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
+                    <CheckCircle className="w-5 h-5 text-green-600" />
                     <span className="text-xs sm:text-sm">50 total scans per month</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
+                    <CheckCircle className="w-5 h-5 text-green-600" />
                     <span className="text-xs sm:text-sm">Instant AI recognition</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
+                    <CheckCircle className="w-5 h-5 text-green-600" />
                     <span className="text-xs sm:text-sm">Purchase links to major retailers</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
+                    <CheckCircle className="w-5 h-5 text-green-600" />
                     <span className="text-xs sm:text-sm">Smart alternatives & dupes</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
+                    <CheckCircle className="w-5 h-5 text-green-600" />
                     <span className="text-xs sm:text-sm">Assembly videos included</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
+                    <CheckCircle className="w-5 h-5 text-green-600" />
                     <span className="text-xs sm:text-sm">Exclusive community access</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
+                    <CheckCircle className="w-5 h-5 text-green-600" />
                     <span className="text-xs sm:text-sm">Start scanning immediately</span>
                   </div>
                 </div>
@@ -559,7 +559,7 @@ export default function Landing() {
                 className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-4 sm:px-6 md:px-8 py-3 sm:py-4 text-sm sm:text-base md:text-lg lg:text-xl w-full sm:w-auto"
                 data-testid="button-subscribe-main"
               >
-                <Camera className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 mr-2" />
+                <Camera className="w-6 h-6 mr-2" />
                 <span className="block sm:hidden">SUBSCRIBE & START TODAY</span>
                 <span className="hidden sm:block">SUBSCRIBE & START SCANNING TODAY</span>
               </Button>
@@ -634,7 +634,7 @@ export default function Landing() {
                     className="text-gray-600 hover:text-gray-800"
                     data-testid="button-guest-mode"
                   >
-                    <ArrowRight className="w-4 h-4 mr-2" />
+                    <ArrowRight className="w-5 h-5 mr-2" />
                     Try Guest Mode (Limited Features)
                   </Button>
                 </div>
