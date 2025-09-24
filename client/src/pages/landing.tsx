@@ -35,56 +35,87 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 overflow-x-hidden">
       <Bill96Banner />
-      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 max-w-sm sm:max-w-4xl">
-        
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="flex justify-end mb-2">
+      
+      {/* Slim Navigation Bar */}
+      <nav className="bg-white shadow-sm border-b border-gray-100">
+        <div className="container mx-auto px-4 py-3 flex items-center justify-between max-w-7xl">
+          <div className="flex items-center space-x-3">
+            <div className="w-8 h-8 flex items-center justify-center">
+              <img src={assemblrLogoPath} alt="AssemblrAI Logo" className="w-full h-full object-contain" />
+            </div>
+            <h1 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+              AssemblrAI
+            </h1>
+            <p className="text-sm font-medium text-gray-600 hidden sm:block">
+              <span className="text-purple-600">Scan.</span>
+              <span className="text-blue-600 mx-1">Shop.</span>
+              <span className="text-green-600">Build.</span>
+            </p>
+          </div>
+          <div className="flex items-center space-x-3">
             <LanguageSelector variant="compact" />
+            <Button 
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setAuthMode("login");
+                setAuthDialogOpen(true);
+              }}
+              data-testid="button-nav-login"
+            >
+              Login
+            </Button>
+            <Button 
+              size="sm"
+              onClick={() => {
+                setAuthMode("register");
+                setAuthDialogOpen(true);
+              }}
+              className="bg-purple-600 hover:bg-purple-700"
+              data-testid="button-nav-signup"
+            >
+              Sign Up
+            </Button>
           </div>
-          <div className="w-20 h-20 mx-auto mb-4 flex items-center justify-center">
-            <img src={assemblrLogoPath} alt="AssemblrAI Logo" className="w-full h-full object-contain" />
-          </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-4">
-            AssemblrAI
-          </h1>
-          <p className="text-lg sm:text-xl font-bold text-gray-800 mb-2">
-            <span className="text-purple-600">Scan.</span>
-            <span className="text-blue-600 mx-2">Shop.</span>
-            <span className="text-green-600">Build.</span>
-          </p>
         </div>
+      </nav>
+      
+      {/* Main Hero Headline - Outside Container */}
+      <div className="text-center pt-12 pb-8 px-4">
+        <h2 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+          <span className="text-gray-900">Spotted That Perfect Lamp</span><br />
+          <span className="text-gray-900">at the Coffee Shop?</span><br />
+          <span className="bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+            Scan It, Buy It, Done.
+          </span>
+        </h2>
+        <p className="text-xl sm:text-2xl md:text-3xl text-gray-600 mb-8 max-w-4xl mx-auto">
+          Diana saw this unique floor lamp at her favorite Toronto café, scanned it with AssemblrAI, and ordered it to her condo in under 30 seconds.
+        </p>
+        <Button 
+          onClick={() => {
+            setAuthMode("register");
+            setAuthDialogOpen(true);
+          }}
+          size="lg"
+          className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-8 py-6 text-xl shadow-2xl transform hover:scale-105 transition-all duration-200"
+          data-testid="button-start-scanning-hero"
+        >
+          <Camera className="w-6 h-6 mr-3" />
+          START SCANNING NOW - IMMEDIATE ACCESS
+        </Button>
+      </div>
 
-        {/* Hero Section - Diana's Story */}
-        <Card className="mb-6 sm:mb-8 border-0 shadow-xl bg-gradient-to-r from-purple-600 to-blue-600 text-white">
-          <CardContent className="p-4 sm:p-6 md:p-8">
-            <div className="text-center">
-              <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold mb-4 leading-tight">
-                Spotted That Perfect Lamp at the Coffee Shop?<br className="hidden sm:block" />
-                <span className="text-yellow-300">Scan It, Buy It, Done.</span>
-              </h2>
-              <p className="text-base sm:text-lg md:text-xl mb-6 text-blue-100">
-                Diana saw this unique floor lamp at her favorite Toronto café, scanned it with AssemblrAI, and ordered it to her condo in under 30 seconds.
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 max-w-sm sm:max-w-4xl">
+
+        {/* Diana's Quote Section */}
+        <Card className="mb-6 sm:mb-8 border-0 shadow-xl bg-white rounded-2xl">
+          <CardContent className="p-6 sm:p-8 text-center">
+            <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-6">
+              <p className="text-lg sm:text-xl italic text-gray-800 mb-4">
+                "I see beautiful things everywhere. I just wish I knew where to get them without spending hours trying to find it online."
               </p>
-              <div className="bg-white bg-opacity-20 rounded-lg p-4 mb-6">
-                <p className="text-lg italic">
-                  "I see beautiful things everywhere. I just wish I knew where to get them without spending hours trying to find it online."
-                </p>
-                <p className="text-sm mt-2 text-blue-200">- Diana, Marketing Manager, Toronto</p>
-              </div>
-              <Button 
-                onClick={() => {
-                  setAuthMode("register");
-                  setAuthDialogOpen(true);
-                }}
-                size="lg"
-                className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-4 sm:px-6 md:px-8 py-3 sm:py-4 text-sm sm:text-base md:text-lg w-full sm:w-auto"
-                data-testid="button-start-scanning"
-              >
-                <Camera className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
-                <span className="block sm:hidden">START SCANNING NOW</span>
-                <span className="hidden sm:block">START SCANNING NOW - IMMEDIATE ACCESS</span>
-              </Button>
+              <p className="text-sm text-gray-600">- Diana, Marketing Manager, Toronto</p>
             </div>
           </CardContent>
         </Card>
