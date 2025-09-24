@@ -595,20 +595,20 @@ export default function Landing() {
         {/* Guest Access Section */}
         <Card className="mb-8 border-0 shadow-lg bg-gray-50">
           <CardContent className="p-6 text-center">
-            <h3 className="text-xl font-bold text-gray-900 mb-4">Available Now - Start Scanning Immediately</h3>
-            <div className="grid md:grid-cols-2 gap-6 mb-6">
+            <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-4">Available Now - Start Scanning Immediately</h3>
+            <div className="grid sm:grid-cols-2 gap-4 sm:gap-6 mb-6">
               <div>
                 <h4 className="font-bold text-gray-800 mb-2">🎯 Get Started Today:</h4>
-                <ul className="text-left text-sm text-gray-700 space-y-1">
-                  <li>• Web app ready - works perfectly on your phone's browser</li>
-                  <li>• Full functionality - all scanning and community features</li>
-                  <li>• Mobile optimized - designed for phone cameras</li>
-                  <li>• No waiting - subscribe and start scanning in 60 seconds</li>
+                <ul className="text-left text-xs sm:text-sm text-gray-700 space-y-1">
+                  <li>• Web app ready - works on your phone</li>
+                  <li>• Full scanning and community features</li>
+                  <li>• Mobile optimized for phone cameras</li>
+                  <li>• Subscribe and start scanning in 60 seconds</li>
                 </ul>
               </div>
               <div>
                 <h4 className="font-bold text-gray-800 mb-2">📱 Coming Soon:</h4>
-                <p className="text-sm text-gray-700">Native iOS and Android apps launching soon for all subscribers</p>
+                <p className="text-xs sm:text-sm text-gray-700">Native iOS and Android apps launching soon for all subscribers</p>
                 
                 <div className="mt-4">
                   <Button 
@@ -617,11 +617,12 @@ export default function Landing() {
                       window.location.href = '/home';
                     }}
                     variant="outline"
-                    className="text-gray-600 hover:text-gray-800"
+                    className="text-gray-600 hover:text-gray-800 text-xs sm:text-sm px-3 py-2"
                     data-testid="button-guest-mode"
                   >
-                    <ArrowRight className="w-6 h-6 mr-2" />
-                    Try Guest Mode (Limited Features)
+                    <ArrowRight className="w-4 h-4 mr-1" />
+                    <span className="block sm:hidden">Guest Mode</span>
+                    <span className="hidden sm:block">Try Guest Mode (Limited Features)</span>
                   </Button>
                 </div>
               </div>
