@@ -41,19 +41,16 @@ export default function LanguageSelector({
   if (variant === "compact") {
     return (
       <Select value={language} onValueChange={handleLanguageChange}>
-        <SelectTrigger className="w-[140px] h-8 text-xs">
-          <div className="flex items-center gap-2">
+        <SelectTrigger className="w-[80px] h-8 text-xs">
+          <div className="flex items-center gap-1">
             <Languages className="w-3 h-3" />
-            <SelectValue />
+            <SelectValue placeholder="EN" />
           </div>
         </SelectTrigger>
         <SelectContent>
           {languages.map((lang) => (
             <SelectItem key={lang.code} value={lang.code} className="text-xs">
-              <div className="flex flex-col">
-                <span>{lang.nativeLabel}</span>
-                <span className="text-xs text-gray-500">{lang.label}</span>
-              </div>
+              <span>{lang.code.toUpperCase()}</span>
             </SelectItem>
           ))}
         </SelectContent>
