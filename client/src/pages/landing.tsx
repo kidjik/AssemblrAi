@@ -61,7 +61,7 @@ export default function Landing() {
                 setAuthDialogOpen(true);
               }}
               data-testid="button-nav-login"
-              className="text-xs px-2 py-1"
+              className="text-sm px-3 py-2"
             >
               Login
             </Button>
@@ -71,7 +71,7 @@ export default function Landing() {
                 setAuthMode("register");
                 setAuthDialogOpen(true);
               }}
-              className="bg-purple-600 hover:bg-purple-700 text-xs px-2 py-1"
+              className="bg-purple-600 hover:bg-purple-700 text-sm px-3 py-2"
               data-testid="button-nav-signup"
             >
               Sign Up
