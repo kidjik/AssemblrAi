@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { QrCode, Camera, Zap, Star, Users, Play, Smartphone, Brain, Mail, ArrowRight } from "lucide-react";
+import { QrCode, Camera, Zap, Star, Users, Play, Smartphone, Brain, Mail, ArrowRight, CheckCircle, Heart, Home, ShoppingBag, Scan, Upload, MessageCircle } from "lucide-react";
 import { RegisterForm } from "@/components/auth/register-form";
 import { LoginForm } from "@/components/auth/login-form";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
@@ -12,10 +12,9 @@ import Bill96Banner from "@/components/bill96-banner";
 import LanguageSelector from "@/components/language-selector";
 import { useLanguage } from "@/hooks/useLanguage";
 
-
 export default function Landing() {
   const { t } = useLanguage();
-  const [authMode, setAuthMode] = useState<"login" | "register" | "forgot-password">("login");
+  const [authMode, setAuthMode] = useState<"login" | "register" | "forgot-password">("register");
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const [, setLocation] = useLocation();
 
@@ -36,239 +35,566 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 overflow-x-hidden">
       <Bill96Banner />
-      <div className="container mx-auto px-3 py-4 max-w-sm">
+      <div className="container mx-auto px-4 py-6 max-w-4xl">
+        
         {/* Header */}
-        <div className="text-center mb-6">
+        <div className="text-center mb-8">
           <div className="flex justify-end mb-2">
             <LanguageSelector variant="compact" />
           </div>
-          <div className="w-24 h-24 mx-auto mb-4 flex items-center justify-center">
-            <img src={assemblrLogoPath} alt="AssemblrAi Logo" className="w-full h-full object-contain" />
+          <div className="w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+            <img src={assemblrLogoPath} alt="AssemblrAI Logo" className="w-full h-full object-contain" />
           </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-3">
-            {t('app.name')}
+          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-4">
+            AssemblrAI
           </h1>
-          <div className="mb-4">
-            <p className="text-lg font-bold text-gray-800 leading-tight">
-              <span className="text-purple-600">{t('app.tagline').split('.')[0]}</span>
-              <span className="text-gray-400 mx-1">.</span>
-              <span className="text-blue-600">{t('app.tagline').split('.')[1].trim()}</span>
-              <span className="text-gray-400 mx-1">.</span>
-              <span className="text-green-600">{t('app.tagline').split('.')[2].trim()}</span>
-              <span className="text-gray-400 mx-1">.</span>
-            </p>
-            <p className="text-sm text-gray-600 font-medium mt-1">
-              {t('landing.withAssemblrAI')}
-            </p>
-          </div>
-          
-          {/* App Introduction */}
-          <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 mb-4 text-left">
-            <h2 className="text-base md:text-lg font-bold text-gray-800 mb-3 text-center">{t('landing.aboutTitle')}</h2>
-            <div className="text-sm text-gray-700 leading-relaxed mb-3">
-              <p className="mb-2">{t('landing.aboutDescription1')}</p>
-              
-              <p>{t('landing.aboutDescription2')}</p>
-            </div>
-            
-            <h3 className="text-sm font-bold text-gray-800 mb-2">{t('landing.perfectFor')}</h3>
-            <div className="space-y-2 text-sm text-gray-700">
-              <div className="flex items-start space-x-2">
-                <span className="text-purple-600 font-bold">🏠</span>
-                <p><strong>{t('landing.homeBuilders.title')}</strong> {t('landing.homeBuilders.description')}</p>
-              </div>
-              <div className="flex items-start space-x-2">
-                <span className="text-blue-600 font-bold">💡</span>
-                <p><strong>{t('landing.productDiscovery.title')}</strong> {t('landing.productDiscovery.description')}</p>
-              </div>
-              <div className="flex items-start space-x-2">
-                <span className="text-green-600 font-bold">🔧</span>
-                <p><strong>{t('landing.designers.title')}</strong> {t('landing.designers.description')}</p>
-              </div>
-              <div className="flex items-start space-x-2">
-                <span className="text-orange-600 font-bold">📱</span>
-                <p><strong>{t('landing.diyEnthusiasts.title')}</strong> {t('landing.diyEnthusiasts.description')}</p>
-              </div>
-            </div>
-          </div>
+          <p className="text-xl font-bold text-gray-800 mb-2">
+            <span className="text-purple-600">Scan.</span>
+            <span className="text-blue-600 mx-2">Shop.</span>
+            <span className="text-green-600">Build.</span>
+          </p>
         </div>
 
-        {/* How It Works */}
-        <div className="space-y-3 mb-6">
-          <h3 className="text-center font-bold text-gray-800 text-base md:text-lg mb-3">{t('landing.howItWorks')}</h3>
-          
-          <Card className="border-0 shadow-md bg-gradient-to-r from-purple-500 to-purple-600 text-white">
-            <CardContent className="p-3 flex items-center space-x-3">
-              <div className="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
-                <Camera className="w-4 h-4" />
+        {/* Hero Section - Diana's Story */}
+        <Card className="mb-8 border-0 shadow-xl bg-gradient-to-r from-purple-600 to-blue-600 text-white">
+          <CardContent className="p-8">
+            <div className="text-center">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                Spotted That Perfect Lamp at the Coffee Shop?<br />
+                <span className="text-yellow-300">Scan It, Buy It, Done.</span>
+              </h2>
+              <p className="text-xl mb-6 text-blue-100">
+                Diana saw this unique floor lamp at her favorite Toronto café, scanned it with AssemblrAI, and ordered it to her condo in under 30 seconds.
+              </p>
+              <div className="bg-white bg-opacity-20 rounded-lg p-4 mb-6">
+                <p className="text-lg italic">
+                  "I see beautiful things everywhere. I just wish I knew where to get them without spending hours trying to find it online."
+                </p>
+                <p className="text-sm mt-2 text-blue-200">- Diana, Marketing Manager, Toronto</p>
               </div>
-              <div className="flex-1">
-                <h4 className="font-semibold text-sm">{t('landing.scan.title')}</h4>
-                <p className="text-sm opacity-90">{t('landing.scan.description')}</p>
+              <Button 
+                onClick={() => {
+                  setAuthMode("register");
+                  setAuthDialogOpen(true);
+                }}
+                size="lg"
+                className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-8 py-4 text-lg"
+                data-testid="button-start-scanning"
+              >
+                <Camera className="w-5 h-5 mr-2" />
+                START SCANNING NOW - IMMEDIATE ACCESS
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Pain Agitation - Before vs After */}
+        <div className="grid md:grid-cols-2 gap-6 mb-8">
+          {/* Before AssemblrAI */}
+          <Card className="border-2 border-red-200 bg-red-50">
+            <CardHeader className="text-center">
+              <CardTitle className="text-red-800 text-xl">😤 Before AssemblrAI</CardTitle>
+              <CardDescription className="text-red-600 font-medium">Diana Was Stuck in Shopping Limbo</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="bg-red-100 rounded-lg p-4">
+                <h4 className="font-bold text-red-800 mb-2">☕ The Café Frustration</h4>
+                <p className="text-red-700 text-sm">Diana loved that pendant light at Cluny Bistro but spent her entire Sunday googling 'brass pendant light restaurant style Toronto' with zero success.</p>
+              </div>
+              <div className="bg-red-100 rounded-lg p-4">
+                <h4 className="font-bold text-red-800 mb-2">📱 The Screenshot Trap</h4>
+                <p className="text-red-700 text-sm">Her camera roll: 127 photos of beautiful furniture she'd never actually buy. Her friends joked it was her 'wishful thinking gallery.'</p>
+              </div>
+              <div className="bg-red-100 rounded-lg p-4">
+                <h4 className="font-bold text-red-800 mb-2">⏰ The Time Sink</h4>
+                <p className="text-red-700 text-sm">Three hours researching one lamp. Forty-seven browser tabs open. Still no purchase button in sight.</p>
               </div>
             </CardContent>
           </Card>
-          
-          <Card className="border-0 shadow-md bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-            <CardContent className="p-3 flex items-center space-x-3">
-              <div className="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
-                <Smartphone className="w-4 h-4" />
+
+          {/* After AssemblrAI */}
+          <Card className="border-2 border-green-200 bg-green-50">
+            <CardHeader className="text-center">
+              <CardTitle className="text-green-800 text-xl">⚡ With AssemblrAI</CardTitle>
+              <CardDescription className="text-green-600 font-medium">Diana Shops the World Around Her</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="bg-green-100 rounded-lg p-4">
+                <h4 className="font-bold text-green-800 mb-2">🎯 The 30-Second Success</h4>
+                <p className="text-green-700 text-sm">Same café. Same lamp. But this time: Scan. Tap. Buy. Diana owned it before her latte got cold.</p>
               </div>
-              <div className="flex-1">
-                <h4 className="font-semibold text-sm">{t('landing.shop.title')}</h4>
-                <p className="text-sm opacity-90">{t('landing.shop.description')}</p>
+              <div className="bg-green-100 rounded-lg p-4">
+                <h4 className="font-bold text-green-800 mb-2">💡 Instagram to Reality</h4>
+                <p className="text-green-700 text-sm">Screenshot from @torontodesigner? Upload to AssemblrAI. Article Sven Sofa identified and in cart within 20 seconds.</p>
               </div>
-            </CardContent>
-          </Card>
-          
-          <Card className="border-0 shadow-md bg-gradient-to-r from-green-500 to-green-600 text-white">
-            <CardContent className="p-3 flex items-center space-x-3">
-              <div className="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
-                <Play className="w-4 h-4" />
-              </div>
-              <div className="flex-1">
-                <h4 className="font-semibold text-sm">{t('landing.build.title')}</h4>
-                <p className="text-sm opacity-90">{t('landing.build.description')}</p>
+              <div className="bg-green-100 rounded-lg p-4">
+                <h4 className="font-bold text-green-800 mb-2">🏠 Confidence & Joy</h4>
+                <p className="text-green-700 text-sm">No more buyer's remorse. Every purchase is exactly what Diana wanted because she saw it in real life first.</p>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Perfect Scenarios */}
-        <Card className="mb-6 border-0 shadow-lg bg-white">
-          <CardContent className="p-4">
-            <div className="text-center mb-3">
-              <div className="w-10 h-10 bg-gradient-to-r from-purple-100 to-blue-100 rounded-lg flex items-center justify-center mx-auto mb-2">
-                <Zap className="w-5 h-5 text-purple-600" />
+        {/* The Instant Workflow */}
+        <Card className="mb-8 border-0 shadow-lg bg-white">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl md:text-3xl text-gray-900">Diana's Secret Shopping Weapon</CardTitle>
+            <CardDescription className="text-lg text-gray-600">The 30-Second Workflow That Changed Everything</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 md:grid-cols-5">
+              <div className="text-center p-4 bg-purple-50 rounded-lg">
+                <div className="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <span className="text-white font-bold">1</span>
+                </div>
+                <h4 className="font-bold text-purple-800 mb-2">SPOT IT</h4>
+                <p className="text-sm text-purple-700">Notice something beautiful anywhere</p>
+                <p className="text-xs text-purple-600 mt-1">(2 seconds)</p>
               </div>
-              <h3 className="font-bold text-gray-900 text-base md:text-lg">{t('landing.aiPoweredDiscovery')}</h3>
+              
+              <div className="text-center p-4 bg-blue-50 rounded-lg">
+                <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Camera className="w-6 h-6 text-white" />
+                </div>
+                <h4 className="font-bold text-blue-800 mb-2">SCAN IT</h4>
+                <p className="text-sm text-blue-700">Point camera, AI analyzes instantly</p>
+                <p className="text-xs text-blue-600 mt-1">(2 seconds)</p>
+              </div>
+              
+              <div className="text-center p-4 bg-green-50 rounded-lg">
+                <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Smartphone className="w-6 h-6 text-white" />
+                </div>
+                <h4 className="font-bold text-green-800 mb-2">SHOP IT</h4>
+                <p className="text-sm text-green-700">Get exact match + alternatives + prices</p>
+                <p className="text-xs text-green-600 mt-1">(10 seconds)</p>
+              </div>
+              
+              <div className="text-center p-4 bg-orange-50 rounded-lg">
+                <div className="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <ShoppingBag className="w-6 h-6 text-white" />
+                </div>
+                <h4 className="font-bold text-orange-800 mb-2">BUY IT</h4>
+                <p className="text-sm text-orange-700">Tap 'Buy Now', checkout complete</p>
+                <p className="text-xs text-orange-600 mt-1">(15 seconds)</p>
+              </div>
+              
+              <div className="text-center p-4 bg-indigo-50 rounded-lg">
+                <div className="w-12 h-12 bg-indigo-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Play className="w-6 h-6 text-white" />
+                </div>
+                <h4 className="font-bold text-indigo-800 mb-2">BUILD IT</h4>
+                <p className="text-sm text-indigo-700">Assembly videos when it arrives</p>
+                <p className="text-xs text-indigo-600 mt-1">(when delivered)</p>
+              </div>
             </div>
-            
-            <div className="space-y-2 text-sm text-gray-700">
-              <div className="bg-purple-50 rounded-lg p-2.5">
-                <p className="font-medium text-purple-800 mb-1">💜 {t('landing.scenario1.title')}</p>
-                <p className="text-purple-700">{t('landing.scenario1.description')}</p>
+            <div className="text-center mt-6">
+              <p className="text-xl font-bold text-gray-800">Total time: Under 30 seconds from discovery to purchase</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Dual Scanning Capabilities */}
+        <Card className="mb-8 border-0 shadow-lg bg-gradient-to-r from-cyan-50 to-blue-50">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl text-gray-900">Two Powerful Ways Diana Identifies Products</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="text-center p-6 bg-white rounded-lg shadow-md">
+                <Camera className="w-16 h-16 text-blue-600 mx-auto mb-4" />
+                <h3 className="text-xl font-bold text-gray-900 mb-3">🏪 Real-Time Discovery</h3>
+                <p className="text-gray-700 mb-4">"Diana spotted the perfect chair during her morning latte..."</p>
+                <div className="bg-blue-50 rounded-lg p-4">
+                  <p className="text-sm text-blue-800">Diana opened AssemblrAI, tapped camera, and took a quick photo. Within 2 seconds: West Elm Parker Mid-Century Dining Chair - Charcoal Gray with purchase options.</p>
+                </div>
               </div>
               
-              <div className="bg-blue-50 rounded-lg p-2.5">
-                <p className="font-medium text-blue-800 mb-1">🏡 {t('landing.scenario2.title')}</p>
-                <p className="text-blue-700">{t('landing.scenario2.description')}</p>
-              </div>
-              
-              <div className="bg-green-50 rounded-lg p-2.5">
-                <p className="font-medium text-green-800 mb-1">🛠️ {t('landing.scenario3.title')}</p>
-                <p className="text-green-700">{t('landing.scenario3.description')}</p>
+              <div className="text-center p-6 bg-white rounded-lg shadow-md">
+                <Upload className="w-16 h-16 text-purple-600 mx-auto mb-4" />
+                <h3 className="text-xl font-bold text-gray-900 mb-3">📸 The Screenshot Solution</h3>
+                <p className="text-gray-700 mb-4">"Diana remembered her 'furniture inspiration' photo album..."</p>
+                <div className="bg-purple-50 rounded-lg p-4">
+                  <p className="text-sm text-purple-800">Diana uploaded a 6-month-old Instagram screenshot. The AI analyzed it and identified: CB2 Acrylic Table Lamp with current availability and purchase options.</p>
+                </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Login Section */}
-        <Card className="border-0 shadow-lg bg-white">
-          <CardHeader className="text-center pb-3">
-            <CardTitle className="text-lg">{t('landing.getStarted')}</CardTitle>
-            <CardDescription className="text-gray-600 text-sm">
-              {t('landing.chooseMethod')}
-            </CardDescription>
+        {/* Diana's Success Stories */}
+        <Card className="mb-8 border-0 shadow-lg bg-white">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl text-gray-900">Diana's Greatest Hits</CardTitle>
+            <CardDescription className="text-gray-600">Real Wins, Real Fast</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <Dialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
-              <DialogTrigger asChild>
+          <CardContent>
+            <div className="grid gap-4">
+              <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-6">
+                <h4 className="font-bold text-purple-800 mb-2">🏠 THE RESTAURANT DISCOVERY</h4>
+                <p className="text-gray-700">"Spotted at Alo Restaurant: $800 dining chairs. Scanned them during appetizers. Found identical ones at Structube for $299 each. Ordered a set of 4 before dessert arrived."</p>
+              </div>
+              
+              <div className="bg-gradient-to-r from-green-50 to-teal-50 rounded-lg p-6">
+                <h4 className="font-bold text-green-800 mb-2">📱 THE INSTAGRAM BREAKTHROUGH</h4>
+                <p className="text-gray-700">"That gorgeous sectional from @torontodesigner's story? Uploaded the screenshot to AssemblrAI. Article Sven Sofa - $1,899. In Diana's cart 20 seconds later."</p>
+              </div>
+              
+              <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-lg p-6">
+                <h4 className="font-bold text-orange-800 mb-2">🎉 THE FRIEND'S PLACE WIN</h4>
+                <p className="text-gray-700">"At Sarah's housewarming: 'Where's that amazing coffee table from?' 'Um... I honestly can't remember...' Diana scanned it. CB2 Peekaboo Table. Ordered it on the Uber ride home."</p>
+              </div>
+            </div>
+            
+            <div className="mt-6 text-center bg-gray-50 rounded-lg p-6">
+              <h4 className="text-xl font-bold text-gray-900 mb-4">Diana's 3-Month Report Card</h4>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div>
+                  <p className="text-3xl font-bold text-purple-600">67</p>
+                  <p className="text-sm text-gray-600">Items Scanned</p>
+                </div>
+                <div>
+                  <p className="text-3xl font-bold text-blue-600">23</p>
+                  <p className="text-sm text-gray-600">Instant Purchases</p>
+                </div>
+                <div>
+                  <p className="text-3xl font-bold text-green-600">$1,240</p>
+                  <p className="text-sm text-gray-600">Saved on Alternatives</p>
+                </div>
+                <div>
+                  <p className="text-3xl font-bold text-orange-600">0</p>
+                  <p className="text-sm text-gray-600">Buyer's Remorse</p>
+                </div>
+              </div>
+              <div className="mt-6 bg-white rounded-lg p-4">
+                <p className="text-lg italic text-gray-800">"I used to window shop the internet for hours and buy nothing. Now I shop the real world in seconds and love everything I own."</p>
+                <p className="text-sm text-gray-600 mt-2">- Diana</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Community Features */}
+        <Card className="mb-8 border-0 shadow-lg bg-gradient-to-r from-pink-50 to-purple-50">
+          <CardHeader className="text-center">
+            <CardTitle className="text-2xl text-gray-900">Join Diana's Design Community</CardTitle>
+            <CardDescription className="text-gray-600">Connect with Fellow Design Enthusiasts</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div className="flex items-start space-x-3">
+                  <MessageCircle className="w-6 h-6 text-purple-600 mt-1" />
+                  <div>
+                    <h4 className="font-bold text-purple-800">Share Your Discoveries</h4>
+                    <p className="text-sm text-gray-700">Diana posts her best café finds and gets tons of 'where did you find that?' comments - now she actually has the answers to share!</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start space-x-3">
+                  <Heart className="w-6 h-6 text-pink-600 mt-1" />
+                  <div>
+                    <h4 className="font-bold text-pink-800">Get Styling Inspiration</h4>
+                    <p className="text-sm text-gray-700">See how other members styled the same piece Diana scanned - endless inspiration for her own space.</p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="flex items-start space-x-3">
+                  <Users className="w-6 h-6 text-blue-600 mt-1" />
+                  <div>
+                    <h4 className="font-bold text-blue-800">Ask for Help</h4>
+                    <p className="text-sm text-gray-700">'Should I get the $299 original or the $149 dupe?' Diana gets real feedback from people with great taste.</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-start space-x-3">
+                  <Star className="w-6 h-6 text-yellow-600 mt-1" />
+                  <div>
+                    <h4 className="font-bold text-yellow-800">Show Off Your Space</h4>
+                    <p className="text-sm text-gray-700">Diana's condo transformation posts always get featured - she loves inspiring others with her 'scanned and styled' room reveals.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="mt-6 text-center bg-white rounded-lg p-4">
+              <p className="text-lg italic text-gray-800">"The AssemblrAI community is like having 500+ design-savvy friends. I share my finds, get styling tips, and discover things I never would have found on my own."</p>
+              <p className="text-sm text-gray-600 mt-2">- Diana</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Subscription Pricing */}
+        <Card className="mb-8 border-0 shadow-xl bg-white">
+          <CardHeader className="text-center">
+            <CardTitle className="text-3xl text-gray-900 mb-2">Subscribe & Start Scanning Immediately</CardTitle>
+            <CardDescription className="text-lg text-gray-600">First 500 Annual Subscribers Lock In Launch Pricing</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-3 gap-6">
+              {/* Tier 1 */}
+              <div className="border-2 border-purple-200 rounded-lg p-6 bg-purple-50 relative">
+                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                  <span className="bg-purple-600 text-white px-4 py-1 rounded-full text-sm font-bold">MOST POPULAR</span>
+                </div>
+                <div className="text-center mb-6">
+                  <h3 className="text-xl font-bold text-purple-800 mb-2">🌟 Perfect for Most Shoppers</h3>
+                  <div className="text-3xl font-bold text-purple-600 mb-2">$3.99<span className="text-lg text-gray-600">/month</span></div>
+                  <p className="text-sm text-gray-600">(billed annually)</p>
+                </div>
+                <div className="space-y-3 mb-6">
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">50 total scans per month</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Instant AI recognition</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Purchase links to major retailers</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Smart alternatives & dupes</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Assembly videos included</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Exclusive community access</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Start scanning immediately</span>
+                  </div>
+                </div>
+                <Button 
+                  onClick={() => {
+                    setAuthMode("register");
+                    setAuthDialogOpen(true);
+                  }}
+                  className="w-full bg-purple-600 hover:bg-purple-700"
+                  data-testid="button-subscribe-tier1"
+                >
+                  Subscribe Tier 1
+                </Button>
+              </div>
+
+              {/* Tier 2 */}
+              <div className="border-2 border-blue-200 rounded-lg p-6 bg-blue-50">
+                <div className="text-center mb-6">
+                  <h3 className="text-xl font-bold text-blue-800 mb-2">⚡ Power Shopper</h3>
+                  <div className="text-3xl font-bold text-blue-600 mb-2">$7.99<span className="text-lg text-gray-600">/month</span></div>
+                  <p className="text-sm text-gray-600">(billed annually)</p>
+                </div>
+                <div className="space-y-3 mb-6">
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">100 total scans per month</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Everything in Tier 1, plus:</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Enhanced community features</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Advanced community tools</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Create inspiration boards</span>
+                  </div>
+                </div>
+                <Button 
+                  onClick={() => {
+                    setAuthMode("register");
+                    setAuthDialogOpen(true);
+                  }}
+                  className="w-full bg-blue-600 hover:bg-blue-700"
+                  data-testid="button-subscribe-tier2"
+                >
+                  Subscribe Tier 2
+                </Button>
+              </div>
+
+              {/* Tier 3 */}
+              <div className="border-2 border-green-200 rounded-lg p-6 bg-green-50">
+                <div className="text-center mb-6">
+                  <h3 className="text-xl font-bold text-green-800 mb-2">💎 Unlimited Everything</h3>
+                  <div className="text-3xl font-bold text-green-600 mb-2">$15.99<span className="text-lg text-gray-600">/month</span></div>
+                  <p className="text-sm text-gray-600">(billed annually)</p>
+                </div>
+                <div className="space-y-3 mb-6">
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Unlimited scans</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Everything in Tier 2, plus:</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">VIP community status</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Exclusive design challenges</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <CheckCircle className="w-5 h-5 text-green-600" />
+                    <span className="text-sm">Direct access to design experts</span>
+                  </div>
+                </div>
+                <Button 
+                  onClick={() => {
+                    setAuthMode("register");
+                    setAuthDialogOpen(true);
+                  }}
+                  className="w-full bg-green-600 hover:bg-green-700"
+                  data-testid="button-subscribe-tier3"
+                >
+                  Subscribe Tier 3
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Final CTA */}
+        <Card className="mb-8 border-0 shadow-xl bg-gradient-to-r from-purple-600 to-blue-600 text-white">
+          <CardContent className="p-8 text-center">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Ready to Shop AND Connect Like Diana?</h2>
+            <p className="text-xl mb-6 text-blue-100">
+              Every café becomes shoppable. Every discovery becomes shareable. Join Diana and hundreds of design enthusiasts who never wonder 'where can I buy that?' and always have someone to share their wins with.
+            </p>
+            
+            <div className="bg-white bg-opacity-20 rounded-lg p-6 mb-6">
+              <h3 className="text-2xl font-bold mb-4 text-yellow-300">What You Get Immediately:</h3>
+              <div className="grid md:grid-cols-2 gap-4 text-left">
+                <div className="flex items-center space-x-2">
+                  <CheckCircle className="w-5 h-5 text-green-300" />
+                  <span>Instant access to AssemblrAI web app</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <CheckCircle className="w-5 h-5 text-green-300" />
+                  <span>Full scanning capabilities</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <CheckCircle className="w-5 h-5 text-green-300" />
+                  <span>Community access right away</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <CheckCircle className="w-5 h-5 text-green-300" />
+                  <span>Lock in launch pricing permanently</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <Button 
+                onClick={() => {
+                  setAuthMode("register");
+                  setAuthDialogOpen(true);
+                }}
+                size="lg"
+                className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-8 py-4 text-xl"
+                data-testid="button-subscribe-main"
+              >
+                <Camera className="w-6 h-6 mr-2" />
+                SUBSCRIBE & START SCANNING TODAY
+              </Button>
+              
+              <div className="text-center">
                 <Button 
                   onClick={() => {
                     setAuthMode("login");
                     setAuthDialogOpen(true);
                   }}
-                  className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-2.5 shadow-lg"
-                  size="sm"
+                  variant="outline"
+                  className="bg-white bg-opacity-20 border-white text-white hover:bg-white hover:text-purple-600"
+                  data-testid="button-demo"
                 >
-                  <Mail className="w-4 h-4 mr-2" />
-                  {t('landing.signInEmail')}
+                  Try the Demo - See How It Works
                 </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto p-0">
-                <div className="p-6">
-                  {authMode === "login" ? (
-                    <LoginForm 
-                      onSuccess={handleAuthSuccess}
-                      onSwitchToRegister={() => setAuthMode("register")}
-                      onForgotPassword={() => setAuthMode("forgot-password")}
-                    />
-                  ) : authMode === "register" ? (
-                    <RegisterForm 
-                      onSuccess={handleAuthSuccess}
-                      onSwitchToLogin={() => setAuthMode("login")}
-                    />
-                  ) : (
-                    <ForgotPasswordForm
-                      onBackToLogin={() => setAuthMode("login")}
-                    />
-                  )}
-                </div>
-              </DialogContent>
-            </Dialog>
-            
-            <Button 
-              onClick={() => window.location.href = "/api/login"}
-              variant="outline"
-              className="w-full border-blue-200 hover:bg-blue-50 text-blue-700 py-2.5 text-sm"
-              size="sm"
-            >
-              {t('landing.signInReplit')}
-            </Button>
-            
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-            
-            <Button 
-              onClick={() => {
-                // For deployment, navigate to /home to trigger guest mode
-                window.location.href = '/home';
-              }}
-              variant="ghost"
-              className="w-full text-gray-600 hover:text-gray-800 py-2.5 text-sm"
-              size="sm"
-            >
-              <ArrowRight className="w-4 h-4 mr-2" />
-              {t('landing.continueGuest')}
-            </Button>
-            
-            <div className="bg-gray-50 rounded-lg p-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                <div>
-                  <p className="font-medium text-gray-700 mb-1">{t('landing.guest')}</p>
-                  <ul className="text-gray-600 space-y-0.5">
-                    <li>• {t('landing.browseVideos')}</li>
-                    <li>• {t('landing.qrScanner')}</li>
-                    <li>• {t('landing.viewReviews')}</li>
-                  </ul>
-                </div>
-                <div>
-                  <p className="font-medium text-gray-700 mb-1">{t('landing.account')}</p>
-                  <ul className="text-gray-600 space-y-0.5">
-                    <li>• {t('landing.aiProductScanner')}</li>
-                    <li>• {t('landing.uploadShare')}</li>
-                    <li>• {t('landing.writeReviews')}</li>
-                  </ul>
+        {/* Authentication Dialog */}
+        <Dialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
+          <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+            <div className="p-6">
+              {authMode === "login" ? (
+                <LoginForm 
+                  onSuccess={handleAuthSuccess}
+                  onSwitchToRegister={() => setAuthMode("register")}
+                  onForgotPassword={() => setAuthMode("forgot-password")}
+                />
+              ) : authMode === "register" ? (
+                <RegisterForm 
+                  onSuccess={handleAuthSuccess}
+                  onSwitchToLogin={() => setAuthMode("login")}
+                />
+              ) : (
+                <ForgotPasswordForm
+                  onBackToLogin={() => setAuthMode("login")}
+                />
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Guest Access Section */}
+        <Card className="mb-8 border-0 shadow-lg bg-gray-50">
+          <CardContent className="p-6 text-center">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Available Now - Start Scanning Immediately</h3>
+            <div className="grid md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <h4 className="font-bold text-gray-800 mb-2">🎯 Get Started Today:</h4>
+                <ul className="text-left text-sm text-gray-700 space-y-1">
+                  <li>• Web app ready - works perfectly on your phone's browser</li>
+                  <li>• Full functionality - all scanning and community features</li>
+                  <li>• Mobile optimized - designed for phone cameras</li>
+                  <li>• No waiting - subscribe and start scanning in 60 seconds</li>
+                </ul>
+              </div>
+              <div>
+                <h4 className="font-bold text-gray-800 mb-2">📱 Coming Soon:</h4>
+                <p className="text-sm text-gray-700">Native iOS and Android apps launching soon for all subscribers</p>
+                
+                <div className="mt-4">
+                  <Button 
+                    onClick={() => {
+                      // For deployment, navigate to /home to trigger guest mode
+                      window.location.href = '/home';
+                    }}
+                    variant="outline"
+                    className="text-gray-600 hover:text-gray-800"
+                    data-testid="button-guest-mode"
+                  >
+                    <ArrowRight className="w-4 h-4 mr-2" />
+                    Try Guest Mode (Limited Features)
+                  </Button>
                 </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-
-
         {/* Legal Footer */}
         <div className="mt-8 text-center text-sm text-gray-500 space-y-2 border-t border-gray-100 pt-4">
-          {/* Beta Disclaimer */}
-          <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 mb-3">
-            <p className="text-orange-800 font-medium text-sm">
-              🚧 {t('footer.betaPhase')}
-            </p>
-            <p className="text-orange-700 text-sm mt-1">
-              {t('footer.betaMessage')}
-            </p>
-          </div>
-          
           {/* Social Media Links */}
           <div className="flex justify-center items-center space-x-6 mb-4">
             <a 
@@ -311,11 +637,8 @@ export default function Landing() {
             <a href="/privacy-policy" className="hover:text-blue-600 hover:underline">{t('footer.privacyPolicy')}</a>
             <a href="/copyright-policy" className="hover:text-blue-600 hover:underline">{t('footer.copyrightPolicy')}</a>
           </div>
-
         </div>
       </div>
-      
-
     </div>
   );
 }
