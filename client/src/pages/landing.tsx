@@ -6,6 +6,7 @@ import { QrCode, Camera, Zap, Star, Users, Play, Smartphone, Brain, Mail, ArrowR
 import { RegisterForm } from "@/components/auth/register-form";
 import { LoginForm } from "@/components/auth/login-form";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
+import { TierSelectionModal } from "@/components/tier-selection-modal";
 import { useLocation } from "wouter";
 import assemblrLogoPath from "@assets/generated_images/Purple_blue_gradient_AI_logo_8d7862ff.png";
 import Bill96Banner from "@/components/bill96-banner";
@@ -16,6 +17,8 @@ export default function Landing() {
   const { t } = useLanguage();
   const [authMode, setAuthMode] = useState<"login" | "register" | "forgot-password">("register");
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [tierSelectionOpen, setTierSelectionOpen] = useState(false);
+  const [selectedTier, setSelectedTier] = useState<'free' | 'tier1' | 'tier2' | 'tier3' | null>(null);
   const [, setLocation] = useLocation();
 
   const handleAuthSuccess = (data: { user: any; token: string }) => {
@@ -23,13 +26,21 @@ export default function Landing() {
     localStorage.setItem("authToken", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
     
-    // Close dialog and redirect
+    // Close dialogs and redirect
     setAuthDialogOpen(false);
+    setTierSelectionOpen(false);
     
     // Force a page reload to ensure auth state is properly updated
     setTimeout(() => {
       window.location.reload();
     }, 100);
+  };
+
+  const handleTierSelect = (tier: 'free' | 'tier1' | 'tier2' | 'tier3') => {
+    setSelectedTier(tier);
+    setTierSelectionOpen(false);
+    setAuthMode("register");
+    setAuthDialogOpen(true);
   };
 
   return (
@@ -68,8 +79,7 @@ export default function Landing() {
             <Button 
               size="sm"
               onClick={() => {
-                setAuthMode("register");
-                setAuthDialogOpen(true);
+                setTierSelectionOpen(true);
               }}
               className="bg-purple-600 hover:bg-purple-700 text-sm px-3 py-2"
               data-testid="button-nav-signup"
@@ -95,8 +105,7 @@ export default function Landing() {
         </p>
         <Button 
           onClick={() => {
-            setAuthMode("register");
-            setAuthDialogOpen(true);
+            setTierSelectionOpen(true);
           }}
           size="lg"
           className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-4 sm:px-6 py-3 sm:py-4 text-sm sm:text-base md:text-lg shadow-lg hover:shadow-xl transition-all duration-200 max-w-sm sm:max-w-none mx-auto"
@@ -419,8 +428,7 @@ export default function Landing() {
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    setAuthMode("register");
-                    setAuthDialogOpen(true);
+                    setTierSelectionOpen(true);
                   }}
                   className="w-full bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 px-6 shadow-lg hover:shadow-xl transition-all duration-200 text-base"
                   data-testid="button-subscribe-tier1"
@@ -460,8 +468,7 @@ export default function Landing() {
                 </div>
                 <Button 
                   onClick={() => {
-                    setAuthMode("register");
-                    setAuthDialogOpen(true);
+                    setTierSelectionOpen(true);
                   }}
                   className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 shadow-lg hover:shadow-xl transition-all duration-200 text-base"
                   data-testid="button-subscribe-tier2"
@@ -510,8 +517,7 @@ export default function Landing() {
                 </div>
                 <Button 
                   onClick={() => {
-                    setAuthMode("register");
-                    setAuthDialogOpen(true);
+                    setTierSelectionOpen(true);
                   }}
                   className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 shadow-lg hover:shadow-xl transition-all duration-200 text-base"
                   data-testid="button-subscribe-tier3"
@@ -556,8 +562,7 @@ export default function Landing() {
             <div className="space-y-3 sm:space-y-4">
               <Button 
                 onClick={() => {
-                  setAuthMode("register");
-                  setAuthDialogOpen(true);
+                  setTierSelectionOpen(true);
                 }}
                 size="lg"
                 className="bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold px-6 py-4 text-lg shadow-lg hover:shadow-xl transition-all duration-200 w-full sm:w-auto"
@@ -570,6 +575,13 @@ export default function Landing() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Tier Selection Modal */}
+        <TierSelectionModal 
+          open={tierSelectionOpen}
+          onOpenChange={setTierSelectionOpen}
+          onTierSelect={handleTierSelect}
+        />
 
         {/* Authentication Dialog */}
         <Dialog open={authDialogOpen} onOpenChange={setAuthDialogOpen}>
